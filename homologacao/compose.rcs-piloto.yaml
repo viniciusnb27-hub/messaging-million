@@ -1,0 +1,59 @@
+name: messaging-rcs-piloto
+
+# Compose independente: outro banco, volume e fila. Nao combinar com os demais.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: messaging_rcs_piloto
+      POSTGRES_USER: messaging
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Preencha POSTGRES_PASSWORD no arquivo de ambiente RCS}
+    volumes:
+      - rcs-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U messaging -d messaging_rcs_piloto"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      DATABASE_URL: jdbc:postgresql://postgres:5432/messaging_rcs_piloto
+      DATABASE_USER: messaging
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?Preencha POSTGRES_PASSWORD no arquivo de ambiente RCS}
+      APP_API_KEY: ${APP_API_KEY:?Defina uma chave aleatoria propria de pelo menos 32 caracteres}
+      MESSAGING_MODE: twilio-rcs
+      LIVE_SEND_ENABLED: ${LIVE_SEND_ENABLED:-false}
+      QUEUE_MODE: sqs
+      SQS_QUEUE_URL: ${RCS_PILOT_QUEUE_URL:?Informe uma fila Standard NOVA e exclusiva para o piloto RCS}
+      AWS_REGION: ${AWS_REGION:?Informe a regiao da fila RCS}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
+      MESSAGES_PER_SECOND: "1"
+      WORKER_COUNT: "1"
+      WORKERS_ENABLED: "true"
+      MAX_ATTEMPTS: "1"
+      RATE_SCOPE: rcs-piloto
+      MESSAGE_LEASE_SECONDS: "90"
+      SQS_VISIBILITY_SECONDS: "120"
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:?Informe o Account SID AC da conta Twilio}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:?Informe o Auth Token da mesma conta Twilio}
+      TWILIO_RCS_SENDER: ${TWILIO_RCS_SENDER:?Informe o remetente RCS aprovado com prefixo rcs:}
+      TWILIO_RCS_STATUS_CALLBACK_URL: ${TWILIO_RCS_STATUS_CALLBACK_URL:?Informe a URL HTTPS publica exata de /webhooks/twilio/rcs sem query}
+      RCS_REQUEST_TIMEOUT_SECONDS: "15"
+      RCS_PILOT_ENABLED: "true"
+      RCS_PILOT_CAMPAIGN_ID: ${RCS_PILOT_CAMPAIGN_ID:?Defina uma campanha unica para este piloto}
+      RCS_PILOT_RECIPIENTS: ${RCS_PILOT_RECIPIENTS:?Defina de 1 a 5 destinatarios E164 permitidos separados por virgula}
+      RCS_PILOT_BODY: ${RCS_PILOT_BODY:?Defina o texto exato permitido para este piloto}
+      RCS_PILOT_MAX_REQUESTS: ${RCS_PILOT_MAX_REQUESTS:-10}
+    ports:
+      - "127.0.0.1:8083:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+volumes:
+  rcs-postgres-data:

@@ -1,0 +1,25 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Standard SQS queue and DLQ for the messaging pipeline. Does not deploy the application or database.
+Resources:
+  DeadLetterQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      MessageRetentionPeriod: 1209600
+      SqsManagedSseEnabled: true
+  MessageQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      VisibilityTimeout: 120
+      ReceiveMessageWaitTimeSeconds: 20
+      MessageRetentionPeriod: 345600
+      SqsManagedSseEnabled: true
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt DeadLetterQueue.Arn
+        maxReceiveCount: 5
+Outputs:
+  QueueUrl:
+    Value: !Ref MessageQueue
+  QueueArn:
+    Value: !GetAtt MessageQueue.Arn
+  DeadLetterQueueUrl:
+    Value: !Ref DeadLetterQueue

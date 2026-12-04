@@ -1,0 +1,4 @@
+.env.sqs
+.env.meta
+.env.rcs
+reports/

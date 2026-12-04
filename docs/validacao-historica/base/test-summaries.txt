@@ -1,0 +1,44 @@
+-------------------------------------------------------------------------------
+Test set: com.example.messaging.ApiAuthenticationTest
+-------------------------------------------------------------------------------
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.051 s -- in com.example.messaging.ApiAuthenticationTest
+
+-------------------------------------------------------------------------------
+Test set: com.example.messaging.ApplicationIntegrationTest
+-------------------------------------------------------------------------------
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.98 s -- in com.example.messaging.ApplicationIntegrationTest
+
+-------------------------------------------------------------------------------
+Test set: com.example.messaging.PipelineCapacityTest
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.004 s -- in com.example.messaging.PipelineCapacityTest
+
+-------------------------------------------------------------------------------
+Test set: com.example.messaging.PipelineDispatchConcurrencyTest
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.700 s -- in com.example.messaging.PipelineDispatchConcurrencyTest
+
+-------------------------------------------------------------------------------
+Test set: com.example.messaging.gateway.MetaGatewayTest
+-------------------------------------------------------------------------------
+Tests run: 23, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.226 s -- in com.example.messaging.gateway.MetaGatewayTest
+
+-------------------------------------------------------------------------------
+Test set: com.example.messaging.gateway.WebhookSupportTest
+-------------------------------------------------------------------------------
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in com.example.messaging.gateway.WebhookSupportTest
+
+-------------------------------------------------------------------------------
+Test set: com.example.messaging.queue.LocalMessageQueueTest
+-------------------------------------------------------------------------------
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.038 s -- in com.example.messaging.queue.LocalMessageQueueTest
+
+-------------------------------------------------------------------------------
+Test set: com.example.messaging.queue.SqsMessageQueueTest
+-------------------------------------------------------------------------------
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.059 s -- in com.example.messaging.queue.SqsMessageQueueTest
+
+-------------------------------------------------------------------------------
+Test set: com.example.messaging.store.MessageStoreIntegrationTest
+-------------------------------------------------------------------------------
+Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.636 s -- in com.example.messaging.store.MessageStoreIntegrationTest

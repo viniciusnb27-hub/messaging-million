@@ -1,0 +1,62 @@
+name: messaging-meta-piloto
+
+# Compose independente. Nao combinar com outro Compose nem reutilizar banco/fila.
+# O processo Meta so inicia apos habilitacao explicita de LIVE_SEND_ENABLED.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: messaging_meta_piloto
+      POSTGRES_USER: messaging
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Preencha POSTGRES_PASSWORD no arquivo de ambiente}
+    volumes:
+      - meta-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U messaging -d messaging_meta_piloto"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      DATABASE_URL: jdbc:postgresql://postgres:5432/messaging_meta_piloto
+      DATABASE_USER: messaging
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?Preencha POSTGRES_PASSWORD no arquivo de ambiente}
+      APP_API_KEY: ${APP_API_KEY:?Preencha APP_API_KEY com um segredo aleatorio de pelo menos 32 caracteres}
+      MESSAGING_MODE: meta
+      LIVE_SEND_ENABLED: ${LIVE_SEND_ENABLED:-false}
+      QUEUE_MODE: sqs
+      SQS_QUEUE_URL: ${META_PILOT_QUEUE_URL:?Informe a URL da fila Standard NOVA e exclusiva do piloto Meta}
+      AWS_REGION: ${AWS_REGION:?Informe a regiao da fila}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
+      MESSAGES_PER_SECOND: "1"
+      WORKER_COUNT: "1"
+      WORKERS_ENABLED: "true"
+      MAX_ATTEMPTS: "1"
+      RATE_SCOPE: meta-piloto
+      MESSAGE_LEASE_SECONDS: "90"
+      SQS_VISIBILITY_SECONDS: "120"
+      META_API_VERSION: ${META_API_VERSION:?Copie uma versao Graph API habilitada no painel Meta}
+      META_PHONE_NUMBER_ID: ${META_PHONE_NUMBER_ID:?Informe o ID do numero de teste Meta}
+      META_ACCESS_TOKEN: ${META_ACCESS_TOKEN:?Informe o token Meta para o numero de teste}
+      META_MESSAGE_PATH: /messages
+      META_APP_SECRET: ${META_APP_SECRET:?Informe o app secret usado para verificar HMAC dos webhooks}
+      META_VERIFY_TOKEN: ${META_VERIFY_TOKEN:?Defina um segredo proprio para verificacao do webhook}
+      META_PILOT_ENABLED: "true"
+      META_PILOT_CAMPAIGN_ID: ${META_PILOT_CAMPAIGN_ID:?Defina uma unica campanha para este piloto}
+      META_PILOT_RECIPIENTS: ${META_PILOT_RECIPIENTS:?Informe de 1 a 5 destinatarios E164 permitidos separados por virgula}
+      META_PILOT_TEMPLATE_NAME: ${META_PILOT_TEMPLATE_NAME:-hello_world}
+      META_PILOT_TEMPLATE_LANGUAGE: ${META_PILOT_TEMPLATE_LANGUAGE:-en_US}
+      META_PILOT_MAX_REQUESTS: ${META_PILOT_MAX_REQUESTS:-10}
+    ports:
+      - "127.0.0.1:8082:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+volumes:
+  meta-postgres-data:

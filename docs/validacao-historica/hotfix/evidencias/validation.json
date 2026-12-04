@@ -1,0 +1,29 @@
+{
+  "verifiedAtLocal": "2026-11-10",
+  "command": "mvn verify",
+  "executedTests": 78,
+  "failures": 0,
+  "errors": 0,
+  "skippedOptInCapacityTests": 1,
+  "hotfixMessageStoreSha256": "c81a20c03d46133f7d8b9cf87e5ac6bab1c416c76df4f5621641729777d20b29",
+  "appliedOnUserComputer": false,
+  "wholeMillionPipelineRerun": false,
+  "powershellValidation": "static review only",
+  "latestUserCampaignSnapshot": {
+    "campaignId": "load-local-12740d0e6851409bb11936ccc51c416e",
+    "DELIVERED": 439905,
+    "EXPIRED": 560095,
+    "allOtherStatuses": 0,
+    "source": "User supplied API output; exact observation timestamp unavailable"
+  },
+  "packageScripts": {
+    "teste-carga-local.ps1": {
+      "sha256": "c7b382a324f8c044f1cc0854ae27f8eb8a665300a5c43b25115780993a84041a",
+      "validation": "static review only; not executed on Windows"
+    },
+    "aplicar-hotfix.ps1": {
+      "sha256": "0932730e8e65ef3fb955e5662bb5c5a9cd5f101fc47664d729937a5406325788",
+      "validation": "static review only; not executed on Windows"
+    }
+  }
+}

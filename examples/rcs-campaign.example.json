@@ -1,0 +1,11 @@
+{
+  "campaignId": "rcs-piloto-001",
+  "body": "Mensagem de teste RCS do projeto Messaging Million.",
+  "expiresAt": "SUBSTITUA_POR_UM_INSTANTE_UTC_FUTURO",
+  "recipients": [
+    {
+      "phone": "+12025550100",
+      "consentReference": "SUBSTITUA_PELA_REFERENCIA_DA_AUTORIZACAO"
+    }
+  ]
+}

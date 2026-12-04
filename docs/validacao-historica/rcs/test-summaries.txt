@@ -1,0 +1,22 @@
+com.example.messaging.ApiAuthenticationTest: tests=4, failures=0, errors=0, skipped=0
+com.example.messaging.ApplicationIntegrationTest: tests=6, failures=0, errors=0, skipped=0
+com.example.messaging.PilotConfigurationTest: tests=4, failures=0, errors=0, skipped=0
+com.example.messaging.PipelineCapacityTest: tests=1, failures=0, errors=0, skipped=1
+com.example.messaging.PipelineDispatchConcurrencyTest: tests=1, failures=0, errors=0, skipped=0
+com.example.messaging.gateway.MetaGatewayTest: tests=23, failures=0, errors=0, skipped=0
+com.example.messaging.gateway.TwilioRcsGatewayTest: tests=39, failures=0, errors=0, skipped=0
+com.example.messaging.gateway.TwilioRcsWebhookSupportTest: tests=37, failures=0, errors=0, skipped=0
+com.example.messaging.gateway.WebhookSupportTest: tests=7, failures=0, errors=0, skipped=0
+com.example.messaging.pilot.PilotBudgetIntegrationTest: tests=10, failures=0, errors=0, skipped=0
+com.example.messaging.pilot.PilotIntegrationTest: tests=10, failures=0, errors=0, skipped=0
+com.example.messaging.pilot.PilotPolicyTest: tests=44, failures=0, errors=0, skipped=0
+com.example.messaging.queue.LocalMessageQueueTest: tests=8, failures=0, errors=0, skipped=0
+com.example.messaging.queue.SqsMessageQueueTest: tests=5, failures=0, errors=0, skipped=0
+com.example.messaging.rcs.RcsApiTest: tests=30, failures=0, errors=0, skipped=0
+com.example.messaging.rcs.RcsApplicationIntegrationTest: tests=2, failures=0, errors=0, skipped=0
+com.example.messaging.rcs.RcsConfigurationTest: tests=8, failures=0, errors=0, skipped=0
+com.example.messaging.rcs.RcsPilotIntegrationTest: tests=11, failures=0, errors=0, skipped=0
+com.example.messaging.rcs.RcsPilotPolicyTest: tests=41, failures=0, errors=0, skipped=0
+com.example.messaging.store.MessageStoreIntegrationTest: tests=26, failures=0, errors=0, skipped=0
+
+{"tests": 317, "failures": 0, "errors": 0, "skipped": 1}

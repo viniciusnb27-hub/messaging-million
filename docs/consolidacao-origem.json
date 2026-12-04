@@ -1,0 +1,460 @@
+{
+  "date": "2026-12-04",
+  "source_archives": [
+    {
+      "name": "messaging-million-0.1.0.zip",
+      "sha256": "bc7ae3f2ed5950af8d5202e76205ebc3fd4acb7fb349ee1c397eeee5c39ae27e"
+    },
+    {
+      "name": "messaging-million-diagnostico-hotfix.zip",
+      "sha256": "6993e50dcc85eb7111602acf483954b58e6f27e6a67f8704b4d5b141c8e92c0e"
+    },
+    {
+      "name": "messaging-million-piloto-meta.zip",
+      "sha256": "42738a4bf1d7b7f6147a234a86593fce6eec829cba0f873b6eaa7f8ef29b6f38"
+    },
+    {
+      "name": "messaging-million-rcs-twilio.zip",
+      "sha256": "19a1ed54e5b88029f4256c195bd9917c4aa8c58bf793b3d61b8ca4f6494cc4e4"
+    }
+  ],
+  "checks": [
+    {
+      "package": "meta-pilot-1",
+      "path": "pom.xml",
+      "check": "prerequisite",
+      "passed": true
+    },
+    {
+      "package": "meta-pilot-1",
+      "path": "Dockerfile",
+      "check": "prerequisite",
+      "passed": true
+    },
+    {
+      "package": "meta-pilot-1",
+      "path": "infra/sqs.yaml",
+      "check": "prerequisite",
+      "passed": true
+    },
+    {
+      "package": "meta-pilot-1",
+      "path": "src/main/java/com/example/messaging/store/MessageStore.java",
+      "check": "prerequisite",
+      "passed": true
+    },
+    {
+      "package": "meta-pilot-1",
+      "path": "src/test/java/com/example/messaging/store/MessageStoreIntegrationTest.java",
+      "check": "prerequisite",
+      "passed": true
+    },
+    {
+      "package": "meta-pilot-1",
+      "path": ".dockerignore",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "meta-pilot-1",
+      "path": "homologacao/.env.meta.example",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "meta-pilot-1",
+      "path": "homologacao/.env.sqs.example",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "meta-pilot-1",
+      "path": "homologacao/.gitignore",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "meta-pilot-1",
+      "path": "homologacao/README.md",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "meta-pilot-1",
+      "path": "homologacao/compose.meta-piloto.yaml",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "meta-pilot-1",
+      "path": "homologacao/compose.sqs-mock.yaml",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "meta-pilot-1",
+      "path": "homologacao/enviar-piloto.ps1",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "meta-pilot-1",
+      "path": "homologacao/teste-sqs-mock.ps1",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "meta-pilot-1",
+      "path": "src/main/java/com/example/messaging/Api.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "meta-pilot-1",
+      "path": "src/main/java/com/example/messaging/Configuration.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "meta-pilot-1",
+      "path": "src/main/java/com/example/messaging/pilot/GuardedPilotGateway.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "meta-pilot-1",
+      "path": "src/main/java/com/example/messaging/pilot/PilotBudget.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "meta-pilot-1",
+      "path": "src/main/java/com/example/messaging/pilot/PilotPolicy.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "meta-pilot-1",
+      "path": "src/main/java/com/example/messaging/pilot/PilotRejectedException.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "meta-pilot-1",
+      "path": "src/main/resources/application.yml",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "meta-pilot-1",
+      "path": "src/main/resources/db/migration/V2__meta_pilot_budget.sql",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "meta-pilot-1",
+      "path": "src/test/java/com/example/messaging/ApplicationIntegrationTest.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "meta-pilot-1",
+      "path": "src/test/java/com/example/messaging/PilotConfigurationTest.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "meta-pilot-1",
+      "path": "src/test/java/com/example/messaging/pilot/PilotBudgetIntegrationTest.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "meta-pilot-1",
+      "path": "src/test/java/com/example/messaging/pilot/PilotIntegrationTest.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "meta-pilot-1",
+      "path": "src/test/java/com/example/messaging/pilot/PilotPolicyTest.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "pom.xml",
+      "check": "prerequisite",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "Dockerfile",
+      "check": "prerequisite",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/main/java/com/example/messaging/store/MessageStore.java",
+      "check": "prerequisite",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/main/java/com/example/messaging/Pipeline.java",
+      "check": "prerequisite",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/main/java/com/example/messaging/queue/SqsMessageQueue.java",
+      "check": "prerequisite",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/main/resources/db/migration/V1__messaging_schema.sql",
+      "check": "prerequisite",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/main/resources/db/migration/V2__meta_pilot_budget.sql",
+      "check": "prerequisite",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/main/java/com/example/messaging/pilot/PilotPolicy.java",
+      "check": "prerequisite",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/main/java/com/example/messaging/pilot/PilotBudget.java",
+      "check": "prerequisite",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/main/java/com/example/messaging/pilot/GuardedPilotGateway.java",
+      "check": "prerequisite",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": ".dockerignore",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "examples/rcs-campaign.example.json",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "homologacao/.env.rcs.example",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "homologacao/.gitignore",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "homologacao/RCS.md",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "homologacao/compose.rcs-piloto.yaml",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/main/java/com/example/messaging/Api.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/main/java/com/example/messaging/ApiAuthentication.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/main/java/com/example/messaging/Configuration.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/main/java/com/example/messaging/PipelineRunner.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/main/java/com/example/messaging/gateway/TwilioRcsGateway.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/main/java/com/example/messaging/gateway/TwilioRcsWebhookSupport.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/main/java/com/example/messaging/rcs/GuardedRcsGateway.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/main/java/com/example/messaging/rcs/RcsApi.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/main/java/com/example/messaging/rcs/RcsConfiguration.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/main/java/com/example/messaging/rcs/RcsPilot.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/main/resources/application.yml",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/main/resources/db/migration/V3__rcs_pilot.sql",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/test/java/com/example/messaging/ApplicationIntegrationTest.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/test/java/com/example/messaging/gateway/TwilioRcsGatewayTest.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/test/java/com/example/messaging/gateway/TwilioRcsWebhookSupportTest.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/test/java/com/example/messaging/rcs/RcsApiTest.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/test/java/com/example/messaging/rcs/RcsApplicationIntegrationTest.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/test/java/com/example/messaging/rcs/RcsConfigurationTest.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/test/java/com/example/messaging/rcs/RcsPilotIntegrationTest.java",
+      "check": "patch",
+      "passed": true
+    },
+    {
+      "package": "rcs-twilio-pilot-1",
+      "path": "src/test/java/com/example/messaging/rcs/RcsPilotPolicyTest.java",
+      "check": "patch",
+      "passed": true
+    }
+  ],
+  "application_sources_modified": false,
+  "merged_sources": {
+    "src/main/java/com/example/messaging/Api.java": "6ed5932c97248ec28ef24974afc65537228d72cbbb3dcdb0d3898f6dd929f736",
+    "src/main/java/com/example/messaging/ApiAuthentication.java": "656b4e37badfbe9c7b9c38477516d5917f804a60b2de63bdcabb6b0956b88ccb",
+    "src/main/java/com/example/messaging/Application.java": "68bf02f4f4db1bf3811a95c7b18692bee342289350d7d43ac34a7cbf2a61dca6",
+    "src/main/java/com/example/messaging/Configuration.java": "48db03119281339f96279ad508ff5dede949f89e4db5b38491a07a61bfec27ca",
+    "src/main/java/com/example/messaging/Pipeline.java": "f120977b27d850ac30ab98dd4130694a0c85ff1578a32736ff2b93c8ff853759",
+    "src/main/java/com/example/messaging/PipelineRunner.java": "2a3a413780bcef0fb148d56eff5f8a55aa31560c854b5381c2a6a17911e066e1",
+    "src/main/java/com/example/messaging/gateway/MetaGateway.java": "dd42b7cce5e177a412bf087d98bf44e8abddf92906e0424fbd46775c73d679a2",
+    "src/main/java/com/example/messaging/gateway/MockGateway.java": "f3f55d49c9cd7a5b0ae124510de8951e6a6db0f4656689cc4981cb958343cc51",
+    "src/main/java/com/example/messaging/gateway/Outcome.java": "2150ee05cd21692d3118ae12680bcc99e2c080c0b4fb9ba305927aa24b68b7af",
+    "src/main/java/com/example/messaging/gateway/ProviderGateway.java": "b979758521da8d6951b8e6fb5067909b40d401be3a451760f4a060e17116d78c",
+    "src/main/java/com/example/messaging/gateway/SendResult.java": "5ec0494d0e4f772782074fe8281d2ee491a68954e29da0a84cfcf7ece9bab0c1",
+    "src/main/java/com/example/messaging/gateway/TwilioRcsGateway.java": "5c67a2100efe0027bb9c63bf7c518701922e5225c12e21e0e7a685c8ef72cb9c",
+    "src/main/java/com/example/messaging/gateway/TwilioRcsWebhookSupport.java": "e369d7b06d26a7dea05dcbb08dc0475e1941f97b7972041d1dcff958ea41f0cc",
+    "src/main/java/com/example/messaging/gateway/WebhookEvent.java": "49a993ca18758a7ccf6991a8b8bb3e7d1ef522e194432a348f926fe08ecda21c",
+    "src/main/java/com/example/messaging/gateway/WebhookSupport.java": "de98beffd299d6fd0259bc56a8d29e13ca6e61a80a5c3b18647a370a54d203ac",
+    "src/main/java/com/example/messaging/pilot/GuardedPilotGateway.java": "f28a50140350bf784b6567e8a28da4d69991564a4df286bf940000d197994fef",
+    "src/main/java/com/example/messaging/pilot/PilotBudget.java": "5daf79ee51c84c50125cf8aff6689cad13d09e4277245ab16c112874a4fb4791",
+    "src/main/java/com/example/messaging/pilot/PilotPolicy.java": "494e4b9112fd221a9097e449d434da62389c56cc954f4e8b7b7c792dbad71234",
+    "src/main/java/com/example/messaging/pilot/PilotRejectedException.java": "3668d9732b2c0ecf93d60b2a72a0b03f428bd23b479995f133c52ccae911acb7",
+    "src/main/java/com/example/messaging/queue/Delivery.java": "9aeffccb7efd2ada24cee46f1ee83a700c5992624da0eb8dab4bb9285477f4eb",
+    "src/main/java/com/example/messaging/queue/LocalMessageQueue.java": "e7a5910f1c3e0509323ee7fffa7496080e3bb8cc2173ae8f43ba110628ebfbf5",
+    "src/main/java/com/example/messaging/queue/MessageQueue.java": "61d29e7de6e5e84e8fc8aafe63a16041b82870e03eb9b84b24c1bfd19c3d69f8",
+    "src/main/java/com/example/messaging/queue/SqsMessageQueue.java": "b7cd0425879ca09e9106e5f2094e1e758191ab2f1023a195e0d894d0f0062a80",
+    "src/main/java/com/example/messaging/rcs/GuardedRcsGateway.java": "8534e19d50ec53f4d5bef1cd4df61e9386485efc6ccb3e64189c06cf128fc74b",
+    "src/main/java/com/example/messaging/rcs/RcsApi.java": "91dec33b7f1b2565963c3988299f41b1637ff945d3d3c82527137d2b07c7f88e",
+    "src/main/java/com/example/messaging/rcs/RcsConfiguration.java": "3f459fcb37ba27d9c3e83a25e8e27e6a4d29d7d5945119ced6d4e19298f30dbe",
+    "src/main/java/com/example/messaging/rcs/RcsPilot.java": "f57bd377972fe11382eee1339ac9a22a5e4ccb0fda9d9a2d329c554085edbe35",
+    "src/main/java/com/example/messaging/store/MessageStore.java": "c81a20c03d46133f7d8b9cf87e5ac6bab1c416c76df4f5621641729777d20b29",
+    "src/main/java/com/example/messaging/store/NewMessage.java": "6d5bf370f4fde3f63339c009ba76e020ca280ab27903f6639e843827063843ee",
+    "src/main/java/com/example/messaging/store/OutboxEntry.java": "a0978590c2aea4ee480d5a840b326006e1947f9b873b88c828521bc8b17070b5",
+    "src/main/java/com/example/messaging/store/StoredMessage.java": "83d0854bdf504b0a914da7d1e7a93205a794a400cb2a420dc9ca159532612c00",
+    "src/main/resources/application.yml": "526992eee803b7be4a174c0e677e690a50f57c45ca133abcedf2676d6adf417e",
+    "src/main/resources/db/migration/V1__messaging_schema.sql": "9179e83d92e7e23e8ec50d32612fc0866e4e89fe1e1c9311eba1c6f847ccdf21",
+    "src/main/resources/db/migration/V2__meta_pilot_budget.sql": "45922a0e454825e234bf97a93f6329746d5d228ee2f031dc10c9698b930e749a",
+    "src/main/resources/db/migration/V3__rcs_pilot.sql": "779588384fd98f27a34611b84e4e05abb085a8dc281309de82e6567a6ab71d9a",
+    "src/test/java/com/example/messaging/ApiAuthenticationTest.java": "d555f0625c006fc23f4b174218ecc59fa37b9e89b3dfcfc4e836d235f4f60f2c",
+    "src/test/java/com/example/messaging/ApplicationIntegrationTest.java": "292e79400522f7785f102a3c4883cd3b5a4459556b0e68e97fed287665e232b8",
+    "src/test/java/com/example/messaging/PilotConfigurationTest.java": "750c5f467e162887834a44b1f1211cc7dea6da66d0da67fc033cb1f182d6e4b2",
+    "src/test/java/com/example/messaging/PipelineCapacityTest.java": "90da1ce78aa0641923f74f9f170a05654b44cd33460cc2e8129d3c934b3a2319",
+    "src/test/java/com/example/messaging/PipelineDispatchConcurrencyTest.java": "926fbc436e60941fc5067f972e4264a89651b125f4459dc2876910e4d7a4a774",
+    "src/test/java/com/example/messaging/gateway/MetaGatewayTest.java": "08e3fc9d9d06d0801b3c5d98aeedd6f02a59badbbcbe202bf994f08288bc0c52",
+    "src/test/java/com/example/messaging/gateway/TwilioRcsGatewayTest.java": "9e2c37b370edf37daf78af9ff86cfc7b9f34f719f978890f9df5bb345b238301",
+    "src/test/java/com/example/messaging/gateway/TwilioRcsWebhookSupportTest.java": "cbff4f1a132d9f6ff31a35fa18e35cd04991d2c4514116e7f737cd3188c5edaa",
+    "src/test/java/com/example/messaging/gateway/WebhookSupportTest.java": "40f2bd0a13323266aa067c89e26af5117a7a13618f2e80ed2ce09831b9268739",
+    "src/test/java/com/example/messaging/pilot/PilotBudgetIntegrationTest.java": "b733743cdf36b918630866215112abb430323f38613596b070c288348bd62a3b",
+    "src/test/java/com/example/messaging/pilot/PilotIntegrationTest.java": "62a5da67863a994eff37ffcfd8611243545bdd8cb992b261150c55616a68d41f",
+    "src/test/java/com/example/messaging/pilot/PilotPolicyTest.java": "4104dec67cc2e34e394161621ef8aec3d04c9eace065e3e0f076752479ed9e50",
+    "src/test/java/com/example/messaging/queue/LocalMessageQueueTest.java": "c8ea51fc6cebc59bff1c65866c64a6a1a314889bd63b0b3067dd8492ccbf6efa",
+    "src/test/java/com/example/messaging/queue/SqsMessageQueueTest.java": "cae987773c224b5b645b0cf917103d3b307761d1bd6d2d62c0935a4e7f0bae17",
+    "src/test/java/com/example/messaging/rcs/RcsApiTest.java": "6899cb652404560f92a2a902b652ae26cd1c7844b6317434e7d8b98d092e5b22",
+    "src/test/java/com/example/messaging/rcs/RcsApplicationIntegrationTest.java": "7f857379dc270b7cff861d0534a0c3dd964326c042f515f41f2a21c5b26fe7d6",
+    "src/test/java/com/example/messaging/rcs/RcsConfigurationTest.java": "eab051dbe3c8a466e4b1aa204ac387665bbe2c921c657366888f5421331c0559",
+    "src/test/java/com/example/messaging/rcs/RcsPilotIntegrationTest.java": "9377dadcae3b1cd4b6ff99fd49847b12a1aee0f79c42a40536b669691eb10e56",
+    "src/test/java/com/example/messaging/rcs/RcsPilotPolicyTest.java": "fc00500a1c7dac94d9aeda7da2b1048870047f1d76518b4b73c217bba967a0bf",
+    "src/test/java/com/example/messaging/store/MessageStoreIntegrationTest.java": "1f8448ccbd5904f644ca5d56f7110a6f3e1b476ec2c5fce6561119bb62a46610",
+    "src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker": "8eca853a5a457f17e0479b71dfbe95f2a13aff9eeff250261ecdc8ca9b847a6a"
+  }
+}

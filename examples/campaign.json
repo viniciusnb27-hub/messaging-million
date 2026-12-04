@@ -1,0 +1,14 @@
+{
+  "campaignId": "campaign-demo-001",
+  "template": {
+    "name": "approved_marketing_template",
+    "language": { "code": "pt_BR" }
+  },
+  "expiresAt": "2030-01-01T00:00:00Z",
+  "recipients": [
+    {
+      "phone": "+12025550101",
+      "consentReference": "synthetic-local-test"
+    }
+  ]
+}

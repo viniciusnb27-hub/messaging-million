@@ -1,0 +1,48 @@
+name: messaging-sqs-homologacao
+
+# Compose independente. Nao combinar com o compose.yaml da raiz.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: messaging_sqs_homologacao
+      POSTGRES_USER: messaging
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Preencha POSTGRES_PASSWORD no arquivo de ambiente}
+    volumes:
+      - sqs-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U messaging -d messaging_sqs_homologacao"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      DATABASE_URL: jdbc:postgresql://postgres:5432/messaging_sqs_homologacao
+      DATABASE_USER: messaging
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?Preencha POSTGRES_PASSWORD no arquivo de ambiente}
+      APP_API_KEY: ${APP_API_KEY:?Preencha APP_API_KEY com um segredo aleatorio de pelo menos 32 caracteres}
+      MESSAGING_MODE: mock
+      LIVE_SEND_ENABLED: "false"
+      QUEUE_MODE: sqs
+      SQS_QUEUE_URL: ${SQS_HOMOLOGATION_QUEUE_URL:?Informe a URL da fila Standard NOVA e exclusiva da homologacao mock}
+      AWS_REGION: ${AWS_REGION:?Informe a regiao da fila}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
+      MESSAGES_PER_SECOND: "50"
+      WORKER_COUNT: "8"
+      WORKERS_ENABLED: ${WORKERS_ENABLED:-true}
+      RATE_SCOPE: sqs-homologacao
+      MESSAGE_LEASE_SECONDS: "90"
+      SQS_VISIBILITY_SECONDS: "120"
+    ports:
+      - "127.0.0.1:8081:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+volumes:
+  sqs-postgres-data:

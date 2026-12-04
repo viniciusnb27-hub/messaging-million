@@ -1,0 +1,67 @@
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${PORT:8080}
+spring:
+  application:
+    name: messaging-million
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/messaging}
+    username: ${DATABASE_USER:messaging}
+    password: ${DATABASE_PASSWORD:local-only-password}
+    hikari:
+      maximum-pool-size: ${DATABASE_POOL_SIZE:16}
+  flyway:
+    enabled: true
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: never
+messaging:
+  mode: ${MESSAGING_MODE:mock}
+  live-enabled: ${LIVE_SEND_ENABLED:false}
+  queue-mode: ${QUEUE_MODE:local}
+  queue-url: ${SQS_QUEUE_URL:}
+  aws-region: ${AWS_REGION:us-east-1}
+  api-key: ${APP_API_KEY:local-development-key-change-before-deploy}
+  workers: ${WORKER_COUNT:8}
+  workers-enabled: ${WORKERS_ENABLED:true}
+  rate: ${MESSAGES_PER_SECOND:50}
+  rate-scope: ${RATE_SCOPE:default-account}
+  max-attempts: ${MAX_ATTEMPTS:5}
+  lease-seconds: ${MESSAGE_LEASE_SECONDS:90}
+  visibility-seconds: ${SQS_VISIBILITY_SECONDS:120}
+  dispatch-batch: ${DISPATCH_BATCH:100}
+  rcs:
+    account-sid: ${TWILIO_ACCOUNT_SID:}
+    auth-token: ${TWILIO_AUTH_TOKEN:}
+    sender: ${TWILIO_RCS_SENDER:}
+    status-callback-url: ${TWILIO_RCS_STATUS_CALLBACK_URL:}
+    request-timeout-seconds: ${RCS_REQUEST_TIMEOUT_SECONDS:15}
+    pilot:
+      enabled: ${RCS_PILOT_ENABLED:true}
+      campaign-id: ${RCS_PILOT_CAMPAIGN_ID:}
+      recipients: ${RCS_PILOT_RECIPIENTS:}
+      body: ${RCS_PILOT_BODY:}
+      max-requests: ${RCS_PILOT_MAX_REQUESTS:10}
+  meta:
+    pilot:
+      enabled: ${META_PILOT_ENABLED:true}
+      campaign-id: ${META_PILOT_CAMPAIGN_ID:}
+      recipients: ${META_PILOT_RECIPIENTS:}
+      template-name: ${META_PILOT_TEMPLATE_NAME:}
+      template-language: ${META_PILOT_TEMPLATE_LANGUAGE:}
+      max-requests: ${META_PILOT_MAX_REQUESTS:10}
+    api-version: ${META_API_VERSION:}
+    phone-number-id: ${META_PHONE_NUMBER_ID:}
+    access-token: ${META_ACCESS_TOKEN:}
+    path: ${META_MESSAGE_PATH:/marketing_messages}
+    app-secret: ${META_APP_SECRET:}
+    verify-token: ${META_VERIFY_TOKEN:}
+    request-timeout-seconds: ${META_REQUEST_TIMEOUT_SECONDS:15}

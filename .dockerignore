@@ -1,0 +1,16 @@
+target
+dist
+.git
+.env
+.env.*
+reports
+docs
+.github
+backups
+*.dump
+*.backup
+*.log
+homologacao/.env.sqs
+homologacao/.env.meta
+homologacao/.env.rcs
+homologacao/reports
