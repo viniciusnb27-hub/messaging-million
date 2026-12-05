@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 2,
+  "tenantSlug": "celomar-patrimonio",
+  "status": "DRAFT",
+  "effectiveFrom": null,
+  "productionBlocked": true,
+  "receivables": {
+    "currency": "BRL",
+    "defaultDueDay": 10,
+    "planTypes": ["ONE_TIME", "FIXED_INSTALLMENTS", "RECURRING", "HYBRID", "USAGE_BASED"],
+    "paymentMethods": ["PIX", "BOLETO"],
+    "partialPayments": true,
+    "earlySettlement": true,
+    "paymentGateway": {
+      "default": "ASAAS",
+      "allowed": ["ASAAS", "PAGLOG"],
+      "choosableByPartner": true
+    }
+  },
+  "delinquency": {
+    "graceDays": "PER_CHARGE",
+    "lateFeeBasisPoints": "PER_CHARGE",
+    "lateInterestMonthlyBasisPoints": "PER_CHARGE",
+    "timeline": [
+      {
+        "day": -5,
+        "action": "REMINDER"
+      },
+      {
+        "day": 1,
+        "action": "OVERDUE_NOTICE"
+      },
+      {
+        "day": 7,
+        "action": "COLLECTION_TASK"
+      },
+      {
+        "day": 15,
+        "action": "MANUAL_REVIEW"
+      }
+    ],
+    "automaticSuspension": false
+  },
+  "chargeTerms": {
+    "definedPer": "CHARGE",
+    "contract": "docs/28_FLOW_CELOMAR_CONTRATOS.md#2-juros-e-taxas-definidos-no-cadastro-da-cobrança",
+    "domainType": "packages/domain/src/financing.ts#ChargeTerms",
+    "snapshotOnCreate": true,
+    "renegotiationCreatesNewPlan": true,
+    "units": "basis points inteiros (100 = 1%); graceDays em dias",
+    "suggestedDefaultsStatus": "SUGGESTION_PENDING_CLIENT_APPROVAL",
+    "suggestedDefaults": {
+      "vehicleSale": {
+        "financingMonthlyRateBasisPoints": 199,
+        "amortizationMethod": "PRICE",
+        "lateFeeBasisPoints": 200,
+        "lateInterestMonthlyBasisPoints": 100,
+        "graceDays": 0,
+        "earlyPaymentDiscountBasisPoints": 0
+      },
+      "vehicleRental": {
+        "financingMonthlyRateBasisPoints": 0,
+        "amortizationMethod": "LINEAR",
+        "lateFeeBasisPoints": 200,
+        "lateInterestMonthlyBasisPoints": 100,
+        "graceDays": 0,
+        "earlyPaymentDiscountBasisPoints": 0
+      },
+      "propertyLease": {
+        "financingMonthlyRateBasisPoints": 0,
+        "amortizationMethod": "LINEAR",
+        "lateFeeBasisPoints": 200,
+        "lateInterestMonthlyBasisPoints": 100,
+        "graceDays": 0,
+        "earlyPaymentDiscountBasisPoints": 0
+      },
+      "manualCharge": {
+        "financingMonthlyRateBasisPoints": 0,
+        "amortizationMethod": "LINEAR",
+        "lateFeeBasisPoints": 200,
+        "lateInterestMonthlyBasisPoints": 100,
+        "graceDays": 0,
+        "earlyPaymentDiscountBasisPoints": 0
+      }
+    },
+    "limits": {
+      "financingMonthlyRateBasisPoints": {
+        "min": 0,
+        "max": 2000
+      },
+      "lateFeeBasisPoints": {
+        "min": 0,
+        "max": 10000
+      },
+      "lateInterestMonthlyBasisPoints": {
+        "min": 0,
+        "max": 2000
+      },
+      "earlyPaymentDiscountBasisPoints": {
+        "min": 0,
+        "max": 10000
+      },
+      "graceDays": {
+        "min": 0,
+        "max": 90
+      }
+    },
+    "rules": [
+      "Os valores acima são só sugestões que a tela preenche; o operador pode alterar em cada venda, locação ou cobrança.",
+      "Os termos escolhidos são gravados como snapshot no plano de recebíveis e não mudam depois.",
+      "Locação usa juros de parcelamento 0; multa, mora e carência valem para todos os tipos.",
+      "No Asaas, multa vai em fine e mora em interest (campos nativos)."
+    ]
+  },
+  "notifications": {
+    "preferredChannels": ["WHATSAPP", "EMAIL"],
+    "otpRequired": true,
+    "commercialConsentSeparate": true
+  },
+  "commissions": {
+    "enabled": false,
+    "mode": "DISABLED",
+    "eligibility": "NOT_APPLICABLE",
+    "validationDays": 0,
+    "reverseOnRefund": true
+  },
+  "split": {
+    "enabled": false,
+    "status": "NOT_APPLICABLE"
+  },
+  "vertical": {
+    "code": "ASSET_RECEIVABLES_V1",
+    "vehicleSales": {
+      "cashEnabled": true,
+      "installmentEnabled": true,
+      "downPaymentRequired": false,
+      "maxInstallments": null,
+      "earlySettlementDiscount": "PROPORTIONAL_CONTRACT_RULE",
+      "interest": "PER_CHARGE"
+    },
+    "propertyLeases": {
+      "moduleEnabled": false,
+      "adjustmentIndex": "PENDING",
+      "guaranteeTypes": ["DEPOSIT", "GUARANTOR", "INSURANCE", "NONE"],
+      "depositLimitMonths": 3
+    },
+    "vehicleRentals": {
+      "frequencies": ["WEEKLY", "MONTHLY"],
+      "mileageControl": true,
+      "excessMileage": true,
+      "driverPlatforms": ["UBER", "99", "OTHER"]
+    }
+  },
+  "approval": {
+    "pricing": false,
+    "legal": false,
+    "finance": false,
+    "migration": false,
+    "notes": [
+      "Juros, multa e mora são definidos por cobrança (docs/28 seção 2); os padrões em chargeTerms.suggestedDefaults aguardam aprovação do Celomar.",
+      "Contratos, preços e dados reais pendentes."
+    ]
+  }
+}

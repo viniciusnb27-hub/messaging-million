@@ -1,0 +1,1692 @@
+{
+  "schemaVersion": 1,
+  "description": "Golden tests de paridade entre packages/domain/src/financing.ts (buildInstallmentSchedule, pricePaymentCents, calculateLateCharges) e o SQL app.build_installment_schedule / app.calculate_late_charges. Gerado a partir do TypeScript; não editar à mão.",
+  "source": "packages/domain/src/financing.ts",
+  "schedules": [
+    {
+      "code": "VEHICLE_48000_24X_199_END_OF_MONTH",
+      "description": "R$ 48.000 em 24x a 1,99% a.m., primeira parcela em 31/01",
+      "input": {
+        "principalCents": 4800000,
+        "installmentCount": 24,
+        "firstDueDate": "2026-01-31",
+        "frequency": "MONTHLY",
+        "financingMonthlyRateBasisPoints": 199,
+        "amortizationMethod": "PRICE"
+      },
+      "expected": {
+        "paymentCents": 253494,
+        "totalAmountCents": 6083851,
+        "totalInterestCents": 1283851,
+        "installments": [
+          {
+            "sequence": 1,
+            "dueDate": "2026-01-31",
+            "amountCents": 253494,
+            "principalCents": 157974,
+            "interestCents": 95520,
+            "balanceAfterCents": 4642026
+          },
+          {
+            "sequence": 2,
+            "dueDate": "2026-02-28",
+            "amountCents": 253494,
+            "principalCents": 161118,
+            "interestCents": 92376,
+            "balanceAfterCents": 4480908
+          },
+          {
+            "sequence": 3,
+            "dueDate": "2026-03-31",
+            "amountCents": 253494,
+            "principalCents": 164324,
+            "interestCents": 89170,
+            "balanceAfterCents": 4316584
+          },
+          {
+            "sequence": 4,
+            "dueDate": "2026-04-30",
+            "amountCents": 253494,
+            "principalCents": 167594,
+            "interestCents": 85900,
+            "balanceAfterCents": 4148990
+          },
+          {
+            "sequence": 5,
+            "dueDate": "2026-05-31",
+            "amountCents": 253494,
+            "principalCents": 170929,
+            "interestCents": 82565,
+            "balanceAfterCents": 3978061
+          },
+          {
+            "sequence": 6,
+            "dueDate": "2026-06-30",
+            "amountCents": 253494,
+            "principalCents": 174331,
+            "interestCents": 79163,
+            "balanceAfterCents": 3803730
+          },
+          {
+            "sequence": 7,
+            "dueDate": "2026-07-31",
+            "amountCents": 253494,
+            "principalCents": 177800,
+            "interestCents": 75694,
+            "balanceAfterCents": 3625930
+          },
+          {
+            "sequence": 8,
+            "dueDate": "2026-08-31",
+            "amountCents": 253494,
+            "principalCents": 181338,
+            "interestCents": 72156,
+            "balanceAfterCents": 3444592
+          },
+          {
+            "sequence": 9,
+            "dueDate": "2026-09-30",
+            "amountCents": 253494,
+            "principalCents": 184947,
+            "interestCents": 68547,
+            "balanceAfterCents": 3259645
+          },
+          {
+            "sequence": 10,
+            "dueDate": "2026-10-31",
+            "amountCents": 253494,
+            "principalCents": 188627,
+            "interestCents": 64867,
+            "balanceAfterCents": 3071018
+          },
+          {
+            "sequence": 11,
+            "dueDate": "2026-11-30",
+            "amountCents": 253494,
+            "principalCents": 192381,
+            "interestCents": 61113,
+            "balanceAfterCents": 2878637
+          },
+          {
+            "sequence": 12,
+            "dueDate": "2026-12-31",
+            "amountCents": 253494,
+            "principalCents": 196209,
+            "interestCents": 57285,
+            "balanceAfterCents": 2682428
+          },
+          {
+            "sequence": 13,
+            "dueDate": "2027-01-31",
+            "amountCents": 253494,
+            "principalCents": 200114,
+            "interestCents": 53380,
+            "balanceAfterCents": 2482314
+          },
+          {
+            "sequence": 14,
+            "dueDate": "2027-02-28",
+            "amountCents": 253494,
+            "principalCents": 204096,
+            "interestCents": 49398,
+            "balanceAfterCents": 2278218
+          },
+          {
+            "sequence": 15,
+            "dueDate": "2027-03-31",
+            "amountCents": 253494,
+            "principalCents": 208157,
+            "interestCents": 45337,
+            "balanceAfterCents": 2070061
+          },
+          {
+            "sequence": 16,
+            "dueDate": "2027-04-30",
+            "amountCents": 253494,
+            "principalCents": 212300,
+            "interestCents": 41194,
+            "balanceAfterCents": 1857761
+          },
+          {
+            "sequence": 17,
+            "dueDate": "2027-05-31",
+            "amountCents": 253494,
+            "principalCents": 216525,
+            "interestCents": 36969,
+            "balanceAfterCents": 1641236
+          },
+          {
+            "sequence": 18,
+            "dueDate": "2027-06-30",
+            "amountCents": 253494,
+            "principalCents": 220833,
+            "interestCents": 32661,
+            "balanceAfterCents": 1420403
+          },
+          {
+            "sequence": 19,
+            "dueDate": "2027-07-31",
+            "amountCents": 253494,
+            "principalCents": 225228,
+            "interestCents": 28266,
+            "balanceAfterCents": 1195175
+          },
+          {
+            "sequence": 20,
+            "dueDate": "2027-08-31",
+            "amountCents": 253494,
+            "principalCents": 229710,
+            "interestCents": 23784,
+            "balanceAfterCents": 965465
+          },
+          {
+            "sequence": 21,
+            "dueDate": "2027-09-30",
+            "amountCents": 253494,
+            "principalCents": 234281,
+            "interestCents": 19213,
+            "balanceAfterCents": 731184
+          },
+          {
+            "sequence": 22,
+            "dueDate": "2027-10-31",
+            "amountCents": 253494,
+            "principalCents": 238943,
+            "interestCents": 14551,
+            "balanceAfterCents": 492241
+          },
+          {
+            "sequence": 23,
+            "dueDate": "2027-11-30",
+            "amountCents": 253494,
+            "principalCents": 243698,
+            "interestCents": 9796,
+            "balanceAfterCents": 248543
+          },
+          {
+            "sequence": 24,
+            "dueDate": "2027-12-31",
+            "amountCents": 253489,
+            "principalCents": 248543,
+            "interestCents": 4946,
+            "balanceAfterCents": 0
+          }
+        ]
+      }
+    },
+    {
+      "code": "SINGLE_INSTALLMENT_500",
+      "description": "1 parcela a 5% a.m.",
+      "input": {
+        "principalCents": 123457,
+        "installmentCount": 1,
+        "firstDueDate": "2026-03-15",
+        "frequency": "MONTHLY",
+        "financingMonthlyRateBasisPoints": 500,
+        "amortizationMethod": "PRICE"
+      },
+      "expected": {
+        "paymentCents": 129630,
+        "totalAmountCents": 129630,
+        "totalInterestCents": 6173,
+        "installments": [
+          {
+            "sequence": 1,
+            "dueDate": "2026-03-15",
+            "amountCents": 129630,
+            "principalCents": 123457,
+            "interestCents": 6173,
+            "balanceAfterCents": 0
+          }
+        ]
+      }
+    },
+    {
+      "code": "SIXTY_X_349_LEAP_FEBRUARY",
+      "description": "60x a 3,49% a.m. começando em 31/08, passa por 29/02/2028",
+      "input": {
+        "principalCents": 8765432,
+        "installmentCount": 60,
+        "firstDueDate": "2026-08-31",
+        "frequency": "MONTHLY",
+        "financingMonthlyRateBasisPoints": 349,
+        "amortizationMethod": "PRICE"
+      },
+      "expected": {
+        "paymentCents": 350687,
+        "totalAmountCents": 21041134,
+        "totalInterestCents": 12275702,
+        "installments": [
+          {
+            "sequence": 1,
+            "dueDate": "2026-08-31",
+            "amountCents": 350687,
+            "principalCents": 44773,
+            "interestCents": 305914,
+            "balanceAfterCents": 8720659
+          },
+          {
+            "sequence": 2,
+            "dueDate": "2026-09-30",
+            "amountCents": 350687,
+            "principalCents": 46336,
+            "interestCents": 304351,
+            "balanceAfterCents": 8674323
+          },
+          {
+            "sequence": 3,
+            "dueDate": "2026-10-31",
+            "amountCents": 350687,
+            "principalCents": 47953,
+            "interestCents": 302734,
+            "balanceAfterCents": 8626370
+          },
+          {
+            "sequence": 4,
+            "dueDate": "2026-11-30",
+            "amountCents": 350687,
+            "principalCents": 49627,
+            "interestCents": 301060,
+            "balanceAfterCents": 8576743
+          },
+          {
+            "sequence": 5,
+            "dueDate": "2026-12-31",
+            "amountCents": 350687,
+            "principalCents": 51359,
+            "interestCents": 299328,
+            "balanceAfterCents": 8525384
+          },
+          {
+            "sequence": 6,
+            "dueDate": "2027-01-31",
+            "amountCents": 350687,
+            "principalCents": 53151,
+            "interestCents": 297536,
+            "balanceAfterCents": 8472233
+          },
+          {
+            "sequence": 7,
+            "dueDate": "2027-02-28",
+            "amountCents": 350687,
+            "principalCents": 55006,
+            "interestCents": 295681,
+            "balanceAfterCents": 8417227
+          },
+          {
+            "sequence": 8,
+            "dueDate": "2027-03-31",
+            "amountCents": 350687,
+            "principalCents": 56926,
+            "interestCents": 293761,
+            "balanceAfterCents": 8360301
+          },
+          {
+            "sequence": 9,
+            "dueDate": "2027-04-30",
+            "amountCents": 350687,
+            "principalCents": 58912,
+            "interestCents": 291775,
+            "balanceAfterCents": 8301389
+          },
+          {
+            "sequence": 10,
+            "dueDate": "2027-05-31",
+            "amountCents": 350687,
+            "principalCents": 60969,
+            "interestCents": 289718,
+            "balanceAfterCents": 8240420
+          },
+          {
+            "sequence": 11,
+            "dueDate": "2027-06-30",
+            "amountCents": 350687,
+            "principalCents": 63096,
+            "interestCents": 287591,
+            "balanceAfterCents": 8177324
+          },
+          {
+            "sequence": 12,
+            "dueDate": "2027-07-31",
+            "amountCents": 350687,
+            "principalCents": 65298,
+            "interestCents": 285389,
+            "balanceAfterCents": 8112026
+          },
+          {
+            "sequence": 13,
+            "dueDate": "2027-08-31",
+            "amountCents": 350687,
+            "principalCents": 67577,
+            "interestCents": 283110,
+            "balanceAfterCents": 8044449
+          },
+          {
+            "sequence": 14,
+            "dueDate": "2027-09-30",
+            "amountCents": 350687,
+            "principalCents": 69936,
+            "interestCents": 280751,
+            "balanceAfterCents": 7974513
+          },
+          {
+            "sequence": 15,
+            "dueDate": "2027-10-31",
+            "amountCents": 350687,
+            "principalCents": 72376,
+            "interestCents": 278311,
+            "balanceAfterCents": 7902137
+          },
+          {
+            "sequence": 16,
+            "dueDate": "2027-11-30",
+            "amountCents": 350687,
+            "principalCents": 74902,
+            "interestCents": 275785,
+            "balanceAfterCents": 7827235
+          },
+          {
+            "sequence": 17,
+            "dueDate": "2027-12-31",
+            "amountCents": 350687,
+            "principalCents": 77516,
+            "interestCents": 273171,
+            "balanceAfterCents": 7749719
+          },
+          {
+            "sequence": 18,
+            "dueDate": "2028-01-31",
+            "amountCents": 350687,
+            "principalCents": 80222,
+            "interestCents": 270465,
+            "balanceAfterCents": 7669497
+          },
+          {
+            "sequence": 19,
+            "dueDate": "2028-02-29",
+            "amountCents": 350687,
+            "principalCents": 83022,
+            "interestCents": 267665,
+            "balanceAfterCents": 7586475
+          },
+          {
+            "sequence": 20,
+            "dueDate": "2028-03-31",
+            "amountCents": 350687,
+            "principalCents": 85919,
+            "interestCents": 264768,
+            "balanceAfterCents": 7500556
+          },
+          {
+            "sequence": 21,
+            "dueDate": "2028-04-30",
+            "amountCents": 350687,
+            "principalCents": 88918,
+            "interestCents": 261769,
+            "balanceAfterCents": 7411638
+          },
+          {
+            "sequence": 22,
+            "dueDate": "2028-05-31",
+            "amountCents": 350687,
+            "principalCents": 92021,
+            "interestCents": 258666,
+            "balanceAfterCents": 7319617
+          },
+          {
+            "sequence": 23,
+            "dueDate": "2028-06-30",
+            "amountCents": 350687,
+            "principalCents": 95232,
+            "interestCents": 255455,
+            "balanceAfterCents": 7224385
+          },
+          {
+            "sequence": 24,
+            "dueDate": "2028-07-31",
+            "amountCents": 350687,
+            "principalCents": 98556,
+            "interestCents": 252131,
+            "balanceAfterCents": 7125829
+          },
+          {
+            "sequence": 25,
+            "dueDate": "2028-08-31",
+            "amountCents": 350687,
+            "principalCents": 101996,
+            "interestCents": 248691,
+            "balanceAfterCents": 7023833
+          },
+          {
+            "sequence": 26,
+            "dueDate": "2028-09-30",
+            "amountCents": 350687,
+            "principalCents": 105555,
+            "interestCents": 245132,
+            "balanceAfterCents": 6918278
+          },
+          {
+            "sequence": 27,
+            "dueDate": "2028-10-31",
+            "amountCents": 350687,
+            "principalCents": 109239,
+            "interestCents": 241448,
+            "balanceAfterCents": 6809039
+          },
+          {
+            "sequence": 28,
+            "dueDate": "2028-11-30",
+            "amountCents": 350687,
+            "principalCents": 113052,
+            "interestCents": 237635,
+            "balanceAfterCents": 6695987
+          },
+          {
+            "sequence": 29,
+            "dueDate": "2028-12-31",
+            "amountCents": 350687,
+            "principalCents": 116997,
+            "interestCents": 233690,
+            "balanceAfterCents": 6578990
+          },
+          {
+            "sequence": 30,
+            "dueDate": "2029-01-31",
+            "amountCents": 350687,
+            "principalCents": 121080,
+            "interestCents": 229607,
+            "balanceAfterCents": 6457910
+          },
+          {
+            "sequence": 31,
+            "dueDate": "2029-02-28",
+            "amountCents": 350687,
+            "principalCents": 125306,
+            "interestCents": 225381,
+            "balanceAfterCents": 6332604
+          },
+          {
+            "sequence": 32,
+            "dueDate": "2029-03-31",
+            "amountCents": 350687,
+            "principalCents": 129679,
+            "interestCents": 221008,
+            "balanceAfterCents": 6202925
+          },
+          {
+            "sequence": 33,
+            "dueDate": "2029-04-30",
+            "amountCents": 350687,
+            "principalCents": 134205,
+            "interestCents": 216482,
+            "balanceAfterCents": 6068720
+          },
+          {
+            "sequence": 34,
+            "dueDate": "2029-05-31",
+            "amountCents": 350687,
+            "principalCents": 138889,
+            "interestCents": 211798,
+            "balanceAfterCents": 5929831
+          },
+          {
+            "sequence": 35,
+            "dueDate": "2029-06-30",
+            "amountCents": 350687,
+            "principalCents": 143736,
+            "interestCents": 206951,
+            "balanceAfterCents": 5786095
+          },
+          {
+            "sequence": 36,
+            "dueDate": "2029-07-31",
+            "amountCents": 350687,
+            "principalCents": 148752,
+            "interestCents": 201935,
+            "balanceAfterCents": 5637343
+          },
+          {
+            "sequence": 37,
+            "dueDate": "2029-08-31",
+            "amountCents": 350687,
+            "principalCents": 153944,
+            "interestCents": 196743,
+            "balanceAfterCents": 5483399
+          },
+          {
+            "sequence": 38,
+            "dueDate": "2029-09-30",
+            "amountCents": 350687,
+            "principalCents": 159316,
+            "interestCents": 191371,
+            "balanceAfterCents": 5324083
+          },
+          {
+            "sequence": 39,
+            "dueDate": "2029-10-31",
+            "amountCents": 350687,
+            "principalCents": 164877,
+            "interestCents": 185810,
+            "balanceAfterCents": 5159206
+          },
+          {
+            "sequence": 40,
+            "dueDate": "2029-11-30",
+            "amountCents": 350687,
+            "principalCents": 170631,
+            "interestCents": 180056,
+            "balanceAfterCents": 4988575
+          },
+          {
+            "sequence": 41,
+            "dueDate": "2029-12-31",
+            "amountCents": 350687,
+            "principalCents": 176586,
+            "interestCents": 174101,
+            "balanceAfterCents": 4811989
+          },
+          {
+            "sequence": 42,
+            "dueDate": "2030-01-31",
+            "amountCents": 350687,
+            "principalCents": 182749,
+            "interestCents": 167938,
+            "balanceAfterCents": 4629240
+          },
+          {
+            "sequence": 43,
+            "dueDate": "2030-02-28",
+            "amountCents": 350687,
+            "principalCents": 189127,
+            "interestCents": 161560,
+            "balanceAfterCents": 4440113
+          },
+          {
+            "sequence": 44,
+            "dueDate": "2030-03-31",
+            "amountCents": 350687,
+            "principalCents": 195727,
+            "interestCents": 154960,
+            "balanceAfterCents": 4244386
+          },
+          {
+            "sequence": 45,
+            "dueDate": "2030-04-30",
+            "amountCents": 350687,
+            "principalCents": 202558,
+            "interestCents": 148129,
+            "balanceAfterCents": 4041828
+          },
+          {
+            "sequence": 46,
+            "dueDate": "2030-05-31",
+            "amountCents": 350687,
+            "principalCents": 209627,
+            "interestCents": 141060,
+            "balanceAfterCents": 3832201
+          },
+          {
+            "sequence": 47,
+            "dueDate": "2030-06-30",
+            "amountCents": 350687,
+            "principalCents": 216943,
+            "interestCents": 133744,
+            "balanceAfterCents": 3615258
+          },
+          {
+            "sequence": 48,
+            "dueDate": "2030-07-31",
+            "amountCents": 350687,
+            "principalCents": 224514,
+            "interestCents": 126173,
+            "balanceAfterCents": 3390744
+          },
+          {
+            "sequence": 49,
+            "dueDate": "2030-08-31",
+            "amountCents": 350687,
+            "principalCents": 232350,
+            "interestCents": 118337,
+            "balanceAfterCents": 3158394
+          },
+          {
+            "sequence": 50,
+            "dueDate": "2030-09-30",
+            "amountCents": 350687,
+            "principalCents": 240459,
+            "interestCents": 110228,
+            "balanceAfterCents": 2917935
+          },
+          {
+            "sequence": 51,
+            "dueDate": "2030-10-31",
+            "amountCents": 350687,
+            "principalCents": 248851,
+            "interestCents": 101836,
+            "balanceAfterCents": 2669084
+          },
+          {
+            "sequence": 52,
+            "dueDate": "2030-11-30",
+            "amountCents": 350687,
+            "principalCents": 257536,
+            "interestCents": 93151,
+            "balanceAfterCents": 2411548
+          },
+          {
+            "sequence": 53,
+            "dueDate": "2030-12-31",
+            "amountCents": 350687,
+            "principalCents": 266524,
+            "interestCents": 84163,
+            "balanceAfterCents": 2145024
+          },
+          {
+            "sequence": 54,
+            "dueDate": "2031-01-31",
+            "amountCents": 350687,
+            "principalCents": 275826,
+            "interestCents": 74861,
+            "balanceAfterCents": 1869198
+          },
+          {
+            "sequence": 55,
+            "dueDate": "2031-02-28",
+            "amountCents": 350687,
+            "principalCents": 285452,
+            "interestCents": 65235,
+            "balanceAfterCents": 1583746
+          },
+          {
+            "sequence": 56,
+            "dueDate": "2031-03-31",
+            "amountCents": 350687,
+            "principalCents": 295414,
+            "interestCents": 55273,
+            "balanceAfterCents": 1288332
+          },
+          {
+            "sequence": 57,
+            "dueDate": "2031-04-30",
+            "amountCents": 350687,
+            "principalCents": 305724,
+            "interestCents": 44963,
+            "balanceAfterCents": 982608
+          },
+          {
+            "sequence": 58,
+            "dueDate": "2031-05-31",
+            "amountCents": 350687,
+            "principalCents": 316394,
+            "interestCents": 34293,
+            "balanceAfterCents": 666214
+          },
+          {
+            "sequence": 59,
+            "dueDate": "2031-06-30",
+            "amountCents": 350687,
+            "principalCents": 327436,
+            "interestCents": 23251,
+            "balanceAfterCents": 338778
+          },
+          {
+            "sequence": 60,
+            "dueDate": "2031-07-31",
+            "amountCents": 350601,
+            "principalCents": 338778,
+            "interestCents": 11823,
+            "balanceAfterCents": 0
+          }
+        ]
+      }
+    },
+    {
+      "code": "LINEAR_10X_REMAINDER_FIRST",
+      "description": "Sem juros, 10x, resto na primeira parcela",
+      "input": {
+        "principalCents": 1000003,
+        "installmentCount": 10,
+        "firstDueDate": "2026-05-30",
+        "frequency": "MONTHLY",
+        "financingMonthlyRateBasisPoints": 0,
+        "amortizationMethod": "LINEAR"
+      },
+      "expected": {
+        "paymentCents": null,
+        "totalAmountCents": 1000003,
+        "totalInterestCents": 0,
+        "installments": [
+          {
+            "sequence": 1,
+            "dueDate": "2026-05-30",
+            "amountCents": 100003,
+            "principalCents": 100003,
+            "interestCents": 0,
+            "balanceAfterCents": 900000
+          },
+          {
+            "sequence": 2,
+            "dueDate": "2026-06-30",
+            "amountCents": 100000,
+            "principalCents": 100000,
+            "interestCents": 0,
+            "balanceAfterCents": 800000
+          },
+          {
+            "sequence": 3,
+            "dueDate": "2026-07-30",
+            "amountCents": 100000,
+            "principalCents": 100000,
+            "interestCents": 0,
+            "balanceAfterCents": 700000
+          },
+          {
+            "sequence": 4,
+            "dueDate": "2026-08-30",
+            "amountCents": 100000,
+            "principalCents": 100000,
+            "interestCents": 0,
+            "balanceAfterCents": 600000
+          },
+          {
+            "sequence": 5,
+            "dueDate": "2026-09-30",
+            "amountCents": 100000,
+            "principalCents": 100000,
+            "interestCents": 0,
+            "balanceAfterCents": 500000
+          },
+          {
+            "sequence": 6,
+            "dueDate": "2026-10-30",
+            "amountCents": 100000,
+            "principalCents": 100000,
+            "interestCents": 0,
+            "balanceAfterCents": 400000
+          },
+          {
+            "sequence": 7,
+            "dueDate": "2026-11-30",
+            "amountCents": 100000,
+            "principalCents": 100000,
+            "interestCents": 0,
+            "balanceAfterCents": 300000
+          },
+          {
+            "sequence": 8,
+            "dueDate": "2026-12-30",
+            "amountCents": 100000,
+            "principalCents": 100000,
+            "interestCents": 0,
+            "balanceAfterCents": 200000
+          },
+          {
+            "sequence": 9,
+            "dueDate": "2027-01-30",
+            "amountCents": 100000,
+            "principalCents": 100000,
+            "interestCents": 0,
+            "balanceAfterCents": 100000
+          },
+          {
+            "sequence": 10,
+            "dueDate": "2027-02-28",
+            "amountCents": 100000,
+            "principalCents": 100000,
+            "interestCents": 0,
+            "balanceAfterCents": 0
+          }
+        ]
+      }
+    },
+    {
+      "code": "PRICE_ZERO_RATE_7X",
+      "description": "PRICE com taxa 0 divide como LINEAR",
+      "input": {
+        "principalCents": 999999,
+        "installmentCount": 7,
+        "firstDueDate": "2026-02-28",
+        "frequency": "MONTHLY",
+        "financingMonthlyRateBasisPoints": 0,
+        "amortizationMethod": "PRICE"
+      },
+      "expected": {
+        "paymentCents": null,
+        "totalAmountCents": 999999,
+        "totalInterestCents": 0,
+        "installments": [
+          {
+            "sequence": 1,
+            "dueDate": "2026-02-28",
+            "amountCents": 142857,
+            "principalCents": 142857,
+            "interestCents": 0,
+            "balanceAfterCents": 857142
+          },
+          {
+            "sequence": 2,
+            "dueDate": "2026-03-28",
+            "amountCents": 142857,
+            "principalCents": 142857,
+            "interestCents": 0,
+            "balanceAfterCents": 714285
+          },
+          {
+            "sequence": 3,
+            "dueDate": "2026-04-28",
+            "amountCents": 142857,
+            "principalCents": 142857,
+            "interestCents": 0,
+            "balanceAfterCents": 571428
+          },
+          {
+            "sequence": 4,
+            "dueDate": "2026-05-28",
+            "amountCents": 142857,
+            "principalCents": 142857,
+            "interestCents": 0,
+            "balanceAfterCents": 428571
+          },
+          {
+            "sequence": 5,
+            "dueDate": "2026-06-28",
+            "amountCents": 142857,
+            "principalCents": 142857,
+            "interestCents": 0,
+            "balanceAfterCents": 285714
+          },
+          {
+            "sequence": 6,
+            "dueDate": "2026-07-28",
+            "amountCents": 142857,
+            "principalCents": 142857,
+            "interestCents": 0,
+            "balanceAfterCents": 142857
+          },
+          {
+            "sequence": 7,
+            "dueDate": "2026-08-28",
+            "amountCents": 142857,
+            "principalCents": 142857,
+            "interestCents": 0,
+            "balanceAfterCents": 0
+          }
+        ]
+      }
+    },
+    {
+      "code": "SMALL_VALUE_12X_250",
+      "description": "R$ 500,01 em 12x a 2,5% a.m. começando em 31/12",
+      "input": {
+        "principalCents": 50001,
+        "installmentCount": 12,
+        "firstDueDate": "2027-12-31",
+        "frequency": "MONTHLY",
+        "financingMonthlyRateBasisPoints": 250,
+        "amortizationMethod": "PRICE"
+      },
+      "expected": {
+        "paymentCents": 4874,
+        "totalAmountCents": 58494,
+        "totalInterestCents": 8493,
+        "installments": [
+          {
+            "sequence": 1,
+            "dueDate": "2027-12-31",
+            "amountCents": 4874,
+            "principalCents": 3624,
+            "interestCents": 1250,
+            "balanceAfterCents": 46377
+          },
+          {
+            "sequence": 2,
+            "dueDate": "2028-01-31",
+            "amountCents": 4874,
+            "principalCents": 3715,
+            "interestCents": 1159,
+            "balanceAfterCents": 42662
+          },
+          {
+            "sequence": 3,
+            "dueDate": "2028-02-29",
+            "amountCents": 4874,
+            "principalCents": 3807,
+            "interestCents": 1067,
+            "balanceAfterCents": 38855
+          },
+          {
+            "sequence": 4,
+            "dueDate": "2028-03-31",
+            "amountCents": 4874,
+            "principalCents": 3903,
+            "interestCents": 971,
+            "balanceAfterCents": 34952
+          },
+          {
+            "sequence": 5,
+            "dueDate": "2028-04-30",
+            "amountCents": 4874,
+            "principalCents": 4000,
+            "interestCents": 874,
+            "balanceAfterCents": 30952
+          },
+          {
+            "sequence": 6,
+            "dueDate": "2028-05-31",
+            "amountCents": 4874,
+            "principalCents": 4100,
+            "interestCents": 774,
+            "balanceAfterCents": 26852
+          },
+          {
+            "sequence": 7,
+            "dueDate": "2028-06-30",
+            "amountCents": 4874,
+            "principalCents": 4203,
+            "interestCents": 671,
+            "balanceAfterCents": 22649
+          },
+          {
+            "sequence": 8,
+            "dueDate": "2028-07-31",
+            "amountCents": 4874,
+            "principalCents": 4308,
+            "interestCents": 566,
+            "balanceAfterCents": 18341
+          },
+          {
+            "sequence": 9,
+            "dueDate": "2028-08-31",
+            "amountCents": 4874,
+            "principalCents": 4415,
+            "interestCents": 459,
+            "balanceAfterCents": 13926
+          },
+          {
+            "sequence": 10,
+            "dueDate": "2028-09-30",
+            "amountCents": 4874,
+            "principalCents": 4526,
+            "interestCents": 348,
+            "balanceAfterCents": 9400
+          },
+          {
+            "sequence": 11,
+            "dueDate": "2028-10-31",
+            "amountCents": 4874,
+            "principalCents": 4639,
+            "interestCents": 235,
+            "balanceAfterCents": 4761
+          },
+          {
+            "sequence": 12,
+            "dueDate": "2028-11-30",
+            "amountCents": 4880,
+            "principalCents": 4761,
+            "interestCents": 119,
+            "balanceAfterCents": 0
+          }
+        ]
+      }
+    },
+    {
+      "code": "HIGH_RATE_36X_500_DAY_29",
+      "description": "36x a 5% a.m. com vencimento no dia 29",
+      "input": {
+        "principalCents": 3333333,
+        "installmentCount": 36,
+        "firstDueDate": "2026-10-29",
+        "frequency": "MONTHLY",
+        "financingMonthlyRateBasisPoints": 500,
+        "amortizationMethod": "PRICE"
+      },
+      "expected": {
+        "paymentCents": 201448,
+        "totalAmountCents": 7252152,
+        "totalInterestCents": 3918819,
+        "installments": [
+          {
+            "sequence": 1,
+            "dueDate": "2026-10-29",
+            "amountCents": 201448,
+            "principalCents": 34781,
+            "interestCents": 166667,
+            "balanceAfterCents": 3298552
+          },
+          {
+            "sequence": 2,
+            "dueDate": "2026-11-29",
+            "amountCents": 201448,
+            "principalCents": 36520,
+            "interestCents": 164928,
+            "balanceAfterCents": 3262032
+          },
+          {
+            "sequence": 3,
+            "dueDate": "2026-12-29",
+            "amountCents": 201448,
+            "principalCents": 38346,
+            "interestCents": 163102,
+            "balanceAfterCents": 3223686
+          },
+          {
+            "sequence": 4,
+            "dueDate": "2027-01-29",
+            "amountCents": 201448,
+            "principalCents": 40264,
+            "interestCents": 161184,
+            "balanceAfterCents": 3183422
+          },
+          {
+            "sequence": 5,
+            "dueDate": "2027-02-28",
+            "amountCents": 201448,
+            "principalCents": 42277,
+            "interestCents": 159171,
+            "balanceAfterCents": 3141145
+          },
+          {
+            "sequence": 6,
+            "dueDate": "2027-03-29",
+            "amountCents": 201448,
+            "principalCents": 44391,
+            "interestCents": 157057,
+            "balanceAfterCents": 3096754
+          },
+          {
+            "sequence": 7,
+            "dueDate": "2027-04-29",
+            "amountCents": 201448,
+            "principalCents": 46610,
+            "interestCents": 154838,
+            "balanceAfterCents": 3050144
+          },
+          {
+            "sequence": 8,
+            "dueDate": "2027-05-29",
+            "amountCents": 201448,
+            "principalCents": 48941,
+            "interestCents": 152507,
+            "balanceAfterCents": 3001203
+          },
+          {
+            "sequence": 9,
+            "dueDate": "2027-06-29",
+            "amountCents": 201448,
+            "principalCents": 51388,
+            "interestCents": 150060,
+            "balanceAfterCents": 2949815
+          },
+          {
+            "sequence": 10,
+            "dueDate": "2027-07-29",
+            "amountCents": 201448,
+            "principalCents": 53957,
+            "interestCents": 147491,
+            "balanceAfterCents": 2895858
+          },
+          {
+            "sequence": 11,
+            "dueDate": "2027-08-29",
+            "amountCents": 201448,
+            "principalCents": 56655,
+            "interestCents": 144793,
+            "balanceAfterCents": 2839203
+          },
+          {
+            "sequence": 12,
+            "dueDate": "2027-09-29",
+            "amountCents": 201448,
+            "principalCents": 59488,
+            "interestCents": 141960,
+            "balanceAfterCents": 2779715
+          },
+          {
+            "sequence": 13,
+            "dueDate": "2027-10-29",
+            "amountCents": 201448,
+            "principalCents": 62462,
+            "interestCents": 138986,
+            "balanceAfterCents": 2717253
+          },
+          {
+            "sequence": 14,
+            "dueDate": "2027-11-29",
+            "amountCents": 201448,
+            "principalCents": 65585,
+            "interestCents": 135863,
+            "balanceAfterCents": 2651668
+          },
+          {
+            "sequence": 15,
+            "dueDate": "2027-12-29",
+            "amountCents": 201448,
+            "principalCents": 68865,
+            "interestCents": 132583,
+            "balanceAfterCents": 2582803
+          },
+          {
+            "sequence": 16,
+            "dueDate": "2028-01-29",
+            "amountCents": 201448,
+            "principalCents": 72308,
+            "interestCents": 129140,
+            "balanceAfterCents": 2510495
+          },
+          {
+            "sequence": 17,
+            "dueDate": "2028-02-29",
+            "amountCents": 201448,
+            "principalCents": 75923,
+            "interestCents": 125525,
+            "balanceAfterCents": 2434572
+          },
+          {
+            "sequence": 18,
+            "dueDate": "2028-03-29",
+            "amountCents": 201448,
+            "principalCents": 79719,
+            "interestCents": 121729,
+            "balanceAfterCents": 2354853
+          },
+          {
+            "sequence": 19,
+            "dueDate": "2028-04-29",
+            "amountCents": 201448,
+            "principalCents": 83705,
+            "interestCents": 117743,
+            "balanceAfterCents": 2271148
+          },
+          {
+            "sequence": 20,
+            "dueDate": "2028-05-29",
+            "amountCents": 201448,
+            "principalCents": 87891,
+            "interestCents": 113557,
+            "balanceAfterCents": 2183257
+          },
+          {
+            "sequence": 21,
+            "dueDate": "2028-06-29",
+            "amountCents": 201448,
+            "principalCents": 92285,
+            "interestCents": 109163,
+            "balanceAfterCents": 2090972
+          },
+          {
+            "sequence": 22,
+            "dueDate": "2028-07-29",
+            "amountCents": 201448,
+            "principalCents": 96899,
+            "interestCents": 104549,
+            "balanceAfterCents": 1994073
+          },
+          {
+            "sequence": 23,
+            "dueDate": "2028-08-29",
+            "amountCents": 201448,
+            "principalCents": 101744,
+            "interestCents": 99704,
+            "balanceAfterCents": 1892329
+          },
+          {
+            "sequence": 24,
+            "dueDate": "2028-09-29",
+            "amountCents": 201448,
+            "principalCents": 106832,
+            "interestCents": 94616,
+            "balanceAfterCents": 1785497
+          },
+          {
+            "sequence": 25,
+            "dueDate": "2028-10-29",
+            "amountCents": 201448,
+            "principalCents": 112173,
+            "interestCents": 89275,
+            "balanceAfterCents": 1673324
+          },
+          {
+            "sequence": 26,
+            "dueDate": "2028-11-29",
+            "amountCents": 201448,
+            "principalCents": 117782,
+            "interestCents": 83666,
+            "balanceAfterCents": 1555542
+          },
+          {
+            "sequence": 27,
+            "dueDate": "2028-12-29",
+            "amountCents": 201448,
+            "principalCents": 123671,
+            "interestCents": 77777,
+            "balanceAfterCents": 1431871
+          },
+          {
+            "sequence": 28,
+            "dueDate": "2029-01-29",
+            "amountCents": 201448,
+            "principalCents": 129854,
+            "interestCents": 71594,
+            "balanceAfterCents": 1302017
+          },
+          {
+            "sequence": 29,
+            "dueDate": "2029-02-28",
+            "amountCents": 201448,
+            "principalCents": 136347,
+            "interestCents": 65101,
+            "balanceAfterCents": 1165670
+          },
+          {
+            "sequence": 30,
+            "dueDate": "2029-03-29",
+            "amountCents": 201448,
+            "principalCents": 143164,
+            "interestCents": 58284,
+            "balanceAfterCents": 1022506
+          },
+          {
+            "sequence": 31,
+            "dueDate": "2029-04-29",
+            "amountCents": 201448,
+            "principalCents": 150323,
+            "interestCents": 51125,
+            "balanceAfterCents": 872183
+          },
+          {
+            "sequence": 32,
+            "dueDate": "2029-05-29",
+            "amountCents": 201448,
+            "principalCents": 157839,
+            "interestCents": 43609,
+            "balanceAfterCents": 714344
+          },
+          {
+            "sequence": 33,
+            "dueDate": "2029-06-29",
+            "amountCents": 201448,
+            "principalCents": 165731,
+            "interestCents": 35717,
+            "balanceAfterCents": 548613
+          },
+          {
+            "sequence": 34,
+            "dueDate": "2029-07-29",
+            "amountCents": 201448,
+            "principalCents": 174017,
+            "interestCents": 27431,
+            "balanceAfterCents": 374596
+          },
+          {
+            "sequence": 35,
+            "dueDate": "2029-08-29",
+            "amountCents": 201448,
+            "principalCents": 182718,
+            "interestCents": 18730,
+            "balanceAfterCents": 191878
+          },
+          {
+            "sequence": 36,
+            "dueDate": "2029-09-29",
+            "amountCents": 201472,
+            "principalCents": 191878,
+            "interestCents": 9594,
+            "balanceAfterCents": 0
+          }
+        ]
+      }
+    },
+    {
+      "code": "LOW_RATE_18X_1BP_DAY_30",
+      "description": "18x a 0,01% a.m. com vencimento no dia 30",
+      "input": {
+        "principalCents": 2500000,
+        "installmentCount": 18,
+        "firstDueDate": "2026-01-30",
+        "frequency": "MONTHLY",
+        "financingMonthlyRateBasisPoints": 1,
+        "amortizationMethod": "PRICE"
+      },
+      "expected": {
+        "paymentCents": 139021,
+        "totalAmountCents": 2502375,
+        "totalInterestCents": 2375,
+        "installments": [
+          {
+            "sequence": 1,
+            "dueDate": "2026-01-30",
+            "amountCents": 139021,
+            "principalCents": 138771,
+            "interestCents": 250,
+            "balanceAfterCents": 2361229
+          },
+          {
+            "sequence": 2,
+            "dueDate": "2026-02-28",
+            "amountCents": 139021,
+            "principalCents": 138785,
+            "interestCents": 236,
+            "balanceAfterCents": 2222444
+          },
+          {
+            "sequence": 3,
+            "dueDate": "2026-03-30",
+            "amountCents": 139021,
+            "principalCents": 138799,
+            "interestCents": 222,
+            "balanceAfterCents": 2083645
+          },
+          {
+            "sequence": 4,
+            "dueDate": "2026-04-30",
+            "amountCents": 139021,
+            "principalCents": 138813,
+            "interestCents": 208,
+            "balanceAfterCents": 1944832
+          },
+          {
+            "sequence": 5,
+            "dueDate": "2026-05-30",
+            "amountCents": 139021,
+            "principalCents": 138827,
+            "interestCents": 194,
+            "balanceAfterCents": 1806005
+          },
+          {
+            "sequence": 6,
+            "dueDate": "2026-06-30",
+            "amountCents": 139021,
+            "principalCents": 138840,
+            "interestCents": 181,
+            "balanceAfterCents": 1667165
+          },
+          {
+            "sequence": 7,
+            "dueDate": "2026-07-30",
+            "amountCents": 139021,
+            "principalCents": 138854,
+            "interestCents": 167,
+            "balanceAfterCents": 1528311
+          },
+          {
+            "sequence": 8,
+            "dueDate": "2026-08-30",
+            "amountCents": 139021,
+            "principalCents": 138868,
+            "interestCents": 153,
+            "balanceAfterCents": 1389443
+          },
+          {
+            "sequence": 9,
+            "dueDate": "2026-09-30",
+            "amountCents": 139021,
+            "principalCents": 138882,
+            "interestCents": 139,
+            "balanceAfterCents": 1250561
+          },
+          {
+            "sequence": 10,
+            "dueDate": "2026-10-30",
+            "amountCents": 139021,
+            "principalCents": 138896,
+            "interestCents": 125,
+            "balanceAfterCents": 1111665
+          },
+          {
+            "sequence": 11,
+            "dueDate": "2026-11-30",
+            "amountCents": 139021,
+            "principalCents": 138910,
+            "interestCents": 111,
+            "balanceAfterCents": 972755
+          },
+          {
+            "sequence": 12,
+            "dueDate": "2026-12-30",
+            "amountCents": 139021,
+            "principalCents": 138924,
+            "interestCents": 97,
+            "balanceAfterCents": 833831
+          },
+          {
+            "sequence": 13,
+            "dueDate": "2027-01-30",
+            "amountCents": 139021,
+            "principalCents": 138938,
+            "interestCents": 83,
+            "balanceAfterCents": 694893
+          },
+          {
+            "sequence": 14,
+            "dueDate": "2027-02-28",
+            "amountCents": 139021,
+            "principalCents": 138952,
+            "interestCents": 69,
+            "balanceAfterCents": 555941
+          },
+          {
+            "sequence": 15,
+            "dueDate": "2027-03-30",
+            "amountCents": 139021,
+            "principalCents": 138965,
+            "interestCents": 56,
+            "balanceAfterCents": 416976
+          },
+          {
+            "sequence": 16,
+            "dueDate": "2027-04-30",
+            "amountCents": 139021,
+            "principalCents": 138979,
+            "interestCents": 42,
+            "balanceAfterCents": 277997
+          },
+          {
+            "sequence": 17,
+            "dueDate": "2027-05-30",
+            "amountCents": 139021,
+            "principalCents": 138993,
+            "interestCents": 28,
+            "balanceAfterCents": 139004
+          },
+          {
+            "sequence": 18,
+            "dueDate": "2027-06-30",
+            "amountCents": 139018,
+            "principalCents": 139004,
+            "interestCents": 14,
+            "balanceAfterCents": 0
+          }
+        ]
+      }
+    },
+    {
+      "code": "WEEKLY_RENTAL_4X_LINEAR",
+      "description": "Locação semanal sem juros, 4 parcelas",
+      "input": {
+        "principalCents": 280001,
+        "installmentCount": 4,
+        "firstDueDate": "2026-12-28",
+        "frequency": "WEEKLY",
+        "financingMonthlyRateBasisPoints": 0,
+        "amortizationMethod": "LINEAR"
+      },
+      "expected": {
+        "paymentCents": null,
+        "totalAmountCents": 280001,
+        "totalInterestCents": 0,
+        "installments": [
+          {
+            "sequence": 1,
+            "dueDate": "2026-12-28",
+            "amountCents": 70001,
+            "principalCents": 70001,
+            "interestCents": 0,
+            "balanceAfterCents": 210000
+          },
+          {
+            "sequence": 2,
+            "dueDate": "2027-01-04",
+            "amountCents": 70000,
+            "principalCents": 70000,
+            "interestCents": 0,
+            "balanceAfterCents": 140000
+          },
+          {
+            "sequence": 3,
+            "dueDate": "2027-01-11",
+            "amountCents": 70000,
+            "principalCents": 70000,
+            "interestCents": 0,
+            "balanceAfterCents": 70000
+          },
+          {
+            "sequence": 4,
+            "dueDate": "2027-01-18",
+            "amountCents": 70000,
+            "principalCents": 70000,
+            "interestCents": 0,
+            "balanceAfterCents": 0
+          }
+        ]
+      }
+    }
+  ],
+  "lateCharges": [
+    {
+      "code": "LATE_15_DAYS_NO_GRACE",
+      "input": {
+        "originalAmountCents": 100000,
+        "dueDate": "2026-03-10",
+        "referenceDate": "2026-03-25",
+        "lateFeeBasisPoints": 200,
+        "lateInterestMonthlyBasisPoints": 100,
+        "graceDays": 0
+      },
+      "expected": {
+        "daysLate": 15,
+        "lateFeeCents": 2000,
+        "lateInterestCents": 500,
+        "totalCents": 102500
+      }
+    },
+    {
+      "code": "WITHIN_GRACE",
+      "input": {
+        "originalAmountCents": 100000,
+        "dueDate": "2026-03-10",
+        "referenceDate": "2026-03-13",
+        "lateFeeBasisPoints": 200,
+        "lateInterestMonthlyBasisPoints": 100,
+        "graceDays": 3
+      },
+      "expected": {
+        "daysLate": 3,
+        "lateFeeCents": 0,
+        "lateInterestCents": 0,
+        "totalCents": 100000
+      }
+    },
+    {
+      "code": "AFTER_GRACE_COUNTS_FROM_DUE_DATE",
+      "input": {
+        "originalAmountCents": 253494,
+        "dueDate": "2026-01-31",
+        "referenceDate": "2026-02-06",
+        "lateFeeBasisPoints": 200,
+        "lateInterestMonthlyBasisPoints": 100,
+        "graceDays": 5
+      },
+      "expected": {
+        "daysLate": 6,
+        "lateFeeCents": 5070,
+        "lateInterestCents": 507,
+        "totalCents": 259071
+      }
+    },
+    {
+      "code": "PAID_BEFORE_DUE_DATE",
+      "input": {
+        "originalAmountCents": 99999,
+        "dueDate": "2026-06-15",
+        "referenceDate": "2026-06-01",
+        "lateFeeBasisPoints": 200,
+        "lateInterestMonthlyBasisPoints": 100,
+        "graceDays": 0
+      },
+      "expected": {
+        "daysLate": 0,
+        "lateFeeCents": 0,
+        "lateInterestCents": 0,
+        "totalCents": 99999
+      }
+    },
+    {
+      "code": "ON_DUE_DATE",
+      "input": {
+        "originalAmountCents": 99999,
+        "dueDate": "2026-06-15",
+        "referenceDate": "2026-06-15",
+        "lateFeeBasisPoints": 200,
+        "lateInterestMonthlyBasisPoints": 100,
+        "graceDays": 0
+      },
+      "expected": {
+        "daysLate": 0,
+        "lateFeeCents": 0,
+        "lateInterestCents": 0,
+        "totalCents": 99999
+      }
+    },
+    {
+      "code": "HALF_CENT_ROUNDS_UP",
+      "input": {
+        "originalAmountCents": 12525,
+        "dueDate": "2026-02-27",
+        "referenceDate": "2026-03-03",
+        "lateFeeBasisPoints": 200,
+        "lateInterestMonthlyBasisPoints": 300,
+        "graceDays": 0
+      },
+      "expected": {
+        "daysLate": 4,
+        "lateFeeCents": 251,
+        "lateInterestCents": 50,
+        "totalCents": 12826
+      }
+    },
+    {
+      "code": "LONG_DELAY_ACROSS_YEAR",
+      "input": {
+        "originalAmountCents": 1234567,
+        "dueDate": "2026-11-30",
+        "referenceDate": "2027-03-01",
+        "lateFeeBasisPoints": 1000,
+        "lateInterestMonthlyBasisPoints": 2000,
+        "graceDays": 90
+      },
+      "expected": {
+        "daysLate": 91,
+        "lateFeeCents": 123457,
+        "lateInterestCents": 748971,
+        "totalCents": 2106995
+      }
+    },
+    {
+      "code": "INTEREST_ONLY",
+      "input": {
+        "originalAmountCents": 150000,
+        "dueDate": "2026-04-30",
+        "referenceDate": "2026-05-10",
+        "lateFeeBasisPoints": 0,
+        "lateInterestMonthlyBasisPoints": 99,
+        "graceDays": 1
+      },
+      "expected": {
+        "daysLate": 10,
+        "lateFeeCents": 0,
+        "lateInterestCents": 495,
+        "totalCents": 150495
+      }
+    }
+  ]
+}

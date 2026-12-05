@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "noEmit": true,
+    "moduleResolution": "Bundler"
+  },
+  "include": [
+    "src/**/*.ts",
+    "../../supabase/functions/_shared/inbound-worker-utils.ts",
+    "../../supabase/functions/_shared/whatsappProvider.ts",
+    "../../supabase/functions/_shared/providerResult.ts",
+    "../../supabase/functions/_shared/phone.ts",
+    "../../supabase/functions/_shared/nfse-worker.ts",
+    "../../supabase/functions/_shared/providers/brasilnfe.ts",
+    "../../supabase/functions/_shared/failure-log.ts"
+  ]
+}

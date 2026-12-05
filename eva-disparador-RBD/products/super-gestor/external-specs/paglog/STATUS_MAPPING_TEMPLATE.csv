@@ -1,0 +1,12 @@
+paglog_status,canonical_status,contract_effect,commission_effect,eva_event,manual_review
+,CREATED,,,,
+,REGISTERED,,,,
+,PENDING,,,,
+,PAID,,,,
+,SETTLED,,,,
+,EXPIRED,,,,
+,CANCELLED,,,,
+,REFUNDED,,,,
+,PARTIALLY_REFUNDED,,,,
+,CHARGEBACK,,,,
+,FAILED,,,,

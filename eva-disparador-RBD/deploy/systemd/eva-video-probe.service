@@ -1,0 +1,12 @@
+[Unit]
+Description=EVA daily video consultation probe (login, queue, room)
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/evadisparador/app
+EnvironmentFile=-/etc/eva/video-probe.env
+ExecStart=/usr/bin/env node scripts/eva-video-consult-probe.mjs
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ReadWritePaths=/var/lib/eva-monitor

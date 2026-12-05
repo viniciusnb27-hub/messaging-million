@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-27-RELEASE-20261027",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-27",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_27_20261027",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261027160000_eva_noite_n1_followup_endurecimento.sql",
+        "20261027170000_eva_vendas_n2_flags.sql",
+        "20261027180000_eva_indicacao_pesquisa_resultado.sql",
+        "20261027180100_eva_resultado_analise_agendamento.sql",
+        "20261027190000_eva_noite_n4_caixa.sql",
+        "20261027200000_eva_clinic_consulta_paga.sql",
+        "20261027210000_eva_beneficio_colaborador_liberacao.sql",
+        "20261027220000_eva_chip_alerta_dono.sql",
+        "20261027220100_eva_chip_limite_aprendido.sql",
+        "20261027230000_eva_lead_duplicate_suggestions.sql",
+        "20261027230100_eva_sale_cost_report.sql",
+        "20261027230200_eva_ai_cost_daily.sql",
+        "20261027240000_eva_clinic_lsx_import_classificacao.sql",
+        "20261027260000_eva_campanhas_arquivar_e_ritmo.sql",
+        "20261027260100_eva_campanhas_textos_acentos.sql"
+      ],
+      "edgeFunctions": [
+        "asaas-payment-inbox-worker",
+        "eva-clinic-appointment",
+        "eva-conversation-insights",
+        "eva-patient-plan-checkout",
+        "eva-postconsult-engine",
+        "eva-system-health-alert",
+        "followup-engine",
+        "process-message",
+        "process-message-worker",
+        "transfer-on-pause"
+      ],
+      "application": true,
+      "rule": "Twenty-seventh release train, from main 395260bd (#914, train 26). Night round of 26/10 into 27/10, every new flag OFF and no external effect. Merges, in this order: #907 (F5 campaigns, migrations 20261027260000 and 20261027260100), #908 (N1 follow-up, 20261027160000), #909 (N2 sales, 20261027170000), #904 (N3 post-consultation, 20261027180000 and 20261027180100), #912 (N4 billing/reconciliation/commission/closing, 20261027190000), #913 (N5 NFS-e/upgrade/specialist, 20261027200000), #902 (N6 portal, 20261027210000), #899 (N7 chips, 20261027220000 and 20261027220100), #903 (N8 360 sheet/costs, 20261027230000, 20261027230100 and 20261027230200), #897 (N9 LSX import, 20261027240000), #900 (N10 quality/alerts, no migration). Code only until exact main certification; no production mutation is authorized by this file. Every Edge Function listed has a changed static import closure since the train 26 baseline. All new scheduler jobs and database flags stay OFF; enabling any of them is a separate owner decision."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "395260bd28e98d0a9fff287e7c658b69de9879b1",
+    "rule": "main 395260bd after train 26; production is expected to carry every migration of train 26 before this train's preview. Every migration added to main after it must be in this scope, and every Edge Function whose static import closure changed after it must be in edgeFunctions or in edgeFunctionsDeferred.",
+    "renumbered": {},
+    "outOfOrderSince": "20261016000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) waits for owner review"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 is built on #706 and waits with it"
+      }
+    ]
+  },
+  "pullRequests": {
+    "campanhas": [907],
+    "followup": [908],
+    "vendas": [909],
+    "pos_consulta": [904],
+    "caixa": [912],
+    "nfse_upgrade": [913],
+    "portal": [902],
+    "chips": [899],
+    "ficha_360_custos": [903],
+    "importacao_lsx": [897],
+    "qualidade_alertas": [900]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://paciente.yattatecnologia.com/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://paciente.yattatecnologia.com/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_27_20261027": {
+      "memberDomains": [
+        "eva_noite_n1_followup_20261027",
+        "eva_vendas_n2_flags_20261027",
+        "eva_noite_n3_aprendizado_20261027",
+        "eva_noite_n4_caixa_20261027",
+        "eva_clinic_consulta_paga_20261027",
+        "eva_beneficio_colaborador_20261027",
+        "eva_noite_n7_chips_20261027",
+        "eva_noite_n8_360_custos_20261027",
+        "eva_clinic_lsx_import_classificacao_20261027",
+        "eva_telas_campanhas_20261027"
+      ],
+      "migrationsPrefix": [
+        "20261027160000",
+        "20261027170000",
+        "20261027180000",
+        "20261027180100",
+        "20261027190000",
+        "20261027200000",
+        "20261027210000",
+        "20261027220000",
+        "20261027220100",
+        "20261027230000",
+        "20261027230100",
+        "20261027230200",
+        "20261027240000",
+        "20261027260000",
+        "20261027260100"
+      ],
+      "migrations": [
+        "20261027160000_eva_noite_n1_followup_endurecimento.sql",
+        "20261027170000_eva_vendas_n2_flags.sql",
+        "20261027180000_eva_indicacao_pesquisa_resultado.sql",
+        "20261027180100_eva_resultado_analise_agendamento.sql",
+        "20261027190000_eva_noite_n4_caixa.sql",
+        "20261027200000_eva_clinic_consulta_paga.sql",
+        "20261027210000_eva_beneficio_colaborador_liberacao.sql",
+        "20261027220000_eva_chip_alerta_dono.sql",
+        "20261027220100_eva_chip_limite_aprendido.sql",
+        "20261027230000_eva_lead_duplicate_suggestions.sql",
+        "20261027230100_eva_sale_cost_report.sql",
+        "20261027230200_eva_ai_cost_daily.sql",
+        "20261027240000_eva_clinic_lsx_import_classificacao.sql",
+        "20261027260000_eva_campanhas_arquivar_e_ritmo.sql",
+        "20261027260100_eva_campanhas_textos_acentos.sql"
+      ],
+      "edgeFunctions": [
+        "asaas-payment-inbox-worker",
+        "eva-clinic-appointment",
+        "eva-conversation-insights",
+        "eva-patient-plan-checkout",
+        "eva-postconsult-engine",
+        "eva-system-health-alert",
+        "followup-engine",
+        "process-message",
+        "process-message-worker",
+        "transfer-on-pause"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Preview reconciles exactly the forward migrations of the member domains of the backend package, which must equal the list above. Apply only after exact-SHA successful main CI, a clean preview receipt and separate owner production authorization; the apply run applies the migrations, deploys the listed Edge Functions and the application, then runs the post-deploy checks. No provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

@@ -1,0 +1,5 @@
+codigo_veiculo;placa;renavam;chassi;marca;modelo;versao;ano_fabricacao;ano_modelo;cor;combustivel;quilometragem;valor_compra;data_compra
+VEI-001;ABC1D23;12345678900;9BWZZZ377VT004251;Chevrolet;Onix;LT 1.0;2021;2022;Prata;FLEX;45000;55.000,00;10/01/2026
+VEI-002;BRA2E19;;;Fiat;Argo;Drive 1.0;2022;2023;Branco;FLEX;32000;30.500,00;05/06/2026
+VEI-003;QWE4R56;;;Hyundai;HB20;Comfort 1.0;2020;2021;Preto;FLEX;78000;;
+VEI-004;RTY7U89;;;Renault;Kwid;Zen 1.0;2023;2023;Vermelho;FLEX;21000;;

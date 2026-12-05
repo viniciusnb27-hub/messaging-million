@@ -1,0 +1,4 @@
+codigo_familia;nome;cpf;data_nascimento;telefone;email;cep;endereco;numero;complemento;bairro;cidade;uf;observacoes
+FAM-001;Ana Paula Exemplo;390.533.447-05;12/03/1968;(41) 90000-0001;ana.exemplo@example.com;83005-000;Rua das Flores Exemplo;120;;Centro;Cidade Exemplo;PR;Família fictícia de exemplo
+FAM-002;Roberto Carlos Exemplo;84761230940;25/07/1941;(41) 90000-0002;;83010-100;Avenida Exemplo;45;Casa 2;Bairro Exemplo;Cidade Exemplo;PR;Titular nascido antes de 1950 também é aceito
+FAM-003;Luciana Ferreira Exemplo;215.486.073-71;03/11/1980;(41) 90000-0003;luciana.exemplo@example.com;83020-200;Travessa Exemplo;8;;Vila Exemplo;Cidade Exemplo;PR;Contrato cancelado de exemplo

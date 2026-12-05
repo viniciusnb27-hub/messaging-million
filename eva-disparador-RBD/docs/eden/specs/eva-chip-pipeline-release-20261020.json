@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-CHIP-PIPELINE-RELEASE-20261020",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-18",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "WHATSAPP_CHIP_PROVISIONING_PIPELINE_WITH_OWNER_BUDGET_AND_KILL_SWITCH",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261020000000_eva_chip_pipeline.sql"],
+      "edgeFunctions": ["chip-pipeline"],
+      "application": false,
+      "rule": "Prepares the 'Plano de chips': an owner-triggered pipeline that chains Salvy number (through the existing governed eva_salvy_provision_* request, which still needs an independent C-Level approval, SALVY_PROVISIONING_ENABLED and the salvy external effect) -> UAZAPI instance -> QR/pair code -> connected -> warm-up rotation -> assigned. 20261020000000 adds a private budget table (disabled by default; max numbers and max cost per month; the `enabled` flag is the kill switch checked by every step), a private run table, owner RPCs restricted to the active C-Level owner with integrations.salvy.manage, and service-role step RPCs. The chip-pipeline Edge Function executes one step per owner call; UAZAPI-facing steps additionally require CHIP_PIPELINE_PROVIDER_ENABLED=true (unset in production). It never purchases a number itself and never sends a message. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization. No secret, runtime environment, scheduler, provider activation or billing change."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true,
+    "numberPurchaseNotIncluded": true,
+    "requiresAppliedReleases": ["eva_salvy_uazapi_20261016"]
+  },
+  "domains": {
+    "eva_chip_pipeline_20261020": {
+      "migrationsPrefix": ["20261020000000"],
+      "migrations": ["20261020000000_eva_chip_pipeline.sql"],
+      "edgeFunctions": ["chip-pipeline"],
+      "application": false,
+      "rule": "Preview reconciles only 20261020000000, after eva_salvy_uazapi_20261016. Apply only after exact-SHA successful main CI, a clean preview receipt and separate production authorization; deploy only the chip-pipeline Edge Function. No provider, runtime environment, secret, scheduler, billing or number-purchase mutation; CHIP_PIPELINE_PROVIDER_ENABLED stays unset."
+    }
+  }
+}

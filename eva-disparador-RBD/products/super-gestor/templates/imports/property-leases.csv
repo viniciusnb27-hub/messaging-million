@@ -1,0 +1,2 @@
+agreement_number,asset_code,counterparty_external_id,monthly_rent_cents,security_deposit_cents,guarantee_type,starts_at,ends_at,due_day,adjustment_mode,adjustment_reference,late_fee_basis_points,daily_interest_basis_points,status
+LOC-I-000001,IMO-001,CLI-001,185000,185000,DEPOSIT,2026-10-01,2027-09-30,10,INDEX,IPCA,200,33,ACTIVE

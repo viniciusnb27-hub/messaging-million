@@ -1,0 +1,88 @@
+{
+  "schema_version": 8,
+  "rule": "The serialized Sol DB lane owns EVA V11 migration history. Hosted production history and repository filenames must remain reconciled before any later db push.",
+  "migrations": [
+    {
+      "id": "DB1",
+      "name": "eva_v11_access_org_units",
+      "candidates_in_order": [
+        "docs/codex/sql-candidates/v11_db1_access_org.sql",
+        "docs/codex/sql-candidates/v11_db1_runtime_scope_override.sql",
+        "docs/codex/sql-candidates/v11_db1_scoped_feature_flags.sql",
+        "docs/codex/sql-candidates/v11_seed_mobimedical_org_units.sql"
+      ],
+      "preflight": "docs/codex/sql-candidates/v11_preflight_schema_contract.sql",
+      "effects": "schema/config only; all V11 feature flags remain disabled. Seed resolves by stable slug/email and leaves Home Office franchise owner unset until the real contractual owner exists.",
+      "rollback": "disable flags and revert scoped grants; do not remove current admin grants until negative tests pass"
+    },
+    {
+      "id": "DB2",
+      "name": "eva_v11_pgmq_queue_foundation",
+      "candidates_in_order": [
+        "docs/codex/sql-candidates/v11_db2_pgmq.sql",
+        "docs/codex/sql-candidates/v11_db2_dlq.sql",
+        "docs/codex/sql-candidates/v11_db2_device_capacity.sql",
+        "docs/codex/sql-candidates/v11_db2_external_effect_lock.sql",
+        "docs/codex/sql-candidates/v11_db2_blast_queue_bridge.sql",
+        "docs/codex/sql-candidates/v11_db2_legacy_claim_guard.sql",
+        "docs/codex/sql-candidates/v11_db2_blast_runtime_helpers.sql"
+      ],
+      "effects": "creates durable queues, service-only wrappers, idempotent DLQ routing, atomic device-capacity reservation, exactly-once external-effect lock and a cadence-preserving bridge from the existing blast ledger. A DB-level claim guard guarantees a queue-kernel campaign cannot be consumed by the legacy blast processor. It does not enqueue production work until a campaign is explicitly opted into queue_kernel_enabled.",
+      "rollback": "disable queue-kernel on campaign(s), stop V11 planner/workers and leave eva.queue_kernel disabled; retain queues, DLQ and effect-lock ledgers for inspection; the legacy claim path resumes automatically when queue_kernel_enabled=false"
+    },
+    {
+      "id": "DB3",
+      "name": "eva_v11_management_domains",
+      "candidates_in_order": [
+        "docs/codex/sql-candidates/v11_db3_domains.sql",
+        "docs/codex/sql-candidates/v11_db3_management_posting.sql"
+      ],
+      "effects": "adds private domain storage, additive dimensions to existing ledgers, a versioned default managerial chart of accounts, idempotent posting of confirmed/reversed receivables, corporate franchise-share cost and franchise-internal share revenue, plus a controlled historical backfill command. It never initiates an external payment.",
+      "rollback": "flags off and stop using the read models; retain derived management ledger entries for audit, never rewrite source Finance ledgers"
+    },
+    {
+      "id": "DB4",
+      "name": "eva_v11_commands_readmodels_bi",
+      "candidates_in_order": [
+        "docs/codex/sql-candidates/v11_db4_commands_readmodels_bi.sql",
+        "docs/codex/sql-candidates/v11_db4_extended_readmodels.sql",
+        "docs/codex/sql-candidates/v11_db4_catalog_readmodels.sql",
+        "docs/codex/sql-candidates/v11_db4_dre_scope_fix.sql",
+        "docs/codex/sql-candidates/v11_db4_write_commands.sql"
+      ],
+      "hosted_release_note": "DB4 was serialized into four hosted migrations (commands/readmodels, extended readmodels, catalog readmodels, write commands). The older DRE scope companion was not replayed after release because DB5 consolidation installs the final incremental two-lens implementation and DB9 installs the final franchise summary.",
+      "effects": "server-authorized commands/read models/KPI foundation covering seller, supervisor, org, RH, goals, DRE, finance, units, centers, debts, cash, budget, franchise, tenders and BI. Corporate and unit-internal DRE scopes are isolated to prevent double counting. Sensitive writes use one command audit ledger.",
+      "rollback": "flags off; revoke/replace V11 RPCs if needed without touching source ledgers"
+    }
+  ],
+  "hosted_phase_a": {
+    "project_ref": "cuzhggjtfamlhdvbzafj",
+    "released_at": "2026-08-08",
+    "mode": "schema_on_behavior_off",
+    "migration_count": 18,
+    "repository_history_reconciled": true,
+    "runtime_gates_enabled": 0,
+    "feature_flag_defaults_enabled": 0,
+    "feature_flag_overrides_enabled": 0,
+    "queue_kernel_campaigns_enabled": 0,
+    "queue_messages_after_release": 0,
+    "external_effects": {
+      "whatsapp": "disabled",
+      "email": "disabled",
+      "erp": "disabled",
+      "salvy": "disabled"
+    },
+    "seller_security_hardening": "legacy admin/c_level wildcard regression was detected before applying seller write commands; source migrations were corrected and production never received the unsafe definitions"
+  },
+  "database_tests": ["docs/codex/sql-candidates/v11_pgtap_contracts.sql"],
+  "required_after_each_migration": [
+    "supabase db reset --local --no-seed",
+    "supabase test db --local supabase/tests/database",
+    "type generation or compatibility check",
+    "advisor review for security/performance"
+  ],
+  "post_db2_load_tests": [
+    "EVA_ENVIRONMENT=local EVA_LOADTEST_CONFIRM=FAKE_PROVIDER_ONLY node scripts/eva-v11-loadtest-pgmq-local.mjs"
+  ],
+  "production_rule": "Phase A may install validated schema only through the authenticated serialized DB lane while UI flags, runtime gates, queue-kernel campaigns and external effects remain OFF. Canary/behavior activation is a separate explicit gate. No real WhatsApp load test is allowed during Phase A."
+}

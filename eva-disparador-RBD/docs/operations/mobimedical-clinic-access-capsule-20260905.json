@@ -1,0 +1,110 @@
+{
+  "task_id": "MOBIMEDICAL_CLINIC_ACCESS_POLICY_20260905",
+  "capsule_version": 1,
+  "product_id": "MOBIMEDICAL",
+  "business_title": "Politica testavel de acesso clinico",
+  "business_why": "Usuario aprovou uma consulta teste gratis seguida de recebimento obrigatorio e pediu preparo para deploy",
+  "expected_outcome": "Politica pura fail-closed testada; sem declarar wiring ou reserva atomica concluidos",
+  "scope_in": [
+    "Decisao pura de reutilizacao de sessao, reserva de teste e beneficio pago",
+    "Testes negativos e de estados",
+    "Recibo de verificacao local",
+    "Regressao da borda autenticada do catalogo e da selecao de medico ja implementados"
+  ],
+  "scope_out": [
+    "deploy",
+    "alterar banco",
+    "chamar fornecedor",
+    "identidade real",
+    "implementar ledger paralelo"
+  ],
+  "acceptance_criteria": [
+    "Sessao propria ativa reutilizavel sem novo consumo",
+    "Teste nao utilizado exige claim atomico; reservado ou desconhecido bloqueia novo claim",
+    "Acesso pago exige recebimento e beneficio ativo; CONFIRMED nao libera",
+    "Estornos nao restauram teste",
+    "Catalogo nega escopo alheio e agente de outra empresa sem credencial",
+    "Medico invalido impede reconcile claim e provider create"
+  ],
+  "risk_level": "HIGH",
+  "change_classification": ["BACKEND", "FINANCIAL"],
+  "base_branch": "codex/mobimedical-functional-fixes-20260904",
+  "base_sha": "01ae3a139267583c946f3f483a9ac404a81bf50c",
+  "candidate_branch": "codex/mobimedical-functional-fixes-20260904",
+  "allowed_paths": [
+    "supabase/functions/_shared/clinic-access-policy.ts",
+    "tests/unit/clinic-access-policy.test.ts",
+    "docs/operations/mobimedical-clinic-access-*.json",
+    "docs/operations/mobimedical-clinic-access-*.md",
+    "tests/unit/clinic-catalog-edge.test.ts",
+    "tests/unit/clinic-appointment-commit.test.ts"
+  ],
+  "forbidden_paths": [
+    ".env*",
+    "deploy/**",
+    ".github/workflows/**",
+    "historical migrations",
+    "production databases"
+  ],
+  "authority_refs": [
+    {
+      "id": "AGENTS.md",
+      "version_or_hash": "b657ded38aa8137571c7526e0ad51fb251fca0649be81e47a3ca4aa07a72212d"
+    },
+    {
+      "id": "docs/eden/EDEN-EVA-FINAL-BUSINESS-OPERATING-SYSTEM-20260818.md",
+      "version_or_hash": "07d8ea60cd11b059346d689fb49e5c49d390f3bb3cc5ee80c46b404bdfb3f21a"
+    },
+    {
+      "id": "docs/eden/specs/eva-final-business-operating-system-20260818.yaml",
+      "version_or_hash": "b544916e1fcd5993a50024b0b3d8cd5989522d5dc4894ae576c4d94c642009a9"
+    }
+  ],
+  "required_context_resources": [],
+  "dependency_snapshot": {
+    "lockfile_sha256": "d9b3ac0c5a6df0e2a5392a980b42b0d4a90689de18af6fb2958787f19b9e01b1",
+    "environment": "LOCAL_OFFLINE_FIXTURES",
+    "node": "24.19.0"
+  },
+  "known_constraints": [
+    "Reconcilia capsule anterior base6c715 para HEAD01ae3a; nao reutiliza certificacao do diff",
+    "Uma consulta teste gratis; seguintes somente apos recebimento",
+    "Politica pura nao substitui claim transacional nem verificacao de identidade",
+    "Sem concessao por payload de navegador"
+  ],
+  "required_tests": [
+    "Vitest policy",
+    "TypeScript",
+    "Prettier",
+    "diff check",
+    "Vitest catalog edge e appointment commit"
+  ],
+  "negative_tests": [
+    "CONFIRMED sem RECEIVED",
+    "estado desconhecido",
+    "beneficio inativo",
+    "reembolso",
+    "sessao de terceiro"
+  ],
+  "stop_conditions": [
+    "identidade ou regra comercial inferida",
+    "efeito externo requerido",
+    "SHA ou authority drift"
+  ],
+  "allowed_tools": ["local git read", "apply_patch", "local tests", "official docs read"],
+  "allowed_capabilities": ["local.implementation", "local.validation"],
+  "owner": "root",
+  "agent_plan": {
+    "root": "integracao e verificacao",
+    "terra": "helper e testes exclusivos",
+    "luna": "inventario somente leitura do pacote"
+  },
+  "planned_minutes": 30,
+  "production_effects": false,
+  "external_effects": false,
+  "output_contract": {
+    "receipt_required": true,
+    "ready_state": "LOCAL_POLICY_TESTED_NOT_RUNTIME_WIRED"
+  },
+  "capsule_hash": "2007d87edbbcc0e35de605033d5fa5d25f8b7ce97ebaeb437f1b519cb66e9164"
+}

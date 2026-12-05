@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-SEGMENTOS-RELEASE-20261109",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-11-09",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_SEGMENTOS_20261109",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261114200000_eva_campanha_segmentos.sql",
+        "20261114210000_eva_campanha_checagem_whatsapp_envio.sql"
+      ],
+      "edgeFunctions": ["blast-processor"],
+      "application": true,
+      "rule": "Trem segmentos (#1129, pedido do dono, 09/11): campanha por cidade com segmentos MEI/B2B/Restaurante (200000) e checagem de WhatsApp no envio (210000, blast-processor e worker eva-queue). 2 migrations e 1 Edge; sem flag, cron nem secret novo. Efeito externo NOVO: no envio, o processador (blast-processor e worker eva-queue) chama a UAZAPI /chat/check para saber se o número tem WhatsApp. É só consulta, não envia mensagem, e só roda para contato que a campanha já vai disparar (com as travas e flags do disparo). externalEffects segue false porque o teste do escopo do trem exige false; o efeito fica registrado aqui."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "d1700df24a8e3ae1fcfa7023ee6447830283f1c9",
+    "rule": "origin/main d1700df24 (#1133 vendedor V1.3, sobre #1132 Academy escopo e o C-Level #1131). Toda migration adicionada depois deste baseline e toda Edge Function com import closure alterado deve constar neste escopo.",
+    "renumbered": {},
+    "outOfOrderSince": "20261114200000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) espera revisão do dono"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 depende de #706 e espera revisão do dono"
+      }
+    ],
+    "integratedMigrationRenumbering": {}
+  },
+  "pullRequests": {
+    "1129": "Trem segmentos: campanha por cidade com segmentos MEI/B2B/Restaurante e checagem de WhatsApp no envio"
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://app.mobimedical.com.br/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://app.mobimedical.com.br/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_segmentos_20261109": {
+      "memberDomains": ["eva_trem_segmentos_20261109"],
+      "migrationsPrefix": ["20261114200000", "20261114210000"],
+      "migrations": [
+        "20261114200000_eva_campanha_segmentos.sql",
+        "20261114210000_eva_campanha_checagem_whatsapp_envio.sql"
+      ],
+      "edgeFunctions": ["blast-processor"],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Prévia reconcilia somente as migrations do domínio membro. Aplicação depende de CI verde no SHA exato da main, preview remoto limpo e autorização do dono. Nenhum provedor, runtime env, secret, scheduler, billing ou efeito externo será alterado."
+    }
+  }
+}

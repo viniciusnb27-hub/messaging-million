@@ -1,0 +1,27 @@
+[Unit]
+Description=EVA Lead Base WhatsApp check (off by default: needs LEAD_BASE_CHECK_ENABLED=true)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=eva-intelligence
+Group=eva-intelligence
+WorkingDirectory=__INSTALL_DIR__
+# Mesmo arquivo de ambiente do nó (chmod 600). Sem LEAD_BASE_CHECK_ENABLED=true o job sai na hora.
+EnvironmentFile=__ENV_FILE__
+ExecStart=/usr/bin/node __INSTALL_DIR__/whatsapp-check-job.mjs
+# Se o job sair por estar desligado (código 0), não reinicia; se cair, reinicia com calma.
+Restart=on-failure
+RestartSec=30
+Nice=10
+CPUQuota=50%
+MemoryMax=512M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "slug": "eva-flow",
+  "product": {
+    "code": "YATTA_GESTOR_NEGOCIOS",
+    "planCode": "FLOW_MODULAR",
+    "verticalTemplateCode": "FLOW_CONTRACTS_RECEIVABLES_V1",
+    "releaseChannel": "pilot",
+    "commercialProductCode": "EVA_FLOW",
+    "commercialProductName": "EVA Flow"
+  },
+  "organization": {
+    "legalName": "Yatta Tecnologia",
+    "tradeName": "Yatta Tecnologia",
+    "timezone": "America/Sao_Paulo",
+    "locale": "pt-BR",
+    "currency": "BRL"
+  },
+  "units": [
+    {
+      "code": "MATRIZ",
+      "name": "Yatta Tecnologia",
+      "timezone": "America/Sao_Paulo"
+    }
+  ],
+  "branding": {
+    "productName": "EVA Flow — Contratos e Recebíveis",
+    "shortName": "EVA Flow",
+    "primaryColor": "#101A2E",
+    "secondaryColor": "#3156D3",
+    "accentColor": "#B89245",
+    "backgroundColor": "#F4F6FA"
+  },
+  "domains": [
+    {
+      "hostname": "evaflow.yattatecnologia.com",
+      "kind": "APP",
+      "primary": true
+    }
+  ],
+  "modules": ["dashboard", "property_leases"],
+  "integrations": {
+    "eva": {
+      "mode": "FAKE",
+      "enabled": false
+    },
+    "paglog": {
+      "mode": "FAKE",
+      "enabled": false
+    },
+    "mobimedical": {
+      "mode": "FAKE",
+      "enabled": false
+    },
+    "signature": {
+      "mode": "FAKE",
+      "enabled": false
+    }
+  },
+  "publicPaymentPortal": {
+    "enabled": false,
+    "requireOtp": true,
+    "lookupIdentifiers": ["CPF", "CNPJ"],
+    "allowedMethods": ["PIX", "BOLETO"],
+    "tokenMinutes": 15,
+    "maxAttempts": 5
+  },
+  "businessConfig": {
+    "productionSalesBlocked": true,
+    "pricingApproved": false,
+    "splitApproved": false,
+    "commissionApproved": false,
+    "legalDocumentsApproved": false,
+    "migrationApproved": false,
+    "notes": [
+      "EVA Flow é a plataforma modular da Yatta Tecnologia para parceiros comerciais.",
+      "Contratos e recebíveis são a finalidade central; cada parceiro habilita os módulos adequados à sua operação.",
+      "Produtos possíveis incluem assistência funerária, telemedicina, venda de veículos, locação de veículos, locação de imóveis e contratos de software.",
+      "Pagamentos, assinatura, dados e integrações permanecem em modo de homologação até aprovação própria."
+    ]
+  },
+  "initialAdmin": {
+    "email": "admin@yattatecnologia.com",
+    "fullName": "Administrador EVA Flow"
+  },
+  "metadata": {
+    "profileType": "platform-default",
+    "managedBy": "Yatta Tecnologia",
+    "purpose": "Gestão genérica de contratos e recebíveis para parceiros comerciais.",
+    "optionalProducts": [
+      "FUNERAL_ASSISTANCE",
+      "TELEMEDICINE",
+      "VEHICLE_SALES",
+      "VEHICLE_RENTALS",
+      "PROPERTY_LEASES",
+      "SOFTWARE_CONTRACTS"
+    ],
+    "moduleSelection": "per-partner"
+  }
+}

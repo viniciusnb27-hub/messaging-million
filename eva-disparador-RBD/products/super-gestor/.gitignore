@@ -1,0 +1,23 @@
+node_modules
+dist
+.output
+coverage
+.env
+.env.local
+.env.*.local
+!.env.example
+.DS_Store
+supabase/.branches
+supabase/.temp
+playwright-report
+test-results
+*.log
+
+# Temporary, read-only clone used only to synchronize the EVA design snapshot.
+.generated/eva-reference/
+
+# Relatórios locais do importador (contagens e erros mascarados). Ignorados em qualquer
+# pasta, inclusive tools/importer/.yatta/imports, onde o pnpm roda o comando.
+**/.yatta/imports/
+# Artefatos locais gerados ao validar/provisionar tenants.
+tools/provision/.generated/

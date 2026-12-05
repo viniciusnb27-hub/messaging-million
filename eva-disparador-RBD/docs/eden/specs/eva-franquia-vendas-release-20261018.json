@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-FRANQUIA-VENDAS-RELEASE-20261018",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-16",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_FRANCHISE_SALES_TEAM_HANDOFF_COMMISSION_AND_SHARE_STATEMENT",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261019130200_eva_revenda_team_leads_share_statement.sql"],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "This manifest prepares a narrowly scoped release only. Preview reconciles only the listed forward migration (it fails closed if create_crm_lead_for_transfer has an unexpected signature). Apply requires exact-main successful CI, a clean remote migration preview, and separate exact-SHA production authorization, and then applies that migration and publishes the matching immutable application SHA. New AI handoffs go in rotation to active sellers of resellers released for sales and stay attributed to the reseller; /franquia lets the unit leader add CLT/MEI sellers, set CLT goals, (de)activate sellers, move open leads inside the team, and see what the reseller owes each seller and the 30% share preview with the payout paused. It posts, credits, closes and pays no share or commission, keeps the 20261015065849 gate, and does not change providers, secrets, runtime environment, scheduler or clinical data. Existing units are not reconfigured by the migration: the reviewed data script stays a separate owner decision."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "edgeFunctionMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true,
+    "franchisePayoutStaysPaused": true
+  },
+  "domains": {
+    "eva_franquia_vendas_20261018": {
+      "migrationsPrefix": ["20261019130200"],
+      "migrations": ["20261019130200_eva_revenda_team_leads_share_statement.sql"],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "Preview reconciles only the single listed forward migration. Apply only after exact-SHA successful main CI, clean preview receipt, and separate production authorization; publish the matching immutable application SHA. No Edge Functions, provider, scheduler, runtime environment, secret, payout, wallet credit or month-close mutation."
+    }
+  }
+}

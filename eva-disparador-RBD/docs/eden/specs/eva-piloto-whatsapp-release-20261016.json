@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-PILOTO-WHATSAPP-CAMPAIGN-REPLY-OPTOUT-20261016",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-16",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_PILOTO_WHATSAPP_CAMPAIGN_REPLY_LINK_AND_SHORT_OPTOUT",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [],
+      "edgeFunctions": [
+        "evolution-webhook",
+        "process-message",
+        "process-message-worker",
+        "uazapi-webhook"
+      ],
+      "application": false,
+      "rule": "This manifest prepares one owner-authorized, Edge-only release for the first WhatsApp sales pilot. It deploys only the four listed Edge Functions without pruning: the two inbound webhooks (shared _shared/inbound.ts), process-message and process-message-worker. Campaign replies are matched by agent campaigns + device + phone with no send-count window, and a conversation's persisted campaign link is re-proven by primary key on every message. Inbound opt-out also matches SAIR, PARAR, PARE and CANCELAR as whole-message commands (a bare CANCELAR from a patient with a scheduled appointment stays with the appointment flow). Apply requires exact-main successful CI and separate exact-SHA production authorization. No migration, application, provider, secret, runtime environment, scheduler, billing or external-effect change."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "migrationsNotIncluded": true,
+    "applicationNotIncluded": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "eva_piloto_whatsapp_20261016": {
+      "migrationsPrefix": [],
+      "edgeFunctions": [
+        "evolution-webhook",
+        "process-message",
+        "process-message-worker",
+        "uazapi-webhook"
+      ],
+      "application": false,
+      "rule": "Edge-only. Deploy only the four listed Edge Functions without pruning, after exact-SHA successful main CI and separate production authorization. No migration preview/apply and no application publish. No provider activation, runtime environment, secret, scheduler, billing or external-effect mutation."
+    }
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "productCode": "YATTA_GESTOR_NEGOCIOS",
+  "coreModules": [
+    "dashboard",
+    "customers",
+    "customer_360",
+    "contracts",
+    "billing",
+    "universal_billing",
+    "workflow_engine",
+    "notifications",
+    "document_builder",
+    "universal_importer",
+    "integrations",
+    "reports",
+    "audit",
+    "settings"
+  ],
+  "verticals": [
+    {
+      "code": "FUNERAL_TELEMEDICINE_V1",
+      "commercialProduct": "YATTA_PLANOS_BENEFICIOS",
+      "requiredModules": ["funeral_assistance"],
+      "optionalModules": ["telemedicine", "property_leases"],
+      "modules": [
+        "sales",
+        "sellers",
+        "catalog",
+        "split",
+        "commissions",
+        "telemedicine",
+        "funeral_assistance",
+        "assets",
+        "property_leases",
+        "receivable_schedules",
+        "client_portal",
+        "public_onboarding",
+        "public_payment_portal"
+      ]
+    },
+    {
+      "code": "ASSET_RECEIVABLES_V1",
+      "commercialProduct": "YATTA_PATRIMONIO_RECEBIVEIS",
+      "modules": [
+        "assets",
+        "vehicle_sales",
+        "property_leases",
+        "vehicle_rentals",
+        "asset_expenses",
+        "receivable_schedules",
+        "client_portal",
+        "public_payment_portal"
+      ]
+    },
+    {
+      "code": "FLOW_CONTRACTS_RECEIVABLES_V1",
+      "commercialProduct": "YATTA_FLOW",
+      "description": "Gestão genérica e modular de contratos e recebíveis, com recursos opcionais por parceiro.",
+      "requiredModules": ["contracts", "billing", "universal_billing", "receivable_schedules"],
+      "optionalModules": [
+        "telemedicine",
+        "funeral_assistance",
+        "vehicle_sales",
+        "vehicle_rentals",
+        "property_leases",
+        "software_contracts"
+      ],
+      "modules": [
+        "dashboard",
+        "customers",
+        "customer_360",
+        "contracts",
+        "billing",
+        "universal_billing",
+        "receivable_schedules",
+        "sales",
+        "sellers",
+        "catalog",
+        "split",
+        "commissions",
+        "telemedicine",
+        "funeral_assistance",
+        "assets",
+        "vehicle_sales",
+        "vehicle_rentals",
+        "property_leases",
+        "software_contracts",
+        "asset_expenses",
+        "public_payment_portal",
+        "client_portal",
+        "public_onboarding",
+        "integrations",
+        "imports",
+        "reports",
+        "audit",
+        "settings",
+        "custom_fields",
+        "workflow_engine",
+        "notifications",
+        "document_builder",
+        "universal_importer"
+      ]
+    }
+  ],
+  "tenantLifecycle": [
+    "LEAD",
+    "TRIAL",
+    "ONBOARDING",
+    "PILOT",
+    "ACTIVE",
+    "PAST_DUE",
+    "SUSPENDED",
+    "CANCELLING",
+    "EXPORTED",
+    "CLOSED"
+  ]
+}

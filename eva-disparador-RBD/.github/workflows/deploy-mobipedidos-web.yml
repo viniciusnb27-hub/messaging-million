@@ -1,0 +1,162 @@
+name: Deploy MobiPedidos web (VPS)
+
+# Publishes the MobiPedidos SPA from ederson-junior/pedidosfreemobi on the
+# EVA VPS (pedidos.yattatecnologia.com). Separate from deploy-production.yml
+# because that workflow deploys only this repository's main SHA and already
+# uses the 25-input workflow_dispatch limit; this one reuses its production
+# environment, pinned SSH secrets and forward-only contract.
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Full 40-character SHA of pedidosfreemobi main (CI green on that SHA)
+        required: true
+        type: string
+      confirmation:
+        description: Type DEPLOY_MOBIPEDIDOS_WEB to publish this SHA
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobipedidos-web-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: production
+    env:
+      SOURCE_SHA: ${{ inputs.source_sha }}
+      SOURCE_REPOSITORY: ederson-junior/pedidosfreemobi
+      VPS_SSH_USER: ederson.junior
+    steps:
+      - name: Validate request
+        env:
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$CONFIRMATION" = DEPLOY_MOBIPEDIDOS_WEB
+
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Require current EVA main for the deploy script
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+          bash -n scripts/deploy-mobipedidos-web-vps.sh
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ederson-junior/pedidosfreemobi
+          token: ${{ secrets.MOBIPEDIDOS_SOURCE_READ_TOKEN }}
+          ref: main
+          fetch-depth: 0
+          path: mobipedidos-source
+          persist-credentials: false
+
+      - name: Require the exact pedidosfreemobi main SHA with green CI
+        env:
+          GH_TOKEN: ${{ secrets.MOBIPEDIDOS_SOURCE_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          test "$(git -C mobipedidos-source rev-parse HEAD)" = "$SOURCE_SHA"
+          # Fine-grained tokens cannot read the Checks API, so read the CI workflow
+          # jobs through the Actions API (token needs Actions: read-only).
+          ci_run_id="$(gh api "repos/${SOURCE_REPOSITORY}/actions/runs?head_sha=${SOURCE_SHA}&event=push&per_page=100" \
+            --jq '[.workflow_runs[] | select(.name == "CI")] | sort_by(.created_at) | last | .id // empty')"
+          if [[ -z "$ci_run_id" ]]; then
+            echo "No push CI run found for ${SOURCE_SHA}; refusing deploy." >&2
+            exit 1
+          fi
+          for check in "Required app validation" "VPS image (EVA)"; do
+            conclusion="$(gh api "repos/${SOURCE_REPOSITORY}/actions/runs/${ci_run_id}/jobs?per_page=100" \
+              --jq "[.jobs[] | select(.name == \"${check}\")] | last | .conclusion // \"missing\"")"
+            if [[ "$conclusion" != success ]]; then
+              echo "Check '${check}' on ${SOURCE_SHA} is ${conclusion}; refusing deploy." >&2
+              exit 1
+            fi
+          done
+          test -f mobipedidos-source/deploy/vps/Dockerfile
+
+      - name: Configure pinned SSH access
+        env:
+          VPS_DEPLOY_KEY: ${{ secrets.VPS_DEPLOY_KEY }}
+          VPS_DEPLOY_KEY_PASSPHRASE: ${{ secrets.VPS_DEPLOY_KEY_PASSPHRASE }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_DEPLOY_KEY"
+          test -n "$VPS_KNOWN_HOSTS"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_DEPLOY_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+          SSH_AUTH_SOCK="$RUNNER_TEMP/ssh-agent.sock"
+          export SSH_AUTH_SOCK
+          ssh-agent -a "$SSH_AUTH_SOCK" >/dev/null
+          printf 'SSH_AUTH_SOCK=%s\n' "$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+          if [[ -n "$VPS_DEPLOY_KEY_PASSPHRASE" ]]; then
+            askpass="$RUNNER_TEMP/ssh-askpass"
+            printf '%s\n' '#!/usr/bin/env sh' 'printf "%s\n" "$VPS_DEPLOY_KEY_PASSPHRASE"' > "$askpass"
+            chmod 700 "$askpass"
+            DISPLAY=none SSH_ASKPASS="$askpass" SSH_ASKPASS_REQUIRE=force ssh-add ~/.ssh/id_ed25519 </dev/null
+            rm -f "$askpass"
+          else
+            ssh-add ~/.ssh/id_ed25519
+          fi
+          rm -f ~/.ssh/id_ed25519
+
+      - name: Deploy immutable MobiPedidos web
+        env:
+          GH_TOKEN: ${{ secrets.MOBIPEDIDOS_SOURCE_READ_TOKEN }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_HOST"
+          # The VPS receives only Git objects, never the GitHub token.
+          test "$(git -C mobipedidos-source rev-parse refs/heads/main)" = "$SOURCE_SHA"
+          bundle="$RUNNER_TEMP/mobipedidos-${SOURCE_SHA}.bundle"
+          git -C mobipedidos-source bundle create "$bundle" refs/heads/main
+          test "$(git -C mobipedidos-source bundle list-heads "$bundle")" = "$SOURCE_SHA refs/heads/main"
+          bundle_sha256="$(sha256sum "$bundle" | cut -d ' ' -f 1)"
+          ssh_options=(-o BatchMode=yes -o HostKeyAlias=eva-production -o StrictHostKeyChecking=yes -o ConnectTimeout=20 -p "${VPS_PORT:-22}")
+          bundle_dir="$(ssh "${ssh_options[@]}" "$VPS_SSH_USER@$VPS_HOST" 'umask 077; mkdir -p /opt/evadisparador/mobipedidos/releases && mktemp -d /opt/evadisparador/mobipedidos/releases/.bundle-XXXXXXXXXX')"
+          [[ "$bundle_dir" =~ ^/opt/evadisparador/mobipedidos/releases/\.bundle-[A-Za-z0-9]+$ ]]
+          cleanup_bundle() {
+            local status=$?
+            trap - EXIT
+            rm -f -- "$bundle"
+            ssh "${ssh_options[@]}" "$VPS_SSH_USER@$VPS_HOST" \
+              "rm -f -- '$bundle_dir/source.bundle' && { test ! -d '$bundle_dir' || rmdir -- '$bundle_dir'; }" \
+              || echo 'Warning: temporary release bundle cleanup needs reconciliation.' >&2
+            exit "$status"
+          }
+          trap cleanup_bundle EXIT
+          scp -o BatchMode=yes -o HostKeyAlias=eva-production -o StrictHostKeyChecking=yes -o ConnectTimeout=20 \
+            -P "${VPS_PORT:-22}" "$bundle" "$VPS_SSH_USER@$VPS_HOST:$bundle_dir/source.bundle"
+          # Reconfirm main right before execution; the VPS still enforces
+          # forward ancestry under its own lock.
+          test "$(gh api "repos/${SOURCE_REPOSITORY}/commits/main" --jq .sha)" = "$SOURCE_SHA"
+          {
+            printf 'test "$(sha256sum %q | cut -d " " -f 1)" = %q || exit 1\n' "$bundle_dir/source.bundle" "$bundle_sha256"
+            printf 'export MOBIPEDIDOS_RELEASE_BUNDLE=%q\n' "$bundle_dir/source.bundle"
+            printf 'set -- %q\n' "$SOURCE_SHA"
+            cat scripts/deploy-mobipedidos-web-vps.sh
+          } | ssh "${ssh_options[@]}" "$VPS_SSH_USER@$VPS_HOST" 'bash -s'
+
+      - name: Release receipt
+        run: |
+          echo "mobipedidos_web_sha=$SOURCE_SHA"
+          echo "public_url=https://pedidos.yattatecnologia.com"
+          echo "external_effects_default=false"

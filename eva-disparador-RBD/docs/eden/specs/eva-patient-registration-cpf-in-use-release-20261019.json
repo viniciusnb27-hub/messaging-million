@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-PATIENT-REGISTRATION-CPF-IN-USE-RELEASE-20261019",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-17",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "MOBIMEDICAL_PATIENT_SELF_REGISTRATION_CPF_IN_USE_ANSWER",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261019180000_eva_patient_registration_cpf_in_use.sql"],
+      "edgeFunctions": ["eva-patient-self-registration-complete"],
+      "application": true,
+      "rule": "This manifest prepares one narrowly scoped fix for patient self-registration with a CPF that already belongs to an EVA identity (2026-10-17: a C-Level staff member could not register as a patient and saw a generic error on every retry). 20261019180000 wraps private.eva_patient_auth_command so that registration_complete, only after every existing gate passed (exact reservation, verification lease, confirmed-phone Auth session, challenge and CPF hashes), returns {completed:false, reason:CPF_IN_USE} with the attempt rolled back instead of raising; other binding failures keep raising. eva-patient-self-registration-complete passes the reason, and the application's BFF releases the verification lease and answers 409 registration_cpf_in_use, which the registration form shows as a clear message. It sorts after 20261019170000 (patient_postpaid_lives_20261019). Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization. It creates no account, binds no identity and does not change any provider, secret, runtime environment, scheduler or billing setting; the repair that gives the staff member a separate patient account is a separate owner decision."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true,
+    "dataRepairNotIncluded": true
+  },
+  "domains": {
+    "patient_registration_cpf_in_use_20261019": {
+      "migrationsPrefix": ["20261019180000"],
+      "migrations": ["20261019180000_eva_patient_registration_cpf_in_use.sql"],
+      "edgeFunctions": ["eva-patient-self-registration-complete"],
+      "application": true,
+      "rule": "Preview reconciles only 20261019180000. Apply only after exact-SHA successful main CI, a clean preview receipt and separate production authorization; deploy only eva-patient-self-registration-complete without pruning and publish the matching immutable application SHA. No provider, runtime environment, secret, scheduler, billing or data-repair mutation."
+    }
+  }
+}

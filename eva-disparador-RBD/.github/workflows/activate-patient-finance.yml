@@ -1,0 +1,172 @@
+name: Preflight or activate scoped MobiMedical finance
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_sha:
+        description: Exact deployed current-main SHA with terminal successful CI
+        type: string
+        required: true
+      mode:
+        description: Preflight is read-only; activation requires every external gate
+        type: choice
+        options: [preflight, activate]
+        default: preflight
+      confirmation:
+        description: For activation, ENABLE_MOBIMEDICAL_FINANCE_ONLY
+        type: string
+      owner_reference_id:
+        description: Existing C-Level owner reference UUID; operator identity comes from GitHub
+        type: string
+        required: true
+      reason:
+        description: Auditable owner reason
+        type: string
+        required: true
+      lsx_suspension_mode:
+        description: Owner-chosen LSX suspension path (LSX has no read-only permission probe)
+        type: choice
+        options:
+          [not_selected, owner_attested_lsx_permission, manual_review_without_lsx_inactivation]
+        default: not_selected
+      lsx_owner_attestation:
+        description: Exact owner text for the chosen path (docs/operations/eva-asaas-lsx-suspension-20261016.md)
+        type: string
+      lsx_attestation_date:
+        description: Date the owner confirmed it, YYYY-MM-DD, at most 30 days old
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: eva-production
+  cancel-in-progress: false
+
+jobs:
+  activation:
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 25
+    env:
+      RELEASE_SHA: ${{ inputs.release_sha }}
+      ACTIVATION_MODE: ${{ inputs.mode }}
+      ACTIVATION_CONFIRMATION: ${{ inputs.confirmation }}
+      ACTIVATION_OWNER_REFERENCE_ID: ${{ inputs.owner_reference_id }}
+      ACTIVATION_REASON: ${{ inputs.reason }}
+      ACTIVATION_LSX_SUSPENSION_MODE: ${{ inputs.lsx_suspension_mode }}
+      ACTIVATION_LSX_OWNER_ATTESTATION: ${{ inputs.lsx_owner_attestation }}
+      ACTIVATION_LSX_ATTESTATION_DATE: ${{ inputs.lsx_attestation_date }}
+      GH_TOKEN: ${{ github.token }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_PORT: ${{ secrets.VPS_PORT }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_sha }}
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Require current main and explicit bounded inputs
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          [[ "$RELEASE_SHA" =~ ^[a-f0-9]{40}$ ]]
+          test "$GITHUB_SHA" = "$RELEASE_SHA"
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          test "$(gh api repos/YattaTecnologiaTI/eva-disparador/git/ref/heads/main --jq .object.sha)" = "$RELEASE_SHA"
+          [[ "$ACTIVATION_OWNER_REFERENCE_ID" =~ ^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$ ]]
+          test "${#ACTIVATION_REASON}" -ge 8
+          test "${#ACTIVATION_REASON}" -le 300
+          if [[ "$ACTIVATION_MODE" = activate ]]; then
+            test "$ACTIVATION_CONFIRMATION" = ENABLE_MOBIMEDICAL_FINANCE_ONLY
+          else
+            test "$ACTIVATION_MODE" = preflight
+          fi
+          # The runner re-validates text, owner reference and date age.
+          case "$ACTIVATION_LSX_SUSPENSION_MODE" in
+            not_selected) test -z "$ACTIVATION_LSX_OWNER_ATTESTATION" ;;
+            owner_attested_lsx_permission)
+              test "$ACTIVATION_LSX_OWNER_ATTESTATION" = "CONFIRMO QUE A LSX HABILITOU A INATIVACAO DE PACIENTES DA MOBIMEDICAL"
+              [[ "$ACTIVATION_LSX_ATTESTATION_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] ;;
+            manual_review_without_lsx_inactivation)
+              test "$ACTIVATION_LSX_OWNER_ATTESTATION" = "ACEITO SUSPENSAO MANUAL SEM INATIVACAO NA LSX"
+              [[ "$ACTIVATION_LSX_ATTESTATION_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] ;;
+            *) exit 2 ;;
+          esac
+          node --test tests/unit/patient-finance-activation.test.mjs
+      - name: Configure pinned existing production SSH access
+        env:
+          VPS_DEPLOY_KEY: ${{ secrets.VPS_DEPLOY_KEY }}
+          VPS_DEPLOY_KEY_PASSPHRASE: ${{ secrets.VPS_DEPLOY_KEY_PASSPHRASE }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_DEPLOY_KEY"
+          test -n "$VPS_KNOWN_HOSTS"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_DEPLOY_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+          export SSH_AUTH_SOCK="$RUNNER_TEMP/ssh-agent.sock"
+          ssh-agent -a "$SSH_AUTH_SOCK" >/dev/null
+          printf 'SSH_AUTH_SOCK=%s\n' "$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+          if [[ -n "$VPS_DEPLOY_KEY_PASSPHRASE" ]]; then
+            printf '%s\n' '#!/usr/bin/env sh' 'printf "%s\n" "$VPS_DEPLOY_KEY_PASSPHRASE"' > "$RUNNER_TEMP/ssh-askpass"
+            chmod 700 "$RUNNER_TEMP/ssh-askpass"
+            DISPLAY=none SSH_ASKPASS="$RUNNER_TEMP/ssh-askpass" SSH_ASKPASS_REQUIRE=force ssh-add ~/.ssh/id_ed25519 </dev/null
+            rm -f "$RUNNER_TEMP/ssh-askpass"
+          else
+            ssh-add ~/.ssh/id_ed25519
+          fi
+          rm -f ~/.ssh/id_ed25519
+      - name: Run the immutable scoped runner without command-line credentials
+        run: |
+          set -euo pipefail
+          # Activation recreates the runtime at the same SHA. Like the deploy
+          # workflow, ship that SHA as a local Git bundle, validating its head
+          # before transfer so the VPS needs no GitHub credential or fetch.
+          bundle=""
+          bundle_dir=""
+          bundle_env=""
+          ssh_options=(-o BatchMode=yes -o HostKeyAlias=eva-production -o StrictHostKeyChecking=yes -o ConnectTimeout=20 -p "${VPS_PORT:-22}")
+          cleanup_bundle() {
+            local status=$?
+            trap - EXIT
+            if [[ -n "$bundle" ]]; then rm -f -- "$bundle"; fi
+            if [[ "$bundle_dir" =~ ^/opt/evadisparador/releases/.bundle-[A-Za-z0-9]+$ ]]; then
+              ssh "${ssh_options[@]}" "ederson.junior@$VPS_HOST" \
+                "rm -f -- '$bundle_dir/source.bundle' && { test ! -d '$bundle_dir' || rmdir -- '$bundle_dir'; }" \
+                || echo 'Warning: temporary release bundle cleanup needs reconciliation.' >&2
+            fi
+            exit "$status"
+          }
+          trap cleanup_bundle EXIT
+          if [[ "$ACTIVATION_MODE" == activate ]]; then
+            git fetch --no-tags origin +main:refs/heads/main
+            test "$(git rev-parse refs/heads/main)" = "$RELEASE_SHA"
+            test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+            bundle="$RUNNER_TEMP/eva-${RELEASE_SHA}.bundle"
+            git bundle create "$bundle" refs/heads/main
+            test "$(git bundle list-heads "$bundle")" = "$RELEASE_SHA refs/heads/main"
+            bundle_dir="$(ssh "${ssh_options[@]}" "ederson.junior@$VPS_HOST" 'umask 077; mktemp -d /opt/evadisparador/releases/.bundle-XXXXXXXXXX')"
+            [[ "$bundle_dir" =~ ^/opt/evadisparador/releases/.bundle-[A-Za-z0-9]+$ ]]
+            scp -o BatchMode=yes -o HostKeyAlias=eva-production -o StrictHostKeyChecking=yes -o ConnectTimeout=20 \
+              -P "${VPS_PORT:-22}" "$bundle" "ederson.junior@$VPS_HOST:$bundle_dir/source.bundle"
+            bundle_env="EVA_RELEASE_BUNDLE=$bundle_dir/source.bundle "
+          fi
+          node -e 'const keys=["RELEASE_SHA","ACTIVATION_MODE","ACTIVATION_CONFIRMATION","ACTIVATION_OWNER_REFERENCE_ID","ACTIVATION_REASON","ACTIVATION_LSX_SUSPENSION_MODE","ACTIVATION_LSX_OWNER_ATTESTATION","ACTIVATION_LSX_ATTESTATION_DATE","GH_TOKEN","SUPABASE_ACCESS_TOKEN","GITHUB_RUN_ID","GITHUB_RUN_ATTEMPT","GITHUB_ACTOR","GITHUB_ACTOR_ID","GITHUB_TRIGGERING_ACTOR"]; process.stdout.write(JSON.stringify(Object.fromEntries(keys.map(k=>[k,process.env[k]]))));' |
+            ssh -o BatchMode=yes -o HostKeyAlias=eva-production -o StrictHostKeyChecking=yes -p "${VPS_PORT:-22}" "ederson.junior@$VPS_HOST" \
+              "cd /opt/evadisparador/releases/$RELEASE_SHA && ${bundle_env}flock -n /opt/evadisparador/production/releases/finance-activation.lock node scripts/patient-finance-activation-stdin.mjs" \
+              > "$RUNNER_TEMP/patient-finance-activation.json"
+          cat "$RUNNER_TEMP/patient-finance-activation.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: patient-finance-activation-${{ inputs.release_sha }}
+          path: ${{ runner.temp }}/patient-finance-activation.json
+          if-no-files-found: warn
+          retention-days: 30

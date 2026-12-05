@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "product": "CRUZEIRO_LIFE",
+  "tenantSlug": "luto-cruzeiro",
+  "commercialProductName": "Cruzeiro Life",
+  "environment": "homologation",
+  "productionEnabled": false,
+  "providers": {
+    "eva": "FAKE",
+    "paglog": "FAKE",
+    "signature": "FAKE",
+    "mobimedical": "FAKE"
+  },
+  "dataBoundary": {
+    "legacyCustomerDataOwner": "CLIENT",
+    "clinicalDataAllowed": false,
+    "evidenceMustBeRedacted": true,
+    "realDataOutsidePrivateEnvironmentAllowed": false
+  },
+  "technicalGates": {
+    "dedicatedPersistentDatabase": false,
+    "migrationsAppliedFromZero": false,
+    "databaseTypesGenerated": false,
+    "pgtapPassed": false,
+    "rlsPositiveAndNegativePassed": false,
+    "tenantProvisioned": false,
+    "backupRestoreDrillPassed": false,
+    "e2eImportFlowPassed": false
+  },
+  "importSafety": {
+    "maskedSampleValidated": false,
+    "fileHashRecorded": false,
+    "inFileDeduplicationPassed": false,
+    "tenantDatabaseDeduplicationImplemented": false,
+    "crossTenantIsolationVerified": false,
+    "humanDedupDecisionRecorded": false,
+    "transactionalDryRunImplemented": false,
+    "idempotentDomainApplyImplemented": false,
+    "compensatingRollbackTested": false,
+    "auditTrailMaskedAndImmutable": false,
+    "financialAutomationDisabled": true
+  },
+  "approvals": {
+    "clientDataResponsible": null,
+    "cruzeiroLifeAdministrator": null,
+    "privacyRetention": false,
+    "migrationRunbook": false,
+    "reconciliation": false
+  },
+  "evidence": {
+    "releaseSha": null,
+    "migrationReceipt": null,
+    "pgtapReceipt": null,
+    "rlsReceipt": null,
+    "backupRestoreReceipt": null,
+    "sampleImportReceipt": null,
+    "rollbackReceipt": null,
+    "notes": "Somente identificadores redigidos, hashes e contagens; nunca dados pessoais ou segredos."
+  },
+  "status": "NOT_READY_FOR_REAL_DATA"
+}

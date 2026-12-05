@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-VOZ-TODOS-CHIPS-RELEASE-20261109",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-11-09",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_VOZ_TODOS_CHIPS_20261109",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261115600000_eva_voz_todos_chips.sql"],
+      "edgeFunctions": ["elevenlabs-voice-control", "eva-voice-library-render"],
+      "application": true,
+      "rule": "Trem voz em todos os chips (pedido do dono, 09/11): a resposta em voz vale para qualquer chip conectado da empresa, atual ou futuro, escolhido pela EVA (chip pedido, chip da conversa de teste ou único conectado), sem canário fixo no Chip06. 1 migration (20261115600000_eva_voz_todos_chips.sql, flag nova eva.voz_todos_chips DESLIGADA e RPC eva_voice_test_device_resolve só service_role), pgTAP eva_voz_todos_chips.test.sql e as Edges elevenlabs-voice-control e eva-voice-library-render. Teto de gasto, só responder a quem mandou áudio, opt-out e proibição de voz em disparo frio não mudam. Não liga provedor nem dispara nada."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "217dcd4a588fae0e8c0eeea1767adb6c2084f2b5",
+    "rule": "origin/main 217dcd4a5. Toda migration adicionada depois deste baseline e toda Edge Function com import closure alterado deve constar neste escopo.",
+    "renumbered": {},
+    "outOfOrderSince": "20261115600000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) espera revisão do dono"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 depende de #706 e espera revisão do dono"
+      }
+    ],
+    "integratedMigrationRenumbering": {}
+  },
+  "pullRequests": {},
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://app.mobimedical.com.br/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://app.mobimedical.com.br/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_voz_todos_chips_20261109": {
+      "memberDomains": ["eva_trem_voz_todos_chips_20261109"],
+      "migrationsPrefix": ["20261115600000"],
+      "migrations": ["20261115600000_eva_voz_todos_chips.sql"],
+      "edgeFunctions": ["elevenlabs-voice-control", "eva-voice-library-render"],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Prévia reconcilia somente a migration do domínio membro. Aplicação depende de CI verde no SHA exato da main, preview remoto limpo e autorização do dono. Nenhum provedor, runtime env, secret, scheduler, billing ou efeito externo será alterado."
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "date": "2026-09-22",
+  "scope": "local-only",
+  "productionTouched": false,
+  "pnpmVerify": {
+    "status": "passed",
+    "summary": "format, lint, typecheck, 9 web test files with 24 tests, and workspace build passed"
+  },
+  "playwright": {
+    "status": "failed",
+    "summary": "14 passed, 3 failed, 17 total",
+    "failures": [
+      {
+        "file": "apps/web/tests/e2e/demo-operations.spec.ts",
+        "tests": [
+          "equipe comercial cria vendedor somente na sessão demo",
+          "contrato demo percorre rascunho, revisão e aprovação interna",
+          "telemedicina demo mostra estados sintéticos sem acesso clínico externo"
+        ],
+        "cause": "The current pages render duplicate accessible matches for assertions: 'Demonstração segura' appears in the global demo context and the page note; 'Contratos' matches both the page heading and 'Contratos da operação'; 'Aguardando acesso' appears in both the summary region and the table badge. Playwright strict mode rejects the broad getByText/getByRole locators before the underlying flows execute."
+      }
+    ]
+  },
+  "knownBuildWarnings": [
+    "existing Zod annotation warnings",
+    "existing static/dynamic assets-mock-data import warning",
+    "existing large Vite chunk warning"
+  ],
+  "result": "requires-e2e-selector-alignment"
+}

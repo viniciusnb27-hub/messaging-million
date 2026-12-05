@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "code": "generic-business",
+  "version": 1,
+  "name": "Gestão de Negócios",
+  "description": "Template base multiempresa da Yatta.",
+  "modules": [
+    "core.organization",
+    "core.users",
+    "core.customers",
+    "core.sales",
+    "core.contracts",
+    "core.finance",
+    "core.documents",
+    "core.reports",
+    "core.integrations",
+    "portal.customer"
+  ],
+  "roles": [
+    "OWNER",
+    "ADMIN",
+    "MANAGER",
+    "FINANCE",
+    "SALES_SUPERVISOR",
+    "SELLER",
+    "SERVICE",
+    "AUDITOR"
+  ],
+  "defaultFeatureFlags": {
+    "platform.demo_data": false
+  },
+  "seedFiles": [],
+  "migrations": []
+}

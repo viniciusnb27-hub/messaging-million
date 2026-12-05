@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-AIQFOME-CONTATOS-RELEASE-20261109",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-11-09",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_AIQFOME_CONTATOS_20261109",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261115700000_eva_aiqfome_store_contacts.sql"],
+      "edgeFunctions": ["aiqfome-base-enrichment", "aiqfome-catalog-sync"],
+      "application": true,
+      "rule": "Trem Aiqfome contatos (pedido do dono, 09/11): coletor do Aiqfome atualizado (cidade configurável, telefones públicos da loja). 1 migration (20261115700000: tabela privada e RPC service_role) e republicação das Edges aiqfome-catalog-sync e aiqfome-base-enrichment (import closure de _shared/aiqfome-handlers.ts). Os gates AIQFOME_* seguem desligados; nenhum secret, flag, timer ou coleta é ligado por este trem."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "217dcd4a588fae0e8c0eeea1767adb6c2084f2b5",
+    "rule": "origin/main 217dcd4a5 (#1139). Toda migration adicionada depois deste baseline e toda Edge Function com import closure alterado deve constar neste escopo.",
+    "renumbered": {},
+    "outOfOrderSince": "20261115000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) espera revisão do dono"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 depende de #706 e espera revisão do dono"
+      }
+    ],
+    "integratedMigrationRenumbering": {}
+  },
+  "pullRequests": {
+    "1129": "Trem segmentos: campanha por cidade com segmentos MEI/B2B/Restaurante e checagem de WhatsApp no envio"
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://app.mobimedical.com.br/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://app.mobimedical.com.br/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_aiqfome_contatos_20261109": {
+      "memberDomains": ["eva_trem_aiqfome_contatos_20261109"],
+      "migrationsPrefix": ["20261115700000"],
+      "migrations": ["20261115700000_eva_aiqfome_store_contacts.sql"],
+      "edgeFunctions": ["aiqfome-base-enrichment", "aiqfome-catalog-sync"],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Prévia reconcilia somente a migration do domínio membro. Aplicação depende de CI verde no SHA exato da main, preview remoto limpo e autorização do dono. Nenhum provedor, runtime env, secret, scheduler, billing ou efeito externo será alterado."
+    }
+  }
+}

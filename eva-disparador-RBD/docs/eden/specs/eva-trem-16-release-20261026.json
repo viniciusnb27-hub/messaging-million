@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-16-RELEASE-20261026",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-26",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_16_20261026",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261026300000_eva_clinic_emergency_session_fresh_link.sql",
+        "20261026310000_eva_client_status_oportunidade_padrao.sql",
+        "20261026320000_eva_ads_conversions.sql",
+        "20261026330000_eva_meta_ads.sql"
+      ],
+      "edgeFunctions": [
+        "eva-ads-conversions-worker",
+        "eva-clinic-emergency-session",
+        "eva-meta-ads"
+      ],
+      "application": true,
+      "rule": "Sixteenth release train, from main d168a8e0 (#830, train 15 in production). PRs merged with --no-ff in migration order: #831 (video consultation never reuses a link that may already have been used: 45 minute window, LSX OPEN proof within 15 minutes, PAID use restored when the session expires by the window; 20261026300000; Edge eva-clinic-emergency-session), #833 (client status default: an active lead with no plan, courtesy or free visit is OPORTUNIDADE, an archived lead keeps no status; 20261026310000; checked in production that none of the 18 affected leads has an LSX binding, so the LSX reconciliation inactivates nobody), #832 (ads conversions back to Meta CAPI and Google Ads, renumbered from 20261026240000 to 20261026320000 because production is at 20261026270000; flags OFF; Edge eva-ads-conversions-worker), #825 (Meta Ads: read campaigns and spend into eva_ads_spend_ingest, controls behind eva.meta_ads OFF; 20261026330000; Edge eva-meta-ads) and #828 (patient portal: every access error leads to the code and new PIN path; application only). #822 (Google Ads) and #827 (official WhatsApp) are not green yet and move to the next train above 20261026330000. Every behaviour that can reach a provider or a patient stays behind its existing flags. No secret, runtime environment, DNS, scheduler or billing mutation. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization from the owner."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "d168a8e0dfd6901b91ecd377159e3f856ab49c7e",
+    "rule": "main after eva_trem_15_20261026; production is expected to carry every migration up to 20261026270000 before this train's preview. Every migration added to main after it must be in this scope, and every Edge Function whose static import closure changed after it must be in edgeFunctions or in edgeFunctionsDeferred with a reason.",
+    "renumbered": {},
+    "outOfOrderSince": "20261016000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) waits for owner review"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 is built on #706 and waits with it"
+      }
+    ]
+  },
+  "pullRequests": {
+    "video": [831],
+    "status": [833],
+    "conversoes": [832],
+    "meta_ads": [825],
+    "portal_acesso": [828]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://paciente.yattatecnologia.com/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://paciente.yattatecnologia.com/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_16_20261026": {
+      "memberDomains": [
+        "eva_clinic_emergency_fresh_link_20261026",
+        "eva_client_status_oportunidade_20261026",
+        "eva_ads_conversoes_20261026",
+        "eva_meta_ads_20261026"
+      ],
+      "migrationsPrefix": ["20261026300000", "20261026310000", "20261026320000", "20261026330000"],
+      "migrations": [
+        "20261026300000_eva_clinic_emergency_session_fresh_link.sql",
+        "20261026310000_eva_client_status_oportunidade_padrao.sql",
+        "20261026320000_eva_ads_conversions.sql",
+        "20261026330000_eva_meta_ads.sql"
+      ],
+      "edgeFunctions": [
+        "eva-ads-conversions-worker",
+        "eva-clinic-emergency-session",
+        "eva-meta-ads"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Preview reconciles exactly the forward migrations of the member domains of the backend package, which must equal the list above. Apply only after exact-SHA successful main CI, a clean preview receipt and separate owner production authorization; the apply run applies the migrations, deploys the listed Edge Functions and the application, then runs the post-deploy checks. No provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

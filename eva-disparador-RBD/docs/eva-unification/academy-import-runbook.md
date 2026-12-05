@@ -1,0 +1,14 @@
+# EVA Academy import gate
+
+This runbook is for a serial, audited cutover. It is not a production command.
+
+1. Produce an encrypted immutable backup of `current_yatta-academy-postgres-data`; record a non-secret immutable reference and its SHA-256.
+2. Start an isolated, no-network read-only clone. Export typed canonical NDJSON plus a manifest of per-entity row counts and SHA-256 checksums. Do not log values, identifiers, emails, CPFs, passwords, URLs with tokens, or connection strings.
+3. Confirm the manifest includes the recovered baseline entities: `training_modules` 9, `lessons` 37, `seller_module_progress` 155, `seller_lesson_progress` 34 and every historical quiz/simulation/game entity. `seller_training_plans` and `game_practice_attempts` are mandatory manifest keys even when their verified count is zero; record their exact snapshot counts and SHA-256 values rather than inferring them from the earlier abbreviated report.
+4. Canonical profile rows must populate `subject_central_user_id` from legacy `profiles.central_user_id`. Resolve every learner only by exact `central_user_id` to an existing `public.profiles.central_user_id`; require zero missing and zero duplicate source links. Never insert into `auth.users`, `profiles`, identity, finance or commission tables.
+   The canonical curriculum transform must whitelist only published module/lesson fields into `content`; raw legacy rows remain private import evidence and are never returned to browser RPCs.
+5. Materialize `academy-db-candidate.sql` through `supabase migration new`; run `supabase db reset --local --no-seed` and the pgTAP candidate test before a review PR.
+6. In a disposable Supabase branch, stage canonical rows using a service-only job. Register the backup reference, expected counts and checksums before rows are accepted. Preserve every `seller_training_plans` and `game_practice_attempts` row as private append-only evidence; never project either raw payload through a browser RPC.
+7. Call `private.eva_academy_verify_import_batch`. It must return `verified: true`, zero mismatches and zero unresolved links. A rejection is terminal for that batch and has no user-facing write effect.
+8. Only after a separate reviewed hydration procedure and exact parity comparison may the Academy feature flag be considered for a canary. Keep queue/provider/finance/commission gates off throughout.
+   Seller-facing RPCs additionally require the authoritative `seller` role and explicit `academy.learn` capability. Team progress additionally requires assigned-team scope plus `academy.team.read`; company progress requires the authorized selected-company membership/role plus `academy.company.read`. Every Academy RPC also requires the server-side `eva.academy` gate. Its default remains OFF; activate only through a reviewed company-scoped override/canary allowlist.

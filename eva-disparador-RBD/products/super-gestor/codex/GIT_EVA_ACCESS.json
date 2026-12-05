@@ -1,0 +1,5 @@
+{
+  "returncode": 128,
+  "stdout": "",
+  "stderr": "fatal: unable to access 'https://github.com/yattatecnologia-stack/eva-disparador.git/': Could not resolve host: github.com\n"
+}

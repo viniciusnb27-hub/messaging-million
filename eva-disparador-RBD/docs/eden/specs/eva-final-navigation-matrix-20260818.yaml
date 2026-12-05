@@ -1,0 +1,159 @@
+schema_version: 2
+id: EVA-FINAL-NAVIGATION-MATRIX-20260818
+status: MANDATORY_EXECUTION_INPUT
+authority: docs/eden/EDEN-EVA-FINAL-NAVIGATION-MATRIX-20260818.md
+parent_authority: docs/eden/EDEN-EVA-FINAL-BUSINESS-OPERATING-SYSTEM-20260818.md
+
+global_hubs:
+  - { key: home, route: /gestao }
+  - { key: work, route: /trabalho }
+  - { key: customers_sales, route: /crm }
+  - { key: operations, route: /operacao }
+  - { key: finance, route: /financeiro/gestao }
+  - { key: people, route: /pessoas }
+  - { key: products_units, route: /produtos }
+  - { key: governance, route: /governanca }
+  - { key: account, route: /settings }
+
+public_routes:
+  keep:
+    [
+      /login,
+      /reset-password,
+      /email-preferences,
+      /reports/shared/:token,
+      /simulator/share/:token,
+      /selecionar-operacao,
+    ]
+
+route_dispositions:
+  keep_and_elevate:
+    - /gestao
+    - /crm
+    - /crm/meu-dia
+    - /inbox
+    - /inbox/:conversationId
+    - /agents
+    - /agents/new
+    - /agents/:id/edit
+    - /agents/:id/simulator
+    - /campaigns
+    - /canais-venda
+    - /blasts
+    - /blasts/new
+    - /blasts/:id
+    - /appointments
+    - /prospecting
+    - /devices
+    - /warmup
+    - /reports
+    - /reports/ai
+    - /emails
+    - /gestao/equipe
+    - /gestao/metas
+    - /franquia
+    - /franquia/financeiro
+    - /settings
+    - /admin/users
+  absorb_or_redirect:
+    /dashboard: /gestao
+    /seller: /crm/meu-dia
+    /gestao-comercial: /crm
+    /admin/integracoes: /integracoes
+    /connect: /integracoes/mcp
+    /ajuste-ia: /governanca
+    /transfers: /trabalho
+    /logs: /operacao
+    /erp/*: /financeiro/operacao/contratos
+    /financeiro/legado: /financeiro/pessoas
+    /financeiro/comissoes: /financeiro/pessoas
+  replace_generic_readonly:
+    /gestao/rh: HrWorkspaceV11Page
+    /gestao/franquias: FranchiseManagementV11Page
+    /franquia/bi: FranchiseBiV11Page
+    /juridico/licitacoes: TendersWorkspaceV11Page
+    /agentes/orquestra: OrchestraControlPlaneV11Page
+  create:
+    - /trabalho
+    - /trabalho/projetos
+    - /notificacoes
+    - /gestao/estrategia
+    - /crm/clientes/:id
+    - /crm/propostas
+    - /crm/parceiros
+    - /crm/aquisicao
+    - /crm/configuracoes
+    - /operacao
+    - /operacao/pos-venda
+    - /operacao/suporte
+    - /operacao/cobranca
+    - /agentes/workflows
+    - /integracoes
+    - /integracoes/mcp
+    - /integracoes/notion
+    - /pessoas
+    - /academy
+    - /clinica
+    - /produtos
+    - /produtos/mobimedical
+    - /produtos/cardapio
+    - /produtos/freemobi
+    - /governanca
+    - /governanca/dados
+    - /governanca/seguranca
+    - /governanca/rollout
+    - /governanca/contratos
+    - /financeiro/treasury
+    - /financeiro/cobranca
+    - /financeiro/fornecedores
+    - /financeiro/documentos
+    - /financeiro/despesas
+    - /financeiro/cartoes-adiantamentos
+    - /financeiro/ativos
+    - /financeiro/rateios
+    - /financeiro/fechamento
+    - /financeiro/intercompany
+    - /financeiro/planejamento
+    - /financeiro/contabilidade
+
+finance_existing_routes:
+  - /financeiro
+  - /financeiro/gestao
+  - /financeiro/operacao
+  - /financeiro/operacao/contratos
+  - /financeiro/operacao/receber
+  - /financeiro/operacao/pagar
+  - /financeiro/operacao/aprovacoes
+  - /financeiro/pessoas
+  - /financeiro/controle
+  - /financeiro/dre
+  - /financeiro/centros
+  - /financeiro/unidades
+  - /financeiro/dividas
+  - /financeiro/fluxo-caixa
+  - /financeiro/orcamento
+
+finance_new_routes_grouping:
+  treasury_liquidity: [/financeiro/treasury]
+  revenue_collections: [/financeiro/cobranca]
+  procure_to_pay: [/financeiro/fornecedores, /financeiro/documentos]
+  employee_spend: [/financeiro/despesas, /financeiro/cartoes-adiantamentos]
+  assets_and_allocations: [/financeiro/ativos, /financeiro/rateios]
+  close_consolidation: [/financeiro/fechamento, /financeiro/intercompany, /financeiro/contabilidade]
+  planning: [/financeiro/planejamento]
+
+navigation_rules:
+  global_sidebar_is_hubs_not_full_sitemap: true
+  domain_internal_navigation: true
+  role_capability_product_scoped: true
+  preserve_deep_links: true
+  redirects_tested: true
+  breadcrumbs_registry_derived: true
+  desktop_mobile_parity: true
+  no_duplicate_visual_authority: true
+
+completion:
+  required_for: EVA_FINAL_BUSINESS_OPERATING_SYSTEM_READY_FOR_REAL_TESTS
+  every_existing_route_classified: true
+  every_new_route_owned: true
+  duplicate_visual_authorities_target: 0

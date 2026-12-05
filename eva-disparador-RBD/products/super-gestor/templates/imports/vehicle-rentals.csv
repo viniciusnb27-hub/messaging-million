@@ -1,0 +1,2 @@
+agreement_number,asset_code,counterparty_external_id,driver_external_id,rental_frequency,rental_amount_cents,security_deposit_cents,starts_at,ends_at,due_day,start_mileage,mileage_limit_per_period,excess_mileage_amount_cents,maintenance_responsibility,insurance_responsibility,traffic_fine_responsibility,ride_hailing_platform,status
+LOC-V-000001,VEI-001,CLI-001,CLI-001,WEEKLY,65000,130000,2026-10-01,2027-09-30,5,45000,1500,100,OWNER,OWNER,DRIVER,UBER,ACTIVE

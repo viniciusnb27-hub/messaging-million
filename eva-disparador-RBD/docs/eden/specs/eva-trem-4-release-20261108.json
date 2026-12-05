@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-4-RELEASE-20261108",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-11-08",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_4_20261108",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261110805000_eva_pedidos_channel_reviews.sql",
+        "20261110810000_eva_pedidos_od_canais.sql",
+        "20261110811000_eva_pedidos_od_sinais_painel.sql",
+        "20261110840000_eva_od_ordering_schema.sql",
+        "20261110841000_eva_od_ordering_functions.sql",
+        "20261110842000_eva_od_ordering_backoffice.sql",
+        "20261110870000_eva_od_logistics_providers.sql",
+        "20261110871000_eva_od_logistics_health_status.sql",
+        "20261110900000_eva_pedidos_whatsapp_faixa_pedido.sql"
+      ],
+      "edgeFunctions": [
+        "appointment-reminders-cron",
+        "asaas-payment-inbox-worker",
+        "eva-flow-engine",
+        "eva-flow-test",
+        "eva-postconsult-engine",
+        "eva-system-health-alert",
+        "eva-whatsapp-avisos",
+        "followup-engine",
+        "pedidos-ai-billing",
+        "pedidos-channels",
+        "pedidos-logistics",
+        "pedidos-od-ordering",
+        "pedidos-whatsapp-notify-worker",
+        "process-message",
+        "send-media",
+        "send-message",
+        "transfer-on-pause",
+        "uazapi-webhook",
+        "yatta-api-cardapio"
+      ],
+      "application": true,
+      "rule": "Trem 4 (dono aprovou em 08/11 os trens 3, 4 e 5 com CI verde, ensaio limpo e flags desligadas): Open Delivery F1 (canais e Avaliações iFood), F2 (Ordering Application), F3 (logística extra) e a correção de segurança do WhatsApp do MobiPedidos, mais o registro dos cards em /integracoes. Revisão de segurança feita antes. Sem secret, runtime env ou scheduler."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "2ad0034cfe1a77526fc88022cc3a0a1bacbc8d0d",
+    "rule": "origin/main 2ad0034cf (merge do trem 5, #1108). Toda migration adicionada depois deste baseline e toda Edge Function com import closure alterado deve constar neste escopo.",
+    "renumbered": {},
+    "outOfOrderSince": "20261110805000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) espera revisão do dono"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 depende de #706 e espera revisão do dono"
+      }
+    ],
+    "integratedMigrationRenumbering": {}
+  },
+  "pullRequests": {
+    "OD-F1": "claude/mobipedidos-od-recebe-b81600 (canais OD e Avaliações iFood)",
+    "OD-F2": "claude/mobipedidos-od-ordering-efddc8 (Ordering Application)",
+    "OD-F3": "claude/mobipedidos-od-logistica-extra-0afc6b (logística extra)",
+    "WA-FIX": "claude/wa-fix-seguranca (correção de segurança do WhatsApp)"
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://app.mobimedical.com.br/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://app.mobimedical.com.br/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_4_20261108": {
+      "memberDomains": [
+        "eva_pedidos_od_canais_20261108",
+        "eva_od_ordering_20261108",
+        "eva_od_logistica_extra_20261108",
+        "eva_pedidos_wa_fix_20261108"
+      ],
+      "migrationsPrefix": [
+        "20261110805000",
+        "20261110810000",
+        "20261110811000",
+        "20261110840000",
+        "20261110841000",
+        "20261110842000",
+        "20261110870000",
+        "20261110871000",
+        "20261110900000"
+      ],
+      "migrations": [
+        "20261110805000_eva_pedidos_channel_reviews.sql",
+        "20261110810000_eva_pedidos_od_canais.sql",
+        "20261110811000_eva_pedidos_od_sinais_painel.sql",
+        "20261110840000_eva_od_ordering_schema.sql",
+        "20261110841000_eva_od_ordering_functions.sql",
+        "20261110842000_eva_od_ordering_backoffice.sql",
+        "20261110870000_eva_od_logistics_providers.sql",
+        "20261110871000_eva_od_logistics_health_status.sql",
+        "20261110900000_eva_pedidos_whatsapp_faixa_pedido.sql"
+      ],
+      "edgeFunctions": [
+        "appointment-reminders-cron",
+        "asaas-payment-inbox-worker",
+        "eva-flow-engine",
+        "eva-flow-test",
+        "eva-postconsult-engine",
+        "eva-system-health-alert",
+        "eva-whatsapp-avisos",
+        "followup-engine",
+        "pedidos-ai-billing",
+        "pedidos-channels",
+        "pedidos-logistics",
+        "pedidos-od-ordering",
+        "pedidos-whatsapp-notify-worker",
+        "process-message",
+        "send-media",
+        "send-message",
+        "transfer-on-pause",
+        "uazapi-webhook",
+        "yatta-api-cardapio"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Prévia reconcilia somente as migrations dos domínios membros. Aplicação depende de CI verde no SHA exato da main e preview remoto limpo. Nenhum provedor, runtime env, secret, scheduler, billing ou efeito externo será alterado."
+    }
+  }
+}

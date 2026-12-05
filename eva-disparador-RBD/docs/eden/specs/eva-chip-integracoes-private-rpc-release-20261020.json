@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-CHIP-INTEGRACOES-PRIVATE-RPC-RELEASE-20261020",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-19",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "CHIP_AND_INTEGRATION_EDGE_PRIVATE_SCHEMA_THROUGH_SERVICE_ROLE_RPC",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261020230100_eva_chip_integracoes_private_rpc.sql"],
+      "edgeFunctions": ["chip-pipeline", "integration-connection-check", "integration-readiness"],
+      "application": false,
+      "rule": "Production PostgREST exposes only public and graphql_public, so the supabase-js reads of the private schema answered 406 PGRST106: chip-pipeline paired without the Salvy phone hint, integration-connection-check showed the Asaas, Salvy and LSX webhooks as unavailable and integration-readiness reported the public-data read model unavailable. The private schema stays unexposed. 20261020230100 adds three read-only public SECURITY DEFINER RPCs with an empty search_path, revoked from public, anon and authenticated and granted only to service_role: eva_chip_pipeline_inventory_phone, eva_integration_private_webhook_receipts, eva_public_data_runtime_rows. Same columns, filters, order and limits as the Edge reads; a failed read now has its own code (chip_pipeline_phone_lookup_failed). warmup-engine is not in this release: eva_automind_warmup_20261020 turned it into a 410 without private reads. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization. It does not enable the warm-up engine, Automind, any provider, flag, secret, runtime environment, scheduler or billing setting."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "eva_chip_integracoes_private_rpc_20261020": {
+      "migrationsPrefix": ["20261020230100"],
+      "migrations": ["20261020230100_eva_chip_integracoes_private_rpc.sql"],
+      "edgeFunctions": ["chip-pipeline", "integration-connection-check", "integration-readiness"],
+      "application": false,
+      "rule": "Preview reconciles only 20261020230100. Apply only after exact-SHA successful main CI, a clean preview receipt and separate production authorization; apply the migration, then deploy only chip-pipeline, integration-connection-check and integration-readiness without pruning. No application, provider, scheduler, runtime environment, secret, billing or external-effect mutation."
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-PENTE-FINO-WHATSAPP-INBOX-REPLY-20261019",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-18",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_PILOTO_WHATSAPP_SELLER_INBOX_REPLY_AND_AGENT_RUNTIME_REFRESH",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [],
+      "edgeFunctions": ["process-message", "send-message"],
+      "application": false,
+      "rule": "This manifest prepares one Edge-only release for the WhatsApp sales pilot (2026-10-19). send-message: a seller answering in the Eva inbox replies to a contact who wrote to that chip, so a manual send no longer goes through the campaign destination allowlist (which requires a campaign and refused every inbox reply); it is allowed only inside the device's tenant with the WhatsApp effect allowed for it, on a paused, unarchived conversation of that device and contact with an inbound message from that device, and never to a suppressed destination. process-message: polite refusals (\"não quero\", \"não preciso\", \"não, obrigado\") close the AI conversation and record an opt-out only as the whole message, never inside a buying sentence; explicit opt-outs are unchanged. The redeploy also makes the AI run the current Éden sales sheets (12-month loyalty and 30% fee, as in the Terms of Use) instead of the 2026-10-16 bundle that still says there is no loyalty. Apply requires exact-main successful CI and separate exact-SHA production authorization. No migration, application, provider, secret, runtime environment, scheduler, campaign, billing or external-effect change."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "migrationsNotIncluded": true,
+    "applicationNotIncluded": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "eva_pente_fino_whatsapp_20261019": {
+      "migrationsPrefix": [],
+      "edgeFunctions": ["process-message", "send-message"],
+      "application": false,
+      "rule": "Edge-only. Deploy only process-message and send-message without pruning, after exact-SHA successful main CI and separate production authorization. No migration preview/apply and no application publish. No provider activation, runtime environment, secret, scheduler, campaign, billing or external-effect mutation."
+    }
+  }
+}

@@ -1,0 +1,220 @@
+name: Activate EVA native voice canary
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Type ENABLE_EVA_NATIVE_VOICE_CANARY to authorize one production canary window
+        required: true
+        type: string
+      reason:
+        description: Auditable reason for the bounded activation
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eva-production-native-voice-canary
+  cancel-in-progress: false
+
+jobs:
+  activate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: production
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: cuzhggjtfamlhdvbzafj
+      SUPABASE_URL: https://cuzhggjtfamlhdvbzafj.supabase.co
+      EVA_CANARY_PHONE: "5541992345678"
+      EVA_PLATFORM_VOICE_ID: 21m00Tcm4TlvDq8ikWAM
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.111.0
+
+      - name: Activate one governed EVA native voice window
+        env:
+          ACTIVATION_CONFIRMATION: ${{ inputs.confirmation }}
+          ACTIVATION_REASON: ${{ inputs.reason }}
+        run: |
+          set -euo pipefail
+          test "$ACTIVATION_CONFIRMATION" = "ENABLE_EVA_NATIVE_VOICE_CANARY"
+          test "${#ACTIVATION_REASON}" -ge 8
+          test "${#ACTIVATION_REASON}" -le 200
+          test -n "$SUPABASE_ACCESS_TOKEN"
+          test "$GITHUB_REF" = "refs/heads/main"
+          git fetch --no-tags origin main
+          main_sha="$(git rev-parse origin/main)"
+          test "$GITHUB_SHA" = "$main_sha"
+
+          ready_headers="$RUNNER_TEMP/ready-headers"
+          ready_body="$RUNNER_TEMP/ready-body"
+          curl --fail-with-body --silent --show-error \
+            -D "$ready_headers" -o "$ready_body" https://crm.yattatecnologia.com/readyz
+          grep -Eqi "^x-eva-release:[[:space:]]*$GITHUB_SHA([[:space:]]|$)" "$ready_headers"
+          jq -e '.status == "ok" and .checks.config.status == "ok" and .checks.supabase.status == "ok"' "$ready_body" >/dev/null
+
+          supabase secrets list --project-ref "$SUPABASE_PROJECT_REF" --output json > "$RUNNER_TEMP/supabase-secret-inventory.json"
+          jq -e 'map(.name) | index("ELEVENLABS_API_KEY") != null' "$RUNNER_TEMP/supabase-secret-inventory.json" >/dev/null
+          rm -f "$RUNNER_TEMP/supabase-secret-inventory.json"
+
+          # The reviewed voice-reply migration is already applied. Refresh only
+          # the Data API schema cache so its service-role RPCs are discoverable;
+          # this statement changes no table data or authorization policy.
+          schema_reload_request="$RUNNER_TEMP/eva-voice-schema-reload.json"
+          schema_reload_response="$RUNNER_TEMP/eva-voice-schema-reload-response.json"
+          jq -cn --arg query "notify pgrst, 'reload schema';" \
+            '{query:$query,read_only:false}' > "$schema_reload_request"
+          schema_reload_http="$(curl --silent --show-error \
+            --request POST \
+            --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            --header "Content-Type: application/json" \
+            --data-binary "@$schema_reload_request" \
+            --output "$schema_reload_response" \
+            --write-out '%{http_code}' \
+            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/database/query")"
+          test "$schema_reload_http" = "201"
+          rm -f "$schema_reload_request" "$schema_reload_response"
+          sleep 2
+
+          # Zero-retention is a platform-level EVA runtime policy. The provider
+          # credential is never accepted as an input or printed by this workflow.
+          supabase secrets set --yes --project-ref "$SUPABASE_PROJECT_REF" \
+            ELEVENLABS_ZERO_RETENTION_MODE=true >/dev/null
+
+          api_keys="$(supabase projects api-keys --project-ref "$SUPABASE_PROJECT_REF" --output env)"
+          service_role_key="$(printf '%s\n' "$api_keys" | sed -n -e 's/^SUPABASE_SERVICE_ROLE_KEY=//p' -e 's/^SUPABASE_SECRET_KEY=//p' | tail -n 1)"
+          service_role_key="${service_role_key#\'}"
+          service_role_key="${service_role_key%\'}"
+          service_role_key="${service_role_key#\"}"
+          service_role_key="${service_role_key%\"}"
+          test -n "$service_role_key"
+          echo "::add-mask::$service_role_key"
+
+          rest_get() {
+            local stage="$1"
+            local url="$2"
+            local response="$RUNNER_TEMP/eva-voice-rest-response.json"
+            local http_code
+            printf 'EVA_REST_STAGE=%s\n' "$stage" >&2
+            http_code="$(curl --silent --show-error \
+              -H "Authorization: Bearer $service_role_key" \
+              -H "apikey: $service_role_key" \
+              --output "$response" --write-out '%{http_code}' "$url")"
+            if [[ ! "$http_code" =~ ^2[0-9][0-9]$ ]]; then
+              printf 'EVA_REST_FAILED stage=%s http=%s\n' "$stage" "$http_code" >&2
+              return 1
+            fi
+            cat "$response"
+          }
+          rpc() {
+            local rpc_name="$1"
+            local body="$2"
+            local response="$RUNNER_TEMP/eva-voice-rpc-response.json"
+            local http_code=""
+            local attempt
+            for attempt in 1 2 3 4 5 6; do
+              printf 'EVA_RPC_STAGE=%s attempt=%s\n' "$rpc_name" "$attempt" >&2
+              http_code="$(curl --silent --show-error \
+                -H "Authorization: Bearer $service_role_key" \
+                -H "apikey: $service_role_key" \
+                -H "Content-Type: application/json" \
+                -X POST --output "$response" --write-out '%{http_code}' \
+                "$SUPABASE_URL/rest/v1/rpc/$rpc_name" -d "$body")"
+              if [[ "$http_code" =~ ^2[0-9][0-9]$ ]]; then
+                cat "$response"
+                return 0
+              fi
+              if [ "$http_code" != "404" ]; then
+                printf 'EVA_RPC_FAILED rpc=%s http=%s\n' "$rpc_name" "$http_code" >&2
+                return 1
+              fi
+              sleep 5
+            done
+            printf 'EVA_RPC_FAILED rpc=%s http=%s attempts=6\n' "$rpc_name" "$http_code" >&2
+            return 1
+          }
+          exactly_one_id() {
+            jq -er 'if type == "array" and length == 1 and (.[0].id | type == "string") then .[0].id else error("expected exactly one id") end'
+          }
+
+          empresa_id="$(rest_get company "$SUPABASE_URL/rest/v1/crm_empresas?select=id&slug=eq.mobimedical-67043320000108&active=eq.true" | exactly_one_id)"
+          device_id="$(rest_get device "$SUPABASE_URL/rest/v1/devices?select=id&provider=eq.uazapi&instance_name=ilike.chip06" | exactly_one_id)"
+          actor_id="$(rest_get actor "$SUPABASE_URL/rest/v1/profiles?select=id&email=eq.yattatecnologia%40gmail.com&active=eq.true" | exactly_one_id)"
+          assignment_id="$(rest_get assignment "$SUPABASE_URL/rest/v1/device_empresa_assignments?select=id&empresa_id=eq.$empresa_id&device_id=eq.$device_id&released_at=is.null" | exactly_one_id)"
+          test -n "$assignment_id"
+          echo "::add-mask::$empresa_id"
+          echo "::add-mask::$device_id"
+          echo "::add-mask::$actor_id"
+          echo "::add-mask::$assignment_id"
+
+          status_body="$(jq -cn --arg empresa "$empresa_id" '{p_empresa_id:$empresa}')"
+          feature_status="$(rpc eva_admin_feature_flag_status "$status_body")"
+          jq -e '
+            .flags
+            | map(select(
+                .flagKey == "eva.voice_transcription"
+                and .enabled == true
+                and ((.config.allowed_user_ids // []) | length == 0)
+                and ((.config.allowed_position_keys // []) | length == 0)
+                and ((.config.allowed_business_unit_ids // []) | length == 0)
+              ))
+            | length == 1
+          ' <<<"$feature_status" >/dev/null
+
+          reply_body="$(jq -cn \
+            --arg empresa "$empresa_id" --arg device "$device_id" \
+            --arg voice "$EVA_PLATFORM_VOICE_ID" --arg reason "$ACTIVATION_REASON" \
+            '{p_empresa_id:$empresa,p_enabled:true,p_device_ids:[$device],p_voice_id:$voice,p_mode:"mirror_inbound",p_model_id:"eleven_flash_v2_5",p_output_format:"opus_48000_64",p_max_text_chars:600,p_reason:$reason}')"
+          resolve_body="$(jq -cn --arg empresa "$empresa_id" --arg device "$device_id" '{p_empresa_id:$empresa,p_device_id:$device}')"
+          previous_reply="$(rpc eva_voice_reply_resolve "$resolve_body")"
+          jq -e '.enabled == false' <<<"$previous_reply" >/dev/null
+          rollback_reply_body="$(jq -cn \
+            --arg empresa "$empresa_id" --arg reason "Rollback automático: $ACTIVATION_REASON" \
+            '{p_empresa_id:$empresa,p_enabled:false,p_device_ids:[],p_voice_id:null,p_mode:"mirror_inbound",p_model_id:"eleven_flash_v2_5",p_output_format:"opus_48000_64",p_max_text_chars:600,p_reason:$reason}')"
+          rollback_voice_reply() {
+            rpc eva_voice_reply_configure "$rollback_reply_body" >/dev/null 2>&1 || true
+          }
+          trap rollback_voice_reply ERR
+          rpc eva_voice_reply_configure "$reply_body" >/dev/null
+
+          resolved="$(rpc eva_voice_reply_resolve "$resolve_body")"
+          jq -e --arg voice "$EVA_PLATFORM_VOICE_ID" '.enabled == true and .provider == "elevenlabs" and .voiceId == $voice' <<<"$resolved" >/dev/null
+
+          phone_hash="$(printf '%s' "$EVA_CANARY_PHONE" | sha256sum | awk '{print $1}')"
+          arm_body="$(jq -cn \
+            --arg actor "$actor_id" --arg empresa "$empresa_id" --arg device "$device_id" \
+            --arg phone_hash "$phone_hash" --arg reason "$ACTIVATION_REASON" \
+            '{p_actor_user_id:$actor,p_empresa_id:$empresa,p_device_id:$device,p_phone_hash:$phone_hash,p_ttl_seconds:900,p_reason:$reason}')"
+          # PostgreSQL truncates the reviewed by-phone declaration to this
+          # 63-character endpoint; p_phone_hash selects its text overload.
+          inbound_authorization_id="$(rpc eva_voice_transcription_arm_next_inbound_conversation_for_actor "$arm_body" | jq -er '.')"
+          reactive_authorization_id="$(rpc eva_voice_authorize_one_reactive_reply_for_actor "$arm_body" | jq -er '.')"
+          test -n "$inbound_authorization_id"
+          test -n "$reactive_authorization_id"
+          echo "::add-mask::$inbound_authorization_id"
+          echo "::add-mask::$reactive_authorization_id"
+
+          trap - ERR
+          jq -n \
+            --arg release_sha "$GITHUB_SHA" \
+            --arg activated_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            '{status:"armed",release_sha:$release_sha,activated_at:$activated_at,provider_authority:"eva_platform",company_scope:"mobimedical",device_scope:"chip06",mode:"mirror_inbound",model:"eleven_flash_v2_5",zero_retention:true,authorization_window_seconds:900,inbound_test_authorization_max_attempts:1,max_reactive_replies:1,voice_reply_policy_persistent:true,transcription_policy_changed:false,campaigns_changed:false}' \
+            > "$RUNNER_TEMP/eva-native-voice-canary.json"
+
+          unset api_keys service_role_key empresa_id device_id actor_id assignment_id
+          printf '%s\n' 'EVA_NATIVE_VOICE_CANARY_ARMED'
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eva-native-voice-canary
+          path: ${{ runner.temp }}/eva-native-voice-canary.json
+          if-no-files-found: warn
+          retention-days: 30

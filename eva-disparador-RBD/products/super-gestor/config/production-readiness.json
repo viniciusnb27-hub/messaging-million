@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "approved": false,
+  "designSystem": {
+    "evaExactSnapshot": false,
+    "sourceCommitApproved": false
+  },
+  "providers": {
+    "eva": {
+      "sandboxApproved": false,
+      "productionApproved": false
+    },
+    "paglog": {
+      "sandboxApproved": false,
+      "productionApproved": false
+    },
+    "mobimedical": {
+      "sandboxApproved": false,
+      "productionApproved": false
+    },
+    "signature": {
+      "sandboxApproved": false,
+      "productionApproved": false
+    },
+    "notifications": {
+      "sandboxApproved": false,
+      "productionApproved": false
+    }
+  },
+  "legal": {
+    "lutoCruzeiroContractsApproved": false,
+    "celomarVehicleSaleApproved": false,
+    "celomarPropertyLeaseApproved": false,
+    "celomarVehicleRentalApproved": false,
+    "privacyAndDataProcessingApproved": false
+  },
+  "businessRules": {
+    "lutoCruzeiroPricingApproved": false,
+    "celomarReceivableRulesApproved": false,
+    "commissionRulesApproved": false,
+    "splitRulesApproved": false
+  },
+  "migration": {
+    "lutoCruzeiroReconciled": false,
+    "celomarReconciled": false
+  },
+  "quality": {
+    "fullValidationPassed": false,
+    "backupRestorePassed": false,
+    "canaryPassed": false
+  }
+}

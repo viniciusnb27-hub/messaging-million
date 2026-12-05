@@ -1,0 +1,72 @@
+{
+  "proposal_id": "EVA_PATIENT_HOST_ISOLATION_20260913",
+  "proposal_version": 1,
+  "source": "CHATGPT",
+  "created_at": "2026-09-13T19:20:00Z",
+  "product_id": "MOBIMEDICAL",
+  "human_request": "Avance hoje com economia de tokens e use Terra e Luna para acelerar. Use temporariamente paciente.yattatecnologia.com, sem expor LSX, e só publique DNS depois do isolamento seguro.",
+  "business_title": "Isolar o portal próprio do paciente em hostname dedicado",
+  "business_why": "Permitir um acesso clínico próprio sem que o hostname do paciente exponha a superfície operacional completa do CRM EVA.",
+  "expected_outcome": "O candidato aceita o hostname exato paciente.yattatecnologia.com apenas para login, redefinição de senha e /cliente/saude; caminhos operacionais e endpoints internos são negados, e eva-auth-login responde CORS somente para essa origem adicional explícita.",
+  "recommended_scope_in": [
+    "Guardas de hostname no servidor e no roteador cliente para a superfície mínima do paciente",
+    "Allowlist CORS mínima de eva-auth-login para https://paciente.yattatecnologia.com",
+    "Testes positivos e negativos de host, porta, rota e origem",
+    "Fact Pack e Task Capsule; roteiro de publicação separado, sem DNS, proxy, Auth ou deploy remoto"
+  ],
+  "recommended_scope_out": [
+    "Criar ou confirmar conta clínica, trial, pagamento, campanha ou mensagem",
+    "Alterar regras de identidade, RLS, contratos, clínicas externas ou LSX",
+    "Publicar DNS, Traefik, certificado, Supabase Auth ou imagem de produção",
+    "Alterar o hostname CRM, origens globais ou comportamento de outros produtos"
+  ],
+  "acceptance_criteria": [
+    "Host paciente normalizado e exato não recebe rotas operacionais, MCP, observabilidade ou API interna",
+    "Login, reset e portal de saúde permanecem acessíveis no host paciente",
+    "Host CRM mantém o roteamento existente sem regressão",
+    "CORS de eva-auth-login permite apenas a nova origem HTTPS exata e preserva as origens existentes",
+    "Nenhuma alteração remota ocorre nesta tarefa"
+  ],
+  "risk_hypothesis": "HIGH",
+  "change_classification": [
+    "FRONTEND",
+    "BACKEND",
+    "EDGE_FUNCTION",
+    "AUTH",
+    "SECURITY",
+    "INFRA",
+    "LAB"
+  ],
+  "relevant_eden_authorities": [
+    "AGENTS.md",
+    "docs/eden/EDEN-EVA-FINAL-BUSINESS-OPERATING-SYSTEM-20260818.md",
+    "docs/eden/EDEN-EVA-SECURITY-AND-TRUST-FINAL-20260818.md",
+    "docs/eden/EDEN-YATTA-LAB-ACCELERATION-LAYER-20260822.md"
+  ],
+  "required_context_resources": [],
+  "recommended_tests": [
+    "Testes unitários do guard do host no servidor e roteador",
+    "Contrato Deno de CORS de eva-auth-login",
+    "Typecheck, lint/formatação e build Linux do candidato",
+    "Revisão independente de auth/host e prova negativa de caminhos CRM"
+  ],
+  "negative_tests": [
+    "Host paciente não aceita /crm, /mcp, /internal ou /api/eva-llm/chat",
+    "Host semelhante, porta inválida e host forjado não são tratados como portal paciente",
+    "Origin HTTP ou domínio parecido não recebe Access-Control-Allow-Origin",
+    "Host CRM continua encaminhando caminhos operacionais"
+  ],
+  "agent_plan": {
+    "coordinator": "root: integração, segurança e decisão de publicação separada",
+    "lanes": [
+      "Terra: implementação de guardas e testes de rota",
+      "Luna: revisão rápida de CORS, caminhos e formatação"
+    ]
+  },
+  "estimate_minutes": { "best_case": 35, "probable": 70 },
+  "next_action": "Validar proposta e converter em Task Capsule antes de editar; manter DNS, TLS, Traefik, Supabase Auth e deploy bloqueados.",
+  "confidence": 0.86,
+  "approval_required": true,
+  "open_questions": [],
+  "notes": "A autorização cobre a preparação local da superfície dedicada. A publicação externa continua uma etapa separada com candidato certificado e configuração de borda revisada."
+}

@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-MVP-CONSOLIDATION-RELEASE-20261016",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-16",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_MVP_CONSOLIDATION_PRS_426_427_428",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261015060100_salvy_provisioning_requests.sql",
+        "20261015060200_eva_clinic_whatsapp_video_identity_confirmation.sql",
+        "20261015060300_eva_academy_scoped_content_governance.sql",
+        "20261015060400_eva_finance_weekly_sales_closures.sql",
+        "20261015060500_crm_global_filters_and_franchise_scope.sql",
+        "20261015060600_eva_sales_shadow_routing_evidence.sql",
+        "20261015065849_eva_franchise_share_verified_basis_gate.sql",
+        "20261016020000_eva_patient_principal_fingerprint_confirmed_flag.sql"
+      ],
+      "edgeFunctions": [
+        "process-message",
+        "process-message-worker",
+        "salvy-provisioning",
+        "salvy-webhook"
+      ],
+      "application": true,
+      "rule": "This manifest prepares one owner-approved, narrowly scoped release for PRs #426, #427 and #428. Preview reconciles only the eight listed forward migrations. Apply requires exact-main successful CI, a clean scoped remote migration preview, and separate exact-SHA production authorization, and then applies those eight migrations, deploys only the four listed Edge Functions without pruning, and publishes the matching immutable application SHA. It does not enable Salvy provisioning, sales autonomy, WhatsApp dispatch, patient binding activation, OTP delivery, providers, secrets, runtime environment or scheduler changes."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true,
+    "salvyProvisioningActivationNotIncluded": true,
+    "salesAutonomyActivationNotIncluded": true,
+    "patientBindingActivationNotIncluded": true,
+    "patientOtpDeliveryNotIncluded": true
+  },
+  "domains": {
+    "eva_mvp_consolidation_20261016": {
+      "migrationsPrefix": [
+        "20261015060100",
+        "20261015060200",
+        "20261015060300",
+        "20261015060400",
+        "20261015060500",
+        "20261015060600",
+        "20261015065849",
+        "20261016020000"
+      ],
+      "edgeFunctions": [
+        "process-message",
+        "process-message-worker",
+        "salvy-provisioning",
+        "salvy-webhook"
+      ],
+      "application": true,
+      "rule": "Preview reconciles only the eight listed forward migrations. Apply only after exact-SHA successful main CI, a clean preview receipt, and separate production authorization; deploy only the four listed Edge Functions without pruning and publish the matching immutable application SHA. No provider activation, runtime environment, secret, scheduler, billing or external-effect mutation."
+    }
+  }
+}

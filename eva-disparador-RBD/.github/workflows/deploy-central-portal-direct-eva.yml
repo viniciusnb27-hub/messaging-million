@@ -1,0 +1,267 @@
+name: Deploy central portal direct-EVA forward-fix
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eva-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Require current main
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+          node --check scripts/patch-central-portal-direct-eva.mjs
+
+      - name: Configure pinned SSH access
+        env:
+          VPS_DEPLOY_KEY: ${{ secrets.VPS_DEPLOY_KEY }}
+          VPS_DEPLOY_KEY_PASSPHRASE: ${{ secrets.VPS_DEPLOY_KEY_PASSPHRASE }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_DEPLOY_KEY"
+          test -n "$VPS_KNOWN_HOSTS"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_DEPLOY_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+          SSH_AUTH_SOCK="$RUNNER_TEMP/ssh-agent.sock"
+          rm -f "$SSH_AUTH_SOCK"
+          eval "$(ssh-agent -a "$SSH_AUTH_SOCK" -s)"
+          echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+          if [[ -n "$VPS_DEPLOY_KEY_PASSPHRASE" ]]; then
+            askpass="$RUNNER_TEMP/ssh-askpass"
+            printf '%s\n' '#!/usr/bin/env sh' 'printf "%s\n" "$VPS_DEPLOY_KEY_PASSPHRASE"' > "$askpass"
+            chmod 700 "$askpass"
+            DISPLAY=none SSH_ASKPASS="$askpass" SSH_ASKPASS_REQUIRE=force ssh-add ~/.ssh/id_ed25519 </dev/null
+            rm -f "$askpass"
+          else
+            ssh-add ~/.ssh/id_ed25519
+          fi
+          rm -f ~/.ssh/id_ed25519
+
+      - name: Resolve authorized SSH user
+        id: ssh_user
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          CONFIGURED_USER: ${{ secrets.VPS_SSH_USER }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_HOST"
+          port="${VPS_PORT:-22}"
+          for user in "$CONFIGURED_USER" deploy ederson.junior root; do
+            [[ -n "$user" ]] || continue
+            if ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o HostKeyAlias=eva-production -o ConnectTimeout=8 -p "$port" "$user@$VPS_HOST" 'true' 2>/dev/null; then
+              echo "user=$user" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo 'No authorized SSH user found.' >&2
+          exit 1
+
+      - name: Prepare and upload pinned direct-EVA portal source
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_SSH_USER: ${{ steps.ssh_user.outputs.user }}
+        run: |
+          set -euo pipefail
+          port="${VPS_PORT:-22}"
+          snapshot="scripts/portal-source/direct-eva-v1/app/page.tsx"
+          patched="$RUNNER_TEMP/portal-page-direct-eva.tsx"
+          test -f "$snapshot"
+          cp "$snapshot" "$patched"
+          grep -Fq 'const EVA_LOGIN_URL = "https://crm.yattatecnologia.com/login"' "$patched"
+          grep -Fq 'window.location.replace(target)' "$patched"
+          ! grep -Fq '/api/sso/token' "$patched"
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes -o HostKeyAlias=eva-production -P "$port" "$patched"             "$VPS_SSH_USER@$VPS_HOST:/tmp/portal-app-page-$GITHUB_SHA.tsx"
+
+      - name: Build, validate and cut over immutable portal
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_SSH_USER: ${{ steps.ssh_user.outputs.user }}
+        run: |
+          set -euo pipefail
+          port="${VPS_PORT:-22}"
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o HostKeyAlias=eva-production -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -p "$port" "$VPS_SSH_USER@$VPS_HOST"             'bash -s --' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" <<'REMOTE' 2>&1 | tee "$RUNNER_TEMP/portal-deploy.log"
+          set -euo pipefail
+          spec_sha="$1"
+          run_id="$2"
+          attempt="$3"
+          source_dir=/home/ederson.junior/worktrees/yatta-pwa-published-source
+          expected_source_sha=16ac8b082d21371547baa921b7e74fbd785f3ad6
+          active=yatta-cofre-app-eva-unified
+          expected_active_image=yatta-cofre-app:eva-unified-20260731
+          network=yatta-cofre_default
+          candidate="yatta-cofre-app-direct-eva-${spec_sha:0:12}"
+          image="yatta-cofre-app:direct-eva-${spec_sha:0:12}"
+          release_dir="/home/ederson.junior/releases/yatta-pwa-direct-eva-${spec_sha}-${run_id}-${attempt}"
+          source_snapshot="/tmp/portal-app-page-${spec_sha}.tsx"
+
+          exec 9>/tmp/eva-production-mutation.lock
+          flock -w 300 9
+
+          test -d "$source_dir"
+          test -f "$source_snapshot"
+          active_image="$(docker inspect --format '{{.Config.Image}}' "$active")"
+          case "$active_image" in
+            "$expected_active_image"|yatta-cofre-app:direct-eva-*) ;;
+            *) echo "Unexpected active portal image: $active_image" >&2; exit 1 ;;
+          esac
+          test "$(docker inspect --format '{{.State.Running}}' "$active")" = true
+          test "$(docker inspect --format '{{.HostConfig.RestartPolicy.Name}}' "$active")" = unless-stopped
+          docker inspect "$active" --format '{{range $name, $settings := .NetworkSettings.Networks}}{{if eq $name "yatta-cofre_default"}}{{json $settings.Aliases}}{{end}}{{end}}' | grep -q '"app"'
+          docker exec yatta-cofre-caddy-1 sh -lc 'grep -q "reverse_proxy app:3000" /etc/caddy/Caddyfile'
+
+          verify_public_portal() {
+            consecutive=0
+            for public_attempt in $(seq 1 15); do
+              html_file="$(mktemp)"
+              session_file="$(mktemp)"
+              portal_ok=false
+              if curl -fsS https://www.yattatecnologia.com/ > "$html_file" && grep -q 'EVA - Plataforma Yatta' "$html_file"; then
+                session_status="$(curl -sS -o "$session_file" -w '%{http_code}' https://www.yattatecnologia.com/api/auth/session || true)"
+                if test "$session_status" = 200 || test "$session_status" = 401; then
+                  portal_ok=true
+                fi
+              fi
+              rm -f "$html_file" "$session_file"
+              if "$portal_ok"; then
+                consecutive=$((consecutive + 1))
+                if test "$consecutive" -ge 3; then
+                  return 0
+                fi
+              else
+                consecutive=0
+              fi
+              sleep 2
+            done
+            return 1
+          }
+
+          uploaded_patch_sha="$(sha256sum "$source_snapshot" | awk '{print $1}')"
+          active_patch_sha="$(docker inspect --format '{{index .Config.Labels "com.yatta.portal.page_sha256"}}' "$active" 2>/dev/null || true)"
+          if test -n "$active_patch_sha" && test "$active_patch_sha" = "$uploaded_patch_sha"; then
+            rm -f "$source_snapshot"
+            for local_check in 1 2 3; do
+              docker exec "$active" node -e 'fetch("http://127.0.0.1:3000/").then(async r => { const t=await r.text(); if(r.status!==200 || !t.includes("EVA - Plataforma Yatta")) process.exit(1) })'
+              sleep 1
+            done
+            active_image_id="$(docker inspect --format '{{.Image}}' "$active")"
+            active_image="$(docker inspect --format '{{.Config.Image}}' "$active")"
+            printf 'portal_reused_verified_image=%s\nportal_image_id=%s\nportal_page_sha256=%s\n' "$active_image" "$active_image_id" "$active_patch_sha"
+            exit 0
+          fi
+
+          mkdir -p "$release_dir"
+          git -C "$source_dir" archive HEAD | tar -x -C "$release_dir"
+          install -m 644 "$source_snapshot" "$release_dir/app/page.tsx"
+          rm -f "$source_snapshot"
+
+          grep -Fq 'const EVA_LOGIN_URL = "https://crm.yattatecnologia.com/login"' "$release_dir/app/page.tsx"
+          grep -Fq 'window.location.replace(target)' "$release_dir/app/page.tsx"
+          ! grep -Fq '/api/sso/token' "$release_dir/app/page.tsx"
+          patch_sha="$(sha256sum "$release_dir/app/page.tsx" | awk '{print $1}')"
+
+          cd "$release_dir"
+          npm pkg delete overrides.postcss
+          timeout 600 npm install --save-exact --no-audit --no-fund next@16.3.0
+          timeout 300 npm audit fix --no-audit --no-fund
+          test "$(node -p 'require("./node_modules/next/package.json").version')" = 16.3.0
+          timeout 180 npm run typecheck
+          timeout 180 npm audit --omit=dev --audit-level=high
+          timeout 900 npm run build
+          lock_sha="$(sha256sum package-lock.json | awk '{print $1}')"
+
+          timeout 900 docker build             --label "org.opencontainers.image.revision=$spec_sha"             --label "com.yatta.portal.source=$expected_source_sha"             --label "com.yatta.portal.page_sha256=$patch_sha"             --label "com.yatta.portal.lock_sha256=$lock_sha"             -t "$image" .
+          image_id="$(docker image inspect "$image" --format '{{.Id}}')"
+
+          env_file="$(mktemp /tmp/yatta-portal-env.XXXXXX)"
+          chmod 600 "$env_file"
+          trap 'rm -f "$env_file"' EXIT
+          docker inspect "$active" --format '{{range .Config.Env}}{{println .}}{{end}}' > "$env_file"
+
+          docker rm -f "$candidate" >/dev/null 2>&1 || true
+          docker run -d             --name "$candidate"             --restart no             --env-file "$env_file"             --network "$network"             "$image" >/dev/null
+
+          for attempt_no in $(seq 1 45); do
+            if docker exec "$candidate" node -e 'fetch("http://127.0.0.1:3000/").then(async r => { const t=await r.text(); if(r.status!==200 || !t.includes("EVA - Plataforma Yatta")) process.exit(1) })' 2>/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          for check_no in 1 2 3; do
+            docker exec "$candidate" node -e 'fetch("http://127.0.0.1:3000/").then(async r => { const t=await r.text(); if(r.status!==200 || !t.includes("EVA - Plataforma Yatta")) process.exit(1) })'
+            sleep 1
+          done
+          test "$(docker inspect --format '{{.State.Running}}' "$candidate")" = true
+          test "$(docker inspect --format '{{.RestartCount}}' "$candidate")" = 0
+          test "$(docker inspect --format '{{.Config.Image}}' "$candidate")" = "$image"
+
+          old_image_id="$(docker inspect --format '{{.Image}}' "$active")"
+          old_html_sha="$(curl -fsS https://www.yattatecnologia.com/ | sha256sum | awk '{print $1}')"
+
+          docker stop --time 20 "$active" >/dev/null
+          docker rm "$active" >/dev/null
+          docker network disconnect "$network" "$candidate"
+          docker network connect --alias app --alias app-new "$network" "$candidate"
+          docker rename "$candidate" "$active"
+          docker update --restart unless-stopped "$active" >/dev/null
+          docker exec yatta-cofre-caddy-1 caddy reload --config /etc/caddy/Caddyfile >/dev/null
+
+          test "$(docker inspect --format '{{.State.Running}}' "$active")" = true
+          test "$(docker inspect --format '{{.Config.Image}}' "$active")" = "$image"
+          test "$(docker inspect --format '{{.Image}}' "$active")" = "$image_id"
+          test "$(docker inspect --format '{{.RestartCount}}' "$active")" = 0
+          docker inspect "$active" --format '{{range $name, $settings := .NetworkSettings.Networks}}{{if eq $name "yatta-cofre_default"}}{{json $settings.Aliases}}{{end}}{{end}}' | grep -q '"app"'
+          docker image inspect "$old_image_id" >/dev/null
+
+          verify_public_portal
+
+          new_html_sha="$(curl -fsS https://www.yattatecnologia.com/ | sha256sum | awk '{print $1}')"
+          test "$new_html_sha" != "$old_html_sha"
+          if docker logs --since 10m "$active" 2>&1 | grep -Eiq 'uncaught|fatal|panic'; then
+            echo 'Fatal portal log detected after cutover.' >&2
+            exit 1
+          fi
+
+          printf 'portal_spec_sha=%s\nportal_source_sha=%s\nportal_page_sha256=%s\nportal_lock_sha256=%s\nportal_image=%s\nportal_image_id=%s\nprevious_image_id=%s\npublic_html_sha256=%s\n'             "$spec_sha" "$expected_source_sha" "$patch_sha" "$lock_sha" "$image" "$image_id" "$old_image_id" "$new_html_sha"
+          REMOTE
+
+      - name: Preserve sanitized portal deploy diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: central-portal-deploy-${{ github.run_id }}
+          path: ${{ runner.temp }}/portal-deploy.log
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Verify public portal from runner
+        run: |
+          set -euo pipefail
+          for check_no in 1 2 3; do
+            curl -fsS https://www.yattatecnologia.com/ -o "$RUNNER_TEMP/portal.html"
+            grep -q 'EVA - Plataforma Yatta' "$RUNNER_TEMP/portal.html"
+            status="$(curl -sS -o "$RUNNER_TEMP/session.json" -w '%{http_code}' https://www.yattatecnologia.com/api/auth/session)"
+            test "$status" = 200 -o "$status" = 401
+            sleep 2
+          done

@@ -1,0 +1,2 @@
+external_id,full_name,cpf,birth_date,email,phone,street,number,neighborhood,city,state,postal_code,seller_code,legacy_contract_number,next_due_date,balance_cents
+CLI-001,Cliente Exemplo,12345678901,1980-01-15,cliente@example.com,41999999999,Rua Exemplo,100,Centro,São José dos Pinhais,PR,83000000,VEN-001,LEG-001,2026-10-10,0

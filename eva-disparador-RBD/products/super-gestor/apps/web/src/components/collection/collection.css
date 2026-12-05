@@ -1,0 +1,136 @@
+/* Régua de cobrança (frente 14). Usa os tokens de apps/web/src/styles.css. */
+
+.collection-card {
+  scroll-margin-top: 90px;
+}
+
+.collection-stack {
+  display: grid;
+  gap: 22px;
+}
+
+.collection-fieldset {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.collection-fieldset legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: #38445a;
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.collection-toggle {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.collection-toggle > span {
+  display: grid;
+  gap: 2px;
+}
+
+.collection-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.collection-table th {
+  padding: 8px 10px;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 650;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.collection-table td {
+  padding: 8px 10px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border);
+}
+
+.collection-table select,
+.collection-table input[type="number"] {
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.collection-table input[type="number"] {
+  width: 72px;
+}
+
+.collection-step-off td {
+  opacity: 0.55;
+}
+
+.collection-offset,
+.collection-channels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.collection-channels label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.collection-row-actions {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.collection-preview {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #f8f9fc;
+}
+
+.collection-preview p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.collection-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.86rem;
+}
+
+.collection-note-danger {
+  color: #8a1f2b;
+  background: #fdecee;
+}
+
+.collection-note-info {
+  color: #38445a;
+  background: #eef2fb;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -1,0 +1,777 @@
+schema_version: 2
+id: EVA-FUNCTIONAL-CONTROL-SURFACES-20260818
+status: CANONICAL_FUNCTIONAL_UI_MACHINE_CONTRACT
+authority: docs/eden/EDEN-EVA-FUNCTIONAL-CLEVEL-CONTROL-SURFACES-20260818.md
+parent_authority: docs/eden/EDEN-EVA-FINAL-BUSINESS-OPERATING-SYSTEM-20260818.md
+
+principles:
+  c_level_controls_eva: true
+  eva_controls_business_workflows: true
+  read_only_dashboard_not_acceptable_for_control_domains: true
+  generic_json_renderer_not_acceptable_for_control_domains: true
+  no_browser_service_role: true
+  no_sensitive_direct_table_write: true
+  all_commands_require_context_capability_policy: true
+  sensitive_commands_require_maker_checker: true
+  every_command_emits_event_reason_audit_receipt: true
+  every_runtime_status_is_health_backed: true
+  business_controls_must_move_to_domains: true
+
+functional_dod:
+  - read_model
+  - command_server_side
+  - context_engine
+  - capability_policy
+  - rls_scope
+  - validation_idempotency
+  - state_transition
+  - event_reason
+  - audit_lineage_receipt
+  - reconciliation
+  - loading_empty_error_stale_partial_nd_success
+  - maker_checker_when_sensitive
+  - history_diff
+  - responsive_accessible
+  - negative_and_e2e_tests
+
+information_architecture:
+  global_hubs:
+    - { key: home, label: Inicio, route: /gestao }
+    - { key: work, label: Trabalho, route: /trabalho }
+    - { key: customers_sales, label: Clientes_e_Vendas, route: /crm }
+    - { key: operations, label: Operacao, route: /operacao }
+    - { key: finance, label: Financeiro, route: /financeiro/gestao }
+    - { key: people, label: Pessoas, route: /pessoas }
+    - { key: products_units, label: Produtos_e_Unidades, route: /produtos }
+    - { key: governance, label: Governanca, route: /governanca }
+  global_sidebar_is_not_full_sitemap: true
+  domain_hubs_have_internal_navigation: true
+  preserve_existing_deep_links: true
+  role_based_navigation: true
+
+surfaces:
+  executive_cockpit:
+    route: /gestao
+    mode: functional_command_center
+    commands:
+      - open_action_center
+      - open_customer_risk
+      - open_degraded_integrations
+      - open_finance_divergences
+      - open_incidents
+      - enforce_capacity_stop
+      - open_knowledge_policy_gaps
+      - review_close_renewal_capacity
+
+  work_action_center:
+    route: /trabalho
+    mode: functional
+    aggregates:
+      [
+        approvals,
+        tasks,
+        handoffs,
+        notifications,
+        incidents,
+        exceptions,
+        access_reviews,
+        candidate_changes,
+        knowledge_gaps,
+        data_quality_gaps,
+      ]
+    commands:
+      [
+        approve,
+        reject,
+        request_changes,
+        accept_handoff,
+        reassign,
+        complete,
+        snooze,
+        escalate,
+        acknowledge,
+        resolve,
+        inspect_diff,
+        execute_authorized_command,
+      ]
+
+  approvals_deep_link:
+    route: /gestao/aprovacoes
+    canonical_parent: /trabalho
+    mode: filtered_functional
+
+  universal_search:
+    location: app_layout
+    mode: functional
+    entity_types:
+      [
+        customers,
+        leads,
+        opportunities,
+        conversations,
+        handoffs,
+        tasks,
+        people,
+        units,
+        products,
+        proposals,
+        contracts,
+        payments,
+        agents,
+        workflows,
+        integrations,
+        policies,
+        knowledge,
+        documents,
+        incidents,
+        releases,
+      ]
+    capability_scoped: true
+
+  command_palette:
+    location: app_layout
+    mode: functional
+    commands:
+      [
+        create_task,
+        open_customer,
+        pause_workflow,
+        reconcile_unknown,
+        open_incident,
+        request_approval,
+        readonly_integration_test,
+      ]
+
+  notifications:
+    route: /notificacoes
+    canonical_parent: /trabalho
+    mode: actionable_deduped
+
+  crm:
+    route: /crm
+    mode: functional
+    commands:
+      [
+        manage_pipeline,
+        update_lifecycle,
+        assign_owner,
+        set_next_action,
+        create_task,
+        request_handoff,
+        create_proposal,
+        start_onboarding,
+      ]
+
+  customer360:
+    route: /crm/clientes/:id
+    extends_component: src/components/crm/LeadSheet.tsx
+    parallel_crm_forbidden: true
+    tabs:
+      [
+        overview,
+        identity_consent,
+        journeys,
+        conversations_handoffs,
+        activities_tasks,
+        proposal_contract,
+        finance,
+        onboarding_activation,
+        support_cs,
+        billing_renewal,
+        universal_timeline,
+      ]
+    commands:
+      [
+        resolve_identity,
+        record_consent,
+        suppress,
+        assign_owner,
+        transfer_owner,
+        create_next_action,
+        accept_human_control,
+        create_proposal,
+        request_approval,
+        start_onboarding,
+        open_support,
+        open_cs_plan,
+        start_billing_case,
+        create_expansion,
+        reactivate,
+      ]
+
+  proposals:
+    route: /crm/propostas
+    mode: functional_versioned
+    commands:
+      [
+        create_version,
+        edit_draft,
+        request_approval,
+        send_when_allowed,
+        accept,
+        reject,
+        supersede,
+        convert_to_contract,
+      ]
+
+  seller_workspace:
+    route: /crm/meu-dia
+    mode: functional
+    commands:
+      [
+        claim,
+        set_next_action,
+        follow_up,
+        handoff,
+        checkout,
+        record_attempt,
+        schedule,
+        complete_task,
+      ]
+
+  crm_configuration:
+    route: /crm/configuracoes
+    mode: functional
+    commands:
+      [
+        manage_pipelines,
+        manage_stages,
+        manage_loss_reasons,
+        manage_scoring_nba,
+        manage_sla,
+        manage_distribution_presence_capacity,
+        manage_attribution,
+        manage_consent_suppression,
+        manage_handoff,
+        manage_lifecycle,
+        manage_campaign_policy,
+      ]
+
+  partners_field:
+    route: /crm/parceiros
+    mode: functional
+    commands:
+      [
+        register_partner,
+        authorize_product,
+        bind_program_contract,
+        approve_asset_claim,
+        create_tracking_link,
+        review_performance,
+        suspend,
+        revoke,
+      ]
+
+  communications_campaigns:
+    routes:
+      [
+        /campaigns,
+        /blasts,
+        /canais-venda,
+        /inbox,
+        /transfers,
+        /devices,
+        /warmup,
+        /prospecting,
+        /reports,
+        /emails,
+      ]
+    mode: functional_governed
+    required_controls:
+      [
+        consent,
+        approval_hard_stop,
+        preflight,
+        canary,
+        quota_window,
+        single_dispatch,
+        receipts,
+        pause_stop,
+        reconcile,
+        audit,
+      ]
+
+  operations_control_tower:
+    route: /operacao
+    mode: functional
+    tabs:
+      [
+        overview,
+        funnel,
+        queues,
+        agents,
+        workflows,
+        handoffs,
+        post_sale,
+        support,
+        billing,
+        readiness,
+        incidents,
+        events,
+        retention_purge,
+        release,
+      ]
+    commands:
+      [
+        pause,
+        resume,
+        accept_handoff,
+        reassign_handoff,
+        safe_retry,
+        safe_reprocess,
+        reconcile_unknown,
+        open_incident,
+        kill_switch,
+        retention_dry_run,
+        legal_hold,
+        inspect_event_receipt_trace,
+      ]
+
+  customer_success:
+    route: /operacao/pos-venda
+    mode: functional
+    states:
+      [
+        ONBOARDING,
+        ACTIVATING,
+        ACTIVE_HEALTHY,
+        ACTIVE_AT_RISK,
+        RENEWAL_DUE,
+        RENEWED,
+        CHURN_RISK,
+        CHURNED,
+        REACTIVATION,
+      ]
+    cadence: [D1, D7, D30, QUARTERLY]
+
+  support:
+    route: /operacao/suporte
+    mode: functional
+    commands:
+      [
+        open_case,
+        classify,
+        set_priority,
+        assign_owner,
+        respond,
+        escalate,
+        link_incident,
+        resolve,
+        reopen,
+      ]
+
+  operational_billing:
+    route: /operacao/cobranca
+    mode: functional_shadow_first
+    cadence: [D_MINUS_5, D_PLUS_1, D_PLUS_3, D_PLUS_7, D_PLUS_15]
+
+  agents:
+    route: /agents
+    mode: functional_versioned
+    lifecycle: [DRAFT, TESTED, APPROVED, SHADOW, CANARY, ACTIVE, RETIRED]
+    hard_delete: false
+    commands:
+      [
+        create_logical_agent,
+        create_version,
+        edit_draft,
+        configure_schema,
+        configure_provider_model,
+        configure_tools_capabilities,
+        configure_tenant_product,
+        configure_knowledge_memory,
+        configure_budgets_retries_fallback,
+        attach_eval_dataset,
+        run_evals,
+        approve,
+        publish,
+        canary,
+        rollback,
+        retire,
+      ]
+
+  orchestra:
+    route: /agentes/orquestra
+    mode: functional
+    commands:
+      [
+        configure_routing,
+        configure_intent_segment_risk,
+        configure_specialist_priority,
+        configure_fallback,
+        configure_hops,
+        configure_retry,
+        configure_deadline,
+        configure_circuit,
+        configure_tool_policy,
+        temporary_override,
+        compare_shadow,
+        replay,
+        inspect_trace,
+        inspect_health_incident,
+      ]
+
+  workflow_studio:
+    route: /agentes/workflows
+    mode: functional_versioned
+    lifecycle: [DRAFT, TESTED, APPROVED, SHADOW, CANARY, ACTIVE, RETIRED]
+    commands:
+      [
+        create,
+        edit,
+        validate,
+        simulate,
+        diff,
+        request_approval,
+        publish,
+        shadow,
+        canary,
+        pause,
+        rollback,
+        retire,
+        inspect_runs_metrics,
+      ]
+
+  integrations:
+    route: /integracoes
+    replaces: [/admin/integracoes, /connect]
+    mode: control_plane
+    commands:
+      [
+        connect,
+        reauth,
+        enable,
+        disable,
+        toggle_read,
+        toggle_write,
+        toggle_effect,
+        configure_scope,
+        configure_tool_allowlist,
+        configure_budgets,
+        readonly_test,
+        dry_run,
+        reconcile,
+        inspect_queue,
+        inspect_dlq,
+        inspect_receipts,
+        manage_circuit,
+        kill_switch,
+        request_go,
+      ]
+
+  mcp:
+    route: /integracoes/mcp
+    mode: control_plane
+    clients_required_live: [EVA_INTERNAL, NOTION, CHATGPT, CODEX]
+    commands:
+      [
+        manage_servers,
+        manage_clients,
+        manage_tools,
+        manage_tool_packs,
+        bind_agents,
+        temporary_grant,
+        configure_budgets,
+        manage_circuit,
+        kill_switch,
+        replay_safe,
+        dry_run,
+        smoke,
+      ]
+
+  notion:
+    route: /integracoes/notion
+    mode: control_plane
+    commands:
+      [
+        reauth,
+        allow_source,
+        revoke_source,
+        toggle_read,
+        toggle_write,
+        configure_webhook,
+        reconcile,
+        inspect_sync,
+        inspect_dlq,
+        decide_candidate_change,
+        configure_agent_scope,
+        kill_switch,
+      ]
+
+  governance:
+    route: /governanca
+    mode: functional
+    tabs:
+      [
+        policies,
+        knowledge,
+        offers,
+        brand,
+        data,
+        security,
+        rollout,
+        agents_workflows,
+        integrations,
+        releases_evidence,
+      ]
+
+  governance_data:
+    route: /governanca/dados
+    mode: functional
+    commands:
+      [
+        review_duplicate,
+        merge_with_lineage,
+        split_incorrect_merge,
+        resolve_source_conflict,
+        acknowledge_quality_gap,
+        define_data_contract,
+        reconcile,
+      ]
+
+  governance_security:
+    route: /governanca/seguranca
+    mode: functional_control
+    tabs:
+      [
+        posture,
+        access,
+        rls_grants_rpcs,
+        secrets,
+        webhooks,
+        vulnerabilities,
+        infrastructure,
+        privacy_retention,
+        backup_restore,
+        incidents,
+      ]
+    commands:
+      [
+        start_access_review,
+        request_revoke,
+        request_rotate,
+        request_reauth,
+        open_finding,
+        open_incident,
+        approve_temporary_exception,
+        kill_switch,
+        readonly_smoke,
+        generate_audit_pack,
+      ]
+
+  governance_rollout:
+    route: /governanca/rollout
+    mode: functional
+    lifecycle:
+      [CODE_READY, CONFIG_READY, HEALTHY, CANARY_READY, GO_APPROVED, LIVE, DEGRADED, DISABLED]
+
+  products:
+    route: /produtos
+    mode: functional
+    product_routes: [/produtos/mobimedical, /produtos/cardapio, /produtos/freemobi]
+    commands:
+      [
+        create_registry_entry,
+        edit_metadata,
+        activate_for_company,
+        disable_for_company,
+        manage_product_access,
+        manage_capabilities,
+        manage_legal_entity,
+        manage_launch_mode,
+        inspect_readiness,
+        bind_integrations,
+        bind_academy,
+        bind_finance,
+        bind_sellers,
+      ]
+
+  people_hub:
+    route: /pessoas
+    mode: functional_hub
+    deep_links: [/gestao/equipe, /gestao/rh, /gestao/metas, /academy]
+
+  team_management:
+    route: /gestao/equipe
+    mode: functional
+    commands:
+      [
+        approve_self_registration,
+        transfer_seller,
+        suspend,
+        reactivate,
+        assign_team,
+        assign_product,
+        configure_goals,
+        configure_supervisor,
+        configure_commercial_permissions,
+      ]
+
+  hr:
+    route: /gestao/rh
+    replaces_auto_module: true
+    component_target: HrWorkspaceV11Page
+    tabs: [people, relationships, compensation, closings, pending, audit]
+    commands:
+      [
+        create_work_relation,
+        configure_role_unit_team,
+        configure_regime,
+        configure_closing_cycle,
+        configure_compensation,
+        activate,
+        suspend,
+        generate_closing,
+        approve_closing,
+        offboard,
+      ]
+
+  academy:
+    route: /academy
+    mode: internal_functional
+    external_handoff_normal_flow: false
+    commands:
+      [
+        create_course,
+        edit_course,
+        publish,
+        unpublish,
+        configure_gate,
+        bind_product,
+        bind_role,
+        enroll,
+        revoke_enrollment,
+        approve_content,
+        inspect_progress,
+        inspect_training_gaps,
+      ]
+
+  clinic_admin:
+    route: /clinica
+    mode: functional_control
+    commands:
+      [
+        configure_integration,
+        reconcile_patient_identity,
+        inspect_account_status,
+        configure_trial_rule,
+        bind_product_plan,
+        issue_secure_link,
+        inspect_consent,
+        reconcile_provisioning,
+      ]
+
+  finance:
+    route_prefix: /financeiro
+    mode: functional_single_ledger
+    existing_routes:
+      [
+        /financeiro/gestao,
+        /financeiro/operacao/contratos,
+        /financeiro/operacao/receber,
+        /financeiro/operacao/pagar,
+        /financeiro/operacao/aprovacoes,
+        /financeiro/fluxo-caixa,
+        /financeiro/orcamento,
+        /financeiro/dividas,
+        /financeiro/dre,
+        /financeiro/centros,
+        /financeiro/unidades,
+        /financeiro/pessoas,
+      ]
+    new_routes:
+      [
+        /financeiro/treasury,
+        /financeiro/cobranca,
+        /financeiro/fornecedores,
+        /financeiro/documentos,
+        /financeiro/fechamento,
+        /financeiro/intercompany,
+        /financeiro/planejamento,
+        /financeiro/contabilidade,
+      ]
+    commands:
+      [
+        order_to_cash,
+        procure_to_pay,
+        classify_dimensions,
+        register_document,
+        approve_commitment,
+        reconcile,
+        reverse_compensating,
+        reserve_release,
+        close_lock,
+        reopen_by_approval,
+        intercompany_reconcile,
+        budget_scenario,
+        accounting_export_tieout,
+        investigate_divergence,
+      ]
+
+  franchises:
+    route: /gestao/franquias
+    replaces_auto_module: true
+    component_target: FranchiseManagementV11Page
+    commands:
+      [
+        create_unit,
+        edit_unit,
+        assign_manager,
+        activate,
+        suspend,
+        enable_product,
+        configure_goals,
+        review_repasses,
+        inspect_incidents,
+        inspect_capacity,
+      ]
+
+  franchise_bi:
+    route: /franquia/bi
+    replaces_auto_module: true
+    component_target: FranchiseBiV11Page
+    commands:
+      [configure_kpi, configure_target, configure_threshold, configure_alert, compare_authorized]
+
+  tenders:
+    route: /juridico/licitacoes
+    replaces_auto_module: true
+    component_target: TendersWorkspaceV11Page
+    commands:
+      [
+        create_opportunity,
+        edit_stage,
+        assign_owner,
+        attach_document,
+        configure_deadline,
+        register_cost,
+        go_no_go,
+        approve,
+      ]
+
+  account_settings:
+    route: /settings
+    mode: personal_only
+    business_controls_must_move_to_domains: true
+
+mandatory_main_replacements:
+  - dashboard_to_actionable_command_center
+  - app_layout_search_placeholder_to_universal_search_command_palette
+  - app_layout_bell_to_actionable_notification_center
+  - leadsheet_to_customer360
+  - agents_direct_config_hard_delete_to_versioned_command_lifecycle
+  - orchestra_readonly_to_control_plane
+  - admin_integrations_readonly_to_control_plane
+  - connect_route_absorbed_by_integrations
+  - management_hr_auto_module_to_workspace
+  - management_franchises_auto_module_to_workspace
+  - franchise_bi_auto_module_to_workspace
+  - legal_tenders_auto_module_to_workspace
+  - academy_external_handoff_to_internal_module
+  - enterprise_settings_moved_to_domain_workspaces
+
+completion:
+  required_for: EVA_FINAL_BUSINESS_OPERATING_SYSTEM_READY_FOR_REAL_TESTS
+  remaining_generic_control_surfaces_target: 0
+  remaining_readonly_control_domains_target: 0
+  remaining_sensitive_direct_browser_writes_target: 0

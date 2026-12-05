@@ -1,0 +1,341 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --font-sans: "Montserrat", "Avenir Next", Avenir, "Segoe UI", sans-serif;
+}
+
+:root {
+  --radius: 1.35rem;
+  --background: oklch(0.15 0.038 251);
+  --foreground: oklch(0.975 0.006 240);
+  --card: oklch(0.2 0.037 248);
+  --card-foreground: oklch(0.975 0.006 240);
+  --popover: oklch(0.19 0.038 249);
+  --popover-foreground: oklch(0.975 0.006 240);
+  --primary: oklch(0.76 0.125 198);
+  --primary-foreground: oklch(0.16 0.04 247);
+  --secondary: oklch(0.24 0.035 247);
+  --secondary-foreground: oklch(0.965 0.006 240);
+  --muted: oklch(0.225 0.03 248);
+  --muted-foreground: oklch(0.72 0.025 242);
+  --accent: oklch(0.28 0.044 242);
+  --accent-foreground: oklch(0.985 0.004 240);
+  --destructive: oklch(0.69 0.18 20);
+  --destructive-foreground: oklch(0.99 0.002 230);
+  --border: oklch(0.86 0.03 210 / 13%);
+  --input: oklch(0.86 0.03 210 / 17%);
+  --ring: oklch(0.76 0.125 198);
+  --chart-1: oklch(0.76 0.125 198);
+  --chart-2: oklch(0.74 0.13 158);
+  --chart-3: oklch(0.79 0.14 82);
+  --chart-4: oklch(0.71 0.15 245);
+  --chart-5: oklch(0.69 0.17 22);
+  --sidebar: oklch(0.13 0.036 252);
+  --sidebar-foreground: oklch(0.965 0.008 240);
+  --sidebar-primary: oklch(0.76 0.125 198);
+  --sidebar-primary-foreground: oklch(0.15 0.04 247);
+  --sidebar-accent: oklch(0.25 0.05 227);
+  --sidebar-accent-foreground: oklch(0.96 0.02 200);
+  --sidebar-border: oklch(0.86 0.03 210 / 15%);
+  --sidebar-ring: oklch(0.76 0.125 198);
+  --success: oklch(0.74 0.15 156);
+  --warning: oklch(0.81 0.15 83);
+  --info: oklch(0.76 0.125 198);
+  --eva-page-background:
+    radial-gradient(circle at 72% -8%, rgba(22, 184, 204, 0.11), transparent 28rem),
+    radial-gradient(circle at 8% 84%, rgba(13, 110, 146, 0.1), transparent 26rem),
+    linear-gradient(145deg, #03101f 0%, #06172c 44%, #071b2c 100%);
+  --eva-grid-line: rgba(180, 235, 245, 0.018);
+  --eva-aurora:
+    radial-gradient(circle at 80% 2%, rgba(0, 165, 189, 0.12), transparent 25rem),
+    radial-gradient(circle at 4% 76%, rgba(10, 87, 126, 0.1), transparent 24rem);
+  --eva-surface-border: oklch(0.86 0.03 210 / 14%);
+  --eva-surface-border-strong: oklch(0.89 0.03 210 / 18%);
+  --eva-surface-highlight: rgba(255, 255, 255, 0.035);
+  --eva-surface-shadow: rgba(0, 0, 0, 0.22);
+  --eva-surface-shadow-soft: rgba(0, 0, 0, 0.16);
+  --eva-surface-shadow-strong: rgba(0, 0, 0, 0.34);
+  --eva-surface-strong-bg: linear-gradient(
+    145deg,
+    color-mix(in oklab, var(--card) 96%, transparent),
+    color-mix(in oklab, var(--popover) 92%, black 8%)
+  );
+  --eva-surface-soft-bg: color-mix(in oklab, var(--card) 88%, transparent);
+  --eva-surface-muted-bg: color-mix(in oklab, var(--muted) 72%, transparent);
+  --eva-surface-contrast-bg: color-mix(in oklab, var(--background) 82%, black 18%);
+  --eva-surface-icon-bg: color-mix(in oklab, var(--card) 80%, white 6%);
+  --eva-tone-neutral-border: color-mix(in oklab, var(--border) 100%, transparent);
+  --eva-tone-neutral-bg: color-mix(in oklab, var(--card) 82%, transparent);
+  --eva-tone-neutral-fg: var(--foreground);
+  --eva-tone-info-border: color-mix(in oklab, var(--info) 28%, transparent);
+  --eva-tone-info-bg: color-mix(in oklab, var(--info) 14%, transparent);
+  --eva-tone-info-fg: color-mix(in oklab, var(--info) 52%, white 48%);
+  --eva-tone-success-border: color-mix(in oklab, var(--success) 28%, transparent);
+  --eva-tone-success-bg: color-mix(in oklab, var(--success) 14%, transparent);
+  --eva-tone-success-fg: color-mix(in oklab, var(--success) 55%, white 45%);
+  --eva-tone-warning-border: color-mix(in oklab, var(--warning) 28%, transparent);
+  --eva-tone-warning-bg: color-mix(in oklab, var(--warning) 14%, transparent);
+  --eva-tone-warning-fg: color-mix(in oklab, var(--warning) 62%, white 38%);
+  --eva-tone-danger-border: color-mix(in oklab, var(--destructive) 28%, transparent);
+  --eva-tone-danger-bg: color-mix(in oklab, var(--destructive) 14%, transparent);
+  --eva-tone-danger-fg: color-mix(in oklab, var(--destructive) 56%, white 44%);
+}
+
+.light {
+  --background: oklch(0.97 0.009 230);
+  --foreground: oklch(0.21 0.03 250);
+  --card: oklch(0.995 0.002 230);
+  --card-foreground: oklch(0.21 0.03 250);
+  --popover: oklch(0.995 0.002 230);
+  --popover-foreground: oklch(0.21 0.03 250);
+  --primary: oklch(0.62 0.12 206);
+  --primary-foreground: oklch(0.99 0.002 230);
+  --secondary: oklch(0.93 0.018 220);
+  --secondary-foreground: oklch(0.27 0.03 250);
+  --muted: oklch(0.94 0.012 225);
+  --muted-foreground: oklch(0.42 0.024 245);
+  --accent: oklch(0.91 0.055 195);
+  --accent-foreground: oklch(0.28 0.045 225);
+  --destructive: oklch(0.6 0.2 20);
+  --destructive-foreground: oklch(0.99 0.002 230);
+  --border: oklch(0.84 0.02 225);
+  --input: oklch(0.82 0.022 225);
+  --ring: oklch(0.62 0.12 206);
+  --chart-1: oklch(0.62 0.12 206);
+  --chart-2: oklch(0.65 0.12 160);
+  --chart-3: oklch(0.7 0.13 75);
+  --chart-4: oklch(0.62 0.15 240);
+  --chart-5: oklch(0.6 0.18 20);
+  --sidebar: oklch(0.16 0.035 250);
+  --sidebar-foreground: oklch(0.975 0.004 230);
+  --sidebar-primary: oklch(0.79 0.12 188);
+  --sidebar-primary-foreground: oklch(0.15 0.03 250);
+  --sidebar-accent: oklch(0.25 0.055 220);
+  --sidebar-accent-foreground: oklch(0.95 0.035 188);
+  --sidebar-border: oklch(0.34 0.04 235 / 55%);
+  --sidebar-ring: oklch(0.79 0.12 188);
+  --success: oklch(0.62 0.15 150);
+  --warning: oklch(0.72 0.15 84);
+  --info: oklch(0.62 0.12 210);
+  --eva-page-background:
+    radial-gradient(circle at 82% -4%, rgba(49, 200, 206, 0.16), transparent 25rem),
+    radial-gradient(circle at 5% 20%, rgba(14, 165, 233, 0.09), transparent 24rem),
+    linear-gradient(145deg, #f8fbfd 0%, #edf5f8 48%, #e5f0f5 100%);
+  --eva-grid-line: rgba(14, 56, 79, 0.045);
+  --eva-aurora:
+    radial-gradient(circle at 82% 7%, rgba(49, 200, 206, 0.2), transparent 22rem),
+    radial-gradient(circle at 14% 82%, rgba(14, 165, 233, 0.1), transparent 20rem);
+  --eva-surface-border: oklch(0.8 0.018 225 / 70%);
+  --eva-surface-border-strong: oklch(0.75 0.02 225 / 78%);
+  --eva-surface-highlight: rgba(255, 255, 255, 0.72);
+  --eva-surface-shadow: rgba(22, 61, 84, 0.12);
+  --eva-surface-shadow-soft: rgba(22, 61, 84, 0.08);
+  --eva-surface-shadow-strong: rgba(22, 61, 84, 0.16);
+  --eva-surface-strong-bg: linear-gradient(
+    155deg,
+    color-mix(in oklab, var(--card) 96%, white 4%),
+    color-mix(in oklab, var(--secondary) 52%, white 48%)
+  );
+  --eva-surface-soft-bg: color-mix(in oklab, var(--card) 97%, white 3%);
+  --eva-surface-muted-bg: color-mix(in oklab, var(--muted) 92%, white 8%);
+  --eva-surface-contrast-bg: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--card) 94%, white 6%),
+    var(--secondary)
+  );
+  --eva-surface-icon-bg: color-mix(in oklab, var(--secondary) 72%, white 28%);
+  --eva-tone-info-fg: color-mix(in oklab, var(--info) 74%, black 26%);
+  --eva-tone-success-fg: color-mix(in oklab, var(--success) 72%, black 28%);
+  --eva-tone-warning-fg: color-mix(in oklab, var(--warning) 76%, black 24%);
+  --eva-tone-danger-fg: color-mix(in oklab, var(--destructive) 72%, black 28%);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    color-scheme: dark;
+    background: var(--color-background);
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  html.light {
+    color-scheme: light;
+  }
+
+  body {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+    overflow-x: hidden;
+    background: var(--eva-page-background);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .eva-surface {
+    border: 1px solid var(--border);
+    background: color-mix(in oklab, var(--card) 92%, transparent);
+    backdrop-filter: blur(24px);
+    box-shadow: 0 24px 88px rgba(0, 0, 0, 0.28);
+  }
+
+  .eva-panel-strong {
+    border: 1px solid var(--eva-surface-border);
+    background: var(--eva-surface-strong-bg);
+    backdrop-filter: blur(24px);
+    box-shadow:
+      inset 0 1px 0 var(--eva-surface-highlight),
+      0 22px 64px var(--eva-surface-shadow);
+  }
+
+  .eva-panel-soft {
+    border: 1px solid var(--eva-surface-border);
+    background: var(--eva-surface-soft-bg);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 16px 48px var(--eva-surface-shadow-soft);
+  }
+
+  .eva-panel-contrast {
+    border: 1px solid var(--eva-surface-border-strong);
+    background: var(--eva-surface-contrast-bg);
+    box-shadow: 0 24px 80px var(--eva-surface-shadow-strong);
+  }
+
+  .eva-chip-surface {
+    border: 1px solid var(--eva-surface-border);
+    background: var(--eva-surface-muted-bg);
+  }
+
+  .eva-icon-surface {
+    border: 1px solid var(--eva-surface-border);
+    background: var(--eva-surface-icon-bg);
+  }
+
+  .eva-tone-neutral {
+    border-color: var(--eva-tone-neutral-border);
+    background: var(--eva-tone-neutral-bg);
+    color: var(--eva-tone-neutral-fg);
+  }
+
+  .eva-tone-info {
+    border-color: var(--eva-tone-info-border);
+    background: var(--eva-tone-info-bg);
+    color: var(--eva-tone-info-fg);
+  }
+
+  .eva-tone-success {
+    border-color: var(--eva-tone-success-border);
+    background: var(--eva-tone-success-bg);
+    color: var(--eva-tone-success-fg);
+  }
+
+  .eva-tone-warning {
+    border-color: var(--eva-tone-warning-border);
+    background: var(--eva-tone-warning-bg);
+    color: var(--eva-tone-warning-fg);
+  }
+
+  .eva-tone-danger {
+    border-color: var(--eva-tone-danger-border);
+    background: var(--eva-tone-danger-bg);
+    color: var(--eva-tone-danger-fg);
+  }
+
+  .eva-noise {
+    position: relative;
+  }
+
+  .eva-noise::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, var(--eva-grid-line), transparent 16rem);
+  }
+
+  .eva-aurora {
+    position: relative;
+  }
+
+  .eva-aurora::after {
+    content: "";
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--eva-aurora);
+    opacity: 0.95;
+  }
+}

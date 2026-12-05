@@ -1,0 +1,531 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-14-RELEASE-20261026",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-26",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_14_20261026",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [],
+      "edgeFunctions": ["email-delivery-worker"],
+      "application": true,
+      "rule": "Fourteenth release train, application and one Edge Function (no migration), from main a3e8d415 (#824, train 13). PRs merged with --no-ff: #807 (integrated model contract, docs), #808 (Manual: commercial rules 25/10 with the eighth status OPORTUNIDADE, docs and Manual screen), #810 (e2e of the integrated sale flow, tests), #811 (pt-BR screen texts), #812 (Comercial > Aquisicao v11 screen, empty states until the capture/ROI fronts publish), #813 (logs in Portuguese: mensagem field and catalogue) and #814 (provider adapter base and e-mail through it). #813 and #814 only touch supabase/functions/_shared, which 114 Edge Functions import; email-delivery-worker, the target of #814, is deployed (e-mail stays behind its default-off flags); the other 113 are deferred with a reason and keep their deployed versions. The run deploys email-delivery-worker and the application from the exact main SHA after successful main CI; no migration preview or apply. Docs-only PRs ride in this code train so main stays certified. No provider, secret, runtime environment, DNS, scheduler or billing mutation."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "a3e8d41592b9a3a5309c471d0054105784162904",
+    "rule": "main a3e8d415 (#824, train 13). Every migration added to main after it must be in this scope, and every Edge Function whose static import closure changed after it must be in edgeFunctions or in edgeFunctionsDeferred with a reason.",
+    "renumbered": {},
+    "outOfOrderSince": "20261016000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) waits for owner review"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 is built on #706 and waits with it"
+      }
+    ]
+  },
+  "pullRequests": {
+    "contrato": [807],
+    "manual": [808],
+    "e2e": [810],
+    "textos": [811],
+    "aquisicao": [812],
+    "logs": [813],
+    "adaptadores": [814]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://paciente.yattatecnologia.com/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://paciente.yattatecnologia.com/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_14_20261026": {
+      "memberDomains": [],
+      "migrationsPrefix": [],
+      "migrations": [],
+      "edgeFunctions": ["email-delivery-worker"],
+      "edgeFunctionsDeferred": [
+        {
+          "name": "academy-sso-handoff",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "admin-create-user",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "advanced-agent-report",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "agent-credentials",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "agent-handoff-worker",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "agent-runtime-diagnostics",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "ai-report-openai",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "aiqfome-base-enrichment",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "aiqfome-catalog-sync",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "aiqfome-integration-status",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "apify-google-maps",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "appointment-reminders-cron",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "asaas-balance-read",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "asaas-connection-check",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "asaas-nominal-pix",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "asaas-payment-inbox-worker",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "asaas-webhook",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "automind-warmup",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "blast-cron",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "blast-processor",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "blast-start",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "check-webhook",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "chip-pipeline",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "chip-warmup",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "chip-warmup-aquecedor-canary",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "clinic-test-connection",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "cofre-cnpj-lookup",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "data-retention-worker",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "device-connect",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "device-create-instance",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "device-diagnostics",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "device-disconnect",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "device-register",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "device-status",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eden-embedding-worker",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eden-runtime",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eden-sync",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "elevenlabs-voice-control",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "email-campaigns",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "email-unsubscribe",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "erp-crm-command",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "erp-crm-webhook",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-agent-llm-health",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-auth-login",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-clinic-appointment",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-clinic-catalog",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-clinic-emergency-session",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-clinic-lsx-patient-import-worker",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-clinic-lsx-profile-mirror-worker",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-clinic-patient-import-preview",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-clinic-patient-onboarding",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-clinic-provider-completion-webhook",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-clinic-readiness",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-conversation-insights",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-event-inbox-worker",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-finance-asaas-correlation",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-finance-mobimedical-billing",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-finance-mobimedical-plan-offers",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-finance-sale-checkout",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-finance-sale-preparation",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-patient-account-lookup",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-patient-auth-notify",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-patient-auth-send-sms",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-patient-first-access-otp-worker",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-patient-first-access-request",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-patient-password-recovery",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-patient-plan-checkout",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-patient-self-registration-complete",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-patient-self-registration-start",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-public-data",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-public-data-config",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-revenda-commission-preview",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-system-health-alert",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-voice-library-render",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "evolution-list-instances",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "evolution-webhook",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "extract-lead-data",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "followup-cron",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "followup-engine",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "generate-variations",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "gestor-notification-worker",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "gestor-outbox-worker",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "integration-connection-check",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "integration-readiness",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "mobmedical-probe",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "notion-governance",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "process-message",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "process-message-worker",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "product-control-plane",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "product-sso-handoff",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "public-simulator-agent",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "public-simulator-chat",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "report-delivery-worker",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "report-presets",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "report-share",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "resend-webhook",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "resolve-blast-contact",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "salvy-inventory-sync",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "salvy-provisioning",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "salvy-reconnect",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "salvy-webhook",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "send-media",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "send-message",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "simulate-chat",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "simulator-clinic-create",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "simulator-mobmedical",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "start-blast",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "transfer-on-pause",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "uazapi-list-instances",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "uazapi-webhook",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "voice-transcription-worker",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "warmup-engine",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "warmup-processor",
+          "reason": "Reached only through supabase/functions/_shared: #813 adds the Portuguese mensagem field to failure-log (log text only) and #814 moves the e-mail send behind the provider adapter base (e-mail stays behind its default-off flags). No behaviour a patient or seller sees changes, so the deployed versions stay until each function ships in its own next train."
+        }
+      ],
+      "application": true,
+      "rule": "No migration to preview or apply. The run deploys the manifest Edge Functions and the application from the exact main SHA after successful main CI, then runs the post-deploy checks. No provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

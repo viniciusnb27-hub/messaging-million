@@ -1,0 +1,62 @@
+# OBSOLETO: o cliente passa a rodar na imagem única (deploy/web-gestor.Dockerfile). Mantido até a migração.
+# Cruzeiro Life — Luto Cruzeiro do Sul (tenant luto-cruzeiro), MODO REAL.
+# Passo a passo: docs/48_CRUZEIRO_LIFE_AMBIENTES.md.
+#
+# Uso (testes):
+#   cp deploy/.env.luto-test.example deploy/.env.luto-test   # e preencha
+#   docker compose --env-file deploy/.env.luto-test \
+#     -f deploy/docker-compose.luto.yml up -d --build
+#
+# Um único host de testes por enquanto (LUTO_HOST):
+#   https://<LUTO_HOST>/          gestão (sistema da equipe, com login)
+#   https://<LUTO_HOST>/cliente   abre a segunda via (/segunda-via)
+#   https://<LUTO_HOST>/cadastro  abre o cadastro público (/onboarding)
+# No lançamento, LUTO_CLIENT_HOST e LUTO_SIGNUP_HOST recebem os subdomínios
+# cliente.* e cadastro.*; a raiz deles já abre a tela certa (nginx.real.conf).
+# Enquanto forem iguais a LUTO_HOST, a regra abaixo só repete o mesmo host.
+#
+# Não usa o mock-api nem dados de demonstração. Não mexe nos composes do
+# EVA Flow, do Celomar nem do piloto antigo.
+name: ${COMPOSE_PROJECT_NAME:-cruzeiro-life-luto-test}
+
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/web-tenant.Dockerfile
+      args:
+        TENANT_CONFIG_PATH: ${TENANT_CONFIG_PATH:-tenants/luto-cruzeiro.json}
+        VITE_APP_NAME: ${VITE_APP_NAME:-Cruzeiro Life}
+        VITE_API_URL: ${VITE_API_URL:-/api}
+        VITE_PRODUCT_CODE: ${VITE_PRODUCT_CODE:-CRUZEIRO_LIFE}
+        VITE_TENANT_PROFILE: ${VITE_TENANT_PROFILE:-cruzeiro}
+        VITE_TENANT_SLUG: ${VITE_TENANT_SLUG:-luto-cruzeiro}
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:?Defina VITE_SUPABASE_URL com a URL do projeto Supabase da Luto}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:?Defina VITE_SUPABASE_ANON_KEY com a chave pública anon do projeto da Luto}
+        VITE_TENANT_RUNTIME_URL: ${VITE_TENANT_RUNTIME_URL:-}
+    expose:
+      - "80"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    # Lista (e não mapa) para o compose interpolar o nome do roteador.
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=easypanel"
+      - "traefik.http.routers.${LUTO_ROUTER_NAME:-cruzeiro-life-luto-test}.rule=Host(`${LUTO_HOST:?Defina LUTO_HOST com o domínio público de testes}`) || Host(`${LUTO_CLIENT_HOST:-${LUTO_HOST}}`) || Host(`${LUTO_SIGNUP_HOST:-${LUTO_HOST}}`)"
+      - "traefik.http.routers.${LUTO_ROUTER_NAME:-cruzeiro-life-luto-test}.entrypoints=https"
+      - "traefik.http.routers.${LUTO_ROUTER_NAME:-cruzeiro-life-luto-test}.priority=${LUTO_ROUTER_PRIORITY:-1200}"
+      - "traefik.http.routers.${LUTO_ROUTER_NAME:-cruzeiro-life-luto-test}.tls=true"
+      - "traefik.http.routers.${LUTO_ROUTER_NAME:-cruzeiro-life-luto-test}.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.${LUTO_ROUTER_NAME:-cruzeiro-life-luto-test}.service=${LUTO_ROUTER_NAME:-cruzeiro-life-luto-test}"
+      - "traefik.http.services.${LUTO_ROUTER_NAME:-cruzeiro-life-luto-test}.loadbalancer.server.port=80"
+    networks:
+      - easypanel
+
+networks:
+  easypanel:
+    external: true

@@ -1,0 +1,34 @@
+name: Discovery workflow policy
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/eva-unification-discovery.yml"
+      - ".github/workflows/eva-unification-discovery-policy.yml"
+
+concurrency:
+  group: eva-unification-discovery-policy-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  assert-no-pr-production-discovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Assert discovery is trusted-main/manual only
+        shell: bash
+        run: |
+          set -euo pipefail
+          workflow=.github/workflows/eva-unification-discovery.yml
+          test -z "${VPS_USER:-}"
+          test -z "${VPS_DEPLOY_KEY:-}"
+          ! sed -n '/^on:/,/^permissions:/p' "$workflow" | grep -Eq '^[[:space:]]*pull_request:'
+          grep -Fq 'workflow_dispatch:' "$workflow"
+          grep -Fq "github.ref == 'refs/heads/main'" "$workflow"
+          grep -Fq "inputs.approval_phrase == 'DISCOVERY_ON_TRUSTED_MAIN'" "$workflow"

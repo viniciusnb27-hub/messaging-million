@@ -1,0 +1,4 @@
+numero_contrato;codigo_familia;codigo_plano;data_adesao;dia_vencimento;situacao;data_cancelamento;codigo_vendedor;valor_mensal;forma_pagamento;multa_atraso;juros_mora_mensal;observacoes
+CT-0001;FAM-001;PLANO-EX-2;10/01/2023;10;ATIVO;;VEN-001;;BOLETO;;;Valor mensal vazio: usa o valor do plano
+CT-0002;FAM-002;PLANO-EX-1;05/06/2021;5;ATIVO;;VEN-002;;PIX;;;
+CT-0003;FAM-003;PLANO-EX-1;15/03/2024;15;CANCELADO;20/02/2026;VEN-001;;CARNE;;;Exemplo de contrato cancelado

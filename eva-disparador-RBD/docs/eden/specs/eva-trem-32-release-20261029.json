@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-32-RELEASE-20261029",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-27",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_32_20261029",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261029460000_eva_clevel_patient_alias.sql",
+        "20261029470000_eva_patient_login_ambiguous_delivery_verify.sql"
+      ],
+      "edgeFunctions": ["eva-patient-auth-send-sms"],
+      "application": true,
+      "rule": "Thirty-second release train, from main 730bab1d (#973, train 31 fix). Owner approval of 27/10. Merges: #972 (staff as patient with the same user, first access by the record number, permanent C-Level courtesy; migration 20261029460000), #971 (plans page 'Login ou me cadastrar', application only) and #975 (first WhatsApp code no longer refused when the send is slow: Edge eva-patient-auth-send-sms, already hotfixed to production on 27/10 as version 35 from the same code, and migration 20261029470000 for the login verify). No flag, secret, runtime environment, DNS, scheduler or billing mutation. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization from the owner."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "730bab1d85b648a2878ba230ad1cd9a27c6813c1",
+    "rule": "main 730bab1d after train 31; production carries every migration of train 31. Every migration added to main after it must be in this scope, and every Edge Function whose static import closure changed after it must be in edgeFunctions or in edgeFunctionsDeferred with a reason.",
+    "renumbered": {},
+    "outOfOrderSince": "20261016000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) waits for owner review"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 is built on #706 and waits with it"
+      }
+    ]
+  },
+  "pullRequests": {
+    "clevel_paciente": [972],
+    "planos_login": [971],
+    "otp_primeiro_codigo": [975]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://app.mobimedical.com.br/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://app.mobimedical.com.br/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_32_20261029": {
+      "memberDomains": [
+        "eva_clevel_patient_alias_20261028",
+        "eva_patient_login_ambiguous_delivery_20261029"
+      ],
+      "migrationsPrefix": ["20261029460000", "20261029470000"],
+      "migrations": [
+        "20261029460000_eva_clevel_patient_alias.sql",
+        "20261029470000_eva_patient_login_ambiguous_delivery_verify.sql"
+      ],
+      "edgeFunctions": ["eva-patient-auth-send-sms"],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Preview reconciles exactly the forward migrations of the member domains of the backend package, which must equal the list above. Apply only after exact-SHA successful main CI, a clean preview receipt and separate owner production authorization; the apply run applies the migrations, deploys the listed Edge Functions and the application, then runs the post-deploy checks. No provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

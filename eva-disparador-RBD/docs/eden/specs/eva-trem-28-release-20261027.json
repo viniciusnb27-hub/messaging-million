@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-28-RELEASE-20261027",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-27",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_28_20261027",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "Twenty-eighth release train, from main 690879cf (#915, train 27). Final round of 27/10, application only: no migration, no Edge Function, no flag, secret, runtime environment, scheduler, DNS or billing mutation. Merges, in this order: #916 (R1, final finishing touches of the Diretoria screens) and #917 (R2, corrections from the final sweep). Code only until exact main certification; no production mutation is authorized by this file. Apply requires exact-main successful CI and separate owner production authorization."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "690879cf501d4126ce9ed4fe79c77f65b1b68d1b",
+    "rule": "main 690879cf after train 27; production is expected to carry every migration of train 27 before this train's preview. Every migration added to main after it must be in this scope, and every Edge Function whose static import closure changed after it must be in edgeFunctions or in edgeFunctionsDeferred with a reason.",
+    "renumbered": {},
+    "outOfOrderSince": "20261016000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) waits for owner review"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 is built on #706 and waits with it"
+      }
+    ]
+  },
+  "pullRequests": {
+    "acabamentos": [916],
+    "correcoes_varredura": [917]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://paciente.yattatecnologia.com/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://paciente.yattatecnologia.com/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_28_20261027": {
+      "memberDomains": [],
+      "migrationsPrefix": [],
+      "migrations": [],
+      "edgeFunctions": [],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Preview reconciles exactly the forward migrations of the member domains of the backend package, which must equal the list above. Apply only after exact-SHA successful main CI, a clean preview receipt and separate owner production authorization; the apply run applies the migrations, deploys the listed Edge Functions and the application, then runs the post-deploy checks. No provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

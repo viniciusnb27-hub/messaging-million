@@ -1,0 +1,79 @@
+{
+  "platform": {
+    "code": "YATTA_GESTOR_NEGOCIOS",
+    "name": "Yatta Super Gestor",
+    "description": "Núcleo SaaS multiempresa, multivertical e configurável, com Customer 360 e recebíveis universais.",
+    "version": "3.0.0",
+    "sharedCapabilities": [
+      "Customer 360",
+      "universal billing",
+      "custom fields",
+      "dynamic forms",
+      "workflows",
+      "notifications",
+      "document builder",
+      "universal importer",
+      "public payment portal",
+      "support console",
+      "SaaS metering"
+    ]
+  },
+  "commercialProducts": [
+    {
+      "code": "YATTA_PLANOS_BENEFICIOS",
+      "name": "Yatta Gestor de Planos e Benefícios",
+      "verticalTemplateCode": "FUNERAL_TELEMEDICINE_V1",
+      "firstTenant": "luto-cruzeiro",
+      "capabilities": [
+        "planos recorrentes",
+        "famílias e beneficiários",
+        "plano funerário como produto principal",
+        "telemedicina opcional",
+        "gestão de imóveis como módulo operacional opcional",
+        "assinatura",
+        "cobrança",
+        "split",
+        "comissão"
+      ]
+    },
+    {
+      "code": "YATTA_PATRIMONIO_RECEBIVEIS",
+      "name": "Yatta Gestor de Patrimônio e Recebíveis",
+      "verticalTemplateCode": "ASSET_RECEIVABLES_V1",
+      "firstTenant": "celomar-patrimonio",
+      "capabilities": [
+        "veículos e imóveis",
+        "venda à vista e parcelada",
+        "gestão de imóveis",
+        "locação de veículos",
+        "recebíveis",
+        "segunda via por CPF/CNPJ",
+        "Pix e boleto"
+      ]
+    },
+    {
+      "code": "YATTA_FLOW",
+      "name": "Yatta Flow — Gestão Modular de Contratos e Recebíveis",
+      "verticalTemplateCode": "FLOW_CONTRACTS_RECEIVABLES_V1",
+      "firstTenant": null,
+      "capabilities": [
+        "gestão de contratos e recebíveis genéricos",
+        "venda de produtos Yatta ou de parceiros",
+        "venda de planos funerários",
+        "telemedicina opcional",
+        "módulo independente de venda de veículos",
+        "módulo independente de locação de veículos",
+        "módulo independente de gestão de imóveis",
+        "contratos de software"
+      ],
+      "optionalModules": [
+        "telemedicine",
+        "funeral_assistance",
+        "vehicle_sales",
+        "vehicle_rentals",
+        "property_leases",
+        "software_contracts"
+      ]
+    }
+  ]
+}

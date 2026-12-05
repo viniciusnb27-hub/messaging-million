@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-PERMISSOES-AUTHENTICATED-RELEASE-20261020",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-19",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_AUTHENTICATED_ROLE_PRODUCTION_PERMISSIONS",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261020240000_eva_permissoes_authenticated.sql"],
+      "edgeFunctions": [],
+      "application": false,
+      "rule": "Fixes two authenticated-role permissions that only break in production because the tests run as postgres: the lead History tab RPCs (crm_get_lead_timeline, crm_get_lead_identities, crm_find_lead_duplicates) were SECURITY INVOKER wrappers that referenced schema private, on which authenticated has no USAGE, and failed with 42501 permission denied for schema private; identities and duplicates stay SECURITY INVOKER under the existing RLS without the private reference, and the timeline wrapper becomes SECURITY DEFINER only to delegate to the already SECURITY DEFINER, company-checked private.crm_get_lead_timeline. It also grants SELECT on the column public.agents.empresa_id to authenticated so the chip plan page can filter agents by company. It reads or writes no data, deletes nothing, and touches no Edge Function, application, provider, scheduler, runtime environment, secret, Cofre or external effect. Preview reconciles only the listed forward migration. Apply requires exact-main successful CI, a clean remote migration preview and separate exact-SHA production authorization from the owner."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "edgeFunctionMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "eva_permissoes_authenticated_20261020": {
+      "migrationsPrefix": ["20261020240000"],
+      "migrations": ["20261020240000_eva_permissoes_authenticated.sql"],
+      "edgeFunctions": [],
+      "application": false,
+      "rule": "Preview reconciles only the single listed forward migration. Apply only after exact-SHA successful main CI, clean preview receipt and separate owner production authorization. Fixes two authenticated-role permissions that only break in production because the tests run as postgres: the lead History tab RPCs (crm_get_lead_timeline, crm_get_lead_identities, crm_find_lead_duplicates) were SECURITY INVOKER wrappers that referenced schema private, on which authenticated has no USAGE, and failed with 42501 permission denied for schema private; identities and duplicates stay SECURITY INVOKER under the existing RLS without the private reference, and the timeline wrapper becomes SECURITY DEFINER only to delegate to the already SECURITY DEFINER, company-checked private.crm_get_lead_timeline. It also grants SELECT on the column public.agents.empresa_id to authenticated so the chip plan page can filter agents by company. It reads or writes no data, deletes nothing, and touches no Edge Function, application, provider, scheduler, runtime environment, secret, Cofre or external effect."
+    }
+  }
+}

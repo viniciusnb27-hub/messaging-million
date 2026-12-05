@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 13,
+  "id": "EVA-FULL-EDEN-PR156-ACTIVE-EXECUTION-ORDER-20260819",
+  "status": "ACTIVE_ONE_COMMAND_RUNTIME_THEN_CHAT_PRO_LEDGER_CLOSURE",
+  "historicalImplementationOrderSuperseded": true,
+  "preferredEntry": {
+    "command": "bash scripts/eden/eva-pr156-remaining-only.sh all",
+    "handoff": "docs/eden/EDEN-EVA-PR156-OTHER-CODEX-ONE-COMMAND-20260819.txt",
+    "postCertifyHandoff": "docs/eden/EDEN-EVA-PR156-POST-CERTIFY-HANDOFF-20260819.txt",
+    "rule": "The other Codex executes one command and stops after returning compact receipt/evidence pack. It does not close ledgers, seal or deploy in the same execution."
+  },
+  "directedPassAuthority": "docs/eden/evidence/full-eden-under10/PR156-DIRECTED-GATES-PASS-20260819.json",
+  "denoPassAuthority": "docs/eden/evidence/full-eden-under10/PR156-DENO-PASS-20260819.json",
+  "proofClosureMap": "docs/eden/specs/full-eden-under10/pr156-proof-ledger-closure-map-20260819.json",
+  "parallelWindow": ["P2F"],
+  "rule": "NAV, Academy, Orchestrator directed gates and directed Deno checks already PASS on implementation SHA 3c229e1d14d03a96c4afebb97ed169db4fd2a285. Do not rerun unless a subsequent fix touches routed paths or CERTIFY_FULL explicitly routes a failure back. Spend external Codex credits only on runtime-backed DB/proof/certification and later release operations that cannot be performed in Chat Pro.",
+  "agents": {
+    "TERRA": "ONE_COORDINATOR_REVIEWER_ACCEPTANCE",
+    "LUNA": "ONLY_FOR_INDEPENDENT_EXECUTED_FAILURES",
+    "SOL": "FORBIDDEN",
+    "sameFailureMultipleLunas": false
+  },
+  "completed": [
+    {
+      "id": "DONE_NAV",
+      "status": "PASS",
+      "sha": "3c229e1d14d03a96c4afebb97ed169db4fd2a285",
+      "proof": "validate-eva-navigation-migration.mjs"
+    },
+    {
+      "id": "DONE_HUMAN_READINESS",
+      "status": "PASS",
+      "sha": "3c229e1d14d03a96c4afebb97ed169db4fd2a285",
+      "tests": 8
+    },
+    {
+      "id": "DONE_ACADEMY",
+      "status": "PASS",
+      "sha": "3c229e1d14d03a96c4afebb97ed169db4fd2a285",
+      "proof": "human-readiness contract 8/8"
+    },
+    {
+      "id": "DONE_ORCHESTRATOR_MATERIALIZATION",
+      "status": "PASS",
+      "sha": "3c229e1d14d03a96c4afebb97ed169db4fd2a285",
+      "agents": 8,
+      "defaultMode": "off",
+      "externalEffects": false
+    },
+    {
+      "id": "DONE_ORCHESTRATOR_UNIT",
+      "status": "PASS",
+      "sha": "3c229e1d14d03a96c4afebb97ed169db4fd2a285",
+      "tests": 13
+    },
+    {
+      "id": "DONE_DENO_DIRECTED",
+      "status": "PASS",
+      "sha": "3c229e1d14d03a96c4afebb97ed169db4fd2a285",
+      "proof": "PR156-DENO-PASS-20260819.json",
+      "files": [
+        "supabase/functions/process-message-worker/index.ts",
+        "supabase/functions/_shared/sales-orchestrator-shadow.ts"
+      ],
+      "lockfileModified": false
+    }
+  ],
+  "phaseA_otherCodexMinimumRuntime": [
+    {
+      "id": "A1",
+      "owner": "OTHER_CODEX_TERRA",
+      "action": "Run the single remaining-only wrapper. It prechecks Supabase CLI + Docker, runs local DB reset/migration replay + full existing pgTAP, remaining cheap domain validators, preflight, idempotent warmup and exactly one heavy CERTIFY_FULL attempt. Long logs stay in .artifacts.",
+      "command": "bash scripts/eden/eva-pr156-remaining-only.sh all"
+    },
+    {
+      "id": "A2_FAIL",
+      "owner": "OTHER_CODEX_TERRA",
+      "conditional": true,
+      "action": "If wrapper fails, return only compact failure line plus .artifacts/pr156-validate/failure-<SHA>.json if present. Stop. Do not broadly investigate."
+    },
+    {
+      "id": "A2_PASS",
+      "owner": "OTHER_CODEX_TERRA",
+      "conditional": true,
+      "action": "If wrapper returns PR156_REMAINING_ONLY_PASS, return only receipt-<SHA>.json + evidence-pack-<SHA>.json and stop. Do not close canonical ledgers, seal or deploy."
+    }
+  ],
+  "phaseB_chatProEden": [
+    {
+      "id": "B1",
+      "owner": "CHAT_PRO_EDEN",
+      "action": "Using returned same-SHA receipt/evidence pack plus closure map, reconcile only actually executed PASS into QA-RESULTS, LANE-LEDGER, HOTSPOT-MERGE-LEDGER, CLINIC-NATIVE-PROOF, FINANCIAL-INTELLIGENCE-PROOF, FINAL-STATE and prebuild certification. No fabricated PASS."
+    },
+    {
+      "id": "B2",
+      "owner": "CHAT_PRO_EDEN",
+      "action": "Prepare content-addressed SEALED_FULL_EDEN_PREBUILD_CERTIFIED metadata for the immutable tested implementation SHA. Evidence-only commits may follow; tested implementation SHA remains the seal authority."
+    },
+    {
+      "id": "B3",
+      "owner": "CHAT_PRO_EDEN",
+      "action": "Update PR description, Eden state and minimal post-seal handoff. No production mutation."
+    }
+  ],
+  "phaseC_otherCodexMinimumRelease": [
+    {
+      "id": "C1",
+      "owner": "OTHER_CODEX_TERRA",
+      "action": "Only after Eden records SEALED_FULL_EDEN_PREBUILD_CERTIFIED, run final seal/drift verification. Do not rerun heavy suite.",
+      "command": "bash scripts/eden/eva-full-eden-under5-final.sh"
+    },
+    {
+      "id": "C2",
+      "owner": "OTHER_CODEX_TERRA",
+      "action": "If final seal/drift PASS, follow docs/eden/EDEN-EVA-PR156-POST-SEAL-RELEASE-HANDOFF-20260819.txt and docs/production-release-runbook.md: mark PR ready, merge, exact-main-SHA staging/quality, governed production release, smoke."
+    },
+    {
+      "id": "C3",
+      "owner": "OTHER_CODEX_TERRA",
+      "action": "Return only exact release SHA and compact production verification result. Stop on first failing release gate."
+    }
+  ],
+  "productionInvariants": {
+    "neverReapplyMigrationVersions": ["20260817144041", "20260817144412", "20260817144519"],
+    "preserveUnexpectedRemoteFunctions": true,
+    "webSchedulerSameSha": true,
+    "readyzAndReleaseHeaderRequired": true,
+    "loginSessionSmokeRequired": true,
+    "postDdlAdvisorRequired": true,
+    "preserveW0Effects": true,
+    "newEffectEnablement": false,
+    "migrationAutoRollback": false
+  },
+  "noRetrabalho": {
+    "rerunCompletedDirectedGatesByDefault": false,
+    "rerunOnlyIfTouchedByFixOrRoutedFailure": true,
+    "rerunDenoByDefault": false,
+    "globalDiscovery": false,
+    "fullHistoricalEdenRead": false,
+    "repeatPassedHeavySuiteForDiagnosis": false,
+    "duplicateAgentInvestigation": false,
+    "remoteProductionSqlAsPgTapSubstitute": false,
+    "heavyCertificationAttemptsBeforeDirectedFix": 1,
+    "otherCodexMayCloseLedgersAfterPass": false,
+    "otherCodexMaySealInPhaseA": false,
+    "otherCodexMayDeployInPhaseA": false,
+    "sol": false
+  },
+  "successInternal": "SEALED_FULL_EDEN_PREBUILD_CERTIFIED",
+  "successProduction": "PR156_PRODUCTION_COMPLETE_PRESERVING_W0_POSTURE"
+}

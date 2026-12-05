@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-4-RELEASE-20261024",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-24",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_4_20261024",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261024200000_eva_first_access_lead_by_phone.sql",
+        "20261024200100_eva_public_plan_catalog_family_extra_flag.sql",
+        "20261024200200_eva_spin_prompt_familia_portal.sql",
+        "20261024220000_eva_patient_plan_renewal_coverage.sql",
+        "20261024220100_eva_finance_sao_paulo_dates_today.sql",
+        "20261024220200_eva_asaas_customer_links.sql",
+        "20261024220300_eva_patient_plan_retry_due_date.sql",
+        "20261024250000_eva_pentest_grants_rls.sql"
+      ],
+      "edgeFunctions": [
+        "asaas-balance-read",
+        "asaas-nominal-pix",
+        "asaas-payment-inbox-worker",
+        "asaas-webhook",
+        "eva-finance-asaas-correlation",
+        "eva-finance-sale-checkout",
+        "eva-patient-plan-checkout",
+        "gestor-asaas-webhook",
+        "gestor-funeral-billing-worker",
+        "gestor-integration-worker",
+        "gestor-outbox-worker",
+        "gestor-public-payment-portal",
+        "gestor-scheduled-jobs-worker",
+        "process-message"
+      ],
+      "application": true,
+      "rule": "Fourth release train (second wave of train 3), from main 77010f25 after train 3 wave 1 (#730) was applied in production. PRs in merge order: #729 (single Asaas customer per CPF, per-CPF lock, retry of FAILED with today's due date; stacked on #718), #726 (early renewal covers the cycle, inbox isolates a failing event, Sao Paulo today), #731 (portal link for a client whose lead is in another conversation, SPIN prompt, public catalogue hides FAMILY_PLUS with the flag off), #728 (patient portal screens, application only) and #723 (pentest: default privileges stop granting EXECUTE on new public functions to authenticated, drift grants revoked, RLS policies where missing). Train merge commits resolve #728 against #729 (checkout refusal messages) and against main (/planos text). #724 (WhatsApp front, including the replacement of #721) is not in this train: its own pgTAP fails (eva_inbound_campaign_reply_eligibility and eva_phone_landline_no_ninth_digit). Migrations apply in timestamp order; then the Edge Functions whose import closure changed since the train baseline (the shared Asaas customer and webhook auth modules reach many functions); then the application. scripts/eden/check-trem-unico-release-scope.mjs --scope eva_trem_4_20261024 fails when main or production has a migration or a changed Edge Function outside this scope. Every behaviour that can reach a provider stays behind its existing default-off flag; this release turns none of them on. No secret, runtime environment, DNS, scheduler or billing mutation. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization from the owner."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "77010f2576732faadab1decea440fc81461de6e8",
+    "rule": "main after train 3 wave 1 (#730) merged and applied in production (77010f25); production is expected to carry every migration up to 20261024050000 before this train's preview. Every migration added to main after it must be in this scope, and every Edge Function whose static import closure changed after it must be in edgeFunctions or in edgeFunctionsDeferred with a reason. With the production history, a baseline migration at or after outOfOrderSince that production lacks is an error. forbiddenMigrations are never in the scope and the check fails while main has them.",
+    "renumbered": {},
+    "outOfOrderSince": "20261016000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) waits for owner review"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 is built on #706 and waits with it"
+      }
+    ]
+  },
+  "pullRequests": {
+    "financeiro": [729, 726],
+    "venda": [731],
+    "portal_paciente": [728],
+    "seguranca": [723]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://paciente.yattatecnologia.com/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://paciente.yattatecnologia.com/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_4_20261024": {
+      "memberDomains": [
+        "eva_first_access_lead_by_phone_20261024",
+        "eva_patient_plan_renewal_coverage_20261024",
+        "eva_finance_sao_paulo_today_20261024",
+        "eva_asaas_customer_links_20261024",
+        "eva_patient_plan_retry_due_date_20261024",
+        "eva_pentest_grants_rls_20261024"
+      ],
+      "migrationsPrefix": [
+        "20261024200000",
+        "20261024200100",
+        "20261024200200",
+        "20261024220000",
+        "20261024220100",
+        "20261024220200",
+        "20261024220300",
+        "20261024250000"
+      ],
+      "migrations": [
+        "20261024200000_eva_first_access_lead_by_phone.sql",
+        "20261024200100_eva_public_plan_catalog_family_extra_flag.sql",
+        "20261024200200_eva_spin_prompt_familia_portal.sql",
+        "20261024220000_eva_patient_plan_renewal_coverage.sql",
+        "20261024220100_eva_finance_sao_paulo_dates_today.sql",
+        "20261024220200_eva_asaas_customer_links.sql",
+        "20261024220300_eva_patient_plan_retry_due_date.sql",
+        "20261024250000_eva_pentest_grants_rls.sql"
+      ],
+      "edgeFunctions": [
+        "asaas-balance-read",
+        "asaas-nominal-pix",
+        "asaas-payment-inbox-worker",
+        "asaas-webhook",
+        "eva-finance-asaas-correlation",
+        "eva-finance-sale-checkout",
+        "eva-patient-plan-checkout",
+        "gestor-asaas-webhook",
+        "gestor-funeral-billing-worker",
+        "gestor-integration-worker",
+        "gestor-outbox-worker",
+        "gestor-public-payment-portal",
+        "gestor-scheduled-jobs-worker",
+        "process-message"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Preview reconciles exactly the forward migrations of the member domains of the backend package, which must equal the list above. Apply only after exact-SHA successful main CI, a clean preview receipt and separate owner production authorization; the apply run applies the migrations, deploys the listed Edge Functions and the application, then runs the post-deploy checks. No provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

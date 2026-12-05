@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 3,
+  "id": "EVA-FULL-EDEN-FINAL-UNDER5-20260818",
+  "status": "UNDER5_FINAL_SEAL_CHECK_READY",
+  "parent": "docs/eden/specs/eva-full-eden-under10-project-20260818.json",
+  "finalExecutionAuthority": "docs/eden/EDEN-EVA-PR156-FINAL-5MIN-EXECUTION-PROMPT-20260819.md",
+  "finalExecutionMachineAuthority": "docs/eden/specs/full-eden-under10/pr156-final-5min-execution-20260819.json",
+  "provenanceAwareSealVerifier": "scripts/eden/verify-eva-full-eden-under10-seal-v2.mjs",
+  "branch": "prep/eva-full-eden-under10-20260818",
+  "pr": 156,
+  "targetSecondsMax": 299,
+  "hardCeilingSeconds": 300,
+  "aggregateCertificationHardCeilingSeconds": 600,
+  "totalSessionDesiredCeilingSeconds": 1200,
+  "scopeReductionAllowed": false,
+  "testWeakeningAllowed": false,
+  "openEndedImplementationAllowedInFinalRun": false,
+  "acceptedPrecertificationEvidenceSources": ["GITHUB_ACTIONS", "LOCAL_CONTENT_ADDRESSED"],
+  "prerequisites": [
+    "ALL_200_USER_DECISIONS_ANSWERED",
+    "remaining-code-ledger-zero-or-materialized-pending-proof",
+    "PR156_FINAL_SAME_SHA_CERTIFICATION_PASS",
+    "proof-ledgers-closed-without-retesting",
+    "SEALED_FULL_EDEN_PREBUILD_CERTIFIED",
+    "provenance-aware-content-addressed-seal-pass"
+  ],
+  "finalRunOnly": [
+    "decision-ledger-check",
+    "provenance-aware-seal-verification",
+    "clean-worktree-check",
+    "git-diff-check",
+    "elapsed-time-proof"
+  ],
+  "forbiddenInFinalRun": [
+    "re-run database reset",
+    "re-run pgTAP",
+    "re-run coverage",
+    "re-run build",
+    "re-run E2E",
+    "re-run full typecheck",
+    "re-run full security suite"
+  ],
+  "sealSemantics": "sealedHeadSha is the immutable implementation SHA; a later evidence-only certification commit is allowed and must contain no non-evidence drift. Local/Codex evidence is valid only when content-addressed and verified by seal-v2 before the legacy verifier.",
+  "result": "EVA_FINAL_BUSINESS_OPERATING_SYSTEM_READY_FOR_REAL_TESTS",
+  "externalEffects": false,
+  "productionReady": false,
+  "goLive": false
+}

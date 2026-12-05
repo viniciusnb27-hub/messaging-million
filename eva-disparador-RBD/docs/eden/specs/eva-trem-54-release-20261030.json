@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-54-RELEASE-20261030",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-30",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_54_20261030",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261101140000_eva_teto_contato_canais.sql",
+        "20261101150000_eva_origem_custo_canal.sql",
+        "20261101160000_eva_conversation_insights_read_decide.sql"
+      ],
+      "edgeFunctions": [
+        "blast-processor",
+        "email-delivery-worker",
+        "followup-engine",
+        "resend-webhook"
+      ],
+      "application": true,
+      "rule": "Trem 54 = frentes E (#1023, teto de contato entre canais e opt-out de e-mail), F (#1020, origem e custo por canal de disparo e e-mail) e H (#1021, tela Qualidade das conversas). Desde a main 659a4ff9 (Trem 53 mesclado e em produção). Migrations só aditivas na faixa 20261101140000-20261101199999. Toda funcionalidade nova atrás de flag desligada (eva.teto_contato_canais, eva.origem_canal_disparo_email; eva.conversation_insights segue OFF); sem secrets, provedores, scheduler, billing ou efeito externo novos."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "659a4ff9477538c207ea812a2dca97eee7263ada",
+    "rule": "origin/main com o Trem 53 (#1026) mesclado (659a4ff9). Toda migration adicionada depois do baseline e toda Edge Function com import closure alterado deve constar neste escopo.",
+    "renumbered": {},
+    "outOfOrderSince": "20261101140000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) espera revisão do dono"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 depende de #706 e espera revisão do dono"
+      }
+    ],
+    "integratedMigrationRenumbering": {}
+  },
+  "pullRequests": {},
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://app.mobimedical.com.br/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://app.mobimedical.com.br/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_54_20261030": {
+      "memberDomains": [
+        "eva_teto_contato_canais_20261101",
+        "eva_origem_custo_canal_20261101",
+        "eva_conversation_insights_read_decide_20261101"
+      ],
+      "migrationsPrefix": ["20261101140000", "20261101150000", "20261101160000"],
+      "migrations": [
+        "20261101140000_eva_teto_contato_canais.sql",
+        "20261101150000_eva_origem_custo_canal.sql",
+        "20261101160000_eva_conversation_insights_read_decide.sql"
+      ],
+      "edgeFunctions": [
+        "blast-processor",
+        "email-delivery-worker",
+        "followup-engine",
+        "resend-webhook"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Prévia reconcilia somente as migrations dos domínios membros do Trem 54, na faixa 20261101140000-20261101199999. Aplicação depende de CI verde no SHA exato da main, preview remoto limpo e autorização separada do dono. Nenhum provedor, runtime env, secret, scheduler, billing ou efeito externo será alterado."
+    }
+  }
+}

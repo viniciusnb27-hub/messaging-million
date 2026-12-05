@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-ESCALA-RLS-CUSTO-RELEASE-20261019",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-18",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "SCALE_READINESS_RLS_COST_60K_CUSTOMERS",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261020010100_eva_escala_rls_custo.sql"],
+      "edgeFunctions": [],
+      "application": false,
+      "rule": "This manifest prepares the RLS cost fix measured on a local Postgres 17 seeded for 60k customers with the prod policies and helper functions (admin listing 200 conversations 528 ms -> 7 ms; counting the messages of 200 conversations 9.2 s -> 38 ms). 20261020010100 adds private.crm_accessible_empresa_ids(), the set form of private.crm_has_empresa_access (it refuses to run if that body changed), and alters policies in place on exact deparsed fragments: row-independent calls become per-statement scalar subqueries and crm_has_empresa_access(empresa_id) becomes empresa_id = any(that set) only where empresa_id is NOT NULL with a foreign key to crm_empresas. Access does not change. Apply requires exact-main successful CI, a clean scoped remote migration preview, human review of the RLS change and separate exact-SHA production authorization. No Edge Function, application, provider, secret, runtime environment, scheduler or billing change."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "edgeFunctionMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true,
+    "applicationDeployForbidden": true,
+    "humanRlsReviewRequired": true
+  },
+  "domains": {
+    "eva_escala_rls_20261019": {
+      "migrationsPrefix": ["20261020010100"],
+      "migrations": ["20261020010100_eva_escala_rls_custo.sql"],
+      "edgeFunctions": [],
+      "application": false,
+      "rule": "Preview reconciles only 20261020010100. Apply only after exact-SHA successful main CI, a clean preview receipt, human RLS review and separate production authorization. Policy evaluation strategy only: no access change, no Edge Function, application, provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

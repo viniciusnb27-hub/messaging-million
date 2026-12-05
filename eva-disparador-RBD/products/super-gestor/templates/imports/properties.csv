@@ -1,0 +1,2 @@
+asset_code,name,status,property_type,street,number,complement,neighborhood,city,state,postal_code,registry,area_square_meters,bedrooms,bathrooms,parking_spaces,furnished,acquisition_date,acquisition_cost_cents,current_value_cents
+IMO-001,Apartamento Centro,AVAILABLE,APARTMENT,Rua Exemplo,100,Apto 12,Centro,Curitiba,PR,80000000,REG-0001,65.00,2,1,1,false,2020-01-10,25000000,38000000

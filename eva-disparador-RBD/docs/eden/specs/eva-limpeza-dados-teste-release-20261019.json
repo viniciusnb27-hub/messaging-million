@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TEST-DATA-CLEANUP-RELEASE-20261019",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-18",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "MOBIMEDICAL_REAL_USE_TEST_DATA_CLEANUP",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261019220000_eva_limpar_dados_teste_20261019.sql"],
+      "edgeFunctions": [],
+      "application": false,
+      "rule": "Prepares a narrowly scoped, migration-only release. Preview reconciles only the listed forward migration. Apply requires exact-main successful CI, a clean remote migration preview and separate exact-SHA production authorization from the owner. The migration archives five explicit test leads and cancels five explicit demo manual sales, aborting on any difference from the inventory; it is a no-op where those rows do not exist and can be undone with private.eva_undo_cleanup_test_data_20261019. It deletes nothing and does not modify identities, sessions, patient, clinical or financial data, campaigns, providers, secrets, the Cofre or external effects."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "edgeFunctionMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "eva_limpeza_dados_teste_20261019": {
+      "migrationsPrefix": ["20261019220000"],
+      "migrations": ["20261019220000_eva_limpar_dados_teste_20261019.sql"],
+      "edgeFunctions": [],
+      "application": false,
+      "rule": "Preview reconciles only the single listed forward migration. Apply only after exact-SHA successful main CI, clean preview receipt and separate owner production authorization. No application, Edge Function, identity, session, clinical, financial, campaign, provider, scheduler, runtime environment, secret, Cofre or external-effect mutation."
+    }
+  }
+}

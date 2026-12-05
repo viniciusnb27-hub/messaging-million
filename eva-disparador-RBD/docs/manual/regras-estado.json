@@ -1,0 +1,229 @@
+{
+  "atualizado": "2026-11-04",
+  "legenda": {
+    "producao": "Em produção",
+    "desligada": "Publicado, desligado",
+    "construcao": "Em construção",
+    "confirmar": "A confirmar"
+  },
+  "status": [
+    {
+      "id": "DEGUSTACAO",
+      "nome": "Degustação",
+      "tom": "info",
+      "icone": "sparkles",
+      "estado": "producao",
+      "nota": "Ligada na MobiMedical em 25/10. A Diretoria escolhe 1 consulta ou 7 dias por produto."
+    },
+    {
+      "id": "CORTESIA",
+      "nome": "Cortesia",
+      "tom": "info",
+      "icone": "gift",
+      "estado": "desligada",
+      "nota": "Cortesia da equipe interna e Cortesia 30 dias estão publicadas e desligadas. Cortesia como plano autorizado pela Diretoria está em construção."
+    },
+    {
+      "id": "PAGANTE",
+      "nome": "Pagante",
+      "tom": "success",
+      "icone": "badge-check",
+      "estado": "producao",
+      "nota": "Cobrança por PIX no portal, fidelidade de 12 meses, comissão e participação."
+    },
+    {
+      "id": "DEPENDENTE",
+      "nome": "Dependente",
+      "tom": "neutral",
+      "icone": "users",
+      "estado": "construcao",
+      "nota": "O vínculo titular e dependente existe (Familiar +1 e +2). O status explícito nos painéis está em construção."
+    },
+    {
+      "id": "INADIMPLENTE",
+      "nome": "Inadimplente",
+      "tom": "warning",
+      "icone": "alert-triangle",
+      "estado": "desligada",
+      "nota": "Na LSX o nome é Atrasado. A régua de cobrança está publicada e desligada."
+    },
+    {
+      "id": "SUSPENSO",
+      "nome": "Suspenso",
+      "tom": "danger",
+      "icone": "pause",
+      "estado": "construcao",
+      "nota": "A regra de suspensão do plano está em produção. Aplicar o status na LSX automaticamente está em construção."
+    },
+    {
+      "id": "CANCELADO",
+      "nome": "Cancelado",
+      "tom": "danger",
+      "icone": "ban",
+      "estado": "producao",
+      "nota": "Não recebe cobrança, régua, follow-up nem campanha até nova decisão do dono."
+    },
+    {
+      "id": "OPORTUNIDADE",
+      "nome": "Oportunidade",
+      "tom": "warning",
+      "icone": "target",
+      "estado": "construcao",
+      "nota": "Decisão do dono de 26/10: degustação ou cortesia que acaba sem pagamento. Inativo na LSX, segue recebendo oferta e follow-up. O cálculo na função única está em construção."
+    }
+  ],
+  "regras": [
+    {
+      "id": "status-fonte-unica",
+      "secao": "status",
+      "titulo": "Status calculado em um lugar só, com precedência fixa",
+      "estado": "construcao"
+    },
+    {
+      "id": "status-lsx-automatico",
+      "secao": "status",
+      "titulo": "Status aplicado na LSX automaticamente",
+      "estado": "construcao"
+    },
+    {
+      "id": "cortesia-equipe",
+      "secao": "cortesia",
+      "titulo": "Cortesia da equipe interna (Diretoria concede e revoga)",
+      "estado": "desligada"
+    },
+    {
+      "id": "cortesia-30-dias",
+      "secao": "cortesia",
+      "titulo": "Cortesia 30 dias para pacientes importados da LSX",
+      "estado": "desligada"
+    },
+    {
+      "id": "cortesia-diretoria",
+      "secao": "cortesia",
+      "titulo": "Cortesia como plano que só a Diretoria autoriza, com efeito imediato na LSX",
+      "estado": "producao"
+    },
+    {
+      "id": "cortesia-32-importados",
+      "secao": "cortesia",
+      "titulo": "32 importados da LSX em cortesia até o dono revisar um a um",
+      "estado": "construcao"
+    },
+    {
+      "id": "degustacao-consulta",
+      "secao": "degustacao",
+      "titulo": "1 consulta grátis por CPF (plano LSX 207)",
+      "estado": "producao"
+    },
+    {
+      "id": "degustacao-7-dias",
+      "secao": "degustacao",
+      "titulo": "Ou 7 dias contados da ativação do portal, se a Diretoria escolher (o padrão é 1 consulta, decisão do dono de 26/10)",
+      "estado": "producao"
+    },
+    {
+      "id": "lead-eva-primeiro",
+      "secao": "leads",
+      "titulo": "A Eva atende todo lead primeiro",
+      "estado": "producao"
+    },
+    {
+      "id": "lead-repasse-franquia",
+      "secao": "leads",
+      "titulo": "Repasse para a franquia em rodízio (5 vidas ou mais, pedido do cliente, impasse)",
+      "estado": "producao"
+    },
+    {
+      "id": "lead-meio-dono",
+      "secao": "leads",
+      "titulo": "Meio, dono, UTM e centro de custo gravados no lead",
+      "estado": "construcao",
+      "nota": "Em produção desde 30/10: origem do anúncio (CTWA) no chip. Origem e custo por canal de disparo e e-mail estão publicados e desligados (`eva.origem_canal_disparo_email`)."
+    },
+    {
+      "id": "lead-teto-contato",
+      "secao": "leads",
+      "titulo": "Teto de contato entre canais e opt-out de e-mail",
+      "estado": "desligada",
+      "nota": "Chave `eva.teto_contato_canais`, Trem 54. Nasce em modo sombra: o dono olha antes de ligar."
+    },
+    {
+      "id": "comissao-vendedor",
+      "secao": "comissao",
+      "titulo": "Comissão do vendedor: 1 mensalidade em 3 parcelas (MEI) ou acima da meta (CLT)",
+      "estado": "producao"
+    },
+    {
+      "id": "comissao-revenda",
+      "secao": "comissao",
+      "titulo": "Revenda: 30% de (recebido − imposto − custo LSX)",
+      "estado": "producao"
+    },
+    {
+      "id": "comissao-repasse",
+      "secao": "comissao",
+      "titulo": "Repasse automático à revenda",
+      "estado": "confirmar",
+      "nota": "Pausado: a Eva mostra a prévia e a Yatta paga fora do sistema."
+    },
+    {
+      "id": "captacao-site",
+      "secao": "captacao",
+      "titulo": "Botão do site leva ao WhatsApp do chip 01",
+      "estado": "producao"
+    },
+    {
+      "id": "captacao-landing",
+      "secao": "captacao",
+      "titulo": "Landing page ligada à Eva",
+      "estado": "construcao"
+    },
+    {
+      "id": "captacao-anuncio",
+      "secao": "captacao",
+      "titulo": "Lead de anúncio criado e abordado pela Eva",
+      "estado": "producao",
+      "nota": "Ligado na MobiMedical em 25/10 (captação e abordagem). O dono confirma o selo."
+    },
+    {
+      "id": "captacao-conversoes",
+      "secao": "captacao",
+      "titulo": "Lead, cadastro e venda voltam para Meta e Google",
+      "estado": "desligada",
+      "nota": "Google desligado nesta fase (`eva.ads_conversions_google`). O dono decide se o worker de conversões de anúncios fica ligado."
+    },
+    {
+      "id": "captacao-meta-ads",
+      "secao": "captacao",
+      "titulo": "Captação por Meta Ads na MobiMedical",
+      "estado": "producao",
+      "nota": "`eva.meta_ads` e `eva.venda_autonoma_mei` ligadas em 30/10 na MobiMedical, fonte `mobimedical-site` ativa."
+    },
+    {
+      "id": "captacao-disparo-pausado",
+      "secao": "captacao",
+      "titulo": "Disparo a lead novo (fila de campanhas)",
+      "estado": "desligada",
+      "nota": "Pausado: `eva_whatsapp_global_dispatch_policy.enabled=false`. Nenhum envio proativo sai até o dono reativar."
+    },
+    {
+      "id": "captacao-roi",
+      "secao": "captacao",
+      "titulo": "Retorno por campanha: gasto em anúncios × vendas",
+      "estado": "construcao"
+    },
+    {
+      "id": "cadastro-espelho",
+      "secao": "cadastro",
+      "titulo": "Nome, e-mail e telefone confirmados na Eva espelhados na LSX",
+      "estado": "desligada",
+      "nota": "A flag liga por empresa, só com autorização do dono."
+    },
+    {
+      "id": "cadastro-importacao",
+      "secao": "cadastro",
+      "titulo": "Importação dos pacientes da LSX para a Eva",
+      "estado": "producao"
+    }
+  ]
+}

@@ -1,0 +1,390 @@
+/* Painel da operação de veículos (frente 16). Usa os tokens de apps/web/src/styles.css. */
+
+.vehicle-dashboard-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.vehicle-dashboard-hero h2 {
+  margin: 2px 0 4px;
+  color: var(--navy);
+  font-size: 1.6rem;
+}
+
+.vehicle-dashboard-hero p:not(.eyebrow) {
+  margin: 0;
+  color: var(--muted);
+}
+
+.vehicle-dashboard-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vehicle-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.vehicle-kpi {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+  padding: 17px 18px;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--blue);
+  border-radius: 13px;
+  background: var(--surface);
+  box-shadow: 0 7px 24px rgba(24, 39, 66, 0.04);
+}
+
+.vehicle-kpi-positive {
+  border-top-color: var(--green);
+}
+
+.vehicle-kpi-warning {
+  border-top-color: var(--amber);
+}
+
+.vehicle-kpi-danger {
+  border-top-color: var(--red);
+}
+
+.vehicle-kpi header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.79rem;
+}
+
+.vehicle-kpi-icon {
+  display: inline-flex;
+  color: var(--muted);
+}
+
+.vehicle-kpi strong {
+  overflow-wrap: anywhere;
+  color: var(--navy);
+  font-size: 1.45rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.vehicle-kpi small {
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.35;
+}
+
+.vehicle-kpi-foot {
+  padding-top: 6px;
+  border-top: 1px dashed #edf0f5;
+}
+
+.vehicle-dashboard-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.vehicle-empty-line {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+/* Inadimplência por faixa */
+.vehicle-aging {
+  display: grid;
+  gap: 14px;
+}
+
+.vehicle-aging-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vehicle-aging-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) 150px;
+  align-items: center;
+  gap: 12px;
+}
+
+.vehicle-aging-label {
+  color: var(--navy);
+  font-size: 0.84rem;
+}
+
+.vehicle-aging-track {
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #eef1f6;
+}
+
+.vehicle-aging-fill {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: 999px;
+}
+
+/* Rampa de severidade: do âmbar ao vermelho escuro. */
+.vehicle-aging-fill-1 {
+  background: #e7b04a;
+}
+.vehicle-aging-fill-2 {
+  background: #dc8a3c;
+}
+.vehicle-aging-fill-3 {
+  background: #d0663d;
+}
+.vehicle-aging-fill-4 {
+  background: #c63f4a;
+}
+.vehicle-aging-fill-5 {
+  background: #8f2633;
+}
+
+.vehicle-aging-value {
+  display: grid;
+  justify-items: end;
+  text-align: right;
+}
+
+.vehicle-aging-value strong {
+  color: var(--navy);
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.vehicle-aging-value small,
+.vehicle-aging-total {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.vehicle-aging-total {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid #edf0f5;
+}
+
+.vehicle-aging-total strong {
+  color: var(--red);
+}
+
+/* Frota */
+.vehicle-fleet {
+  display: grid;
+  gap: 14px;
+}
+
+.vehicle-fleet-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vehicle-fleet-head strong {
+  color: var(--navy);
+  font-size: 1.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.vehicle-fleet-head span {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.vehicle-fleet-bar {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #eef1f6;
+}
+
+.vehicle-fleet-segment {
+  display: block;
+  height: 100%;
+}
+
+.vehicle-fleet-rented {
+  background: var(--blue);
+}
+
+.vehicle-fleet-available {
+  background: var(--green);
+}
+
+.vehicle-fleet-reserved {
+  background: var(--gold);
+}
+
+.vehicle-fleet-maintenance {
+  background: var(--amber);
+}
+
+.vehicle-fleet-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.vehicle-fleet-legend > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #f8f9fc;
+}
+
+.vehicle-fleet-legend dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.vehicle-fleet-legend dd {
+  margin: 0;
+  color: var(--navy);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.vehicle-fleet-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.vehicle-fleet-alert {
+  display: grid;
+  gap: 3px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.vehicle-fleet-alert.is-late {
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.vehicle-fleet-alert span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* Listas de vencimentos e atrasos */
+.vehicle-due-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vehicle-due-item {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.vehicle-due-item:last-child {
+  border-bottom: 0;
+}
+
+.vehicle-due-when,
+.vehicle-due-who,
+.vehicle-due-amount {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.vehicle-due-when strong {
+  color: var(--navy);
+  font-size: 0.86rem;
+}
+
+.vehicle-due-late strong {
+  color: var(--red);
+}
+
+.vehicle-due-when small,
+.vehicle-due-who small,
+.vehicle-due-amount small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.74rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vehicle-due-amount {
+  justify-items: end;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@media (max-width: 1180px) {
+  .vehicle-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 980px) {
+  .vehicle-dashboard-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .vehicle-kpi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vehicle-aging-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .vehicle-aging-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .vehicle-due-item {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .vehicle-due-amount {
+    grid-column: 2;
+    justify-items: start;
+    text-align: left;
+  }
+}

@@ -1,0 +1,36 @@
+openapi: 3.1.0
+info:
+  title: MobiMedical Adapter Contract
+  version: 0.1.0
+  description: Define apenas dados de elegibilidade e provisioning; exclui dados clínicos.
+paths:
+  /__REPLACE__/beneficiaries:
+    post:
+      operationId: provisionBeneficiary
+      x-blocked-until-official-docs: true
+      responses:
+        "501": { description: Não implementado }
+  /__REPLACE__/beneficiaries/{externalId}:
+    get:
+      operationId: getBeneficiaryStatus
+      x-blocked-until-official-docs: true
+      responses:
+        "501": { description: Não implementado }
+  /__REPLACE__/beneficiaries/{externalId}/suspend:
+    post:
+      operationId: suspendBeneficiary
+      x-blocked-until-official-docs: true
+      responses:
+        "501": { description: Não implementado }
+  /__REPLACE__/beneficiaries/{externalId}/reactivate:
+    post:
+      operationId: reactivateBeneficiary
+      x-blocked-until-official-docs: true
+      responses:
+        "501": { description: Não implementado }
+  /__REPLACE__/beneficiaries/{externalId}/cancel:
+    post:
+      operationId: cancelBeneficiary
+      x-blocked-until-official-docs: true
+      responses:
+        "501": { description: Não implementado }

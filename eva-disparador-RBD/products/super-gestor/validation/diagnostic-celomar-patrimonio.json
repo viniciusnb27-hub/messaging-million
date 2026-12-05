@@ -1,0 +1,79 @@
+{
+  "tenant": "celomar-patrimonio",
+  "commercialProduct": "Yatta Gestor de Patrimônio e Recebíveis",
+  "releaseChannel": "pilot",
+  "modules": [
+    "dashboard",
+    "customers",
+    "contracts",
+    "billing",
+    "assets",
+    "vehicle_sales",
+    "property_leases",
+    "vehicle_rentals",
+    "asset_expenses",
+    "receivable_schedules",
+    "public_payment_portal",
+    "client_portal",
+    "integrations",
+    "imports",
+    "reports",
+    "audit",
+    "settings",
+    "customer_360",
+    "custom_fields",
+    "workflow_engine",
+    "notifications",
+    "document_builder",
+    "universal_importer",
+    "universal_billing"
+  ],
+  "integrations": {
+    "eva": {
+      "mode": "FAKE",
+      "enabled": false
+    },
+    "paglog": {
+      "mode": "FAKE",
+      "enabled": true
+    },
+    "mobimedical": {
+      "mode": "FAKE",
+      "enabled": false
+    },
+    "signature": {
+      "mode": "FAKE",
+      "enabled": true
+    }
+  },
+  "businessApprovals": {
+    "productionSalesBlocked": true,
+    "pricingApproved": false,
+    "splitApproved": true,
+    "commissionApproved": true,
+    "legalDocumentsApproved": false,
+    "migrationApproved": false,
+    "notes": [
+      "Razão social, CNPJ, e-mail, telefone e domínios finais precisam ser fornecidos.",
+      "Juros, multa, desconto, correção e regras de renegociação precisam ser aprovados.",
+      "Os contratos de venda, locação de imóveis e locação de veículos precisam de aprovação jurídica.",
+      "Paglog real depende da documentação oficial e sandbox.",
+      "A segunda via pública exige OTP; CPF/CNPJ isolado não revela dados financeiros."
+    ]
+  },
+  "design": {
+    "exact_snapshot": false,
+    "source": "fallback",
+    "files": []
+  },
+  "blockers": [
+    "Vendas de produção bloqueadas.",
+    "paglog: FAKE.",
+    "signature: FAKE.",
+    "Regras comerciais ainda bloqueiam produção.",
+    "Design exato da EVA ainda não sincronizado."
+  ],
+  "pilotReadyStatic": true,
+  "productionReadyStatic": false,
+  "generatedAt": "2026-09-20T18:43:49.984Z"
+}

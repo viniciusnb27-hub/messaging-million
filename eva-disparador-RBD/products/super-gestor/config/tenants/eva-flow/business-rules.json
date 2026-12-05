@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "tenantSlug": "eva-flow",
+  "status": "DRAFT",
+  "effectiveFrom": null,
+  "productionBlocked": true,
+  "receivables": {
+    "currency": "BRL",
+    "defaultDueDay": 10,
+    "planTypes": ["ONE_TIME", "FIXED_INSTALLMENTS", "RECURRING", "HYBRID", "USAGE_BASED"],
+    "paymentMethods": ["PIX", "BOLETO"],
+    "partialPayments": true,
+    "earlySettlement": true
+  },
+  "delinquency": {
+    "graceDays": 0,
+    "lateFeeBasisPoints": null,
+    "dailyInterestBasisPoints": null,
+    "timeline": [
+      { "day": -5, "action": "REMINDER" },
+      { "day": 1, "action": "OVERDUE_NOTICE" },
+      { "day": 7, "action": "COLLECTION_TASK" },
+      { "day": 15, "action": "MANUAL_REVIEW" }
+    ],
+    "automaticSuspension": false
+  },
+  "notifications": {
+    "preferredChannels": ["WHATSAPP", "EMAIL"],
+    "otpRequired": true,
+    "commercialConsentSeparate": true
+  },
+  "commissions": {
+    "enabled": false,
+    "mode": "DISABLED",
+    "eligibility": "NOT_APPLICABLE",
+    "validationDays": 0,
+    "reverseOnRefund": true
+  },
+  "split": { "enabled": false, "status": "NOT_APPLICABLE" },
+  "vertical": {
+    "code": "FLOW_CONTRACTS_RECEIVABLES_V1",
+    "productModules": [
+      "telemedicine",
+      "funeral_assistance",
+      "vehicle_sales",
+      "vehicle_rentals",
+      "property_leases",
+      "software_contracts"
+    ]
+  },
+  "approval": {
+    "pricing": false,
+    "legal": false,
+    "finance": false,
+    "migration": false,
+    "notes": ["Fluxos de cobrança, assinatura e dados reais aguardam homologação por parceiro."]
+  }
+}

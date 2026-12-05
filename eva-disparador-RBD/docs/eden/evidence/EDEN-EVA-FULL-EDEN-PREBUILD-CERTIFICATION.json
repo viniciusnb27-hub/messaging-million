@@ -1,0 +1,424 @@
+{
+  "schemaVersion": 5,
+  "status": "SEALED_FULL_EDEN_PREBUILD_CERTIFIED",
+  "targetStatus": "SEALED_FULL_EDEN_PREBUILD_CERTIFIED",
+  "authority": "docs/eden/EDEN-EVA-FINAL-BUSINESS-OPERATING-SYSTEM-20260818.md",
+  "projectManifest": "docs/eden/specs/eva-full-eden-under10-project-20260818.json",
+  "coverageMatrix": "docs/eden/specs/full-eden-under10/coverage-matrix.json",
+  "clinicContract": "docs/eden/specs/full-eden-under10/clinic-native.json",
+  "clinicProof": "docs/eden/evidence/full-eden-under10/CLINIC-NATIVE-PROOF.json",
+  "financialIntelligenceContract": "docs/eden/specs/full-eden-under10/financial-intelligence.json",
+  "financialIntelligenceProof": "docs/eden/evidence/full-eden-under10/FINANCIAL-INTELLIGENCE-PROOF.json",
+  "productIdentityAuthority": "docs/eden/EDEN-EVA-PRODUCT-IDENTITY-20260818.md",
+  "laneManifests": [
+    "docs/eden/specs/full-eden-under10/luna-a.json",
+    "docs/eden/specs/full-eden-under10/luna-b.json",
+    "docs/eden/specs/full-eden-under10/luna-c.json",
+    "docs/eden/specs/full-eden-under10/luna-d.json",
+    "docs/eden/specs/full-eden-under10/terra.json"
+  ],
+  "expectedLaneResults": {
+    "LUNA_A": "PASS",
+    "LUNA_B": "PASS",
+    "LUNA_C": "PASS",
+    "LUNA_D": "PASS",
+    "W5_HARDENING": "PASS",
+    "W6_INTEGRATED_QA": "PASS",
+    "TERRA_INTEGRATION": "PASS"
+  },
+  "observedLaneResults": {
+    "LUNA_A": "PASS",
+    "LUNA_B": "PASS",
+    "LUNA_C": "PASS",
+    "LUNA_D": "PASS",
+    "W5_HARDENING": "PASS",
+    "W6_INTEGRATED_QA": "PASS",
+    "TERRA_INTEGRATION": "PASS"
+  },
+  "optionalEscalations": {
+    "SOL": {
+      "requiredForPass": false,
+      "default": "DENY",
+      "allowedOnlyIf": "TERRA_UNRESOLVED_P0_WITH_MINIMAL_DOSSIER_AND_REASON_CODE",
+      "observed": "NOT_USED"
+    }
+  },
+  "expectedGlobalGates": {
+    "format": "PASS",
+    "typecheck": "PASS",
+    "lint": "PASS",
+    "unitIntegrationCoverage": "PASS",
+    "databaseResetPgTap": "PASS",
+    "edgeDeno": "PASS",
+    "e2e": "PASS",
+    "build": "PASS",
+    "secretScan": "PASS",
+    "dependencyAudit": "PASS",
+    "securityNegativeSuite": "PASS",
+    "crossTenantProductCapability": "PASS",
+    "concurrencyRaceLoad": "PASS",
+    "businessCycles": "PASS",
+    "superiorEdenGate": "PASS",
+    "clinicNativeContract": "PASS",
+    "clinicNativeProof": "PASS",
+    "financialIntelligenceContract": "PASS",
+    "financialHealthContract": "PASS",
+    "financialAgentContextContract": "PASS",
+    "evaProductIdentityContract": "PASS",
+    "financialProjectedStatementsProof": "PASS",
+    "financialCapitalAllocationProof": "PASS",
+    "financialIntelligenceProof": "PASS"
+  },
+  "observedGlobalGates": {
+    "format": "PASS",
+    "typecheck": "PASS",
+    "lint": "PASS",
+    "unitIntegrationCoverage": "PASS",
+    "databaseResetPgTap": "PASS",
+    "edgeDeno": "PASS",
+    "e2e": "PASS",
+    "build": "PASS",
+    "secretScan": "PASS",
+    "dependencyAudit": "PASS",
+    "securityNegativeSuite": "PASS",
+    "crossTenantProductCapability": "PASS",
+    "concurrencyRaceLoad": "PASS",
+    "businessCycles": "PASS",
+    "superiorEdenGate": "PASS",
+    "clinicNativeContract": "PASS",
+    "clinicNativeProof": "PASS",
+    "financialIntelligenceContract": "PASS",
+    "financialHealthContract": "PASS",
+    "financialAgentContextContract": "PASS",
+    "evaProductIdentityContract": "PASS",
+    "financialProjectedStatementsProof": "PASS",
+    "financialCapitalAllocationProof": "PASS",
+    "financialIntelligenceProof": "PASS"
+  },
+  "expectedExistingControlProofs": {
+    "qualityStormContained": "PASS",
+    "staleRunsCancelled": "PASS",
+    "ciRemediationGoverned": "PASS",
+    "continuousEdenFormatGuard": "PASS",
+    "scopedFormatRepairNoopSafe": "PASS",
+    "gitleaksHistoricalFindingReconciled": "PASS",
+    "secretScanNotWeakened": "PASS",
+    "historicalTriggerNoLongerReproduces": "PASS",
+    "chatArchiveHandoffReady": "PASS"
+  },
+  "observedExistingControlProofs": {
+    "qualityStormContained": "PASS",
+    "staleRunsCancelled": "PASS",
+    "ciRemediationGoverned": "PASS",
+    "continuousEdenFormatGuard": "PASS",
+    "scopedFormatRepairNoopSafe": "PASS",
+    "gitleaksHistoricalFindingReconciled": "PASS",
+    "secretScanNotWeakened": "PASS",
+    "historicalTriggerNoLongerReproduces": "PASS",
+    "chatArchiveHandoffReady": "PASS"
+  },
+  "expectedCrossLaneIntegrations": {
+    "customerSuccessSupportBilling": "PASS",
+    "identityContextProductAuthorization": "PASS",
+    "clinicClientProductProviderPortal": "PASS",
+    "clinicAppointmentDispatchFinancePrivacy": "PASS",
+    "customerProposalContractFinance": "PASS",
+    "dispatchBillingFinanceReconciliation": "PASS",
+    "peopleHrAcademyRemuneration": "PASS",
+    "navigationFunctionalHubs": "PASS",
+    "commandEventAllSensitiveMutations": "PASS",
+    "securityPrivacyRetentionAcrossDomains": "PASS",
+    "mcpGovernedTargets": "PASS",
+    "financialIntelligenceEdenOrchestratorContext": "PASS",
+    "financialStatementsAccountingIntegration": "PASS",
+    "financialCapitalAllocationGovernance": "PASS",
+    "financialHealthApprovedGuardrails": "PASS",
+    "evaAgentFinancialContextGating": "PASS",
+    "evaProductIdentityControlBoundary": "PASS",
+    "allFunctionalWorkspaces": "PASS"
+  },
+  "observedCrossLaneIntegrations": {
+    "customerSuccessSupportBilling": "PASS",
+    "identityContextProductAuthorization": "PASS",
+    "clinicClientProductProviderPortal": "PASS",
+    "clinicAppointmentDispatchFinancePrivacy": "PASS",
+    "customerProposalContractFinance": "PASS",
+    "dispatchBillingFinanceReconciliation": "PASS",
+    "peopleHrAcademyRemuneration": "PASS",
+    "navigationFunctionalHubs": "PASS",
+    "commandEventAllSensitiveMutations": "PASS",
+    "securityPrivacyRetentionAcrossDomains": "PASS",
+    "mcpGovernedTargets": "PASS",
+    "financialIntelligenceEdenOrchestratorContext": "PASS",
+    "financialStatementsAccountingIntegration": "PASS",
+    "financialCapitalAllocationGovernance": "PASS",
+    "financialHealthApprovedGuardrails": "PASS",
+    "evaAgentFinancialContextGating": "PASS",
+    "evaProductIdentityControlBoundary": "PASS",
+    "allFunctionalWorkspaces": "PASS"
+  },
+  "expectedBusinessRuleSuites": {
+    "identityAccess": "PASS",
+    "mcp": "PASS_OR_EXTERNAL_GATE_ONLY_FOR_LIVE_CONNECTION",
+    "productsOffersPricing": "PASS",
+    "clinicClientPayerDependentProviderPortal": "PASS",
+    "checkoutPaymentActivation": "PASS",
+    "sellerGovernanceClosureCycles": "PASS",
+    "customerJourney": "PASS",
+    "campaignDispatch": "PASS",
+    "agentsWorkflows": "PASS",
+    "notionGovernance": "PASS_OR_EXTERNAL_GATE_ONLY_FOR_OAUTH",
+    "finance": "PASS",
+    "financialIntelligence": "PASS",
+    "financialProjectedStatements": "PASS",
+    "financialCapitalAllocation": "PASS",
+    "financialHealth": "PASS",
+    "evaAgentFinancialContext": "PASS",
+    "evaProductIdentity": "PASS",
+    "voicePrivacyRetention": "PASS",
+    "clevelNotifications": "PASS",
+    "security": "PASS",
+    "knowledgeGovernance": "PASS"
+  },
+  "observedBusinessRuleSuites": {
+    "identityAccess": "PASS",
+    "mcp": "PASS",
+    "productsOffersPricing": "PASS",
+    "clinicClientPayerDependentProviderPortal": "PASS",
+    "checkoutPaymentActivation": "PASS",
+    "sellerGovernanceClosureCycles": "PASS",
+    "customerJourney": "PASS",
+    "campaignDispatch": "PASS",
+    "agentsWorkflows": "PASS",
+    "notionGovernance": "EXTERNAL_GATE",
+    "finance": "PASS",
+    "financialIntelligence": "PASS",
+    "financialProjectedStatements": "PASS",
+    "financialCapitalAllocation": "PASS",
+    "financialHealth": "PASS",
+    "evaAgentFinancialContext": "PASS",
+    "evaProductIdentity": "PASS",
+    "voicePrivacyRetention": "PASS",
+    "clevelNotifications": "PASS",
+    "security": "PASS",
+    "knowledgeGovernance": "PASS"
+  },
+  "requiredZeros": {
+    "remainingInternalFunctionalBacklog": 0,
+    "remainingMissingRecoveredCapabilities": 0,
+    "remainingStrategyExecutionGap": 0,
+    "remainingAcquisitionGovernanceGap": 0,
+    "remainingContractObligationGap": 0,
+    "remainingGenericControlSurfaces": 0,
+    "remainingSensitiveDirectBrowserWrites": 0,
+    "remainingCodeRediscovery": 0,
+    "remainingUnclassifiedRoutes": 0,
+    "remainingDuplicateVisualAuthorities": 0,
+    "remainingClinicFunctionalBacklog": 0,
+    "remainingClinicParallelIdentityAuthorities": 0,
+    "remainingClinicDirectProviderBrowserCalls": 0,
+    "remainingFinancialIntelligenceFunctionalBacklog": 0,
+    "remainingFinancialParallelLedgerAuthorities": 0,
+    "remainingFinancialSimulationRealEffectPaths": 0
+  },
+  "implementationEvidence": {
+    "headSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+    "certification": ".artifacts/pr156-validate/full-96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2/PASS.json",
+    "supplementalProofMap": ".artifacts/pr156-validate/full-96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2/supplemental-proof-map.json",
+    "quality": ".artifacts/pr156-validate/full-96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2/app-quality.log",
+    "database": ".artifacts/pr156-validate/full-96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2/database.log",
+    "edge": ".artifacts/pr156-validate/full-96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2/tests-edge.log",
+    "buildE2e": ".artifacts/pr156-validate/full-96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2/build-e2e.log"
+  },
+  "externalGateEvidence": [
+    {
+      "id": "notion_candidate_change_for_sensitive_rules",
+      "reason": "Notion workspace OAuth/grant requires explicit human authorization; the governed candidate-only path is verified with external effects off.",
+      "internalReadiness": "PASS",
+      "class": "oauth"
+    }
+  ],
+  "externalEffects": false,
+  "productionDeploy": false,
+  "remoteMigrationApply": false,
+  "productionAgentBindingMutation": false,
+  "sealedBaseSha": "ab05959f4ec3aae5074d086d3be9a4efa6f1138b",
+  "sealedHeadSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+  "sealSha256": "2c5a4f5bc4a472538f37fe3a774252028fcb8720cc2fb65c9066d83541394dd9",
+  "sealedFiles": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "594164764341dec1dfaf212fef870d519ee00878d487dfeebfee898873db774d"
+    },
+    {
+      "path": ".github/workflows/deploy-production.yml",
+      "sha256": "d80ee543b1f2f8afd6fd50bb1cf01e872605b317637c622e6624c843cf4920c8"
+    },
+    {
+      "path": "docs/eden/EDEN-EVA-FINANCE-MAXIMUM-COMPLETENESS-PR156-20260820.md",
+      "sha256": "efe07ba026979c963c9f6feec4ca0cc5903a73a811392cb7cee1ae9c23274668"
+    },
+    {
+      "path": "docs/eden/EDEN-EVA-PR156-FINAL-5MIN-EXECUTION-PROMPT-20260819.md",
+      "sha256": "d33c18cd36bc888594498fb35a4456d80f3a8b04736e898c4193fa3e770836d5"
+    },
+    {
+      "path": "docs/eden/evidence/PR156-REMOTE-MIGRATION-COMMON-VERSIONS-20260820.json",
+      "sha256": "921f35b30dad6d1c53d2fbea81dcb802905119596be22b05c4a934a230e33339"
+    },
+    {
+      "path": "docs/eden/evidence/PR156-REMOTE-MIGRATION-RECONCILIATION-20260820.json",
+      "sha256": "6fe49d5044cf306c8498625f8106096389aa4f97513b2e6f6a2955b470469747"
+    },
+    {
+      "path": "docs/eden/specs/eva-full-eden-under10-project-20260818.json",
+      "sha256": "19459796537a322cff5c857e6c3cd59720bbcaab1c3b219f370840b31171057d"
+    },
+    {
+      "path": "docs/eden/specs/eva-pr156-backend-substrate-package-20260819.json",
+      "sha256": "0a97379aee35af058b94b31a4b3e546bd1e2737eb80e6eb52919957c4d962948"
+    },
+    {
+      "path": "docs/eden/specs/full-eden-under10/financial-maximum-completeness-20260820.json",
+      "sha256": "826a19cdbf6fc1dcfed88ff22ef8e224ada5e30c0bd9a293daf3a5799621561b"
+    },
+    {
+      "path": "docs/eden/specs/full-eden-under10/high-risk-business-rules.json",
+      "sha256": "790d786180632b363e12cad5d492fb9749cd612a7591bd257bc2e616f6615b40"
+    },
+    {
+      "path": "docs/eden/specs/full-eden-under10/pr156-final-5min-execution-20260819.json",
+      "sha256": "472136fdec5480d3f02571bc4c2641e9c2071bfb777b8492f26e3c8fd9f99b92"
+    },
+    {
+      "path": "docs/eden/specs/full-eden-under10/pr156-final-supplemental-proof-gates-20260820.json",
+      "sha256": "d0bc0f5303bd7825713a39dd37fc251206085b36a5ed72ec235170f471ac3119"
+    },
+    {
+      "path": "scripts/eden/eva-ci-secret-scan-reconciliation.sh",
+      "sha256": "8cdaee14538c9594037b84c365140a85dec405318558d2d2062a2dbdbf69096e"
+    },
+    {
+      "path": "scripts/eden/eva-full-eden-prebuild-one-shot.sh",
+      "sha256": "04cbb163bad6cf269c8b4c3c309a919a00e4258b93606036876b89b335b07045"
+    },
+    {
+      "path": "scripts/eden/eva-pr156-backend-substrate-dry-run.sh",
+      "sha256": "e1f047cd3cb523e34fc517e49c9286d11aa4976e0e01dbccc3c4fdea08c424af"
+    },
+    {
+      "path": "scripts/eden/eva-pr156-build-evidence-pack.mjs",
+      "sha256": "24988660e3f28769c43053cedf0fcb41d89c7015320cd8aa2c73a499c96f0120"
+    },
+    {
+      "path": "scripts/eden/eva-pr156-codex-validate-only.sh",
+      "sha256": "e09e2f0ed8f954cd702a6db7487e9b874a8ae7a4eabe14d43894f9ff169e4fcd"
+    },
+    {
+      "path": "scripts/eden/eva-pr156-final-static-preflight.mjs",
+      "sha256": "444a3da769bc1a31ccc942f1ed89185d9b17336d4c0e2440ace8d7592960ff59"
+    },
+    {
+      "path": "scripts/eden/eva-pr156-post-squash-preparation-only.sh",
+      "sha256": "42bf8971ce5d664dae344468c98c944ef6ec5de9d5413e0fdd90fcb710b1ccfd"
+    },
+    {
+      "path": "scripts/eden/eva-pr156-release-control.sh",
+      "sha256": "e201ebb793dec990326c976f855f43f8011164c28baddef71f53cec20b8e8be0"
+    },
+    {
+      "path": "scripts/eden/eva-pr156-release-head-guard-negative.test.sh",
+      "sha256": "e50d6b008ccc80f80cbfdf1cd8e58a9c41a818a8974fc65fa0adaf85b28eadd0"
+    },
+    {
+      "path": "scripts/eden/eva-pr156-release-head-guard.sh",
+      "sha256": "9c041f4569a0e44c7de7f04262fb6e4f095d4fe627a9bf033dc2e156f7875c68"
+    },
+    {
+      "path": "scripts/eden/eva-pr156-remaining-only.sh",
+      "sha256": "ce71db76a82aa488a9b4d7b943fce7962217bae83b10e0919fef1aafe0f83247"
+    },
+    {
+      "path": "scripts/eden/eva-pr156-supplemental-proof-map.mjs",
+      "sha256": "c44933163c98cb024fec40b35e4f5895038e656e4d7853e595dc4290b0d09331"
+    },
+    {
+      "path": "scripts/eden/eva-pr156-ui-release-preflight.sh",
+      "sha256": "92c1b30674038fb2ee11e5b0882170a335f2110b475fe507650264641d7ef813"
+    },
+    {
+      "path": "scripts/eden/materialize-eva-orchestrator-under10-postmerge.mjs",
+      "sha256": "d72cc2ccc2920b5d744cee8a1786f7987101082e5aab41df4e248f7814c85918"
+    },
+    {
+      "path": "scripts/eden/prepare-pr156-ephemeral-migration-reconciliation.mjs",
+      "sha256": "55787052ce5e8b97a5578d9e79e751499e9d1cda01e44d7756cbd79a9db08792"
+    },
+    {
+      "path": "scripts/eden/run-pr156-reconciled-migration-release.sh",
+      "sha256": "2734ce31534b7097bfc9adc2f2761dd477463d5d21efbef547e3df26f4a97ed6"
+    },
+    {
+      "path": "scripts/eden/verify-eva-full-eden-under10-seal-v2.mjs",
+      "sha256": "76720e591389f72059191d825b6522870d426cc1d693373517206abe35b7c39b"
+    },
+    {
+      "path": "scripts/eden/verify-eva-full-eden-under10-seal.mjs",
+      "sha256": "2d4342557bd93dedf92ca741fe8e73097f3fcc8a429fcafadd478a69d440fbc0"
+    },
+    {
+      "path": "supabase/migrations/20260820080000_eva_finance_governed_semantics.sql",
+      "sha256": "986ccc54e3aa1c9eb2cd9b5a11b89f75fd4e418d4e21dd32f5f1df583de80fe9"
+    },
+    {
+      "path": "supabase/migrations/20260820161000_eva_notion_governed_candidate_changes.sql",
+      "sha256": "bbf6e5bdeed5c86cb89e344a54543ed3492bdaad71ab7bf937186cd2abe7a610"
+    },
+    {
+      "path": "tests/unit/eva-pr156-post-squash-release-guard.test.ts",
+      "sha256": "ac7e84c836d980e2ec8531193260d33da7f22f82d595da88ae5e9c0332b554eb"
+    },
+    {
+      "path": "tests/unit/eva-pr156-post-squash-capsule-guard.test.mjs",
+      "sha256": "adf393a7974f6c49b17df9c843e787e478ef3f3a5b71e8dd68f21e1c9fd4bdbc"
+    },
+    {
+      "path": "tests/unit/eva-pr156-reconciled-migration-release.test.sh",
+      "sha256": "ebdf66bb15b9bcdaac2f4e66a726d473b6b296731ff096b3ee9b1b6b7f916f82"
+    },
+    {
+      "path": "tests/unit/eva-pr156-remaining-post-squash-guard.test.sh",
+      "sha256": "a9825b26c26329616569655a8caed685d8e944b1ba31c14af7f52d4db156d338"
+    },
+    {
+      "path": "tests/unit/pr156-ephemeral-migration-reconciliation.test.mjs",
+      "sha256": "4606f6d375a176aa765ea90e448f09371a8c394fd418eeca392cda0fc065c01e"
+    }
+  ],
+  "fullPrecertificationRun": {
+    "status": "PASS",
+    "headSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+    "evidenceSource": "LOCAL_CONTENT_ADDRESSED",
+    "executionId": "local-content-addressed:96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2:d29df23dc76d808c",
+    "runId": "local-content-addressed:96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2:d29df23dc76d808c",
+    "evidencePackPath": ".artifacts/pr156-remaining/evidence-pack-96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2.json",
+    "artifactId": ".artifacts/pr156-remaining/evidence-pack-96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2.json",
+    "artifactDigest": "d29df23dc76d808c9a81e9c704c7494a64851ee4e32883bc9ea1936510d140ba"
+  },
+  "finalDirectedChecks": [
+    "node scripts/eden/validate-eva-clinic-native-contract.mjs",
+    "node scripts/eden/validate-eva-financial-intelligence-contract.mjs",
+    "node scripts/eden/validate-eva-financial-health-contract.mjs",
+    "node scripts/eden/validate-eva-agent-context-contract.mjs",
+    "node scripts/eden/validate-eva-product-identity.mjs",
+    "bash scripts/eden/eva-financial-intelligence-under5.sh execute",
+    "bun run typecheck",
+    "bun run test",
+    "bun run build",
+    "bash scripts/eden/eva-final-business-operating-system.sh check"
+  ],
+  "clinicDeltaDirectBudgetSeconds": 240,
+  "financialIntelligenceDirectBudgetSeconds": 300,
+  "finalDirectExecutionHardCeilingSeconds": 600,
+  "allowedFinalResult": "EVA_FINAL_BUSINESS_OPERATING_SYSTEM_READY_FOR_REAL_TESTS"
+}

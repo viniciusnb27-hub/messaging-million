@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 3,
+  "status": "PASS",
+  "contract": "docs/eden/specs/full-eden-under10/financial-intelligence.json",
+  "sealedHeadSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+  "observed": {
+    "FINANCIAL_INTELLIGENCE_PLANNING_SIMULATION_READY": "PASS",
+    "FINANCIAL_ACTUALS_FROM_SINGLE_LEDGER_PROVED": "PASS",
+    "FINANCIAL_SCENARIOS_VERSIONED_PROVED": "PASS",
+    "FINANCIAL_ASSUMPTION_GOVERNANCE_PROVED": "PASS",
+    "FINANCIAL_DRY_RUN_NO_EFFECT_PROVED": "PASS",
+    "FINANCIAL_UNIT_ECONOMICS_PROVED": "PASS",
+    "FINANCIAL_PROJECTED_STATEMENTS_FAIL_CLOSED_PROVED": "PASS",
+    "FINANCIAL_CAPITAL_ALLOCATION_DRY_RUN_PROVED": "PASS",
+    "FINANCIAL_HEALTH_GUARDRAILS_EXPLAINABLE_PROVED": "PASS",
+    "FINANCIAL_AGENT_CONTEXT_CAPABILITY_GATED_PROVED": "PASS",
+    "FINANCIAL_PRODUCT_SCOPE_FAIL_CLOSED_PROVED": "PASS",
+    "FINANCIAL_DIRECT_BROWSER_WRITES_DENIED": "PASS",
+    "FINANCIAL_CLEVEL_APPROVAL_BOUNDARY_PROVED": "PASS"
+  },
+  "evidence": {
+    "headSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+    "database": ".artifacts/pr156-validate/full-96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2/database.log",
+    "databaseTests": [
+      "supabase/tests/database/eva_financial_intelligence.test.sql (28/28)",
+      "supabase/tests/database/eva_financial_intelligence_advanced.test.sql (14/14)",
+      "supabase/tests/database/eva_financial_capital_allocation_guard.test.sql (5/5)",
+      "supabase/tests/database/eva_eden_agent_financial_context.test.sql (6/6)",
+      "supabase/tests/database/eva_finance_maximum_completeness.test.sql (14/14)",
+      "supabase/tests/database/eva_finance_approvals_access_gate.test.sql (10/10)"
+    ],
+    "preflight": ".artifacts/pr156-validate/full-96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2/preflight.log (financial-intelligence, health, agent-context and product-identity contracts PASS)",
+    "validators": "scripts/eden/validate-eva-financial-intelligence-contract.mjs, validate-eva-financial-health-contract.mjs, validate-eva-agent-context-contract.mjs, validate-eva-product-identity.mjs",
+    "fullReceipt": ".artifacts/pr156-validate/full-96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2/PASS.json"
+  },
+  "mapping": {
+    "FINANCIAL_INTELLIGENCE_PLANNING_SIMULATION_READY": "eva_financial_intelligence.test.sql: model/scenario registries and deterministic project status OK",
+    "FINANCIAL_ACTUALS_FROM_SINGLE_LEDGER_PROVED": "eva_finance_maximum_completeness.test.sql: no second finance ledger tables; internal accounting bridge only",
+    "FINANCIAL_SCENARIOS_VERSIONED_PROVED": "eva_financial_intelligence.test.sql and advanced: approved model version and approved base scenario fixtures",
+    "FINANCIAL_ASSUMPTION_GOVERNANCE_PROVED": "eva_financial_intelligence.test.sql: all critical drivers are SOURCE_TIED and approved; approval commands exist",
+    "FINANCIAL_DRY_RUN_NO_EFFECT_PROVED": "eva_financial_intelligence.test.sql and advanced: externalMoneyEffects=false; simulation/statement fixtures are local and rolled back",
+    "FINANCIAL_UNIT_ECONOMICS_PROVED": "eva_financial_intelligence.test.sql: paying units, revenue, EBITDA, ending cash and break-even assertions",
+    "FINANCIAL_PROJECTED_STATEMENTS_FAIL_CLOSED_PROVED": "eva_financial_intelligence_advanced.test.sql: READY only with tied accounting assumptions and balanceCheckCents=0",
+    "FINANCIAL_CAPITAL_ALLOCATION_DRY_RUN_PROVED": "eva_financial_intelligence_advanced.test.sql and capital_allocation_guard: DRY_RUN, human approval, override/effect guards",
+    "FINANCIAL_HEALTH_GUARDRAILS_EXPLAINABLE_PROVED": "validate-eva-financial-health-contract.mjs plus health/context validators in directed runner",
+    "FINANCIAL_AGENT_CONTEXT_CAPABILITY_GATED_PROVED": "eva_eden_agent_financial_context.test.sql: NOT_AUTHORIZED redaction, null actuals and Command Bus boundary",
+    "FINANCIAL_PRODUCT_SCOPE_FAIL_CLOSED_PROVED": "eva_finance_maximum_completeness.test.sql: four distinct company-scoped units; product identity validator PASS",
+    "FINANCIAL_DIRECT_BROWSER_WRITES_DENIED": "eva_financial_intelligence.test.sql, advanced and maximum completeness: authenticated INSERT/UPDATE/DELETE/EXECUTE denials",
+    "FINANCIAL_CLEVEL_APPROVAL_BOUNDARY_PROVED": "eva_financial_intelligence_advanced.test.sql humanApprovalRequiredForCapitalAllocation and eva_finance_approvals_access_gate.test.sql"
+  },
+  "externalMoneyEffects": false,
+  "productionMutation": false,
+  "goLive": false,
+  "completion": "All 13 financial-intelligence mandatory proofs have direct same-SHA executed database/unit/validator evidence; high-risk ledger remains separate and open."
+}

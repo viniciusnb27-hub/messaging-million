@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-GATEWAYS-RELEASE-20261106",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-11-06",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_GATEWAYS_20261106",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261107140000_eva_gateways_stark_c6.sql"],
+      "edgeFunctions": [
+        "asaas-payment-inbox-worker",
+        "eva-bank-payout-worker",
+        "eva-c6-webhook",
+        "eva-gateway-charge-sync",
+        "eva-paglog-webhook",
+        "eva-product-checkout",
+        "eva-stark-webhook"
+      ],
+      "application": true,
+      "rule": "Trem gateways (pedido do dono, 06/11): Stark e C6 prontos e desligados. Uma migration e sete Edge Functions; não liga flag, não cadastra credencial e não altera provedor, secret, scheduler ou cobrança."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "2e8a91d4dfa5e757abf16f7662fe34f6880c9bfd",
+    "rule": "origin/main 2e8a91d4d (com o trem de voz). Toda migration adicionada depois deste baseline e toda Edge Function com import closure alterado deve constar neste escopo.",
+    "renumbered": {},
+    "outOfOrderSince": "20261107140000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) espera revisão do dono"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 depende de #706 e espera revisão do dono"
+      }
+    ],
+    "integratedMigrationRenumbering": {}
+  },
+  "pullRequests": {},
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://app.mobimedical.com.br/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://app.mobimedical.com.br/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_gateways_20261106": {
+      "memberDomains": ["eva_gateways_stark_c6_20261107"],
+      "migrationsPrefix": ["20261107140000"],
+      "migrations": ["20261107140000_eva_gateways_stark_c6.sql"],
+      "edgeFunctions": [
+        "asaas-payment-inbox-worker",
+        "eva-bank-payout-worker",
+        "eva-c6-webhook",
+        "eva-gateway-charge-sync",
+        "eva-paglog-webhook",
+        "eva-product-checkout",
+        "eva-stark-webhook"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Prévia reconcilia somente a migration do domínio membro. Aplicação depende de CI verde no SHA exato da main, preview remoto limpo e autorização do dono. Nenhum provedor, runtime env, secret, scheduler, billing ou efeito externo será alterado."
+    }
+  }
+}

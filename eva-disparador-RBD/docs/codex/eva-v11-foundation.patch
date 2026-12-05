@@ -1,0 +1,50 @@
+diff --git a/src/App.tsx b/src/App.tsx
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@
+ import { getSelectedEmpresaId } from "@/lib/empresa-selection";
++import { EVA_V11_PLANNED_ROUTES } from "@/lib/eva/v11/planned-routes";
+ import "@/lib/hmr-keepalive";
+@@
+                 <Route path="/settings" element={<SettingsPage />} />
+                 <Route path="/admin/users" element={<AdminUsersPage />} />
+                 <Route path="/connect" element={<ConnectPage />} />
++                {EVA_V11_PLANNED_ROUTES.map(({ moduleKey, path, element }) => (
++                  <Route key={moduleKey} path={path} element={element} />
++                ))}
+               </Route>
+               <Route path="*" element={<NotFound />} />
+             </Routes>
+diff --git a/src/components/AppSidebar.tsx b/src/components/AppSidebar.tsx
+--- a/src/components/AppSidebar.tsx
++++ b/src/components/AppSidebar.tsx
+@@
+ import { useAuth } from "@/hooks/useAuth";
++import { useEvaV11Navigation } from "@/hooks/useEvaV11Navigation";
+ import type { AppRole } from "@/hooks/useUserRole";
+@@
+ export function AppSidebar({ role, mobileOpen, onMobileOpenChange }: AppSidebarProps) {
+   const { signOut } = useAuth();
+   const location = useLocation();
+   const [moreOpen, setMoreOpen] = useState(false);
+-  const items = getDesktopEvaNavItems(role);
++  const items = useEvaV11Navigation(role);
+   const railItems = items.filter((item) => railRoutes.includes(item.href));
+diff --git a/src/components/ProtectedRoute.tsx b/src/components/ProtectedRoute.tsx
+--- a/src/components/ProtectedRoute.tsx
++++ b/src/components/ProtectedRoute.tsx
+@@
+ const CLIENT_ALLOWED = ["/inbox", "/appointments", "/transfers"];
+-const SELLER_ALLOWED = ["/crm", "/inbox"];
++const SELLER_ALLOWED = ["/seller", "/crm", "/inbox"];
+diff --git a/package.json b/package.json
+--- a/package.json
++++ b/package.json
+@@
+     "test:coverage": "vitest run --coverage",
+-    "test:e2e": "playwright test"
++    "test:e2e": "playwright test",
++    "eva:doctor": "node scripts/eva-v11-doctor.mjs",
++    "eva:next": "node scripts/eva-v11-next.mjs",
++    "eva:verify": "node scripts/eva-v11-verify.mjs"
+   },

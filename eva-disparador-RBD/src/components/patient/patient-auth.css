@@ -1,0 +1,367 @@
+/* Patient access frame (PatientAuthLayout): login, PIN, WhatsApp code,
+   registration, first access, legal gates and pages, company request.
+   Tokens: ./patient-tokens.css. Scoped to .patient-auth. */
+
+.patient-auth {
+  min-height: 100dvh;
+  display: grid;
+  background:
+    radial-gradient(90% 40% at 100% 0%, var(--mm-auth-glow), transparent 60%), var(--mm-bg);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.patient-auth * {
+  box-sizing: border-box;
+}
+.patient-auth :focus-visible {
+  outline: 3px solid var(--mm-focus);
+  outline-offset: 3px;
+}
+
+/* Brand panel: desktop only. */
+.patient-auth-brand {
+  display: none;
+}
+.patient-auth-panel {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 16px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.patient-auth-wide .patient-auth-panel {
+  max-width: 760px;
+}
+.patient-auth-logo {
+  width: 172px;
+  height: auto;
+  align-self: flex-start;
+}
+.patient-auth-emergency {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--mm-subtle);
+  font-size: 14px;
+}
+.patient-auth-emergency svg {
+  width: 16px;
+  height: 16px;
+  color: var(--mm-danger);
+}
+
+/* The step itself: a calm white card. */
+.patient-auth-main {
+  display: grid;
+  gap: 18px;
+  padding: 24px 20px;
+  border-radius: var(--mm-radius-card);
+  background: var(--mm-surface);
+  border: 1px solid var(--mm-line);
+  box-shadow: var(--mm-shadow-md);
+  color: var(--mm-text);
+}
+.patient-auth-main > * {
+  margin: 0 !important;
+  min-width: 0;
+}
+.patient-auth-main-flush {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.patient-auth-main header {
+  display: grid;
+  gap: 6px;
+}
+.patient-auth-main header > p:first-child {
+  color: var(--mm-teal-ink);
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.patient-auth-main h1 {
+  margin: 0;
+  font-size: 27px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+.patient-auth-main h2 {
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+.patient-auth .text-muted-foreground {
+  color: var(--mm-muted);
+}
+
+/* Shared controls inside the patient scopes (shadcn Button / Input keep
+   their markup; only the look follows the patient tokens). */
+.patient-auth label:not(:has(input[type="checkbox"], input[type="radio"])) {
+  font-size: 15px;
+  font-weight: 700;
+}
+.patient-auth label:has(input[type="checkbox"], input[type="radio"]) {
+  font-size: 15px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.patient-auth label.block > input,
+.patient-auth label > input:not([type="checkbox"], [type="radio"]) {
+  margin-top: 6px;
+}
+.patient-auth input[type="checkbox"],
+.patient-auth input[type="radio"] {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  margin: 1px 0 0;
+  accent-color: var(--mm-teal-strong);
+}
+.patient-auth [role="alert"] {
+  padding: 12px 14px;
+  border-radius: var(--mm-radius-control);
+  background: var(--mm-danger-bg);
+  border: 1px solid var(--mm-danger-line);
+  color: var(--mm-danger);
+  font-size: 15px;
+  font-weight: 600;
+}
+.patient-auth main > [role="status"],
+.patient-auth form > [role="status"] {
+  padding: 12px 14px;
+  border-radius: var(--mm-radius-control);
+  background: var(--mm-tint);
+  color: var(--mm-text);
+  font-size: 15px;
+}
+.patient-auth a.underline,
+.patient-auth .underline {
+  color: var(--mm-teal-ink);
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+/* Text links (Política, Termos, "Voltar ao portal") stay 44 px tall. */
+.patient-auth a.underline:not(.block) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+/* "Fale com a Eva pelo WhatsApp" rows read as a quiet secondary button. */
+.patient-auth a.block.rounded-md.border {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-color: var(--mm-line-strong);
+  border-radius: var(--mm-radius-control);
+  background: var(--mm-surface);
+  color: var(--mm-text);
+  font-size: 15px;
+  text-decoration: none;
+}
+.patient-auth a.block.rounded-md.border:hover {
+  border-color: var(--mm-teal-strong);
+}
+/* Links under the public legal pages (portal, plans, the other document). */
+.patient-auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--mm-line);
+}
+.patient-auth-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--mm-teal-ink);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.patient-auth fieldset {
+  border: 1px solid var(--mm-line);
+  border-radius: var(--mm-radius-item);
+  background: var(--mm-surface);
+  padding: 14px 16px 16px;
+}
+.patient-auth fieldset legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 4px;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 750;
+}
+.patient-auth fieldset legend + * {
+  clear: both;
+}
+.patient-auth fieldset label {
+  min-height: 44px;
+}
+.patient-auth .rounded-xl.border,
+.patient-auth .rounded-2xl.border {
+  border-color: var(--mm-line);
+  border-radius: var(--mm-radius-card);
+  background: var(--mm-surface);
+}
+.patient-auth .rounded-2xl.border.bg-card {
+  box-shadow: var(--mm-shadow-md);
+}
+.patient-auth .rounded-lg.border.bg-muted {
+  background: var(--mm-tint);
+  border-color: transparent;
+  border-radius: var(--mm-radius-item);
+}
+
+/* Legal documents in a scrollable reading box. */
+.patient-auth article {
+  color: var(--mm-text);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.patient-auth article h2 {
+  font-size: 21px;
+  line-height: 1.3;
+}
+.patient-auth article h3 {
+  font-size: 16px;
+}
+.patient-auth .max-h-\[55vh\] {
+  border-radius: var(--mm-radius-item);
+  border-color: var(--mm-line);
+  background: var(--mm-surface-2);
+}
+
+/* Loading / checking screen. */
+.patient-auth-loading {
+  place-items: center;
+  padding: 24px 16px;
+}
+.patient-auth-loading-card {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+  color: var(--mm-muted);
+  font-weight: 600;
+}
+.patient-auth-loading-card img {
+  width: 180px;
+  height: auto;
+}
+.patient-auth-loading-card button {
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: var(--mm-radius-control);
+  border: 0;
+  background: var(--mm-teal);
+  color: var(--mm-navy);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.patient-auth-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid var(--mm-line);
+  border-top-color: var(--mm-teal-strong);
+  animation: patient-auth-spin 0.9s linear infinite;
+}
+@keyframes patient-auth-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (min-width: 640px) {
+  .patient-auth-panel {
+    padding: 40px 24px;
+  }
+  .patient-auth-main {
+    padding: 32px;
+  }
+  .patient-auth-main-flush {
+    padding: 0;
+  }
+}
+
+/* Desktop: brand panel left, step right. */
+@media (min-width: 1024px) {
+  .patient-auth:not(.patient-auth-loading) {
+    grid-template-columns: minmax(380px, 0.85fr) minmax(0, 1fr);
+  }
+  .patient-auth-brand {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: 48px 56px;
+    background: var(--mm-hero-bg);
+    color: var(--mm-hero-on-dark);
+  }
+  .patient-auth-brand-logo {
+    width: 220px;
+    height: auto;
+  }
+  .patient-auth-tagline {
+    margin: auto 0 28px;
+    font-size: clamp(40px, 4vw, 56px);
+    line-height: 1.02;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+  }
+  .patient-auth-tagline span {
+    display: block;
+    color: var(--mm-teal);
+  }
+  .patient-auth-trust {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+  }
+  .patient-auth-trust li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--mm-hero-muted);
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .patient-auth-trust li > span {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: var(--mm-hero-fill);
+    color: var(--mm-hero-accent);
+  }
+  .patient-auth-trust svg {
+    width: 19px;
+    height: 19px;
+  }
+  .patient-auth-panel {
+    justify-content: center;
+    padding: 56px 48px;
+    max-width: 560px;
+  }
+  .patient-auth-wide .patient-auth-panel {
+    max-width: 820px;
+  }
+  .patient-auth-logo,
+  .patient-auth-emergency {
+    display: none;
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-10-RELEASE-20261025",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-25",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_10_20261025",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261025190000_eva_llm_usage_economy.sql",
+        "20261025190100_eva_chip_pool_reserva_mobimedical.sql",
+        "20261025190200_eva_chip_router_retoma_respostas.sql",
+        "20261025190300_eva_chip_pool_por_produto.sql",
+        "20261025190400_eva_followup_engine.sql"
+      ],
+      "edgeFunctions": [
+        "followup-cron",
+        "followup-engine",
+        "process-message",
+        "process-message-worker"
+      ],
+      "application": true,
+      "rule": "Tenth release train, from main df073188 (#768, train 9). PRs in merge order: #770 (chip pool keeps 30% of the limit for MobiMedical service and OTP), #773 (chip router resumes replies stuck because no chip could send), #775 (chip pool per product inside the company, on top of #771 from train 9), #769 (template follow-up engine, EVA_FOLLOWUP_ENGINE_ENABLED off) and #777 (LLM token usage metering and savings behind default-off flags). Migrations were renumbered after 20261025180000 (train 9), keeping their original order: 20261025190000 (#777, was 20261025110000), 20261025190100 (#770, was 20261025120000), 20261025190200 (#773, was 20261025120200), 20261025190300 (#775, was 20261025120300), 20261025190400 (#769, was 20261025140000). Migrations apply in timestamp order; then the listed Edge Functions; then the application. scripts/eden/check-trem-unico-release-scope.mjs --scope eva_trem_10_20261025 fails when main or production has a migration or a changed Edge Function outside this scope. Every behaviour that can reach a provider stays behind its existing default-off flag; this release turns none of them on. No secret, runtime environment, DNS, scheduler or billing mutation. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization from the owner."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "df073188e45062ce900afbb5bbc7155fc3e45a21",
+    "rule": "main after #768 (df073188, train 9); production is expected to carry every migration up to 20261025180000 (train 9) before this train's preview. Every migration added to main after it must be in this scope, and every Edge Function whose static import closure changed after it must be in edgeFunctions or in edgeFunctionsDeferred with a reason. With the production history, a baseline migration at or after outOfOrderSince that production lacks is an error. forbiddenMigrations are never in the scope and the check fails while main has them.",
+    "renumbered": {},
+    "outOfOrderSince": "20261016000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) waits for owner review"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 is built on #706 and waits with it"
+      }
+    ]
+  },
+  "pullRequests": {
+    "whatsapp": [770, 773, 775],
+    "crm": [769],
+    "ia": [777]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://paciente.yattatecnologia.com/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://paciente.yattatecnologia.com/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_10_20261025": {
+      "memberDomains": [
+        "eva_llm_economia_tokens_20261025",
+        "eva_chip_pool_reserva_mobimedical_20261025",
+        "eva_chip_router_retoma_respostas_20261025",
+        "eva_chip_pool_por_produto_20261025",
+        "eva_followup_engine_20261025"
+      ],
+      "migrationsPrefix": [
+        "20261025190000",
+        "20261025190100",
+        "20261025190200",
+        "20261025190300",
+        "20261025190400"
+      ],
+      "migrations": [
+        "20261025190000_eva_llm_usage_economy.sql",
+        "20261025190100_eva_chip_pool_reserva_mobimedical.sql",
+        "20261025190200_eva_chip_router_retoma_respostas.sql",
+        "20261025190300_eva_chip_pool_por_produto.sql",
+        "20261025190400_eva_followup_engine.sql"
+      ],
+      "edgeFunctions": [
+        "followup-cron",
+        "followup-engine",
+        "process-message",
+        "process-message-worker"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Preview reconciles exactly the forward migrations of the member domains of the backend package, which must equal the list above. Apply only after exact-SHA successful main CI, a clean preview receipt and separate owner production authorization; the apply run applies the migrations, deploys the listed Edge Functions and the application, then runs the post-deploy checks. No provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

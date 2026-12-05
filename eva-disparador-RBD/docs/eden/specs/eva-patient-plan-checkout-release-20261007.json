@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-PATIENT-PLAN-CHECKOUT-RELEASE-20261007",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-07",
+    "mode": "SCOPED_OWNER_AUTHORIZATION_AFTER_CERTIFICATION",
+    "scope": {
+      "purpose": "UNIFIED_MONTHLY_PATIENT_FINANCIAL_DELIVERY",
+      "codeOnlyUntilMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261007050310_eva_clinic_paid_access_priority.sql",
+        "20261007053601_eva_patient_plan_checkout_dependents.sql",
+        "20261007170603_eva_mobimedical_plan_lsx_catalog_v2.sql",
+        "20261007174626_eva_clinic_trial_207_provisioning.sql",
+        "20261007193327_eva_patient_monthly_subscription_lifecycle.sql",
+        "20261007193930_eva_patient_clinical_financial_sync.sql",
+        "20261007201959_eva_patient_clinical_terminal_receipts.sql"
+      ],
+      "edgeFunctions": [
+        "eva-patient-plan-checkout",
+        "eva-clinic-patient-onboarding",
+        "eva-clinic-emergency-session",
+        "asaas-webhook",
+        "asaas-payment-inbox-worker",
+        "eva-finance-mobimedical-plan-offers"
+      ],
+      "application": true
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "accountReconciliationForbidden": true
+  },
+  "domains": {
+    "patient_plan_checkout_20261007": {
+      "edgeFunctions": [
+        "eva-patient-plan-checkout",
+        "eva-clinic-patient-onboarding",
+        "eva-clinic-emergency-session",
+        "asaas-webhook",
+        "asaas-payment-inbox-worker",
+        "eva-finance-mobimedical-plan-offers"
+      ],
+      "migrationsPrefix": [
+        "20261007050310",
+        "20261007053601",
+        "20261007170603",
+        "20261007174626",
+        "20261007193327",
+        "20261007193930",
+        "20261007201959"
+      ],
+      "migrations": [
+        "20261007050310_eva_clinic_paid_access_priority.sql",
+        "20261007053601_eva_patient_plan_checkout_dependents.sql",
+        "20261007170603_eva_mobimedical_plan_lsx_catalog_v2.sql",
+        "20261007174626_eva_clinic_trial_207_provisioning.sql",
+        "20261007193327_eva_patient_monthly_subscription_lifecycle.sql",
+        "20261007193930_eva_patient_clinical_financial_sync.sql",
+        "20261007201959_eva_patient_clinical_terminal_receipts.sql"
+      ],
+      "rule": "Unified monthly patient-plan delivery keeps EVA as the sole financial authority: only canonical RECEIVED payment evidence may authorize an idempotent LSX financial-plan synchronization for the exact client binding or durable provisioning lease, approved plan, dependent holder and managed financial-status tags. Trial 207 remains governed by its separate authenticated, consented first P.A. click and exact provider receipt rules. This release packages code only: it does not activate patient access or trials, initiate a charge, mutate provider connections, runtime configuration, secrets or schedulers, or include unrelated migrations/functions."
+    }
+  }
+}

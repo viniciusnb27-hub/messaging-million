@@ -1,0 +1,56 @@
+{
+  "info": {
+    "name": "Luto Cruzeiro Mock API",
+    "_postman_id": "e5a7a6e2-9896-4aa2-9ca7-000000000001",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8787"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Calculate Demo Quote",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"offer\": \"COMBO\",\n  \"holderName\": \"Cliente Demo\",\n  \"dependents\": [\n    {\n      \"name\": \"Dependente Demo\",\n      \"funeral\": true,\n      \"telemedicine\": true\n    }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/api/mock/quote"
+      }
+    },
+    {
+      "name": "Create Demo Flow",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"offer\": \"COMBO\",\n  \"holderName\": \"Cliente Demo\",\n  \"email\": \"cliente@example.com\",\n  \"method\": \"PIX\",\n  \"dependents\": [\n    {\n      \"name\": \"Dependente Demo\",\n      \"funeral\": true,\n      \"telemedicine\": true\n    }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/api/mock/flows"
+      }
+    }
+  ]
+}

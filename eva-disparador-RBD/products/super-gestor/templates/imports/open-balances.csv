@@ -1,0 +1,2 @@
+external_contract_number;invoice_number;due_date;amount_cents;status
+LEG-001;FAT-LEG-001;2026-10-10;3000;OPEN

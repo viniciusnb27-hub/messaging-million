@@ -1,0 +1,30 @@
+[Unit]
+Description=EVA RFB incremental sync (prepared, disabled)
+
+[Service]
+Type=oneshot
+User=eva-rfb
+Group=eva-rfb
+WorkingDirectory=/opt/eva/releases/RELEASE_SHA
+EnvironmentFile=/etc/eva/rfb-incremental.env
+ExecStartPre=/usr/bin/env RFB_MODE=preflight /opt/eva/releases/RELEASE_SHA/scripts/rfb-incremental/ops/rfb-incremental-runner.sh
+ExecStart=/opt/eva/releases/RELEASE_SHA/scripts/rfb-incremental/ops/rfb-incremental-runner.sh
+StateDirectory=eva/rfb-incremental
+RuntimeDirectory=eva/rfb-incremental
+UMask=0077
+TimeoutStartSec=6h
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+ReadWritePaths=/var/lib/eva/rfb-incremental
+
+[Install]
+# Template only. Do not install or enable without authorization.

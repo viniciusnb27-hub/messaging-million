@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-AUDITORIA-RELEASE-20261107",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-11-07",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_AUDITORIA_20261107",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261110391000_eva_gestor_saas_rpc_publico.sql"],
+      "edgeFunctions": [
+        "asaas-payment-inbox-worker",
+        "asaas-webhook",
+        "blast-cron",
+        "blast-start",
+        "eva-meta-ads",
+        "integration-connection-check"
+      ],
+      "application": true,
+      "rule": "Trem auditoria (pedido do dono, 07/11): correções das Edges quebradas achadas na auditoria. Uma migration (290000) e seis Edges; não liga flag, não cria cron nem dispara nada."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "b75e6cd64991fd5ed12f00f83254e5c69b1682cb",
+    "rule": "origin/main b75e6cd64 (com torre e #1086). Toda migration adicionada depois deste baseline e toda Edge Function com import closure alterado deve constar neste escopo.",
+    "renumbered": {
+      "20261110280000": "20261110391000",
+      "20261110290000": "20261110391000",
+      "20261110305000": "20261110391000"
+    },
+    "outOfOrderSince": "20261110391000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) espera revisão do dono"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 depende de #706 e espera revisão do dono"
+      }
+    ],
+    "integratedMigrationRenumbering": {}
+  },
+  "pullRequests": {
+    "1094": "Trem auditoria: Asaas SaaS via public, blast com auth interna, Meta Ads com nome alternativo do token"
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://app.mobimedical.com.br/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://app.mobimedical.com.br/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_auditoria_20261107": {
+      "memberDomains": ["eva_trem_auditoria_20261107"],
+      "migrationsPrefix": ["20261110391000"],
+      "migrations": ["20261110391000_eva_gestor_saas_rpc_publico.sql"],
+      "edgeFunctions": [
+        "asaas-payment-inbox-worker",
+        "asaas-webhook",
+        "blast-cron",
+        "blast-start",
+        "eva-meta-ads",
+        "integration-connection-check"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Prévia reconcilia somente a migration do domínio membro. Aplicação depende de CI verde no SHA exato da main, preview remoto limpo e autorização do dono. Nenhum provedor, runtime env, secret, scheduler, billing ou efeito externo será alterado."
+    }
+  }
+}

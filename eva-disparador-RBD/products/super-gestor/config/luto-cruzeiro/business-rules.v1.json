@@ -1,0 +1,631 @@
+{
+  "schemaVersion": 1,
+  "tenantSlug": "luto-cruzeiro",
+  "status": "DRAFT",
+  "effectiveFrom": null,
+  "detailedRules": "planRules: cópia exata de config/tenants/luto-cruzeiro/business-rules.json#planRules (o teste plan-rules-config confere).",
+  "funeral": {
+    "billPrimaryHolder": "PENDENTE_CLIENTE",
+    "billSecondaryHolder": "PENDENTE_CLIENTE",
+    "billDependents": true,
+    "adhesionInstallments": "PENDENTE_CLIENTE",
+    "maintenanceStarts": "PENDENTE_CLIENTE",
+    "maintenanceBasis": "ADHESION_TOTAL",
+    "waitingPeriodDays": "PENDENTE_CLIENTE",
+    "delinquencyPolicy": "PENDENTE_CLIENTE"
+  },
+  "telemedicine": {
+    "channelPriceCents": "PENDENTE_CLIENTE",
+    "pricePerLife": true,
+    "activationRequiresPayment": true,
+    "suspensionPolicy": "PENDENTE_CLIENTE"
+  },
+  "commission": {
+    "funeral": "PENDENTE_CLIENTE",
+    "telemedicine": "PENDENTE_CLIENTE",
+    "combo": "TWO_INDEPENDENT_LINES",
+    "reversalOnRefund": true
+  },
+  "split": {
+    "funeral": "DISABLED_AT_LAUNCH",
+    "telemedicine": "DISABLED_AT_LAUNCH",
+    "telemedicineBilling": "EVA_POSTPAID_PER_ACTIVE_LIFE"
+  },
+  "productionBlocked": true,
+  "planRules": {
+    "markers": {
+      "pending": "PENDENTE_CLIENTE",
+      "example": "EXEMPLO_ILUSTRATIVO",
+      "notes": [
+        "PENDENTE_CLIENTE: a Cruzeiro do Sul ainda não respondeu. O cálculo de preço recusa qualquer campo com esse marcador.",
+        "Blocos example (label EXEMPLO_ILUSTRATIVO): só mostram o formato e alimentam os testes. Não são valores do cliente e nunca vão para produção.",
+        "Dinheiro em centavos (R$ 1,00 = 100). Percentual em pontos-base (1% = 100).",
+        "Ao receber as respostas: troque o PENDENTE_CLIENTE pelo valor, copie o bloco planRules para config/luto-cruzeiro/business-rules.v1.json e registre uma linha nova em changelog. O teste packages/domain/tests/plan-rules-config.test.ts confere os dois arquivos."
+      ]
+    },
+    "changelog": [
+      {
+        "revision": 1,
+        "date": "2026-10-17",
+        "summary": "Estrutura completa criada (frente L4). Valores de negócio aguardam o questionário do cliente."
+      }
+    ],
+    "pricing": {
+      "questions": [1, 2, 3, 4, 16, 17],
+      "notes": [
+        "Fórmula da frente do termo de adesão: valor por pessoa em parcelas; manutenção complementar = % mensal do valor total da adesão.",
+        "Dependentes pagam por pessoa, como diz o termo ('Forma de pagamento (para cada dependente)'). Confirmar na pergunta 1 se titular e 2º titular também pagam.",
+        "invoiceGrouping, firstInstallmentWithFirstMonthly e dueDate ainda não mudam o cálculo; entram com a mensalidade no motor universal (frente L15)."
+      ],
+      "billedPeople": {
+        "primaryHolder": "PENDENTE_CLIENTE",
+        "secondaryHolder": "PENDENTE_CLIENTE",
+        "dependents": true
+      },
+      "invoiceGrouping": "PENDENTE_CLIENTE",
+      "adhesion": {
+        "perLifeCents": "PENDENTE_CLIENTE",
+        "installments": "PENDENTE_CLIENTE",
+        "firstInstallmentWithFirstMonthly": "PENDENTE_CLIENTE"
+      },
+      "maintenance": {
+        "basisPoints": "PENDENTE_CLIENTE",
+        "base": "ADHESION_TOTAL",
+        "startsAt": "PENDENTE_CLIENTE"
+      },
+      "telemedicine": {
+        "offering": "PENDENTE_CLIENTE",
+        "customerPricePerLifeCents": "PENDENTE_CLIENTE",
+        "eligibleRoles": "PENDENTE_CLIENTE",
+        "maxLivesPerContract": "PENDENTE_CLIENTE",
+        "partnerBilling": {
+          "model": "POSTPAID_PER_ACTIVE_LIFE",
+          "billedBy": "EVA",
+          "channel": "LSX",
+          "automaticSplit": false,
+          "approvedByOwner": true,
+          "clientAccepted": "PENDENTE_CLIENTE",
+          "pricePerActiveLifeCents": "PENDENTE_CLIENTE",
+          "minimumLives": "PENDENTE_CLIENTE",
+          "minimumTermMonths": "PENDENTE_CLIENTE",
+          "earlyExitPenaltyBasisPoints": "PENDENTE_CLIENTE",
+          "notes": [
+            "Decisão do dono: a EVA fatura a Luto todo mês como empresa pós-paga, pelo número de vidas ativas, via LSX, sem divisão automática do pagamento no começo.",
+            "Proposta padrão da EVA (pergunta 17): mínimo de 5 vidas, fidelidade de 12 meses e multa de 30% por mês não usado em saída antecipada. Os campos só recebem esses números depois do aceite da Luto.",
+            "Nunca ligar a conta Asaas de produção da MobiMedical a banco de testes."
+          ]
+        }
+      },
+      "dueDate": {
+        "mode": "PENDENTE_CLIENTE",
+        "fixedDay": "PENDENTE_CLIENTE",
+        "allowedDays": "PENDENTE_CLIENTE",
+        "sendDaysBefore": "PENDENTE_CLIENTE"
+      },
+      "example": {
+        "label": "EXEMPLO_ILUSTRATIVO",
+        "billedPeople": {
+          "primaryHolder": true,
+          "secondaryHolder": true,
+          "dependents": true
+        },
+        "invoiceGrouping": "ONE_PER_FAMILY",
+        "adhesion": {
+          "perLifeCents": 50000,
+          "installments": 10,
+          "firstInstallmentWithFirstMonthly": true
+        },
+        "maintenance": {
+          "basisPoints": 100,
+          "startsAt": "WITH_FIRST_ADHESION_INSTALLMENT"
+        },
+        "telemedicine": {
+          "offering": "OPTIONAL_ADDON",
+          "customerPricePerLifeCents": 3990,
+          "eligibleRoles": ["PRIMARY_HOLDER", "SECONDARY_HOLDER", "DEPENDENT"],
+          "maxLivesPerContract": 9
+        },
+        "dueDate": {
+          "mode": "CHOSEN_AT_SALE",
+          "fixedDay": null,
+          "allowedDays": [5, 10, 15, 20],
+          "sendDaysBefore": 5
+        }
+      }
+    },
+    "dependents": {
+      "questions": [7],
+      "notes": [
+        "A frente do termo tem 7 linhas de dependentes. Isso só vira limite se o cliente confirmar.",
+        "Parentescos: SPOUSE cônjuge, PARTNER companheiro(a), CHILD filho(a), STEPCHILD enteado(a), PARENT pai/mãe, PARENT_IN_LAW sogro(a), GRANDPARENT avô/avó, GRANDCHILD neto(a), SIBLING irmão(ã), NEPHEW_NIECE sobrinho(a), SON_DAUGHTER_IN_LAW genro/nora, OTHER outro."
+      ],
+      "acceptedRelationships": "PENDENTE_CLIENTE",
+      "maxDependents": "PENDENTE_CLIENTE",
+      "maxAgeYears": "PENDENTE_CLIENTE",
+      "maxAgeYearsByRelationship": "PENDENTE_CLIENTE",
+      "inclusionFeeCents": "PENDENTE_CLIENTE",
+      "removalFeeCents": "PENDENTE_CLIENTE",
+      "requiresCpf": "PENDENTE_CLIENTE",
+      "requiresBirthDate": "PENDENTE_CLIENTE",
+      "example": {
+        "label": "EXEMPLO_ILUSTRATIVO",
+        "acceptedRelationships": [
+          "SPOUSE",
+          "PARTNER",
+          "CHILD",
+          "STEPCHILD",
+          "PARENT",
+          "PARENT_IN_LAW"
+        ],
+        "maxDependents": 7,
+        "maxAgeYears": null,
+        "maxAgeYearsByRelationship": {
+          "CHILD": 21,
+          "STEPCHILD": 21
+        },
+        "inclusionFeeCents": 5000,
+        "removalFeeCents": 0,
+        "requiresCpf": true,
+        "requiresBirthDate": true
+      }
+    },
+    "waitingPeriods": {
+      "questions": [5],
+      "notes": [
+        "Carência aqui é o prazo até ter direito ao benefício. A tolerância sem multa fica em lateCharges.graceDays (sentido usado no Flow).",
+        "Os códigos dos benefícios são os do catálogo do banco (migration 202609200014_first_tenant_catalog.sql)."
+      ],
+      "startsAt": "PENDENTE_CLIENTE",
+      "byBenefitDays": {
+        "FUNERAL_ASSISTANCE": "PENDENTE_CLIENTE",
+        "TRANSFER": "PENDENTE_CLIENTE",
+        "CREMATION": "PENDENTE_CLIENTE",
+        "OSSUARY": "PENDENTE_CLIENTE",
+        "BURIAL": "PENDENTE_CLIENTE",
+        "PEDRO_FUSS": "PENDENTE_CLIENTE",
+        "TELEMEDICINE": "PENDENTE_CLIENTE"
+      },
+      "dependentAddedLater": "PENDENTE_CLIENTE",
+      "onDelinquency": "PENDENTE_CLIENTE",
+      "example": {
+        "label": "EXEMPLO_ILUSTRATIVO",
+        "startsAt": "FIRST_PAYMENT_CONFIRMED",
+        "byBenefitDays": {
+          "FUNERAL_ASSISTANCE": 90,
+          "TRANSFER": 90,
+          "CREMATION": 90,
+          "OSSUARY": 90,
+          "BURIAL": 90,
+          "PEDRO_FUSS": 90,
+          "TELEMEDICINE": 0
+        },
+        "dependentAddedLater": "OWN_WAITING_PERIOD",
+        "onDelinquency": "PAUSES"
+      }
+    },
+    "coverage": {
+      "questions": [6],
+      "notes": [
+        "Benefícios da frente do termo de adesão ('Opções de planos'). O termo marca cada um como opção; falta saber o que é incluso e o que é pago à parte."
+      ],
+      "area": "PENDENTE_CLIENTE",
+      "benefits": {
+        "FUNERAL_ASSISTANCE": {
+          "label": "Assistência Funeral",
+          "offering": "PENDENTE_CLIENTE",
+          "maxAmountCents": "PENDENTE_CLIENTE",
+          "maxUsesPerLife": "PENDENTE_CLIENTE",
+          "conditions": "PENDENTE_CLIENTE"
+        },
+        "TRANSFER": {
+          "label": "Translado",
+          "offering": "PENDENTE_CLIENTE",
+          "additionalPriceCents": "PENDENTE_CLIENTE",
+          "maxDistanceKm": "PENDENTE_CLIENTE",
+          "coveredCities": "PENDENTE_CLIENTE",
+          "conditions": "PENDENTE_CLIENTE"
+        },
+        "CREMATION": {
+          "label": "Cremação",
+          "offering": "PENDENTE_CLIENTE",
+          "additionalPriceCents": "PENDENTE_CLIENTE",
+          "maxAmountCents": "PENDENTE_CLIENTE",
+          "conditions": "PENDENTE_CLIENTE"
+        },
+        "OSSUARY": {
+          "label": "Ossuário",
+          "offering": "PENDENTE_CLIENTE",
+          "additionalPriceCents": "PENDENTE_CLIENTE",
+          "conditions": "PENDENTE_CLIENTE"
+        },
+        "BURIAL": {
+          "label": "Sepultamento",
+          "offering": "PENDENTE_CLIENTE",
+          "additionalPriceCents": "PENDENTE_CLIENTE",
+          "conditions": "PENDENTE_CLIENTE"
+        },
+        "PEDRO_FUSS": {
+          "label": "Cemitério Pedro Fuss",
+          "offering": "PENDENTE_CLIENTE",
+          "additionalPriceCents": "PENDENTE_CLIENTE",
+          "provider": "PENDENTE_CLIENTE",
+          "conditions": "PENDENTE_CLIENTE"
+        }
+      },
+      "example": {
+        "label": "EXEMPLO_ILUSTRATIVO",
+        "area": {
+          "description": "Exemplo: cidades atendidas pela funerária",
+          "cities": ["Cidade Exemplo A", "Cidade Exemplo B"]
+        },
+        "benefits": {
+          "TRANSFER": {
+            "label": "Translado",
+            "offering": "OPTIONAL",
+            "additionalPriceCents": 1500,
+            "maxDistanceKm": 300,
+            "coveredCities": null,
+            "conditions": "Exemplo: translado rodoviário até o limite de km"
+          }
+        }
+      }
+    },
+    "annualAdjustment": {
+      "questions": [8],
+      "notes": [
+        "O primeiro reajuste nunca acontece antes de 12 meses de contrato (Lei 10.192/2001, art. 2º, § 1º)."
+      ],
+      "index": "PENDENTE_CLIENTE",
+      "fixedRateBasisPoints": "PENDENTE_CLIENTE",
+      "month": "PENDENTE_CLIENTE",
+      "noticeDays": "PENDENTE_CLIENTE",
+      "appliesTo": "PENDENTE_CLIENTE",
+      "negativeIndex": "PENDENTE_CLIENTE",
+      "example": {
+        "label": "EXEMPLO_ILUSTRATIVO",
+        "index": "IPCA",
+        "fixedRateBasisPoints": null,
+        "month": "CONTRACT_ANNIVERSARY",
+        "noticeDays": 30,
+        "appliesTo": ["MAINTENANCE", "TELEMEDICINE"],
+        "negativeIndex": "KEEP_PRICE"
+      }
+    },
+    "lateCharges": {
+      "questions": [9],
+      "notes": [
+        "graceDays é tolerância (dias sem multa nem juros), no mesmo sentido do Flow. Não é carência de benefício.",
+        "delinquency.dailyInterestBasisPoints (juros ao dia) não vale para a Luto: os juros de mora são ao mês."
+      ],
+      "lateFeeBasisPoints": "PENDENTE_CLIENTE",
+      "lateInterestMonthlyBasisPoints": "PENDENTE_CLIENTE",
+      "graceDays": "PENDENTE_CLIENTE",
+      "punctualityDiscountBasisPoints": "PENDENTE_CLIENTE",
+      "legalLimits": {
+        "lateFeeBasisPointsMax": 200,
+        "source": "CDC (Lei 8.078/1990), art. 52, § 1º: multa de mora de no máximo 2% do valor da prestação."
+      },
+      "suggestion": {
+        "status": "SUGESTAO_PENDENTE_APROVACAO_CLIENTE",
+        "lateFeeBasisPoints": 200,
+        "lateInterestMonthlyBasisPoints": 100,
+        "graceDays": 0,
+        "punctualityDiscountBasisPoints": 0
+      }
+    },
+    "delinquencyPolicy": {
+      "questions": [10],
+      "notes": [
+        "Suspender a telemedicina significa avisar a EVA para inativar a vida na LSX (frentes L26 e L28).",
+        "cancelAfterDays null significa nunca cancelar automaticamente."
+      ],
+      "suspendTelemedicineAfterDays": "PENDENTE_CLIENTE",
+      "suspendFuneralCoverageAfterDays": "PENDENTE_CLIENTE",
+      "cancelAfterDays": "PENDENTE_CLIENTE",
+      "reactivation": {
+        "rule": "PENDENTE_CLIENTE",
+        "feeCents": "PENDENTE_CLIENTE",
+        "newWaitingPeriodDays": "PENDENTE_CLIENTE"
+      },
+      "deathWithOverduePayment": "PENDENTE_CLIENTE",
+      "example": {
+        "label": "EXEMPLO_ILUSTRATIVO",
+        "suspendTelemedicineAfterDays": 15,
+        "suspendFuneralCoverageAfterDays": 30,
+        "cancelAfterDays": 90,
+        "reactivation": {
+          "rule": "FULL_PAYMENT_AND_NEW_WAITING_PERIOD",
+          "feeCents": 0,
+          "newWaitingPeriodDays": 30
+        },
+        "deathWithOverduePayment": "Exemplo: o financeiro analisa antes de autorizar o atendimento."
+      }
+    },
+    "cancellation": {
+      "questions": [11],
+      "notes": [
+        "Venda feita fora da loja (pelo vendedor) pode ter direito de arrependimento de 7 dias (CDC, art. 49). Confirmar com o advogado."
+      ],
+      "noticeDays": "PENDENTE_CLIENTE",
+      "penalty": "PENDENTE_CLIENTE",
+      "refund": "PENDENTE_CLIENTE",
+      "partialTelemedicineCancellation": "PENDENTE_CLIENTE",
+      "example": {
+        "label": "EXEMPLO_ILUSTRATIVO",
+        "noticeDays": 30,
+        "penalty": {
+          "type": "NONE",
+          "basisPoints": null,
+          "fixedCents": null
+        },
+        "refund": "FULL_WITHIN_WITHDRAWAL_PERIOD",
+        "partialTelemedicineCancellation": true
+      }
+    },
+    "paymentOptions": {
+      "questions": [12, 13, 14, 15, 41],
+      "notes": [
+        "systemSupportedToday é o que o sistema já faz; accepted é o que a Luto quer aceitar."
+      ],
+      "accepted": "PENDENTE_CLIENTE",
+      "systemSupportedToday": ["PIX", "BOLETO"],
+      "gateway": {
+        "provider": "ASAAS",
+        "account": "OWN_ACCOUNT_CLIENT_CNPJ",
+        "approvedByOwner": true,
+        "clientConfirmed": "PENDENTE_CLIENTE",
+        "accountReady": "PENDENTE_CLIENTE",
+        "notes": [
+          "Decisão do dono: Asaas com conta própria no CNPJ da Luto. Paglog só se o cliente exigir.",
+          "Este arquivo não liga o gateway: a escolha que vale em produção fica no cadastro do tenant (bloco payments, frente L14)."
+        ]
+      },
+      "gatewayNotifiesCustomer": "PENDENTE_CLIENTE",
+      "standaloneCharges": "PENDENTE_CLIENTE",
+      "issuesServiceInvoice": "PENDENTE_CLIENTE",
+      "example": {
+        "label": "EXEMPLO_ILUSTRATIVO",
+        "accepted": ["PIX", "BOLETO", "CASH_AT_COUNTER"],
+        "gatewayNotifiesCustomer": false,
+        "standaloneCharges": ["Exemplo: taxa de reativação"],
+        "issuesServiceInvoice": true
+      }
+    },
+    "commission": {
+      "questions": [21, 22, 23],
+      "notes": [
+        "No combo, funeral e telemedicina geram linhas de comissão independentes.",
+        "Hoje o sistema só lança comissão depois do 1º pagamento confirmado (commissions.eligibility).",
+        "Estorno quando o pagamento é devolvido (onRefund) já é regra do sistema.",
+        "effectiveFrom (AAAA-MM-DD): a partir de quando a comissão recorrente vale, pela data do pagamento de cada mensalidade. Sem data, nada novo é gerado."
+      ],
+      "eligibility": "PENDENTE_CLIENTE",
+      "effectiveFrom": "PENDENTE_CLIENTE",
+      "byProduct": {
+        "FUNERAL": {
+          "type": "PENDENTE_CLIENTE",
+          "basisPoints": "PENDENTE_CLIENTE",
+          "fixedCents": "PENDENTE_CLIENTE",
+          "base": "PENDENTE_CLIENTE",
+          "monthlyInstallmentsCount": "PENDENTE_CLIENTE"
+        },
+        "TELEMEDICINE": {
+          "type": "PENDENTE_CLIENTE",
+          "basisPoints": "PENDENTE_CLIENTE",
+          "fixedCents": "PENDENTE_CLIENTE",
+          "base": "PENDENTE_CLIENTE",
+          "monthlyInstallmentsCount": "PENDENTE_CLIENTE"
+        }
+      },
+      "supervisor": {
+        "enabled": "PENDENTE_CLIENTE",
+        "rule": "PENDENTE_CLIENTE"
+      },
+      "payout": {
+        "closingDay": "PENDENTE_CLIENTE",
+        "paymentDay": "PENDENTE_CLIENTE",
+        "validationDays": "PENDENTE_CLIENTE"
+      },
+      "reversal": {
+        "onRefund": true,
+        "onChargeback": "PENDENTE_CLIENTE",
+        "onCancellationWithinDays": "PENDENTE_CLIENTE",
+        "onDelinquencyWithinDays": "PENDENTE_CLIENTE"
+      },
+      "example": {
+        "label": "EXEMPLO_ILUSTRATIVO",
+        "eligibility": "EACH_PAYMENT_CONFIRMED",
+        "effectiveFrom": "2026-11-01",
+        "byProduct": {
+          "FUNERAL": {
+            "type": "PERCENTAGE",
+            "basisPoints": 1000,
+            "fixedCents": null,
+            "base": "ADHESION",
+            "monthlyInstallmentsCount": null
+          },
+          "TELEMEDICINE": {
+            "type": "FIXED",
+            "basisPoints": null,
+            "fixedCents": 1000,
+            "base": "MONTHLY",
+            "monthlyInstallmentsCount": 3
+          }
+        },
+        "supervisor": {
+          "enabled": true,
+          "rule": {
+            "type": "PERCENTAGE",
+            "basisPoints": 200,
+            "fixedCents": null,
+            "base": "ADHESION",
+            "monthlyInstallmentsCount": null
+          }
+        },
+        "payout": {
+          "closingDay": 25,
+          "paymentDay": 5,
+          "validationDays": 7
+        },
+        "reversal": {
+          "onChargeback": true,
+          "onCancellationWithinDays": 90,
+          "onDelinquencyWithinDays": 60
+        }
+      }
+    },
+    "split": {
+      "questions": [20],
+      "notes": [
+        "Decisão do dono: sem divisão automática do pagamento no começo. A telemedicina é cobrada da Luto pela EVA (pós-pago).",
+        "Se a divisão for ligada depois, a regra precisa existir no banco antes da 1ª cobrança; sem ela o banco recusa ('Active split rule not found')."
+      ],
+      "enabled": false,
+      "status": "DISABLED_AT_LAUNCH",
+      "recipients": "PENDENTE_CLIENTE",
+      "feesPaidBy": "PENDENTE_CLIENTE",
+      "roundingRecipient": "PENDENTE_CLIENTE"
+    },
+    "collectionCadence": {
+      "notes": [
+        "Régua de cobrança das mensalidades do plano (frente H31). Os dias e os textos são do cliente; o dono liga a régua em approvedByOwner.",
+        "Enquanto approvedByOwner for false, nenhum passo sai, mesmo com dias e textos preenchidos.",
+        "Os textos falam de mensalidade, plano e família. Texto com 'parcela', 'veículo', 'aluguel' ou 'placa' é recusado e o passo não envia.",
+        "Marcadores dos textos: {{customer.firstName}}, {{organization.name}}, {{plan.name}}, {{monthly.dueDate}}, {{monthly.daysLate}}, {{amount.original}}, {{amount.lateFee}}, {{amount.interest}}, {{amount.updated}} e {{links.secondCopy}}.",
+        "Horário comercial, opt-in do WhatsApp e o pedido de não receber seguem a régua de cobrança da empresa (tela Notificações). O passo para quando a mensalidade é paga."
+      ],
+      "approvedByOwner": false,
+      "steps": [
+        {
+          "code": "LEMBRETE_ANTES",
+          "offsetDays": "PENDENTE_CLIENTE",
+          "action": "NOTIFY",
+          "channels": ["WHATSAPP", "EMAIL"],
+          "template": "PLAN_REMINDER_BEFORE_DUE",
+          "enabled": false
+        },
+        {
+          "code": "VENCE_HOJE",
+          "offsetDays": "PENDENTE_CLIENTE",
+          "action": "NOTIFY",
+          "channels": ["WHATSAPP", "EMAIL"],
+          "template": "PLAN_DUE_TODAY",
+          "enabled": false
+        },
+        {
+          "code": "ATRASO_PRIMEIRO_AVISO",
+          "offsetDays": "PENDENTE_CLIENTE",
+          "action": "NOTIFY",
+          "channels": ["WHATSAPP", "EMAIL"],
+          "template": "PLAN_OVERDUE_FIRST",
+          "enabled": false
+        },
+        {
+          "code": "ATRASO_COM_TAREFA",
+          "offsetDays": "PENDENTE_CLIENTE",
+          "action": "NOTIFY_AND_TASK",
+          "channels": ["WHATSAPP", "EMAIL"],
+          "template": "PLAN_OVERDUE_FOLLOW_UP",
+          "enabled": false
+        },
+        {
+          "code": "REVISAO_MANUAL",
+          "offsetDays": "PENDENTE_CLIENTE",
+          "action": "MANUAL_REVIEW",
+          "channels": [],
+          "template": null,
+          "enabled": false
+        }
+      ],
+      "messages": {
+        "PLAN_REMINDER_BEFORE_DUE": {
+          "subject": "PENDENTE_CLIENTE",
+          "whatsapp": "PENDENTE_CLIENTE",
+          "email": "PENDENTE_CLIENTE"
+        },
+        "PLAN_DUE_TODAY": {
+          "subject": "PENDENTE_CLIENTE",
+          "whatsapp": "PENDENTE_CLIENTE",
+          "email": "PENDENTE_CLIENTE"
+        },
+        "PLAN_OVERDUE_FIRST": {
+          "subject": "PENDENTE_CLIENTE",
+          "whatsapp": "PENDENTE_CLIENTE",
+          "email": "PENDENTE_CLIENTE"
+        },
+        "PLAN_OVERDUE_FOLLOW_UP": {
+          "subject": "PENDENTE_CLIENTE",
+          "whatsapp": "PENDENTE_CLIENTE",
+          "email": "PENDENTE_CLIENTE"
+        }
+      },
+      "example": {
+        "label": "EXEMPLO_ILUSTRATIVO",
+        "steps": [
+          {
+            "code": "LEMBRETE_ANTES",
+            "offsetDays": -3,
+            "action": "NOTIFY",
+            "channels": ["WHATSAPP", "EMAIL"],
+            "template": "PLAN_REMINDER_BEFORE_DUE",
+            "enabled": true
+          },
+          {
+            "code": "VENCE_HOJE",
+            "offsetDays": 0,
+            "action": "NOTIFY",
+            "channels": ["WHATSAPP", "EMAIL"],
+            "template": "PLAN_DUE_TODAY",
+            "enabled": true
+          },
+          {
+            "code": "ATRASO_PRIMEIRO_AVISO",
+            "offsetDays": 1,
+            "action": "NOTIFY",
+            "channels": ["WHATSAPP", "EMAIL"],
+            "template": "PLAN_OVERDUE_FIRST",
+            "enabled": true
+          },
+          {
+            "code": "ATRASO_COM_TAREFA",
+            "offsetDays": 7,
+            "action": "NOTIFY_AND_TASK",
+            "channels": ["WHATSAPP", "EMAIL"],
+            "template": "PLAN_OVERDUE_FOLLOW_UP",
+            "enabled": true
+          },
+          {
+            "code": "REVISAO_MANUAL",
+            "offsetDays": 15,
+            "action": "MANUAL_REVIEW",
+            "channels": [],
+            "template": null,
+            "enabled": true
+          }
+        ],
+        "messages": {
+          "PLAN_REMINDER_BEFORE_DUE": {
+            "subject": "Lembrete: mensalidade do plano vence em {{monthly.dueDate}}",
+            "whatsapp": "Olá, {{customer.firstName}}! A mensalidade do {{plan.name}} da sua família com a {{organization.name}} vence em {{monthly.dueDate}}. Valor: {{amount.updated}}. Pague por Pix ou boleto em {{links.secondCopy}}. Se já pagou, desconsidere.",
+            "email": "Olá, {{customer.firstName}}.\n\nA mensalidade do {{plan.name}} da sua família com a {{organization.name}} vence em {{monthly.dueDate}}.\nValor: {{amount.updated}}.\n\nPara pagar por Pix ou boleto, acesse {{links.secondCopy}}.\n\nSe já pagou, desconsidere esta mensagem."
+          },
+          "PLAN_DUE_TODAY": {
+            "subject": "A mensalidade do plano vence hoje",
+            "whatsapp": "Olá, {{customer.firstName}}! A mensalidade do {{plan.name}} da sua família vence hoje ({{monthly.dueDate}}). Valor: {{amount.updated}}. Segunda via por Pix ou boleto: {{links.secondCopy}}. Se já pagou, desconsidere.",
+            "email": "Olá, {{customer.firstName}}.\n\nA mensalidade do {{plan.name}} da sua família com a {{organization.name}} vence hoje ({{monthly.dueDate}}).\nValor: {{amount.updated}}.\n\nSegunda via por Pix ou boleto: {{links.secondCopy}}\n\nSe já pagou, desconsidere esta mensagem."
+          },
+          "PLAN_OVERDUE_FIRST": {
+            "subject": "Mensalidade do plano em aberto desde {{monthly.dueDate}}",
+            "whatsapp": "Olá, {{customer.firstName}}. Não identificamos o pagamento da mensalidade do {{plan.name}} da sua família, vencida em {{monthly.dueDate}}. Valor atualizado: {{amount.updated}}. Segunda via: {{links.secondCopy}}. Se já pagou, desconsidere.",
+            "email": "Olá, {{customer.firstName}}.\n\nNão identificamos o pagamento da mensalidade do {{plan.name}} da sua família com a {{organization.name}}, vencida em {{monthly.dueDate}}.\nValor original: {{amount.original}}.\nMulta: {{amount.lateFee}}. Juros: {{amount.interest}}.\nValor atualizado: {{amount.updated}}.\n\nSegunda via por Pix ou boleto: {{links.secondCopy}}\n\nSe já pagou, desconsidere esta mensagem."
+          },
+          "PLAN_OVERDUE_FOLLOW_UP": {
+            "subject": "Mensalidade do plano em atraso há {{monthly.daysLate}} dias",
+            "whatsapp": "Olá, {{customer.firstName}}. A mensalidade do {{plan.name}} da sua família está em atraso desde {{monthly.dueDate}}. Valor atualizado: {{amount.updated}}. Regularize pela segunda via em {{links.secondCopy}} para manter a proteção da família. Nossa equipe vai entrar em contato para ajudar.",
+            "email": "Olá, {{customer.firstName}}.\n\nA mensalidade do {{plan.name}} da sua família com a {{organization.name}} está em atraso desde {{monthly.dueDate}}.\nValor original: {{amount.original}}.\nMulta: {{amount.lateFee}}. Juros: {{amount.interest}}.\nValor atualizado: {{amount.updated}}.\n\nRegularize pela segunda via: {{links.secondCopy}}\n\nNossa equipe vai entrar em contato para ajudar."
+          }
+        }
+      }
+    }
+  }
+}

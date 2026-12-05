@@ -1,0 +1,58 @@
+{
+  "environment": "production",
+  "approved": false,
+  "organization": {
+    "legalName": null,
+    "taxId": null,
+    "municipality": null
+  },
+  "funeral": {
+    "peopleCharged": null,
+    "adhesionAmountCents": null,
+    "installments": null,
+    "maintenanceMode": null,
+    "maintenanceValue": null,
+    "waitingPeriodDays": null,
+    "coverageArea": null,
+    "delinquencyPolicy": null,
+    "cancellationPolicy": null
+  },
+  "telemedicine": {
+    "pricePerLifeCents": null,
+    "minimumChannelPriceCents": null,
+    "benefits": null
+  },
+  "split": {
+    "funeral": null,
+    "telemedicine": null,
+    "feeResponsibility": null
+  },
+  "commission": {
+    "funeral": null,
+    "telemedicine": null,
+    "validationDays": null,
+    "reversalPolicy": null
+  },
+  "providers": {
+    "paglog": {
+      "mode": "sandbox",
+      "officialSpecPath": null,
+      "sandboxApproved": false
+    },
+    "mobimedical": {
+      "mode": "sandbox",
+      "officialSpecPath": null,
+      "sandboxApproved": false
+    },
+    "signature": {
+      "provider": null,
+      "officialSpecPath": null,
+      "sandboxApproved": false
+    }
+  },
+  "legal": {
+    "funeralTemplateApproved": false,
+    "telemedicineTemplateApproved": false,
+    "privacyApproved": false
+  }
+}

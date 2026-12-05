@@ -1,0 +1,2 @@
+external_contract_number;holder_external_id;contract_date;status;adhesion_total_cents;maintenance_cents;next_due_date;document_file_name
+LEG-001;CLI-001;2024-01-01;ACTIVE;120000;3000;2026-10-10;LEG-001.pdf

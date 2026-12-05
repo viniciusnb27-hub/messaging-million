@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-34-RELEASE-20261027",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-27",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_34_20261027",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261029480100_eva_whatsapp_chat_telefone_do_perfil.sql"],
+      "edgeFunctions": [
+        "advanced-agent-report",
+        "ai-report-openai",
+        "eden-runtime",
+        "eva-agent-llm-health",
+        "eva-conversation-insights",
+        "eva-flow-engine",
+        "eva-supervisor-resumo",
+        "evolution-webhook",
+        "extract-lead-data",
+        "followup-engine",
+        "generate-variations",
+        "process-message",
+        "process-message-worker",
+        "public-simulator-chat",
+        "simulate-chat",
+        "transfer-on-pause",
+        "uazapi-webhook",
+        "whatsapp-cloud-webhook"
+      ],
+      "application": true,
+      "rule": "Thirty-fourth release train, from main 5876fe6 (Trem 33, #977). Members: #976 and #978, each with green exact-head CI. #968 is excluded because its Actions runs are not green. The migration is renumbered to follow Trem 33. No flags, secrets, runtime environment, DNS, scheduler, billing, production mutation or external effect."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "5876fe6362e229d54f587b0468bf9be0f420c580",
+    "rule": "main 5876fe6 after Trem 33 (#977); every migration added after the baseline and every Edge Function whose import closure changed must be listed in this scope.",
+    "renumbered": {
+      "20261029480000_eva_whatsapp_chat_telefone_do_perfil.sql": "20261029480100_eva_whatsapp_chat_telefone_do_perfil.sql"
+    },
+    "outOfOrderSince": "20261016000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) waits for owner review"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 is built on #706 and waits with it"
+      }
+    ]
+  },
+  "pullRequests": {
+    "correcoes_luna_duplo_telefone_perfil": [976],
+    "flow_canvas": [978]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://app.mobimedical.com.br/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://app.mobimedical.com.br/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_34_20261027": {
+      "memberDomains": ["eva_whatsapp_chat_telefone_do_perfil_20261029"],
+      "migrationsPrefix": ["20261029480100"],
+      "migrations": ["20261029480100_eva_whatsapp_chat_telefone_do_perfil.sql"],
+      "edgeFunctions": [
+        "advanced-agent-report",
+        "ai-report-openai",
+        "eden-runtime",
+        "eva-agent-llm-health",
+        "eva-conversation-insights",
+        "eva-flow-engine",
+        "eva-supervisor-resumo",
+        "evolution-webhook",
+        "extract-lead-data",
+        "followup-engine",
+        "generate-variations",
+        "process-message",
+        "process-message-worker",
+        "public-simulator-chat",
+        "simulate-chat",
+        "transfer-on-pause",
+        "uazapi-webhook",
+        "whatsapp-cloud-webhook"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Preview reconciles exactly the forward migrations of this member domain in PR156. Apply only after exact-SHA successful main CI, a clean scoped migration preview and separate production authorization from the owner. No provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

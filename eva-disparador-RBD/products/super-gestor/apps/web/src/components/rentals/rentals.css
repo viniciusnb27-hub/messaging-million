@@ -1,0 +1,375 @@
+/* Tela de detalhe da locação semanal (frente 18). Usa os tokens de apps/web/src/styles.css. */
+
+.rental-page .page-heading-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.rental-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 720px) {
+  .rental-heading-actions {
+    width: 100%;
+  }
+}
+
+.rental-hero {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.rental-hero-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.rental-hero-main {
+  min-width: 0;
+}
+
+.rental-hero-main h1 {
+  margin: 4px 0 2px;
+  color: var(--navy);
+  font-size: 1.45rem;
+}
+
+.rental-hero-main p {
+  margin: 0;
+}
+
+.rental-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.rental-badges .badge,
+.rental-badges span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rental-block-notice {
+  margin-top: 16px;
+  border-color: #f2c4c8;
+  background: var(--red-soft);
+  color: #7d1f28;
+}
+
+.rental-facts {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 0;
+}
+
+.rental-facts > div,
+.rental-settlement > div {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #f8f9fc;
+}
+
+.rental-facts dt,
+.rental-settlement dt {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.rental-facts dd,
+.rental-settlement dd {
+  margin: 0;
+  color: var(--navy);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.rental-danger {
+  color: var(--red) !important;
+}
+
+.rental-columns {
+  align-items: start;
+}
+
+.rental-filter,
+.rental-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rental-tabs {
+  margin-bottom: 16px;
+}
+
+.rental-chip {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: white;
+  color: var(--navy-2);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.rental-chip:hover {
+  border-color: var(--blue);
+}
+
+.rental-chip-active {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.rental-sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.rental-form {
+  display: grid;
+  gap: 14px;
+}
+
+.rental-form textarea,
+.rental-form select,
+.rental-damage-row input,
+.rental-damage-row select {
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: white;
+  font: inherit;
+}
+
+.rental-damages-editor {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+}
+
+.rental-damages-editor legend {
+  padding: 0 6px;
+  color: var(--navy-2);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.rental-damage-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 120px 36px;
+  gap: 8px;
+  align-items: center;
+}
+
+.rental-settlement {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.rental-settlement-total {
+  grid-column: 1 / -1;
+  border-color: var(--blue) !important;
+  background: var(--blue-soft) !important;
+}
+
+.rental-settlement-total dd {
+  font-size: 1.2rem;
+}
+
+.rental-warnings {
+  margin: 14px 0 0;
+  padding-left: 18px;
+  color: var(--amber);
+  font-size: 0.85rem;
+}
+
+.rental-inspections {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rental-inspections > li {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.rental-inspections header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.rental-inspection-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  font-size: 0.88rem;
+}
+
+.rental-inspection-facts > span {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.rental-fuel-bar {
+  position: relative;
+  width: 120px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e8ecf3;
+}
+
+.rental-fuel-bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: var(--green);
+}
+
+.rental-damages {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.86rem;
+}
+
+.rental-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.rental-photo-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rental-photo-grid img {
+  width: 84px;
+  height: 64px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.rental-upload {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px dashed var(--blue);
+  border-radius: 999px;
+  color: var(--blue);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.rental-upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.rental-swaps {
+  margin-top: 18px;
+}
+
+.rental-swaps h3 {
+  margin: 0 0 8px;
+  color: var(--navy);
+  font-size: 0.95rem;
+}
+
+.rental-swaps ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.86rem;
+}
+
+.rental-timeline .badge {
+  margin-right: 4px;
+}
+
+@media (max-width: 1180px) {
+  .rental-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .rental-facts,
+  .rental-settlement {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rental-damage-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Na tabela de cobranças do desktop, as ações empilham para não cortar "Simular pagamento". */
+@media (min-width: 721px) {
+  .rental-page td .inline-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .rental-page td .inline-actions .button {
+    justify-content: center;
+    white-space: normal;
+  }
+
+  .rental-page .data-table th,
+  .rental-page .data-table td {
+    padding-inline: 8px;
+  }
+}

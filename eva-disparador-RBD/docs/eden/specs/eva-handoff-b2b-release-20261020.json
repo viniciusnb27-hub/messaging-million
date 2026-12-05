@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-HANDOFF-B2B-RELEASE-20261020",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-18",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "FRANCHISE_SELLER_HANDOFF_BRIEF_AND_PROPOSAL_NOTICE",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261020000400_eva_seller_handoff_brief.sql"],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "Prepares the B2B handoff ergonomics for franchise sellers. 20261020000400 adds the read-only RPC eva_seller_handoff_briefs (authenticated; each lead authorized with private.eva_sales_proposal_actor_lead, documents masked, no writes): captured data, last conversation lines, open proposal and the payment state of its contract. The application shows the brief in Meu Dia (Novos leads transferidos pela IA) and in the lead's Venda tab, and, when the seller sends a proposal, notifies the customer on WhatsApp through the existing governed send-message path (human owner of the transferred conversation, flags and allowlists; a refusal is explained and never blocks the proposal). No Edge Function changes. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization. No secret, runtime environment, scheduler, provider activation or billing change."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "edgeFunctionMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true,
+    "requiresAppliedReleases": ["eva_vendedor_proposta_20261019", "patient_contract_terms_20261019"]
+  },
+  "domains": {
+    "eva_handoff_b2b_20261020": {
+      "migrationsPrefix": ["20261020000400"],
+      "migrations": ["20261020000400_eva_seller_handoff_brief.sql"],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "Preview reconciles only 20261020000400. Apply only after exact-SHA successful main CI, a clean preview receipt and separate production authorization; publish the matching immutable application SHA. No Edge Function, provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

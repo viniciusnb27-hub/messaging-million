@@ -1,0 +1,121 @@
+name: configure-production-runtime
+
+on:
+  workflow_dispatch:
+    inputs:
+      enable_uazapi_voice_media:
+        description: Enable only the governed UAZAPI in-memory media acquisition for EVA voice
+        required: true
+        default: false
+        type: boolean
+      enable_clinic_lsx_import_apply:
+        description: Switch the MobiMedical LSX patient import to apply (imports patients into EVA; courtesy stays off); skips the other settings
+        required: true
+        default: false
+        type: boolean
+      enable_clinic_lsx_import_apply_with_courtesy:
+        description: Switch the MobiMedical LSX import to apply with the 30-day courtesy for imported patients; skips the other settings
+        required: true
+        default: false
+        type: boolean
+      enable_asaas_reconciliation_observe:
+        description: Turn on the Asaas x EVA reconciliation in observe mode (read-only report and paused-queue alerts); skips the other settings
+        required: true
+        default: false
+        type: boolean
+      clinic_lsx_profile_backfill_key:
+        description: "Reprocess the LSX patients once per key (phone, e-mail, birth date, sex, address into the EVA record; data only, no message). Use a new key such as perfil-v1 to run again; empty = off; skips the other settings. Needs the database flag eva.clinic_lsx_profile_import and the import already in apply"
+        required: false
+        default: ""
+        type: string
+      enable_clinic_lsx_import_dry_run:
+        description: Only enable the MobiMedical LSX patient import in dry_run (reads LSX, writes nothing); skips the other settings
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  configure:
+    name: Configure Supabase Function runtime
+    runs-on: ubuntu-24.04
+    environment: production
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: cuzhggjtfamlhdvbzafj
+      EVA_ALLOWED_ORIGINS: https://crm.yattatecnologia.com
+      EVA_PUBLIC_APP_URL: https://crm.yattatecnologia.com
+      EVA_VOICE_UAZAPI_MEDIA_FETCH_ENABLED: ${{ inputs.enable_uazapi_voice_media && 'true' || 'false' }}
+      EVA_VOICE_UAZAPI_API_VERSION: v2
+    steps:
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Set non-sensitive runtime configuration
+        if: ${{ !inputs.enable_clinic_lsx_import_dry_run && !inputs.enable_clinic_lsx_import_apply && !inputs.enable_clinic_lsx_import_apply_with_courtesy && !inputs.enable_asaas_reconciliation_observe && inputs.clinic_lsx_profile_backfill_key == '' }}
+        run: |
+          test -n "$SUPABASE_ACCESS_TOKEN"
+          supabase secrets set --yes --project-ref "$SUPABASE_PROJECT_REF" \
+            "EVA_ALLOWED_ORIGINS=$EVA_ALLOWED_ORIGINS" \
+            "EVA_PUBLIC_APP_URL=$EVA_PUBLIC_APP_URL" \
+            "EVA_VOICE_UAZAPI_MEDIA_FETCH_ENABLED=$EVA_VOICE_UAZAPI_MEDIA_FETCH_ENABLED" \
+            "EVA_VOICE_UAZAPI_API_VERSION=$EVA_VOICE_UAZAPI_API_VERSION"
+          printf '%s\n' 'Configured Supabase runtime origins and governed UAZAPI voice media mode.'
+      - name: Enable MobiMedical LSX patient import in dry_run only
+        if: ${{ inputs.enable_clinic_lsx_import_dry_run }}
+        run: |
+          test -n "$SUPABASE_ACCESS_TOKEN"
+          # Fixed scope (MobiMedical empresa + product). Mode stays dry_run: the
+          # worker only reads LSX filter-patients and writes an import report.
+          supabase secrets set --yes --project-ref "$SUPABASE_PROJECT_REF" \
+            "EVA_CLINIC_LSX_IMPORT_ENABLED=true" \
+            "EVA_CLINIC_LSX_IMPORT_MODE=dry_run" \
+            'EVA_CLINIC_LSX_IMPORT_AUTHORIZATION={"empresaId":"8669ed16-61bf-41e1-a95a-35d27ea2972e","productId":"60b8234a-cc43-4976-81ed-2919b3fde541","enabled":true}'
+          printf '%s\n' 'Enabled the MobiMedical LSX patient import in dry_run.'
+      - name: Switch MobiMedical LSX patient import to apply (courtesy off)
+        if: ${{ inputs.enable_clinic_lsx_import_apply }}
+        run: |
+          test -n "$SUPABASE_ACCESS_TOKEN"
+          # Apply also needs the database flag eva.clinic_lsx_import. Courtesy is
+          # set explicitly off until its review fixes ship.
+          supabase secrets set --yes --project-ref "$SUPABASE_PROJECT_REF" \
+            "EVA_CLINIC_LSX_IMPORT_ENABLED=true" \
+            "EVA_CLINIC_LSX_IMPORT_MODE=apply" \
+            "EVA_CLINIC_LSX_IMPORT_COURTESY_ENABLED=false" \
+            'EVA_CLINIC_LSX_IMPORT_AUTHORIZATION={"empresaId":"8669ed16-61bf-41e1-a95a-35d27ea2972e","productId":"60b8234a-cc43-4976-81ed-2919b3fde541","enabled":true}'
+          printf '%s\n' 'Switched the MobiMedical LSX patient import to apply (courtesy off).'
+      - name: Switch MobiMedical LSX import to apply with 30-day courtesy
+        if: ${{ inputs.enable_clinic_lsx_import_apply_with_courtesy }}
+        run: |
+          test -n "$SUPABASE_ACCESS_TOKEN"
+          # Courtesy also needs the database flag eva.clinic_courtesy. Paying and
+          # draft-contract clients are skipped by the database rules.
+          supabase secrets set --yes --project-ref "$SUPABASE_PROJECT_REF" \
+            "EVA_CLINIC_LSX_IMPORT_ENABLED=true" \
+            "EVA_CLINIC_LSX_IMPORT_MODE=apply" \
+            "EVA_CLINIC_LSX_IMPORT_COURTESY_ENABLED=true" \
+            'EVA_CLINIC_LSX_IMPORT_AUTHORIZATION={"empresaId":"8669ed16-61bf-41e1-a95a-35d27ea2972e","productId":"60b8234a-cc43-4976-81ed-2919b3fde541","enabled":true}'
+          printf '%s\n' 'Switched the MobiMedical LSX import to apply with courtesy.'
+      - name: Set the LSX profile reprocessing key
+        if: ${{ inputs.clinic_lsx_profile_backfill_key != '' }}
+        env:
+          LSX_PROFILE_BACKFILL_KEY: ${{ inputs.clinic_lsx_profile_backfill_key }}
+        run: |
+          test -n "$SUPABASE_ACCESS_TOKEN"
+          # The key is validated again by the worker and the database (^[a-z0-9][a-z0-9_.-]{0,39}$).
+          # One full APPLY pass per key; it never creates a portal account, PIN or message.
+          printf '%s' "$LSX_PROFILE_BACKFILL_KEY" | grep -Eq '^[a-z0-9][a-z0-9_.-]{0,39}$'
+          supabase secrets set --yes --project-ref "$SUPABASE_PROJECT_REF" \
+            "EVA_CLINIC_LSX_IMPORT_PROFILE_BACKFILL_KEY=$LSX_PROFILE_BACKFILL_KEY"
+          printf '%s\n' 'Set the LSX profile reprocessing key.'
+      - name: Turn on Asaas reconciliation in observe mode
+        if: ${{ inputs.enable_asaas_reconciliation_observe }}
+        run: |
+          test -n "$SUPABASE_ACCESS_TOKEN"
+          # observe only reads Asaas and reports; it never settles payments.
+          supabase secrets set --yes --project-ref "$SUPABASE_PROJECT_REF" \
+            "EVA_ASAAS_RECONCILIATION_MODE=observe" \
+            "EVA_ASAAS_RECONCILIATION_ALERTS=true"
+          printf '%s\n' 'Turned on the Asaas reconciliation in observe mode.'

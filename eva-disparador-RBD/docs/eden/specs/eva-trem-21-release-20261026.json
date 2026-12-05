@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-21-RELEASE-20261026",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-26",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_21_20261026",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261026600000_eva_disparos_jornada_unica.sql",
+        "20261026600100_eva_disparos_funcoes_so_em_producao.sql",
+        "20261026630000_eva_blast_campaign_metrics_rpc.sql",
+        "20261026650000_eva_financeiro_rodada_final.sql",
+        "20261026650100_eva_clinic_financial_sync_claim_incremental.sql",
+        "20261026660000_eva_clinic_estado_intermediario_destrava.sql",
+        "20261026660100_eva_clinic_reuso_video_dependente.sql",
+        "20261026730000_eva_diretoria_numeros.sql"
+      ],
+      "edgeFunctions": [
+        "asaas-payment-inbox-worker",
+        "blast-processor",
+        "eva-clinic-emergency-session",
+        "eva-nfse-worker",
+        "eva-patient-plan-checkout",
+        "evolution-webhook",
+        "extract-lead-data",
+        "followup-engine",
+        "gestor-public-payment-portal",
+        "lead-intake",
+        "meta-leads-webhook",
+        "process-message",
+        "process-message-worker",
+        "uazapi-webhook",
+        "whatsapp-cloud-webhook"
+      ],
+      "application": true,
+      "rule": "Twenty-first release train, from main d9e8ff08 (#846, train 20). Owner pre-approval recorded by the coordinator (25/10, final round). PRs merged in migration order: #866 (dispatch: batch per call, configurable throughput, end of the denied-authorization loop, single journey; 20261026600000 and 20261026600100; Edge blast-processor with new _shared/blastBatch.ts and _shared/blacklist.ts, whose import closure also reaches evolution-webhook, followup-engine, process-message, uazapi-webhook and whatsapp-cloud-webhook), #859 (attendance and AI, no migration: reply throughput, OpenAI 429 handling, AI timeout and anti-loop; Edges process-message-worker, process-message and followup-engine, plus extract-lead-data through the changed _shared/inbound.ts closure), #865 (critical finance: a draft contract no longer leads to LSX suspension; 20261026650000; Edges asaas-payment-inbox-worker, eva-nfse-worker, eva-patient-plan-checkout) and #867 (incremental LSX financial sync claim; 20261026650100), #864 (Diretoria numbers agree across screens; 20261026730000; application only), #847 (performance: campaign metrics in the database, fetch timeout and retry button; 20261026630000), #862 (patient portal and clinic: an intermediate state no longer blocks the video visit; 20261026660000 and 20261026660100; Edge eva-clinic-emergency-session), #855 (security: IP rate limit only with the edge IP; Edges gestor-public-payment-portal, lead-intake and meta-leads-webhook; no migration) and #852 (scheduler: wait after failures, safe intervals and Portuguese logs; no migration; changes the VPS scheduler, which needs its own scheduler deploy). No flag, secret, runtime environment, DNS or billing mutation. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization from the owner."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "d9e8ff08ef4e051bcaebbd171a722710acd80f61",
+    "rule": "main d9e8ff08 after #846 (train 20); production is expected to carry every migration up to 20261026510000 before this train's preview. Every migration added to main after it must be in this scope, and every Edge Function whose static import closure changed after it must be in edgeFunctions or in edgeFunctionsDeferred with a reason.",
+    "renumbered": {},
+    "outOfOrderSince": "20261016000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) waits for owner review"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 is built on #706 and waits with it"
+      }
+    ]
+  },
+  "pullRequests": {
+    "disparos": [866],
+    "desempenho": [847],
+    "portal_clinica": [862],
+    "seguranca": [855],
+    "agendador": [852],
+    "atendimento_ia": [859],
+    "financeiro": [865, 867],
+    "diretoria": [864]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://paciente.yattatecnologia.com/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://paciente.yattatecnologia.com/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_21_20261026": {
+      "memberDomains": [
+        "eva_disparos_rodada_final_20261026",
+        "eva_blast_campaign_metrics_desempenho_20261026",
+        "eva_financeiro_rodada_final_20261026",
+        "eva_clinic_financial_sync_claim_incremental_20261026",
+        "eva_clinic_estado_intermediario_20261026",
+        "eva_diretoria_numeros_20261026"
+      ],
+      "migrationsPrefix": [
+        "20261026600000",
+        "20261026600100",
+        "20261026630000",
+        "20261026650000",
+        "20261026650100",
+        "20261026660000",
+        "20261026660100",
+        "20261026730000"
+      ],
+      "migrations": [
+        "20261026600000_eva_disparos_jornada_unica.sql",
+        "20261026600100_eva_disparos_funcoes_so_em_producao.sql",
+        "20261026630000_eva_blast_campaign_metrics_rpc.sql",
+        "20261026650000_eva_financeiro_rodada_final.sql",
+        "20261026650100_eva_clinic_financial_sync_claim_incremental.sql",
+        "20261026660000_eva_clinic_estado_intermediario_destrava.sql",
+        "20261026660100_eva_clinic_reuso_video_dependente.sql",
+        "20261026730000_eva_diretoria_numeros.sql"
+      ],
+      "edgeFunctions": [
+        "asaas-payment-inbox-worker",
+        "blast-processor",
+        "eva-clinic-emergency-session",
+        "eva-nfse-worker",
+        "eva-patient-plan-checkout",
+        "evolution-webhook",
+        "extract-lead-data",
+        "followup-engine",
+        "gestor-public-payment-portal",
+        "lead-intake",
+        "meta-leads-webhook",
+        "process-message",
+        "process-message-worker",
+        "uazapi-webhook",
+        "whatsapp-cloud-webhook"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Preview reconciles exactly the forward migrations of the member domains of the backend package, which must equal the list above. Apply only after exact-SHA successful main CI, a clean preview receipt and separate owner production authorization; the apply run applies the migrations, deploys the listed Edge Functions and the application, then runs the post-deploy checks. No provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

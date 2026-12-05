@@ -1,0 +1,34 @@
+project_id = "eva_patient_native_auth_20261004"
+[api]
+port = 58621
+[db]
+port = 58622
+shadow_port = 58620
+major_version = 17
+[db.seed]
+enabled = false
+[studio]
+port = 58623
+[local_smtp]
+port = 58624
+[analytics]
+enabled = false
+[auth]
+site_url = "http://127.0.0.1:58621"
+[auth.sms]
+enable_signup = true
+enable_confirmations = true
+[auth.sms.test_otp]
+"5511999000004" = "654321"
+5511999000001 = "654321"
+[auth.sms.twilio]
+enabled = true
+account_sid = "AC00000000000000000000000000000000"
+message_service_sid = "MG00000000000000000000000000000000"
+auth_token = "env(EVA_NATIVE_AUTH_SYNTHETIC_PROVIDER_TOKEN)"
+[auth.hook.before_user_created]
+enabled = true
+uri = "pg-functions://postgres/public/eva_patient_auth_before_user_created"
+[auth.hook.send_sms]
+enabled = true
+uri = "pg-functions://postgres/public/eva_patient_auth_local_delivery_stub"

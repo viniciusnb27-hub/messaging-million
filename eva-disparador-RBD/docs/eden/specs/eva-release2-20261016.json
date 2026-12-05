@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-RELEASE2-EDEN-V2-REVENDAS-20261016",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-16",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_RELEASE2_EDEN_V2_AND_REVENDAS_PRS_429_431_433_435",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261017000000_eva_franquia_revenda_workspace.sql",
+        "20261017000100_eva_franchise_share_lsx_basis.sql"
+      ],
+      "edgeFunctions": ["eva-revenda-commission-preview", "process-message"],
+      "application": true,
+      "rule": "This manifest prepares one owner-authorized, narrowly scoped release for PRs #429, #430, #431, #433, #434 and #435. Preview reconciles only the two listed forward migrations. Apply requires exact-main successful CI, a clean scoped remote migration preview, and separate exact-SHA production authorization, and then applies those two migrations, deploys only the two listed Edge Functions without pruning, and publishes the matching immutable application SHA. Éden v2 stays off unless EVA_EDEN_V2_AGENT_IDS is set; the reviewed price script under scripts/eden-v2/sql is never executed. Franchise share posting, month close, wallet credit and payout stay gated by 20261015065849. It does not change providers, secrets, runtime environment, scheduler, billing or external effects."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true,
+    "edenV2ActivationNotIncluded": true,
+    "priceScriptExecutionNotIncluded": true,
+    "franchiseSharePostingAndPayoutNotIncluded": true
+  },
+  "domains": {
+    "eva_release2_20261016": {
+      "migrationsPrefix": ["20261017000000", "20261017000100"],
+      "edgeFunctions": ["eva-revenda-commission-preview", "process-message"],
+      "application": true,
+      "rule": "Preview reconciles only the two listed forward migrations. Apply only after exact-SHA successful main CI, a clean preview receipt, and separate production authorization; deploy only the two listed Edge Functions without pruning and publish the matching immutable application SHA. No provider activation, Éden v2 activation, price-script execution, runtime environment, secret, scheduler, billing or external-effect mutation."
+    }
+  }
+}

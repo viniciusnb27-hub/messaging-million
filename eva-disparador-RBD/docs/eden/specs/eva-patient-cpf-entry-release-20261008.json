@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-PATIENT-CPF-ENTRY-RELEASE-20261008",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-08",
+    "mode": "SCOPED_OWNER_AUTHORIZATION_AFTER_CERTIFICATION",
+    "scope": {
+      "purpose": "CPF_IDENTIFIER_ATOMIC_LOGIN_BINDING_AND_TEST_ACCOUNT_RESET",
+      "codeOnlyUntilMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261008081046_eva_patient_cpf_login_binding.sql",
+        "20261008084024_eva_patient_test_account_reset.sql"
+      ],
+      "edgeFunctions": [],
+      "application": true
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "accountReconciliationForbidden": true
+  },
+  "domains": {
+    "patient_cpf_entry_20261008": {
+      "edgeFunctions": [],
+      "migrationsPrefix": ["20261008081046", "20261008084024"],
+      "migrations": [
+        "20261008081046_eva_patient_cpf_login_binding.sql",
+        "20261008084024_eva_patient_test_account_reset.sql"
+      ],
+      "rule": "Publish only the exact atomic CPF login binding and fixed test-account reset migrations with the matching application SHA. CPF is an identifier, never an authentication factor; existing OTP and device PIN proofs remain required. The reset is restricted to its three fixed test accounts, revokes prior credentials without deleting records, and preserves audit history. Preview is non-mutating. Apply requires terminal successful main certification, exact-main SHA and remote dry-run; zero Edge Functions, provider, runtime, secret, scheduler or unrelated account changes are permitted."
+    }
+  }
+}

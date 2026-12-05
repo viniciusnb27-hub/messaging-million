@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-18-RELEASE-20261026",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-26",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_18_20261026",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261026410000_eva_nfse_brasilnfe.sql",
+        "20261026430000_eva_revisao_optout_supressao.sql",
+        "20261026430100_eva_revisao_consentimento_captacao.sql",
+        "20261026450000_eva_clinic_paid_verified_claim_full_payload.sql"
+      ],
+      "edgeFunctions": [
+        "blast-processor",
+        "crm-inbound-lead",
+        "email-unsubscribe",
+        "eva-nfse-worker",
+        "followup-cron",
+        "followup-engine"
+      ],
+      "application": true,
+      "rule": "Eighteenth release train, from main eddc6090 (#836, train 17). PRs merged with --no-ff: #837 (NFS-e through BrasilNFe, flag eva.nfse_emission OFF; 20261026410000; new Edge eva-nfse-worker), #838 (final review: an opt-out by API becomes a suppression, follow-up honours suppressions and the blacklist fails closed, a captured lead starts with unknown consent; 20261026430000, 20261026430100; Edge blast-processor, crm-inbound-lead, email-unsubscribe, followup-cron, followup-engine) and #840 (the second consultation of a verified paid plan opens without reprovisioning: the claim of a VERIFIED financial sync returns the full payload instead of the Edge skipping it; 20261026450000; no Edge change). 27 Edge Functions reached only by the type-only providers/core.ts change are deferred with a reason. The security (42xxxx) and status/money (44xxxx) fixes are not green yet: they ship in train 19 renumbered above 20261026430100. Every behaviour that can reach a provider stays behind its default-off flag; no secret, runtime environment, DNS, scheduler or billing mutation. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization from the owner."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "eddc60904117a5e2ab72c352dd51661f691c9857",
+    "rule": "main after eva_trem_17_20261026; production is expected to carry every migration up to 20261026350000 before this train's preview. Every migration added to main after it must be in this scope, and every Edge Function whose static import closure changed after it must be in edgeFunctions or in edgeFunctionsDeferred with a reason.",
+    "renumbered": {},
+    "outOfOrderSince": "20261016000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) waits for owner review"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 is built on #706 and waits with it"
+      }
+    ]
+  },
+  "pullRequests": {
+    "nfse": [837],
+    "optout_lgpd": [838],
+    "clinica_segunda_consulta": [840]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://paciente.yattatecnologia.com/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://paciente.yattatecnologia.com/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_18_20261026": {
+      "memberDomains": [
+        "eva_nfse_brasilnfe_20261026",
+        "eva_revisao_optout_lgpd_20261026",
+        "eva_clinic_paid_verified_claim_20261026"
+      ],
+      "migrationsPrefix": ["20261026410000", "20261026430000", "20261026430100", "20261026450000"],
+      "migrations": [
+        "20261026410000_eva_nfse_brasilnfe.sql",
+        "20261026430000_eva_revisao_optout_supressao.sql",
+        "20261026430100_eva_revisao_consentimento_captacao.sql",
+        "20261026450000_eva_clinic_paid_verified_claim_full_payload.sql"
+      ],
+      "edgeFunctions": [
+        "blast-processor",
+        "crm-inbound-lead",
+        "email-unsubscribe",
+        "eva-nfse-worker",
+        "followup-cron",
+        "followup-engine"
+      ],
+      "edgeFunctionsDeferred": [
+        {
+          "name": "appointment-reminders-cron",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "asaas-payment-inbox-worker",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "check-webhook",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "chip-pipeline",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "device-connect",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "device-diagnostics",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "device-disconnect",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "device-status",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "email-campaigns",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "email-delivery-worker",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-google-ads-sync",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-meta-ads",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-patient-auth-notify",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-patient-auth-send-sms",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-patient-first-access-otp-worker",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-system-health-alert",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "gestor-notification-worker",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "gestor-outbox-worker",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "process-message",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "report-presets",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "report-share",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "resend-webhook",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "salvy-reconnect",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "send-media",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "send-message",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "transfer-on-pause",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "whatsapp-cloud-templates",
+          "reason": "Reached only through supabase/functions/_shared/providers/core.ts, where #837 adds \"brasilnfe\" to the ProviderName type union: a type-only change with no runtime effect, so the deployed versions stay until each function ships in its own next train."
+        }
+      ],
+      "application": true,
+      "rule": "Preview reconciles exactly the forward migrations of the member domains of the backend package, which must equal the list above. Apply only after exact-SHA successful main CI, a clean preview receipt and separate owner production authorization; the apply run applies the migrations, deploys the listed Edge Functions and the application, then runs the post-deploy checks. No provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

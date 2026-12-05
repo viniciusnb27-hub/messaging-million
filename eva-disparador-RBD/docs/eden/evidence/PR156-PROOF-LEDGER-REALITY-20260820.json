@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "id": "PR156-PROOF-LEDGER-REALITY-20260820",
+  "status": "SEALED_FULL_EDEN_PREBUILD_CERTIFIED_LOCAL_CONTENT_ADDRESSED",
+  "headSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+  "certification": {
+    "status": "PASS",
+    "artifact": ".artifacts/pr156-validate/full-96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2/PASS.json",
+    "externalEffects": false,
+    "productionMutation": false
+  },
+  "directChecks": {
+    "financialDirectedRunner": {
+      "status": "PASS",
+      "command": "bash scripts/eden/eva-pr156-remaining-only.sh all",
+      "elapsedSeconds": 85,
+      "observed": "PR156_UNDER5_FULL_PRECERTIFICATION PASS; current preflight includes Financial Intelligence, Financial Health, Agent Context and Product Identity contract PASS",
+      "scope": "Current full content-addressed certification plus direct financial database suites; this is not the separate Finance Maximum ledger."
+    },
+    "clinicCoreContract": {
+      "status": "PASS",
+      "command": "node scripts/eden/validate-eva-operating-system-core.mjs",
+      "observed": "EVA_OPERATING_SYSTEM_CORE_CONTRACT_PASS"
+    },
+    "clinicBoundaryUnits": {
+      "status": "PASS",
+      "command": "bunx vitest run tests/unit/clinical-account-flow-contract.test.ts tests/unit/edge-function-security-contract.test.ts tests/unit/credential-boundaries.test.ts",
+      "tests": 21,
+      "scope": "static/unit boundary checks; not a complete 18-proof ledger"
+    },
+    "clinicContract": {
+      "status": "PASS",
+      "command": "node scripts/eden/validate-eva-clinic-native-contract.mjs",
+      "observed": "EVA_CLINIC_NATIVE_CONTRACT_PASS"
+    },
+    "financialIntelligenceContract": {
+      "status": "PASS",
+      "command": "node scripts/eden/validate-eva-financial-intelligence-contract.mjs",
+      "observed": "EVA_FINANCIAL_INTELLIGENCE_CONTRACT_PASS"
+    },
+    "financialHealthContract": {
+      "status": "PASS",
+      "command": "node scripts/eden/validate-eva-financial-health-contract.mjs",
+      "observed": "EVA_FINANCIAL_HEALTH_CONTRACT_PASS"
+    },
+    "agentContextContract": {
+      "status": "PASS",
+      "command": "node scripts/eden/validate-eva-agent-context-contract.mjs",
+      "observed": "EVA_AGENT_CONTEXT_CONTRACT_PASS"
+    },
+    "productIdentityContract": {
+      "status": "PASS",
+      "command": "node scripts/eden/validate-eva-product-identity.mjs",
+      "observed": "EVA_PRODUCT_IDENTITY_CONTRACT_PASS"
+    },
+    "fullCertification": {
+      "status": "PASS",
+      "artifact": ".artifacts/pr156-validate/full-96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2/PASS.json"
+    }
+  },
+  "specializedLedgers": {
+    "clinicNative": {
+      "status": "PASS",
+      "mandatoryProofCount": 18,
+      "directLedger": "docs/eden/evidence/full-eden-under10/CLINIC-NATIVE-PROOF.json",
+      "reason": "All 18 clinic mandatory proofs are mapped to direct same-SHA database/unit/edge evidence on implementation head 96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2."
+    },
+    "financialIntelligence": {
+      "status": "PASS",
+      "mandatoryProofCount": 13,
+      "directLedger": "docs/eden/evidence/full-eden-under10/FINANCIAL-INTELLIGENCE-PROOF.json",
+      "reason": "All 13 financial mandatory proofs are mapped to direct same-SHA database and validator evidence on implementation head 96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2."
+    },
+    "highRiskRules": {
+      "status": "PASS",
+      "mandatoryProofCount": 76,
+      "directLedger": "docs/eden/evidence/EDEN-EVA-FULL-EDEN-HIGH-RISK-RULE-PROOF.json",
+      "reason": "All 76 high-risk rule IDs are accounted for on implementation head 96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2: 75 direct executable PASS assertions and one permitted Notion OAuth EXTERNAL_GATE with internal readiness PASS."
+    }
+  },
+  "remainingProofIds": {
+    "clinicNative": [],
+    "financialIntelligence": [],
+    "highRiskRules": []
+  },
+  "seal": {
+    "status": "PASS",
+    "target": "SEALED_FULL_EDEN_PREBUILD_CERTIFIED",
+    "blockers": [],
+    "rule": "Each specialized ledger is bound to executed same-SHA local content-addressed evidence. The seal remains prebuild-only: it neither authorizes production mutation nor converts the Notion OAuth external gate into an approval."
+  },
+  "safety": {
+    "W0Reapplied": false,
+    "includeAllUsed": false,
+    "remoteMigrationApply": false,
+    "externalDispatch": false,
+    "paymentSettlement": false
+  }
+}

@@ -1,0 +1,133 @@
+name: EVA Flow (Super Gestor)
+
+# Validação do EVA Flow em PR: qualidade do monorepo (lockfile congelado, lint,
+# typecheck, Vitest, build), Edge Functions em Deno e banco local descartável
+# (supabase db reset com todas as migrations + pgTAP). Nada aqui toca Supabase
+# remoto: o job de banco sobe o stack local da Supabase CLI dentro do runner.
+
+# Super Gestor congelado (Trem 47): sem gatilho automático, para não gastar Actions.
+# Para validar o produto, rode manualmente (workflow_dispatch).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flow-super-gestor-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+    working-directory: products/super-gestor
+
+jobs:
+  quality:
+    name: install + lint + typecheck + test + build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.8.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: products/super-gestor/.nvmrc
+          cache: pnpm
+          cache-dependency-path: products/super-gestor/pnpm-lock.yaml
+
+      - name: Install (lockfile congelado)
+        run: pnpm install --frozen-lockfile
+
+      - name: Format check (informativo)
+        # Ainda há arquivos fora do padrão do Prettier; vira bloqueante depois de limpos.
+        continue-on-error: true
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Testes (Vitest)
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+      - name: SQL estático
+        run: node scripts/sql-static-check.mjs
+
+  edge-functions:
+    name: Edge Functions (Deno)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Testes das Edge Functions
+        run: deno test --allow-env supabase/functions
+
+      - name: Checagem de tipos das Edge Functions (informativo)
+        # Promover a bloqueante depois do primeiro verde.
+        continue-on-error: true
+        run: deno check supabase/functions/*/index.ts
+
+  database:
+    name: supabase db reset + pgTAP (local)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          # Mesma versão resolvida no pnpm-lock.yaml (devDependency "supabase").
+          version: 2.117.0
+
+      - name: Versões
+        run: |
+          supabase --version
+          docker --version
+
+      - name: Supabase local
+        run: |
+          set -o pipefail
+          supabase start -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,supavisor 2>&1 | tee flow-supabase-start.log
+
+      - name: db reset (todas as migrations + seed)
+        run: |
+          set -o pipefail
+          supabase db reset --local 2>&1 | tee flow-db-reset.log
+
+      - name: pgTAP
+        run: |
+          set -o pipefail
+          supabase test db --local 2>&1 | tee flow-pgtap.log
+
+      - name: Logs do banco
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flow-db-${{ github.event.pull_request.head.sha || github.sha }}
+          if-no-files-found: warn
+          retention-days: 7
+          path: |
+            products/super-gestor/flow-supabase-start.log
+            products/super-gestor/flow-db-reset.log
+            products/super-gestor/flow-pgtap.log
+
+      - name: Parar Supabase
+        if: always()
+        run: supabase stop --no-backup || true

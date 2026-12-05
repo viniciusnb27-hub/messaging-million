@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-PATIENT-PF-PJ-ENTRY-RELEASE-20261008",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-08",
+    "mode": "PENDING_EXACT_SCOPED_OWNER_AUTHORIZATION_AFTER_CERTIFICATION",
+    "scope": {
+      "purpose": "PATIENT_PF_PJ_ENTRY_AND_PENDING_COMPANY_REQUEST",
+      "codeOnlyUntilMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261008130534_eva_patient_company_pending_requests.sql"],
+      "edgeFunctions": [],
+      "application": true
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "accountReconciliationForbidden": true
+  },
+  "domains": {
+    "patient_pf_pj_entry_20261008": {
+      "edgeFunctions": [],
+      "migrationsPrefix": ["20261008130534"],
+      "migrations": ["20261008130534_eva_patient_company_pending_requests.sql"],
+      "rule": "Publish only the exact patient PF/PJ entry application and this one pending-company-request migration. CNPJ remains a company reference and creates no active membership, ownership, EVA tenant, consultation eligibility, provider access, or corporate context. Keep Edge Functions, provider, runtime, secret, scheduler, C-level approval, and unrelated account reconciliation changes out of scope. Preview is non-mutating; any apply requires terminal successful main certification, exact-main SHA, remote dry-run, and separate explicit authorization for this exact migration and application scope."
+    }
+  }
+}

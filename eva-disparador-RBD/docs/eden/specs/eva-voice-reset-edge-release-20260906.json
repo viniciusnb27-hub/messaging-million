@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-VOICE-RESET-EDGE-RELEASE-20260906",
+  "status": "PACKAGED_NOT_ACTIVATED",
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactShaRequired": true,
+    "providerActivationForbidden": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true
+  },
+  "domains": {
+    "voice_reset_inbound_consumers": {
+      "state": "PACKAGED_NOT_ACTIVATED",
+      "edgeFunctions": ["evolution-webhook", "uazapi-webhook"],
+      "externalEffects": false,
+      "rule": "Exact two consumers of shared inbound archival handling. Applying code does not run the history reset, authorize campaign dispatch or alter any authentication setting. Separate reviewed owner commands perform operational reset and receptive voice activation."
+    }
+  }
+}

@@ -1,0 +1,33 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(26);
+
+select has_table('private', 'aiqfome_catalog_runs', 'source runs are private');
+select has_table('private', 'aiqfome_catalog_cities', 'cities are private');
+select has_table('private', 'aiqfome_catalog_stores', 'stores are private');
+select has_table('private', 'aiqfome_catalog_status_observations', 'status history is private');
+select policies_are('private', 'aiqfome_catalog_runs', array[]::name[], 'runs have no browser policies');
+select policies_are('private', 'aiqfome_catalog_cities', array[]::name[], 'cities have no browser policies');
+select policies_are('private', 'aiqfome_catalog_stores', array[]::name[], 'stores have no browser policies');
+select policies_are('private', 'aiqfome_catalog_status_observations', array[]::name[], 'observations have no browser policies');
+select ok((select relrowsecurity from pg_class where oid = 'private.aiqfome_catalog_runs'::regclass), 'runs enforce RLS');
+select ok((select relrowsecurity from pg_class where oid = 'private.aiqfome_catalog_cities'::regclass), 'cities enforce RLS');
+select ok((select relrowsecurity from pg_class where oid = 'private.aiqfome_catalog_stores'::regclass), 'stores enforce RLS');
+select ok((select relrowsecurity from pg_class where oid = 'private.aiqfome_catalog_status_observations'::regclass), 'observations enforce RLS');
+select ok(not has_schema_privilege('anon', 'private', 'USAGE'), 'anon has no private schema usage');
+select ok(not has_schema_privilege('authenticated', 'private', 'USAGE'), 'authenticated has no private schema usage');
+select ok(not has_table_privilege('anon', 'private.aiqfome_catalog_runs', 'SELECT,INSERT,UPDATE,DELETE'), 'anon cannot access runs');
+select ok(not has_table_privilege('authenticated', 'private.aiqfome_catalog_runs', 'SELECT,INSERT,UPDATE,DELETE'), 'authenticated cannot access runs');
+select ok(not has_table_privilege('anon', 'private.aiqfome_catalog_cities', 'SELECT,INSERT,UPDATE,DELETE'), 'anon cannot access cities');
+select ok(not has_table_privilege('authenticated', 'private.aiqfome_catalog_cities', 'SELECT,INSERT,UPDATE,DELETE'), 'authenticated cannot access cities');
+select ok(not has_table_privilege('anon', 'private.aiqfome_catalog_stores', 'SELECT,INSERT,UPDATE,DELETE'), 'anon cannot access stores');
+select ok(not has_table_privilege('authenticated', 'private.aiqfome_catalog_stores', 'SELECT,INSERT,UPDATE,DELETE'), 'authenticated cannot access stores');
+select ok(not has_table_privilege('anon', 'private.aiqfome_catalog_status_observations', 'SELECT,INSERT,UPDATE,DELETE'), 'anon cannot access observations');
+select ok(not has_table_privilege('authenticated', 'private.aiqfome_catalog_status_observations', 'SELECT,INSERT,UPDATE,DELETE'), 'authenticated cannot access observations');
+select col_has_default('private', 'aiqfome_catalog_runs', 'external_effects', 'run defaults to no external effects');
+select col_has_default('private', 'aiqfome_catalog_status_observations', 'external_effects', 'observation defaults to no external effects');
+select has_index('private', 'aiqfome_catalog_stores', 'aiqfome_catalog_stores_city_idx', 'city scoped store lookup is indexed');
+select has_index('private', 'aiqfome_catalog_status_observations', 'aiqfome_catalog_status_store_observed_idx', 'historical status lookup is indexed');
+
+select * from finish();
+rollback;

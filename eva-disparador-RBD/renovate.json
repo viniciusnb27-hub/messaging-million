@@ -1,0 +1,37 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "timezone": "America/Sao_Paulo",
+  "schedule": ["before 5am on the first day of the month"],
+  "prConcurrentLimit": 1,
+  "prHourlyLimit": 1,
+  "rangeStrategy": "bump",
+  "labels": ["deps"],
+  "automerge": false,
+  "packageRules": [
+    {
+      "description": "Todas as atualizações num grupo só, agendadas no mês",
+      "matchPackageNames": ["*"],
+      "groupName": "dependencias mensais",
+      "groupSlug": "deps-mensal",
+      "schedule": ["before 5am on the first day of the month"]
+    },
+    {
+      "description": "Sem majors: só minor e patch",
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Pacote xlsx vem de tarball local (vendor/)",
+      "matchPackageNames": ["xlsx"],
+      "enabled": false
+    }
+  ],
+  "ignorePaths": ["vendor/**", "products/super-gestor/**"],
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "schedule": ["at any time"],
+    "labels": ["deps", "security"],
+    "automerge": false
+  }
+}

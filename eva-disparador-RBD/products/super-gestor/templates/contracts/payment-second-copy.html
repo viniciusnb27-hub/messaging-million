@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Demonstrativo de segunda via</title>
+  </head>
+  <body>
+    <h1>Demonstrativo de pagamento atualizado</h1>
+    <p>Cliente: {{counterparty.displayName}} — {{counterparty.identifierMasked}}</p>
+    <p>Contrato: {{agreement.number}} · bem: {{asset.name}}</p>
+    <p>Parcela: {{installment.sequence}} · vencimento original: {{installment.dueDateFormatted}}</p>
+    <table>
+      <tr>
+        <td>Saldo principal</td>
+        <td>{{calculation.principalFormatted}}</td>
+      </tr>
+      <tr>
+        <td>Multa</td>
+        <td>{{calculation.lateFeeFormatted}}</td>
+      </tr>
+      <tr>
+        <td>Juros</td>
+        <td>{{calculation.interestFormatted}}</td>
+      </tr>
+      <tr>
+        <td>Correção</td>
+        <td>{{calculation.correctionFormatted}}</td>
+      </tr>
+      <tr>
+        <th>Total atualizado</th>
+        <th>{{calculation.updatedAmountFormatted}}</th>
+      </tr>
+    </table>
+    <p>Forma emitida: {{payment.method}} · validade: {{payment.expiresAtFormatted}}</p>
+    <p>Identificador de auditoria: {{payment.requestId}}</p>
+  </body>
+</html>

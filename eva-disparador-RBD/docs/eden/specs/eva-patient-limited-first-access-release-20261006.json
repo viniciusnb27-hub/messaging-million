@@ -1,0 +1,30 @@
+{
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-06",
+    "mode": "SCOPED_OWNER_AUTHORIZATION_AFTER_CERTIFICATION",
+    "scope": {
+      "migrations": ["20261007013800_eva_patient_limited_first_access.sql"],
+      "edgeFunctions": ["eva-patient-clinic-handoff"],
+      "application": true
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "accountReconciliationForbidden": true
+  },
+  "domains": {
+    "patient_limited_first_access": {
+      "edgeFunctions": ["eva-patient-clinic-handoff"],
+      "rule": "Only the single forward migration, existing handoff Edge Function and matching application SHA may be published after explicit production authorization, full CI, exact-main certification and restricted preview. Signed WhatsApp limited onboarding is not native Auth or clinical entitlement. No OTP dispatch, account binding, CPF enumeration, identity/CRM/financial mutation, provider activation, secret/configuration mutation or unrelated migrations/Functions."
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 2,
+  "status": "PASS",
+  "contract": "docs/eden/specs/full-eden-under10/clinic-native.json",
+  "sealedHeadSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+  "observed": {
+    "client_not_patient_identity": "PASS",
+    "payer_dependent_relationship": "PASS",
+    "dependent_without_login_supported": "PASS",
+    "authorized_beneficiary_switch": "PASS",
+    "clinic_product_authority": "PASS",
+    "agent_not_clinic_owner": "PASS",
+    "provider_boundary_no_browser_secret": "PASS",
+    "existing_adapter_reused_or_reasoned_replacement": "PASS",
+    "appointments_idempotent_reconciled": "PASS",
+    "portal_client_health_ready": "PASS",
+    "cross_client_negative": "PASS",
+    "cross_company_negative": "PASS",
+    "cross_product_negative": "PASS",
+    "capability_negative": "PASS",
+    "pii_phi_redaction": "PASS",
+    "clinical_commercial_separation": "PASS",
+    "external_effects_off": "PASS",
+    "sol_not_required": "PASS"
+  },
+  "evidence": {
+    "headSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+    "database": ".artifacts/pr156-validate/full-96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2/database.log",
+    "databaseTests": [
+      "supabase/tests/database/eva_client_clinic_operating_model.test.sql (25/25)",
+      "supabase/tests/database/eva_clinic_authorization_negatives.test.sql (27/27)"
+    ],
+    "unit": "tests/unit/clinical-account-flow-contract.test.ts (6/6)",
+    "boundaryUnits": "tests/unit/edge-function-security-contract.test.ts and tests/unit/credential-boundaries.test.ts (15/15)",
+    "edge": ".artifacts/pr156-validate/full-96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2/tests-edge.log",
+    "contract": "scripts/eden/validate-eva-clinic-native-contract.mjs and scripts/eden/validate-eva-operating-system-core.mjs",
+    "solPolicy": "scripts/eden/validate-eva-clinic-native-contract.mjs emitted SOL_REQUIRED:false",
+    "fullReceipt": ".artifacts/pr156-validate/full-96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2/PASS.json"
+  },
+  "mapping": {
+    "client_not_patient_identity": "eva_client_clinic_operating_model.test.sql: canonical eva_client_auth_links and client relationships",
+    "payer_dependent_relationship": "eva_clinic_authorization_negatives.test.sql: payer, dependent relationship and authorized request",
+    "dependent_without_login_supported": "eva_clinic_authorization_negatives.test.sql: beneficiary has no auth link and authorized health snapshot succeeds",
+    "authorized_beneficiary_switch": "eva_clinic_authorization_negatives.test.sql: authorized payer snapshot/request for beneficiary",
+    "clinic_product_authority": "eva_client_clinic_operating_model.test.sql: product_id is MOBIMEDICAL and product config authority",
+    "agent_not_clinic_owner": "eva_client_clinic_operating_model.test.sql: provider config is product-scoped and governed by EVA command functions",
+    "provider_boundary_no_browser_secret": "eva_client_clinic_operating_model.test.sql and eva_clinic_authorization_negatives.test.sql: no token/CPF columns and browser provider writes denied",
+    "existing_adapter_reused_or_reasoned_replacement": "clinical-account-flow-contract.test.ts: existing MobMedical adapter login path is reused",
+    "appointments_idempotent_reconciled": "eva_clinic_authorization_negatives.test.sql: replay=true, one request, awaiting provider recheck",
+    "portal_client_health_ready": "eva_clinic_authorization_negatives.test.sql: client health snapshot and minimum operational boundary",
+    "cross_client_negative": "eva_clinic_authorization_negatives.test.sql: beneficiary operation denied for unauthorized actor",
+    "cross_company_negative": "eva_clinic_authorization_negatives.test.sql: company B member denied on company A beneficiary",
+    "cross_product_negative": "eva_clinic_authorization_negatives.test.sql: product without entitlement denied",
+    "capability_negative": "eva_clinic_authorization_negatives.test.sql: missing org.read capability denied",
+    "pii_phi_redaction": "eva_clinic_authorization_negatives.test.sql: no CPF/token/magic columns and minimum clinical boundary",
+    "clinical_commercial_separation": "eva_clinic_authorization_negatives.test.sql: clinicalDataBoundary=MINIMUM_OPERATIONAL_ONLY and event ledger injection denied",
+    "external_effects_off": "eva_clinic_authorization_negatives.test.sql: externalEffects=false and no request effect_allowed",
+    "sol_not_required": "validate-eva-clinic-native-contract.mjs: SOL_REQUIRED:false"
+  },
+  "externalEffects": false,
+  "productionMutation": false,
+  "completion": "All 18 clinic mandatory proofs have direct same-SHA executed evidence; this ledger does not certify financial or high-risk ledgers."
+}

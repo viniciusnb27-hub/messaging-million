@@ -1,0 +1,31 @@
+{
+  "date": "2026-09-22",
+  "scope": "local-only",
+  "productionTouched": false,
+  "verify": {
+    "command": "pnpm verify",
+    "status": "passed",
+    "evidence": "Prettier, lint, typecheck, 10 web test files with 27 tests, and all workspace builds passed"
+  },
+  "e2e": {
+    "command": "pnpm test:e2e -- --reporter=line",
+    "status": "passed",
+    "tests": 20,
+    "passed": 20,
+    "duration": "10.5s",
+    "coverage": [
+      "demo journey shortcuts",
+      "safe fake demo reset",
+      "portal login, logout and access states",
+      "customer onboarding and Customer 360",
+      "contracts, telemedicine and second copy",
+      "route guards and Super Gestor centers"
+    ]
+  },
+  "knownBuildWarnings": [
+    "existing Zod annotation warnings",
+    "existing static/dynamic assets-mock-data import warning",
+    "existing large Vite chunk warning"
+  ],
+  "result": "green"
+}

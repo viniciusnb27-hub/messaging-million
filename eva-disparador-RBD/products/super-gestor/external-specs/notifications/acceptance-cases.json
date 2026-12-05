@@ -1,0 +1,15 @@
+{
+  "cases": [
+    "whatsapp_delivery",
+    "sms_fallback",
+    "email_fallback",
+    "invalid_destination",
+    "provider_timeout",
+    "duplicate_webhook",
+    "opt_out",
+    "rate_limit",
+    "expired_otp",
+    "maximum_attempts",
+    "delivery_reconciliation"
+  ]
+}

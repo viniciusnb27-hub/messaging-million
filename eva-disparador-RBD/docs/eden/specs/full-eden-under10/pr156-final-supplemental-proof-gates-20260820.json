@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "PR156-FINAL-SUPPLEMENTAL-PROOF-GATES-20260820",
+  "status": "MANDATORY_BEFORE_LEDGER_CLOSURE",
+  "rule": "A top-level coverage/certification PASS never promotes a detailed ledger gate unless the executed artifact contains the command/test that proves that gate.",
+  "explicitCommands": {
+    "secretScanReconciliation": "bash scripts/eden/eva-ci-secret-scan-reconciliation.sh verify",
+    "fullSecretScan": "docker run --rm --volume $PWD:/repo:ro ghcr.io/gitleaks/gitleaks@sha256:e1b35e12a8c6fa8901f060459cfb6b2fc4c484d3afbe3b029733a3bbfab07055 git --redact=100 --verbose --log-opts=$(git merge-base origin/main HEAD)..HEAD /repo",
+    "dependencyAudit": "corepack enable && pnpm audit --prod --audit-level=high",
+    "superiorBusinessOsGate": "bash scripts/eden/eva-final-business-operating-system.sh check"
+  },
+  "mustHaveExplicitExecutedTestMapping": {
+    "securityNegativeSuite": true,
+    "crossTenantProductCapability": true,
+    "concurrencyRaceLoad": true,
+    "businessCycles": [
+      "LEAD_TO_CASH",
+      "SERVICE_TO_VALUE",
+      "PROCURE_TO_PAY",
+      "RECORD_TO_REPORT",
+      "HIRE_TO_PERFORM",
+      "PRODUCT_TO_OPERATE",
+      "STRATEGY_TO_EXECUTION",
+      "GOVERN_TO_IMPROVE"
+    ]
+  },
+  "mappingPolicy": {
+    "existingTestMayBeReused": true,
+    "testMustActuallyExerciseClaimedInvariant": true,
+    "nameMatchAloneIsInsufficient": true,
+    "missingExplicitProofRequiresSmallestDirectedTest": true,
+    "markPassByInferenceFromTopLevelCoverageForbidden": true,
+    "testWeakeningForbidden": true
+  },
+  "expectedArtifact": ".artifacts/pr156-validate/full-<SHA>/supplemental-proof-map.json",
+  "artifactMinimumShape": {
+    "headSha": "<SHA>",
+    "status": "PASS",
+    "secretScan": "PASS",
+    "dependencyAudit": "PASS",
+    "securityNegativeSuite": { "status": "PASS", "tests": [] },
+    "crossTenantProductCapability": { "status": "PASS", "tests": [] },
+    "concurrencyRaceLoad": { "status": "PASS", "tests": [] },
+    "businessCycles": { "LEAD_TO_CASH": { "status": "PASS", "tests": [] } },
+    "externalEffects": false
+  },
+  "externalEffects": false
+}

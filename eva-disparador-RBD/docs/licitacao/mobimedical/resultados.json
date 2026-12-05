@@ -1,0 +1,273 @@
+{
+  "medido_em": "2026-10-23",
+  "ambiente": "homologação tvgxoxlpdpwxbndlncdy (Supabase Micro, sa-east-1); k6 na VPS Contabo (França), container --cpus=2",
+  "volume": {
+    "titulares": 66544,
+    "vidas": 129800,
+    "linhas": 2567571,
+    "tamanho_banco_gb": 1.3
+  },
+  "graficos": {
+    "rpc": {
+      "titulo": "Tempo de banco por chamada (1x, p50)",
+      "subtitulo": "Homologação com 64.544 titulares; cache frio; correção testada em transação desfeita",
+      "unidade": "ms",
+      "itens": [
+        {
+          "nome": "Tela de saúde (readiness)",
+          "antes": 410.1,
+          "depois": 20.3
+        },
+        {
+          "nome": "Compra (prepare)",
+          "antes": 308.4,
+          "depois": 18.8
+        },
+        {
+          "nome": "Financeiro do paciente",
+          "antes": 178.1,
+          "depois": 34.7
+        },
+        {
+          "nome": "Webhook Asaas (processar)",
+          "antes": 74.5,
+          "depois": 19.3
+        },
+        {
+          "nome": "Página de planos (catálogo)",
+          "antes": 65.1,
+          "depois": 9.1
+        },
+        {
+          "nome": "Planos do paciente",
+          "antes": 64.4,
+          "depois": 22.7
+        },
+        {
+          "nome": "Pagamentos",
+          "antes": 19.7,
+          "depois": 12.1
+        }
+      ]
+    },
+    "bff": {
+      "titulo": "Servidor do portal no 20x: p95 por distância até o banco",
+      "subtitulo": "1 processo Node (1 vCPU) contra Supabase simulado; 0% de erro nos dois casos",
+      "unidade": "ms",
+      "legenda": ["Banco a 200 ms (VPS na França, hoje)", "Banco a 5 ms (app em São Paulo)"],
+      "itens": [
+        {
+          "nome": "Clique no portal (RPC)",
+          "antes": 1850,
+          "depois": 350
+        },
+        {
+          "nome": "Login por PIN",
+          "antes": 860,
+          "depois": 265
+        },
+        {
+          "nome": "Página de planos",
+          "antes": 125,
+          "depois": 108
+        }
+      ]
+    },
+    "demanda": {
+      "titulo": "CPU de banco no pico: portal, login, cadastro e compra",
+      "subtitulo": "Taxa de pico x tempo de banco medido; antes cresce com a base (varreduras), depois fica por índice",
+      "eixoX": [1, 2, 5, 10, 20],
+      "maxY": 18,
+      "limites": [
+        {
+          "nome": "Micro/Medium: 2 vCPU compart.",
+          "valor": 2
+        },
+        {
+          "nome": "XL: 4 vCPU",
+          "valor": 4
+        },
+        {
+          "nome": "2XL: 8 vCPU",
+          "valor": 8
+        },
+        {
+          "nome": "4XL: 16 vCPU",
+          "valor": 16
+        }
+      ],
+      "series": [
+        {
+          "nome": "Antes",
+          "rotulo": "Antes (10x: 30; 20x: 112 vCPU)",
+          "rotuloDireita": true,
+          "pontos": [
+            [1, 0.57],
+            [2, 1.67],
+            [5, 8.16]
+          ]
+        },
+        {
+          "nome": "Depois, cache frio",
+          "pontos": [
+            [1, 0.3],
+            [2, 0.61],
+            [5, 1.52],
+            [10, 3.03],
+            [20, 6.06]
+          ]
+        },
+        {
+          "nome": "Depois, cache quente",
+          "pontos": [
+            [1, 0.14],
+            [2, 0.28],
+            [5, 0.7],
+            [10, 1.4],
+            [20, 2.81]
+          ]
+        }
+      ]
+    }
+  },
+  "k6": {
+    "rtt_vps_supabase_ms": {
+      "p50": 194,
+      "p95": 529
+    },
+    "login_e_portal_1x": {
+      "logins": 179,
+      "recusados_429": 60,
+      "rpc_p50_ms": 221,
+      "rpc_p95_ms": 699
+    },
+    "login_e_portal_20x": {
+      "logins": 2161,
+      "recusados_429": 1889
+    },
+    "rpc_1x": {
+      "taxa_s": 2.6,
+      "erros": 0,
+      "p50_ms": 225,
+      "p95_ms": 842,
+      "readiness_p50_ms": 680
+    },
+    "rpc_20x_sem_correcao": {
+      "taxa_s": 52,
+      "falhas_pct": 74.3,
+      "p50_ms": 60000,
+      "iteracoes_descartadas": 5514
+    },
+    "bff": {
+      "1x_200ms": {
+        "login_p95": 641,
+        "rpc_p95": 1470,
+        "planos_p95": 25,
+        "cpu": "~45%"
+      },
+      "20x_200ms": {
+        "login_p95": 860,
+        "rpc_p95": 1850,
+        "planos_p95": 125,
+        "cpu": "~100%"
+      },
+      "20x_5ms": {
+        "login_p95": 265,
+        "rpc_p95": 350,
+        "planos_p95": 108,
+        "cpu": "~100%"
+      },
+      "rampa40x_5ms": {
+        "login_p95": 55,
+        "rpc_p95": 89,
+        "planos_p95": 26,
+        "cpu": "~100%"
+      }
+    }
+  },
+  "banco_ms_por_operacao": {
+    "antes_frio": {
+      "gate": 11.6,
+      "session": 17.7,
+      "self": 64.4,
+      "financial": 178.1,
+      "clinic_self": 4.7,
+      "payment": 19.7,
+      "health": 7.2,
+      "readiness": 410.1,
+      "catalog": 65.1,
+      "prepare": 308.4,
+      "claim_context": 9.7,
+      "finish": 2.9,
+      "webhook_receber": 0.5,
+      "webhook_processar": 74.5
+    },
+    "depois_frio": {
+      "gate": 11.6,
+      "session": 17.7,
+      "self": 22.7,
+      "financial": 34.7,
+      "clinic_self": 4.4,
+      "payment": 12.1,
+      "health": 8.6,
+      "readiness": 20.3,
+      "catalog": 9.1,
+      "prepare": 18.8,
+      "claim_context": 9.4,
+      "finish": 2.8,
+      "webhook_receber": 0.5,
+      "webhook_processar": 19.3
+    },
+    "depois_quente": {
+      "gate": 2.1,
+      "session": 12.2,
+      "self": 18.4,
+      "financial": 16.7,
+      "clinic_self": 0.5,
+      "payment": 1.8,
+      "health": 1.9,
+      "readiness": 8.4,
+      "catalog": 15.2
+    },
+    "livro_razao_mais_200k": {
+      "current_offer_id_antes": 318,
+      "current_offer_id_depois": 5
+    }
+  },
+  "volume_20x": {
+    "ambiente": "Postgres 17 descartável na VPS (imagem supabase/postgres 17.6.1.171, tmpfs, 4 vCPU, 36 GB), 665/668 migrations",
+    "titulares": 1290882,
+    "vidas_aprox": 2517000,
+    "meses_faturas": 1,
+    "tamanho_gb": 17,
+    "antes_p50_ms": {
+      "readiness": 5617.5,
+      "prepare": 4636.7,
+      "financial": 2625.1,
+      "webhook_processar": 453.2,
+      "catalog": 52.1,
+      "self": 38.3,
+      "gate": 1.6,
+      "session": 6.1
+    },
+    "depois_p50_ms": {
+      "readiness": 5.8,
+      "prepare": 17.1,
+      "financial": 6.2,
+      "financial_sem_indice_intents": 197.7,
+      "webhook_processar": 62.1,
+      "catalog": 12,
+      "self": 17.8,
+      "gate": 2.1,
+      "session": 7.3
+    },
+    "livro_razao_mais_1mi": {
+      "current_offer_id_antes_ms": 5,
+      "current_offer_id_depois_ms": 1,
+      "catalog_antes": 62.5,
+      "catalog_depois": 11.7,
+      "self_antes": 39.1,
+      "self_depois": 16.2
+    }
+  }
+}

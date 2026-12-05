@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-GOV-INTEGRATIONS-EDGE-RELEASE-20260830",
+  "status": "REVIEWED_SCOPED_RELEASE",
+  "branch": "codex/gov-integrations-deploy-final-20260830",
+  "externalEffects": false,
+  "productionMutationAuthorized": false,
+  "applyPolicy": {
+    "exactShaRequired": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "schedulerMutationForbidden": true,
+    "pruningRemoteFunctionsForbidden": true
+  },
+  "domains": {
+    "government_integrations_readiness": {
+      "state": "READ_ONLY_FAIL_CLOSED",
+      "migrationsPrefix": [],
+      "edgeFunctions": ["integration-readiness", "eva-public-data"],
+      "externalEffects": false,
+      "rule": "Deploy only the tenant-scoped redacted readiness and governed public-data gateway. Do not enable RFB apply, timers, criminal checks, providers or external effects."
+    }
+  },
+  "explicitlyNotBundledForBlindApply": [
+    "supabase/migrations",
+    "RFB external Cofre schema",
+    "RFB writer or timer",
+    "criminal-background provider access"
+  ]
+}

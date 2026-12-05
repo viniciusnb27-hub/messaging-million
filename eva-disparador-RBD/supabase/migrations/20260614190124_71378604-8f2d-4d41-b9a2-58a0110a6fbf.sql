@@ -1,0 +1,1 @@
+ALTER TABLE public.blast_campaigns ADD COLUMN IF NOT EXISTS error_message text NULL;

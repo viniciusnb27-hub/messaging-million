@@ -1,0 +1,128 @@
+project: yatta-super-gestor
+version: 3.0.0
+commercial_products:
+  - YATTA_PLANOS_BENEFICIOS
+  - YATTA_PATRIMONIO_RECEBIVEIS
+execution_policy:
+  do_not_restart: true
+  use_existing_architecture: true
+  no_client_forks: true
+  one_financial_core: true
+  max_parallel_agents: 3
+  production_effects: false
+  required_gate: pnpm verify
+
+tasks:
+  - id: T00_ONE_COMMAND_BOOTSTRAP
+    owner: qa
+    status: ready
+    commands:
+      - EVA_REPO_PATH=../eva-disparador bash scripts/codex-go.sh
+    outputs:
+      - pnpm-lock.yaml
+      - validation reports
+      - SBOM
+
+  - id: T01_RUNTIME_DATABASE_CERTIFICATION
+    owner: terra
+    depends_on: [T00_ONE_COMMAND_BOOTSTRAP]
+    status: ready
+    outputs:
+      - all migrations applied from zero
+      - generated database.types.ts
+      - pgTAP and RLS evidence
+      - workflow and notification workers exercised
+
+  - id: T02_PRODUCT_FACTORY_CERTIFICATION
+    owner: luna
+    depends_on: [T00_ONE_COMMAND_BOOTSTRAP]
+    status: ready
+    outputs:
+      - custom fields and dynamic forms
+      - global workflow templates
+      - document templates
+      - tenant factory wizard
+
+  - id: T03_LUTO_E2E
+    owner: qa
+    depends_on: [T01_RUNTIME_DATABASE_CERTIFICATION, T02_PRODUCT_FACTORY_CERTIFICATION]
+    status: ready
+    outputs:
+      - EVA sales intent
+      - family/customer 360
+      - funeral plus telemedicine
+      - universal receivable
+      - public second copy
+      - signature/payment/provisioning fake flow
+
+  - id: T04_CELOMAR_E2E
+    owner: qa
+    depends_on: [T01_RUNTIME_DATABASE_CERTIFICATION, T02_PRODUCT_FACTORY_CERTIFICATION]
+    status: ready
+    outputs:
+      - installment vehicle sale
+      - property lease
+      - ride-hailing vehicle rental
+      - universal receivables
+      - settlement and renegotiation
+      - CPF/CNPJ plus OTP second copy
+
+  - id: T05_TENANT_ISOLATION_AND_SECURITY
+    owner: qa
+    depends_on: [T03_LUTO_E2E, T04_CELOMAR_E2E]
+    status: ready
+    outputs:
+      - cross-tenant RLS proof
+      - private storage proof
+      - public portal enumeration test
+      - support access audit proof
+
+  - id: T06_BACKUP_RESTORE_AND_LOAD
+    owner: terra
+    depends_on: [T05_TENANT_ISOLATION_AND_SECURITY]
+    status: ready
+    outputs:
+      - temporary restore evidence
+      - load test report
+      - queue retry and DLQ evidence
+
+  - id: T07_CONNECT_EVA_SANDBOX
+    owner: terra
+    depends_on: [T03_LUTO_E2E]
+    status: blocked_until_eva_access
+
+  - id: T08_CONNECT_PAGLOG
+    owner: terra
+    depends_on: [T03_LUTO_E2E, T04_CELOMAR_E2E]
+    status: blocked_until_jean_docs
+
+  - id: T09_CONNECT_MOBIMEDICAL
+    owner: terra
+    depends_on: [T03_LUTO_E2E]
+    status: blocked_until_api_docs
+
+  - id: T10_CONNECT_SIGNATURE_AND_NOTIFICATIONS
+    owner: terra
+    depends_on: [T03_LUTO_E2E, T04_CELOMAR_E2E]
+    status: blocked_until_providers_selected
+
+  - id: T11_APPROVE_BUSINESS_LEGAL_AND_MIGRATION
+    owner: luna
+    depends_on: [T03_LUTO_E2E, T04_CELOMAR_E2E]
+    status: blocked_until_clients_and_legal
+
+  - id: T12_PRODUCTION_READINESS
+    owner: qa
+    depends_on:
+      [
+        T06_BACKUP_RESTORE_AND_LOAD,
+        T07_CONNECT_EVA_SANDBOX,
+        T08_CONNECT_PAGLOG,
+        T09_CONNECT_MOBIMEDICAL,
+        T10_CONNECT_SIGNATURE_AND_NOTIFICATIONS,
+        T11_APPROVE_BUSINESS_LEGAL_AND_MIGRATION,
+      ]
+    status: blocked
+    commands:
+      - RELEASE_TARGET=production pnpm design:check
+      - RELEASE_TARGET=production pnpm release:check

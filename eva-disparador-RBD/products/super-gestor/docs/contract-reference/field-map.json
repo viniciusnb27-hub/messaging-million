@@ -1,0 +1,93 @@
+{
+  "source": "reference/termo-adesao-atual.jpg",
+  "document_title": "Termo de Adesão",
+  "fields": [
+    {
+      "label": "Contrato nº",
+      "target": "contracts.number"
+    },
+    {
+      "label": "Contratada",
+      "target": "organizations"
+    },
+    {
+      "label": "Contratante",
+      "target": "people + contract_parties.CONTRACTING_PARTY"
+    },
+    {
+      "label": "RG/CPF/Nascimento",
+      "target": "people.encrypted_private_data/birth_date"
+    },
+    {
+      "label": "Endereço/Bairro/Cidade/CEP/Proximidade",
+      "target": "addresses"
+    },
+    {
+      "label": "E-mail/Telefones",
+      "target": "person_contacts"
+    },
+    {
+      "label": "2º titular",
+      "target": "contract_parties.SECONDARY_HOLDER"
+    },
+    {
+      "label": "Dependentes",
+      "target": "contract_parties.DEPENDENT"
+    },
+    {
+      "label": "Valor de referência",
+      "target": "pricing_snapshot.metadata.reference_value"
+    },
+    {
+      "label": "Assistência Funeral",
+      "target": "benefits.FUNERAL_ASSISTANCE"
+    },
+    {
+      "label": "Translado",
+      "target": "benefits.TRANSFER"
+    },
+    {
+      "label": "Cremação",
+      "target": "benefits.CREMATION"
+    },
+    {
+      "label": "Ossuário",
+      "target": "benefits.OSSUARY"
+    },
+    {
+      "label": "Sepultamento",
+      "target": "benefits.BURIAL"
+    },
+    {
+      "label": "Cemitério Pedro Fuss",
+      "target": "benefits.PEDRO_FUSS"
+    },
+    {
+      "label": "Valor por dependente",
+      "target": "pricing_components"
+    },
+    {
+      "label": "Parcelas/1º vencimento",
+      "target": "invoices + billing schedule"
+    },
+    {
+      "label": "Valor total da adesão",
+      "target": "pricing_snapshot"
+    },
+    {
+      "label": "Manutenção complementar %",
+      "target": "RECURRING_PERCENTAGE_OF_BASE"
+    },
+    {
+      "label": "Assinaturas",
+      "target": "signature_envelopes/signers/events"
+    }
+  ],
+  "ambiguities": [
+    "Campo Ass. do segundo titular",
+    "Quem é considerado dependente cobrado",
+    "Início da manutenção complementar",
+    "Base e reajuste do percentual",
+    "Verso, regulamento e anexos ausentes"
+  ]
+}

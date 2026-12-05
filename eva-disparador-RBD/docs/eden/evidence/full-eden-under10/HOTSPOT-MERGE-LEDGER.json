@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 3,
+  "status": "PASS",
+  "implementationHeadSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+  "hotspots": {
+    "H1": {
+      "scope": "Auth/membership/capability/RLS/Context",
+      "owner": "TERRA",
+      "result": "PASS",
+      "mergeSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+      "evidence": [
+        "database.log: clinic authorization negatives, product configuration read gates and finance capability gates PASS",
+        "tests-edge.log: 100 files / 465 tests PASS"
+      ]
+    },
+    "H2": {
+      "scope": "migrations/schema authority",
+      "owner": "TERRA",
+      "result": "PASS",
+      "mergeSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+      "evidence": [
+        "database.log: reset plus 56 pgTAP files / 1137 tests PASS",
+        "preflight.log: post-W0 manifest/static preflight PASS"
+      ]
+    },
+    "H3": {
+      "scope": "Orchestrator/Dispatch/Effects/MCP/Workflows",
+      "owner": "TERRA",
+      "result": "PASS",
+      "mergeSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+      "evidence": [
+        "database.log: agent/workflow governance, Notion candidate changes and dispatch control suites PASS",
+        "tests-edge.log: Edge checks PASS"
+      ]
+    },
+    "H4": {
+      "scope": "Finance/Treasury/Close/Intercompany",
+      "owner": "TERRA",
+      "result": "PASS",
+      "mergeSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+      "evidence": [
+        "database.log: financial intelligence, capital allocation, governed semantics, receipt gate and Finance Maximum runtime PASS",
+        "finance-maximum.log: directed runtime PASS with external money effects OFF"
+      ]
+    },
+    "H5": {
+      "scope": "routes/sidebar/product/hubs",
+      "owner": "TERRA",
+      "result": "PASS",
+      "mergeSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+      "evidence": [
+        "build-e2e.log: build plus 24 desktop/mobile route and auth E2E PASS",
+        "app-quality.log: typecheck/lint/format pipeline PASS"
+      ]
+    },
+    "H6": {
+      "scope": "Command/Event/Customer360 lifecycle including Clinic client relationships",
+      "owner": "TERRA",
+      "result": "PASS",
+      "mergeSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+      "evidence": [
+        "database.log: canonical client clinic model, CRM lifecycle command governance and Action Center dedupe PASS",
+        "supplemental-proof-map.json: service-to-value and lead-to-cash mappings PASS"
+      ]
+    },
+    "H7": {
+      "scope": "Security/privacy/secrets/retention including Clinic PII/PHI boundaries",
+      "owner": "TERRA",
+      "result": "PASS",
+      "mergeSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+      "evidence": [
+        "app-quality.log: reconciliation/full Gitleaks/dependency/superior Business OS PASS",
+        "database.log: privacy retention and private exposure boundary PASS"
+      ]
+    }
+  },
+  "coordinationPolicy": {
+    "solCoordinatesFinalIntegration": true,
+    "solRequiredAsIndependentProofLane": false,
+    "solDeepEscalationDefault": "DENY",
+    "solDeepEscalationRequiredForPass": false,
+    "sharedHotspotMutationSerialized": true,
+    "reconciliation": "docs/eden/evidence/PR156-SOL-COORDINATION-RECONCILIATION-20260820.json"
+  },
+  "rule": "Hotspot results are same-SHA integrated acceptance on the implementation commit named by mergeSha; they do not assert a new production merge. Hotspot proof remains Terra-owned; Sol coordinates and serializes cross-lane integration without becoming a mandatory independent proof lane."
+}

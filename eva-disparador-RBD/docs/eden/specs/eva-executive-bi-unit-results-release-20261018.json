@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-EXECUTIVE-BI-UNIT-RESULTS-RELEASE-20261018",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-17",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_EXECUTIVE_BI_PER_UNIT_RESULTS",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261019150000_eva_executive_bi_unit_results.sql"],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "This manifest prepares a narrowly scoped release only. Preview reconciles only the listed forward migration. Apply requires exact-main successful CI, a clean remote migration preview and separate exact-SHA production authorization, and then applies that migration and publishes the matching immutable application SHA. The migration redefines public.eva_executive_bi_summary to add managementResultCents and contributionMarginCents per active business unit from the corporate ledger; signature, bi.executive.read gate, SECURITY DEFINER posture and grants are unchanged, and no table, column or grant changes happen. The application SHA ships the C-Level screens that read it. It deploys no Edge Function and changes no provider, secret, runtime environment, scheduler, billing or Asaas activation."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "edgeFunctionMutationForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "executive_bi_unit_results_20261018": {
+      "migrationsPrefix": ["20261019150000"],
+      "migrations": ["20261019150000_eva_executive_bi_unit_results.sql"],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "Preview reconciles only the single listed forward migration. Apply only after exact-SHA successful main CI, clean preview receipt and separate production authorization; apply that migration and publish the matching immutable application SHA. No Edge Function, provider, scheduler, runtime environment, secret, billing or external-effect mutation."
+    }
+  }
+}

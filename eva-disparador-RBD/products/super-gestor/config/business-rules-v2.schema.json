@@ -1,0 +1,869 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yatta.app/schemas/business-rules-v2.json",
+  "title": "Yatta Business Rules V2",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "tenantSlug",
+    "status",
+    "receivables",
+    "delinquency",
+    "notifications",
+    "productionBlocked"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "tenantSlug": {
+      "type": "string",
+      "minLength": 2
+    },
+    "status": {
+      "enum": ["DRAFT", "APPROVED", "RETIRED"]
+    },
+    "effectiveFrom": {
+      "type": ["string", "null"]
+    },
+    "receivables": {
+      "type": "object"
+    },
+    "delinquency": {
+      "type": "object"
+    },
+    "notifications": {
+      "type": "object"
+    },
+    "commissions": {
+      "type": "object"
+    },
+    "split": {
+      "type": "object"
+    },
+    "vertical": {
+      "type": "object"
+    },
+    "productionBlocked": {
+      "type": "boolean"
+    },
+    "approval": {
+      "type": "object"
+    },
+    "planRules": {
+      "$ref": "#/$defs/planRules"
+    }
+  },
+  "$defs": {
+    "pending": {
+      "description": "Marcador de valor que o cliente ainda não respondeu. O sistema recusa calcular com ele.",
+      "const": "PENDENTE_CLIENTE"
+    },
+    "questions": {
+      "description": "Números das perguntas do questionário do cliente que respondem esta seção.",
+      "type": "array",
+      "items": { "type": "integer", "minimum": 1 }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "example": {
+      "description": "Valores só para mostrar o formato e alimentar testes. Nunca são valores do cliente.",
+      "type": "object",
+      "required": ["label"],
+      "properties": {
+        "label": { "const": "EXEMPLO_ILUSTRATIVO" }
+      }
+    },
+    "cents": {
+      "description": "Dinheiro em centavos (R$ 1,00 = 100).",
+      "type": "integer",
+      "minimum": 0
+    },
+    "basisPoints": {
+      "description": "Percentual em pontos-base (1% = 100; 100% = 10000).",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "days": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3650
+    },
+    "pendingOrBoolean": {
+      "anyOf": [{ "$ref": "#/$defs/pending" }, { "type": "boolean" }]
+    },
+    "pendingOrCents": {
+      "anyOf": [{ "$ref": "#/$defs/pending" }, { "$ref": "#/$defs/cents" }]
+    },
+    "pendingOrNullableCents": {
+      "anyOf": [{ "$ref": "#/$defs/pending" }, { "type": "null" }, { "$ref": "#/$defs/cents" }]
+    },
+    "pendingOrBasisPoints": {
+      "anyOf": [{ "$ref": "#/$defs/pending" }, { "$ref": "#/$defs/basisPoints" }]
+    },
+    "pendingOrNullableBasisPoints": {
+      "anyOf": [
+        { "$ref": "#/$defs/pending" },
+        { "type": "null" },
+        { "$ref": "#/$defs/basisPoints" }
+      ]
+    },
+    "pendingOrDays": {
+      "anyOf": [{ "$ref": "#/$defs/pending" }, { "$ref": "#/$defs/days" }]
+    },
+    "pendingOrNullableDays": {
+      "anyOf": [{ "$ref": "#/$defs/pending" }, { "type": "null" }, { "$ref": "#/$defs/days" }]
+    },
+    "pendingOrNullableCount": {
+      "anyOf": [
+        { "$ref": "#/$defs/pending" },
+        { "type": "null" },
+        { "type": "integer", "minimum": 0 }
+      ]
+    },
+    "pendingOrText": {
+      "anyOf": [{ "$ref": "#/$defs/pending" }, { "type": "string", "minLength": 1 }]
+    },
+    "lifeRole": {
+      "description": "PRIMARY_HOLDER = titular; SECONDARY_HOLDER = 2º titular; DEPENDENT = dependente.",
+      "enum": ["PRIMARY_HOLDER", "SECONDARY_HOLDER", "DEPENDENT"]
+    },
+    "relationship": {
+      "description": "Parentesco: cônjuge, companheiro(a), filho(a), enteado(a), pai/mãe, sogro(a), avô/avó, neto(a), irmão(ã), sobrinho(a), genro/nora, outro.",
+      "enum": [
+        "SPOUSE",
+        "PARTNER",
+        "CHILD",
+        "STEPCHILD",
+        "PARENT",
+        "PARENT_IN_LAW",
+        "GRANDPARENT",
+        "GRANDCHILD",
+        "SIBLING",
+        "NEPHEW_NIECE",
+        "SON_DAUGHTER_IN_LAW",
+        "OTHER"
+      ]
+    },
+    "benefitCode": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*$"
+    },
+    "paymentMethod": {
+      "description": "PIX, BOLETO, CREDIT_CARD_RECURRING (cartão recorrente), CARNE (carnê), COLLECTOR (cobrador), CASH_AT_COUNTER (dinheiro no balcão).",
+      "enum": ["PIX", "BOLETO", "CREDIT_CARD_RECURRING", "CARNE", "COLLECTOR", "CASH_AT_COUNTER"]
+    },
+    "planRules": {
+      "description": "Regras de planos por assinatura (adesão, manutenção, benefícios, dependentes, atraso, comissão). Opcional: só tenants de planos usam.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "markers": {
+          "type": "object",
+          "properties": {
+            "pending": { "const": "PENDENTE_CLIENTE" },
+            "example": { "const": "EXEMPLO_ILUSTRATIVO" },
+            "notes": { "$ref": "#/$defs/notes" }
+          }
+        },
+        "changelog": {
+          "description": "Histórico de versões destas regras.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["revision", "date", "summary"],
+            "properties": {
+              "revision": { "type": "integer", "minimum": 1 },
+              "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+              "summary": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "pricing": { "$ref": "#/$defs/planPricing" },
+        "dependents": { "$ref": "#/$defs/planDependents" },
+        "waitingPeriods": { "$ref": "#/$defs/planWaitingPeriods" },
+        "coverage": { "$ref": "#/$defs/planCoverage" },
+        "annualAdjustment": { "$ref": "#/$defs/planAnnualAdjustment" },
+        "lateCharges": { "$ref": "#/$defs/planLateCharges" },
+        "delinquencyPolicy": { "$ref": "#/$defs/planDelinquencyPolicy" },
+        "cancellation": { "$ref": "#/$defs/planCancellation" },
+        "paymentOptions": { "$ref": "#/$defs/planPaymentOptions" },
+        "commission": { "$ref": "#/$defs/planCommission" },
+        "split": { "$ref": "#/$defs/planSplit" },
+        "collectionCadence": { "$ref": "#/$defs/planCollectionCadence" }
+      }
+    },
+    "planPricing": {
+      "description": "Preço: adesão por pessoa em parcelas, manutenção mensal sobre a adesão e telemedicina por vida.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "questions": { "$ref": "#/$defs/questions" },
+        "notes": { "$ref": "#/$defs/notes" },
+        "example": { "$ref": "#/$defs/example" },
+        "billedPeople": {
+          "description": "Quem paga a adesão e a manutenção.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "primaryHolder": { "$ref": "#/$defs/pendingOrBoolean" },
+            "secondaryHolder": { "$ref": "#/$defs/pendingOrBoolean" },
+            "dependents": { "$ref": "#/$defs/pendingOrBoolean" }
+          }
+        },
+        "invoiceGrouping": {
+          "description": "Um boleto por família ou um por pessoa.",
+          "anyOf": [{ "$ref": "#/$defs/pending" }, { "enum": ["ONE_PER_FAMILY", "ONE_PER_PERSON"] }]
+        },
+        "adhesion": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "perLifeCents": { "$ref": "#/$defs/pendingOrCents" },
+            "installments": {
+              "anyOf": [
+                { "$ref": "#/$defs/pending" },
+                { "type": "integer", "minimum": 1, "maximum": 120 }
+              ]
+            },
+            "firstInstallmentWithFirstMonthly": { "$ref": "#/$defs/pendingOrBoolean" }
+          }
+        },
+        "maintenance": {
+          "description": "Manutenção complementar: percentual mensal sobre o valor total da adesão.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "basisPoints": { "$ref": "#/$defs/pendingOrBasisPoints" },
+            "base": {
+              "anyOf": [{ "$ref": "#/$defs/pending" }, { "enum": ["ADHESION_TOTAL"] }]
+            },
+            "startsAt": {
+              "description": "WITH_FIRST_ADHESION_INSTALLMENT = junto com a 1ª parcela da adesão; AFTER_ADHESION_PAID = só depois de quitar a adesão.",
+              "anyOf": [
+                { "$ref": "#/$defs/pending" },
+                { "enum": ["WITH_FIRST_ADHESION_INSTALLMENT", "AFTER_ADHESION_PAID"] }
+              ]
+            }
+          }
+        },
+        "telemedicine": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "offering": {
+              "anyOf": [
+                { "$ref": "#/$defs/pending" },
+                { "enum": ["INCLUDED_IN_PLAN", "OPTIONAL_ADDON", "NOT_OFFERED"] }
+              ]
+            },
+            "customerPricePerLifeCents": { "$ref": "#/$defs/pendingOrCents" },
+            "eligibleRoles": {
+              "anyOf": [
+                { "$ref": "#/$defs/pending" },
+                {
+                  "type": "array",
+                  "items": { "$ref": "#/$defs/lifeRole" },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              ]
+            },
+            "maxLivesPerContract": {
+              "anyOf": [
+                { "$ref": "#/$defs/pending" },
+                { "type": "null" },
+                { "type": "integer", "minimum": 1 }
+              ]
+            },
+            "partnerBilling": {
+              "description": "Como o parceiro de telemedicina cobra a empresa (não é o preço ao cliente final).",
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "model": {
+                  "anyOf": [
+                    { "$ref": "#/$defs/pending" },
+                    { "enum": ["POSTPAID_PER_ACTIVE_LIFE", "SPLIT_PER_PAYMENT"] }
+                  ]
+                },
+                "billedBy": { "$ref": "#/$defs/pendingOrText" },
+                "channel": { "$ref": "#/$defs/pendingOrText" },
+                "automaticSplit": { "$ref": "#/$defs/pendingOrBoolean" },
+                "approvedByOwner": { "type": "boolean" },
+                "clientAccepted": { "$ref": "#/$defs/pendingOrBoolean" },
+                "pricePerActiveLifeCents": { "$ref": "#/$defs/pendingOrCents" },
+                "minimumLives": { "$ref": "#/$defs/pendingOrNullableCount" },
+                "minimumTermMonths": { "$ref": "#/$defs/pendingOrNullableCount" },
+                "earlyExitPenaltyBasisPoints": { "$ref": "#/$defs/pendingOrNullableBasisPoints" },
+                "notes": { "$ref": "#/$defs/notes" }
+              }
+            }
+          }
+        },
+        "dueDate": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "anyOf": [
+                { "$ref": "#/$defs/pending" },
+                { "enum": ["CHOSEN_AT_SALE", "FIXED_FOR_ALL"] }
+              ]
+            },
+            "fixedDay": {
+              "anyOf": [
+                { "$ref": "#/$defs/pending" },
+                { "type": "null" },
+                { "type": "integer", "minimum": 1, "maximum": 28 }
+              ]
+            },
+            "allowedDays": {
+              "anyOf": [
+                { "$ref": "#/$defs/pending" },
+                { "type": "null" },
+                {
+                  "type": "array",
+                  "items": { "type": "integer", "minimum": 1, "maximum": 28 },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              ]
+            },
+            "sendDaysBefore": { "$ref": "#/$defs/pendingOrDays" }
+          }
+        }
+      }
+    },
+    "planDependents": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "questions": { "$ref": "#/$defs/questions" },
+        "notes": { "$ref": "#/$defs/notes" },
+        "example": { "$ref": "#/$defs/example" },
+        "acceptedRelationships": {
+          "anyOf": [
+            { "$ref": "#/$defs/pending" },
+            {
+              "type": "array",
+              "items": { "$ref": "#/$defs/relationship" },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          ]
+        },
+        "maxDependents": { "$ref": "#/$defs/pendingOrNullableCount" },
+        "maxAgeYears": {
+          "anyOf": [
+            { "$ref": "#/$defs/pending" },
+            { "type": "null" },
+            { "type": "integer", "minimum": 0, "maximum": 130 }
+          ]
+        },
+        "maxAgeYearsByRelationship": {
+          "anyOf": [
+            { "$ref": "#/$defs/pending" },
+            {
+              "type": "object",
+              "propertyNames": { "$ref": "#/$defs/relationship" },
+              "additionalProperties": {
+                "anyOf": [
+                  { "$ref": "#/$defs/pending" },
+                  { "type": "integer", "minimum": 0, "maximum": 130 }
+                ]
+              }
+            }
+          ]
+        },
+        "inclusionFeeCents": { "$ref": "#/$defs/pendingOrCents" },
+        "removalFeeCents": { "$ref": "#/$defs/pendingOrCents" },
+        "requiresCpf": { "$ref": "#/$defs/pendingOrBoolean" },
+        "requiresBirthDate": { "$ref": "#/$defs/pendingOrBoolean" }
+      }
+    },
+    "planWaitingPeriods": {
+      "description": "Carência: dias entre o início do plano e o direito ao benefício. Não é a tolerância sem multa (graceDays).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "questions": { "$ref": "#/$defs/questions" },
+        "notes": { "$ref": "#/$defs/notes" },
+        "example": { "$ref": "#/$defs/example" },
+        "startsAt": {
+          "anyOf": [
+            { "$ref": "#/$defs/pending" },
+            { "enum": ["CONTRACT_SIGNED", "FIRST_PAYMENT_CONFIRMED"] }
+          ]
+        },
+        "byBenefitDays": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/benefitCode" },
+          "additionalProperties": { "$ref": "#/$defs/pendingOrDays" }
+        },
+        "dependentAddedLater": {
+          "anyOf": [
+            { "$ref": "#/$defs/pending" },
+            { "enum": ["OWN_WAITING_PERIOD", "SAME_AS_CONTRACT"] }
+          ]
+        },
+        "onDelinquency": {
+          "anyOf": [
+            { "$ref": "#/$defs/pending" },
+            { "enum": ["KEEPS_COUNTING", "PAUSES", "RESTARTS"] }
+          ]
+        }
+      }
+    },
+    "planCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "questions": { "$ref": "#/$defs/questions" },
+        "notes": { "$ref": "#/$defs/notes" },
+        "example": { "$ref": "#/$defs/example" },
+        "area": {
+          "anyOf": [
+            { "$ref": "#/$defs/pending" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "description": { "type": "string", "minLength": 1 },
+                "cities": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+              }
+            }
+          ]
+        },
+        "benefits": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/benefitCode" },
+          "additionalProperties": { "$ref": "#/$defs/planCoverageBenefit" }
+        }
+      }
+    },
+    "planCoverageBenefit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1 },
+        "offering": {
+          "description": "INCLUDED = incluso; OPTIONAL = opção contratada à parte; NOT_OFFERED = não oferecido.",
+          "anyOf": [
+            { "$ref": "#/$defs/pending" },
+            { "enum": ["INCLUDED", "OPTIONAL", "NOT_OFFERED"] }
+          ]
+        },
+        "additionalPriceCents": { "$ref": "#/$defs/pendingOrNullableCents" },
+        "maxAmountCents": { "$ref": "#/$defs/pendingOrNullableCents" },
+        "maxDistanceKm": { "$ref": "#/$defs/pendingOrNullableCount" },
+        "coveredCities": {
+          "anyOf": [
+            { "$ref": "#/$defs/pending" },
+            { "type": "null" },
+            { "type": "array", "items": { "type": "string", "minLength": 1 } }
+          ]
+        },
+        "maxUsesPerLife": { "$ref": "#/$defs/pendingOrNullableCount" },
+        "provider": { "$ref": "#/$defs/pendingOrText" },
+        "conditions": { "$ref": "#/$defs/pendingOrText" },
+        "notes": { "$ref": "#/$defs/notes" }
+      }
+    },
+    "planAnnualAdjustment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "questions": { "$ref": "#/$defs/questions" },
+        "notes": { "$ref": "#/$defs/notes" },
+        "example": { "$ref": "#/$defs/example" },
+        "index": {
+          "anyOf": [{ "$ref": "#/$defs/pending" }, { "enum": ["IPCA", "IGPM", "FIXED", "NONE"] }]
+        },
+        "fixedRateBasisPoints": { "$ref": "#/$defs/pendingOrNullableBasisPoints" },
+        "month": {
+          "description": "Mês do reajuste (1 a 12) ou CONTRACT_ANNIVERSARY (aniversário de cada contrato).",
+          "anyOf": [
+            { "$ref": "#/$defs/pending" },
+            { "type": "integer", "minimum": 1, "maximum": 12 },
+            { "const": "CONTRACT_ANNIVERSARY" }
+          ]
+        },
+        "noticeDays": { "$ref": "#/$defs/pendingOrDays" },
+        "appliesTo": {
+          "anyOf": [
+            { "$ref": "#/$defs/pending" },
+            {
+              "type": "array",
+              "items": { "enum": ["MAINTENANCE", "TELEMEDICINE", "OPEN_ADHESION_INSTALLMENTS"] },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          ]
+        },
+        "negativeIndex": {
+          "anyOf": [{ "$ref": "#/$defs/pending" }, { "enum": ["KEEP_PRICE", "REDUCE_PRICE"] }]
+        }
+      }
+    },
+    "planLateCharges": {
+      "description": "Atraso: multa (máximo 2% pelo CDC), juros de mora ao mês e tolerância sem multa.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "questions": { "$ref": "#/$defs/questions" },
+        "notes": { "$ref": "#/$defs/notes" },
+        "lateFeeBasisPoints": {
+          "anyOf": [
+            { "$ref": "#/$defs/pending" },
+            { "type": "integer", "minimum": 0, "maximum": 200 }
+          ]
+        },
+        "lateInterestMonthlyBasisPoints": {
+          "anyOf": [
+            { "$ref": "#/$defs/pending" },
+            { "type": "integer", "minimum": 0, "maximum": 2000 }
+          ]
+        },
+        "graceDays": {
+          "description": "Tolerância: dias depois do vencimento sem multa nem juros. Não é carência de benefício.",
+          "anyOf": [
+            { "$ref": "#/$defs/pending" },
+            { "type": "integer", "minimum": 0, "maximum": 90 }
+          ]
+        },
+        "punctualityDiscountBasisPoints": { "$ref": "#/$defs/pendingOrBasisPoints" },
+        "legalLimits": {
+          "type": "object",
+          "properties": {
+            "lateFeeBasisPointsMax": { "const": 200 },
+            "source": { "type": "string" }
+          }
+        },
+        "suggestion": {
+          "description": "Sugestão configurável da Yatta. Só vale depois do aceite do cliente.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": { "const": "SUGESTAO_PENDENTE_APROVACAO_CLIENTE" },
+            "lateFeeBasisPoints": { "type": "integer", "minimum": 0, "maximum": 200 },
+            "lateInterestMonthlyBasisPoints": { "type": "integer", "minimum": 0, "maximum": 2000 },
+            "graceDays": { "type": "integer", "minimum": 0, "maximum": 90 },
+            "punctualityDiscountBasisPoints": { "$ref": "#/$defs/basisPoints" }
+          }
+        }
+      }
+    },
+    "planDelinquencyPolicy": {
+      "description": "Inadimplência: quando suspender a telemedicina, a cobertura funeral e quando cancelar.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "questions": { "$ref": "#/$defs/questions" },
+        "notes": { "$ref": "#/$defs/notes" },
+        "example": { "$ref": "#/$defs/example" },
+        "suspendTelemedicineAfterDays": { "$ref": "#/$defs/pendingOrDays" },
+        "suspendFuneralCoverageAfterDays": { "$ref": "#/$defs/pendingOrDays" },
+        "cancelAfterDays": { "$ref": "#/$defs/pendingOrNullableDays" },
+        "reactivation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "rule": {
+              "anyOf": [
+                { "$ref": "#/$defs/pending" },
+                {
+                  "enum": [
+                    "AUTOMATIC_ON_FULL_PAYMENT",
+                    "FULL_PAYMENT_AND_NEW_WAITING_PERIOD",
+                    "MANUAL_APPROVAL"
+                  ]
+                }
+              ]
+            },
+            "feeCents": { "$ref": "#/$defs/pendingOrNullableCents" },
+            "newWaitingPeriodDays": { "$ref": "#/$defs/pendingOrNullableDays" }
+          }
+        },
+        "deathWithOverduePayment": { "$ref": "#/$defs/pendingOrText" }
+      }
+    },
+    "planCancellation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "questions": { "$ref": "#/$defs/questions" },
+        "notes": { "$ref": "#/$defs/notes" },
+        "example": { "$ref": "#/$defs/example" },
+        "noticeDays": { "$ref": "#/$defs/pendingOrDays" },
+        "penalty": {
+          "anyOf": [
+            { "$ref": "#/$defs/pending" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["type"],
+              "properties": {
+                "type": { "enum": ["NONE", "PERCENT_OF_REMAINING", "FIXED"] },
+                "basisPoints": {
+                  "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/basisPoints" }]
+                },
+                "fixedCents": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/cents" }] }
+              }
+            }
+          ]
+        },
+        "refund": {
+          "anyOf": [
+            { "$ref": "#/$defs/pending" },
+            { "enum": ["NO_REFUND", "PROPORTIONAL", "FULL_WITHIN_WITHDRAWAL_PERIOD"] }
+          ]
+        },
+        "partialTelemedicineCancellation": { "$ref": "#/$defs/pendingOrBoolean" }
+      }
+    },
+    "planPaymentOptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "questions": { "$ref": "#/$defs/questions" },
+        "notes": { "$ref": "#/$defs/notes" },
+        "example": { "$ref": "#/$defs/example" },
+        "accepted": {
+          "anyOf": [
+            { "$ref": "#/$defs/pending" },
+            {
+              "type": "array",
+              "items": { "$ref": "#/$defs/paymentMethod" },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          ]
+        },
+        "systemSupportedToday": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/paymentMethod" },
+          "uniqueItems": true
+        },
+        "gateway": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "provider": {
+              "anyOf": [{ "$ref": "#/$defs/pending" }, { "enum": ["ASAAS", "PAGLOG"] }]
+            },
+            "account": {
+              "anyOf": [{ "$ref": "#/$defs/pending" }, { "enum": ["OWN_ACCOUNT_CLIENT_CNPJ"] }]
+            },
+            "approvedByOwner": { "type": "boolean" },
+            "clientConfirmed": { "$ref": "#/$defs/pendingOrBoolean" },
+            "accountReady": { "$ref": "#/$defs/pendingOrBoolean" },
+            "notes": { "$ref": "#/$defs/notes" }
+          }
+        },
+        "gatewayNotifiesCustomer": { "$ref": "#/$defs/pendingOrBoolean" },
+        "standaloneCharges": {
+          "anyOf": [
+            { "$ref": "#/$defs/pending" },
+            { "type": "array", "items": { "type": "string", "minLength": 1 } }
+          ]
+        },
+        "issuesServiceInvoice": { "$ref": "#/$defs/pendingOrBoolean" }
+      }
+    },
+    "planCommissionRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "anyOf": [{ "$ref": "#/$defs/pending" }, { "enum": ["PERCENTAGE", "FIXED"] }]
+        },
+        "basisPoints": { "$ref": "#/$defs/pendingOrNullableBasisPoints" },
+        "fixedCents": { "$ref": "#/$defs/pendingOrNullableCents" },
+        "base": {
+          "anyOf": [
+            { "$ref": "#/$defs/pending" },
+            { "enum": ["ADHESION", "MONTHLY", "ADHESION_AND_MONTHLY"] }
+          ]
+        },
+        "monthlyInstallmentsCount": {
+          "description": "Quantas mensalidades geram comissão (null = todas).",
+          "anyOf": [
+            { "$ref": "#/$defs/pending" },
+            { "type": "null" },
+            { "type": "integer", "minimum": 1 }
+          ]
+        }
+      }
+    },
+    "planCommission": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "questions": { "$ref": "#/$defs/questions" },
+        "notes": { "$ref": "#/$defs/notes" },
+        "example": { "$ref": "#/$defs/example" },
+        "eligibility": {
+          "anyOf": [
+            { "$ref": "#/$defs/pending" },
+            { "enum": ["FIRST_PAYMENT_CONFIRMED", "EACH_PAYMENT_CONFIRMED"] }
+          ]
+        },
+        "effectiveFrom": {
+          "description": "Data (AAAA-MM-DD) a partir da qual a comissão recorrente vale, pela data do pagamento de cada mensalidade (lida pela migration da L30).",
+          "anyOf": [
+            { "$ref": "#/$defs/pending" },
+            { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+          ]
+        },
+        "byProduct": {
+          "type": "object",
+          "propertyNames": { "enum": ["FUNERAL", "TELEMEDICINE"] },
+          "additionalProperties": { "$ref": "#/$defs/planCommissionRule" }
+        },
+        "supervisor": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": { "$ref": "#/$defs/pendingOrBoolean" },
+            "rule": {
+              "anyOf": [
+                { "$ref": "#/$defs/pending" },
+                { "type": "null" },
+                { "$ref": "#/$defs/planCommissionRule" }
+              ]
+            }
+          }
+        },
+        "payout": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "closingDay": {
+              "anyOf": [
+                { "$ref": "#/$defs/pending" },
+                { "type": "integer", "minimum": 1, "maximum": 31 }
+              ]
+            },
+            "paymentDay": {
+              "anyOf": [
+                { "$ref": "#/$defs/pending" },
+                { "type": "integer", "minimum": 1, "maximum": 31 }
+              ]
+            },
+            "validationDays": { "$ref": "#/$defs/pendingOrDays" }
+          }
+        },
+        "reversal": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "onRefund": { "$ref": "#/$defs/pendingOrBoolean" },
+            "onChargeback": { "$ref": "#/$defs/pendingOrBoolean" },
+            "onCancellationWithinDays": { "$ref": "#/$defs/pendingOrNullableDays" },
+            "onDelinquencyWithinDays": { "$ref": "#/$defs/pendingOrNullableDays" }
+          }
+        }
+      }
+    },
+    "planSplit": {
+      "description": "Divisão automática do pagamento. Opcional e desligada no começo.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "questions": { "$ref": "#/$defs/questions" },
+        "notes": { "$ref": "#/$defs/notes" },
+        "example": { "$ref": "#/$defs/example" },
+        "enabled": { "type": "boolean" },
+        "status": { "enum": ["DISABLED_AT_LAUNCH", "PENDENTE_CLIENTE", "APPROVED"] },
+        "recipients": {
+          "anyOf": [
+            { "$ref": "#/$defs/pending" },
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["code"],
+                "properties": {
+                  "code": { "type": "string", "minLength": 1 },
+                  "productCode": { "enum": ["FUNERAL", "TELEMEDICINE"] },
+                  "basisPoints": { "$ref": "#/$defs/basisPoints" },
+                  "fixedCents": { "$ref": "#/$defs/cents" }
+                }
+              }
+            }
+          ]
+        },
+        "feesPaidBy": { "$ref": "#/$defs/pendingOrText" },
+        "roundingRecipient": { "$ref": "#/$defs/pendingOrText" }
+      }
+    },
+    "planCollectionCadence": {
+      "description": "Régua de cobrança das mensalidades do plano: passos (dias em relação ao vencimento) e textos. Nada sai sem approvedByOwner.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "questions": { "$ref": "#/$defs/questions" },
+        "notes": { "$ref": "#/$defs/notes" },
+        "example": { "$ref": "#/$defs/example" },
+        "approvedByOwner": { "type": "boolean" },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["code", "offsetDays", "action", "channels", "template", "enabled"],
+            "properties": {
+              "code": { "type": "string", "pattern": "^[A-Z0-9_]{2,40}$" },
+              "offsetDays": {
+                "anyOf": [
+                  { "$ref": "#/$defs/pending" },
+                  { "type": "integer", "minimum": -30, "maximum": 90 }
+                ]
+              },
+              "action": { "enum": ["NOTIFY", "NOTIFY_AND_TASK", "MANUAL_REVIEW"] },
+              "channels": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": { "enum": ["WHATSAPP", "EMAIL"] }
+              },
+              "template": {
+                "anyOf": [
+                  { "type": "null" },
+                  {
+                    "enum": [
+                      "PLAN_REMINDER_BEFORE_DUE",
+                      "PLAN_DUE_TODAY",
+                      "PLAN_OVERDUE_FIRST",
+                      "PLAN_OVERDUE_FOLLOW_UP"
+                    ]
+                  }
+                ]
+              },
+              "enabled": { "type": "boolean" }
+            }
+          }
+        },
+        "messages": {
+          "type": "object",
+          "propertyNames": { "pattern": "^PLAN_[A-Z0-9_]{2,40}$" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "subject": { "$ref": "#/$defs/pendingOrText" },
+              "whatsapp": { "$ref": "#/$defs/pendingOrText" },
+              "email": { "$ref": "#/$defs/pendingOrText" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

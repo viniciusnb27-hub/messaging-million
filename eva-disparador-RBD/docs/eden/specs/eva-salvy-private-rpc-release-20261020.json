@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-SALVY-PRIVATE-RPC-RELEASE-20261020",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-19",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "SALVY_EDGE_PRIVATE_SCHEMA_THROUGH_SERVICE_ROLE_RPC",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261020230000_eva_salvy_private_rpc.sql"],
+      "edgeFunctions": [
+        "salvy-inventory-sync",
+        "salvy-webhook",
+        "salvy-provisioning",
+        "salvy-reconnect"
+      ],
+      "application": false,
+      "rule": "Production PostgREST exposes only public and graphql_public, so every supabase-js call to the private schema answered 406 PGRST106: salvy-inventory-sync returned 500 even with a valid Salvy token, salvy-webhook answered 503 to every SMS, and provisioning reconciliation and reconnect never read their tables. The private schema stays unexposed. 20261020230000 adds seven public SECURITY DEFINER RPCs with an empty search_path and fully qualified names, revoked from public, anon and authenticated and granted only to service_role: eva_salvy_inventory_sync_begin/finish, eva_salvy_webhook_record_sms, eva_salvy_provision_request_state, eva_salvy_reconnect_candidates/lease/finish. Semantics are the Edge code's: run idempotent by (source, snapshot_sha256), upsert by (provider_account_ref, provider_resource_id), the same created/updated/unchanged/conflict/not-seen counters, inbox idempotent by provider event id, the same response codes. The four Edge Functions call only these RPCs. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization. It does not enable Salvy provisioning, automatic reconnect, any provider, flag, secret, runtime environment, scheduler or billing setting."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "eva_salvy_private_rpc_20261020": {
+      "migrationsPrefix": ["20261020230000"],
+      "migrations": ["20261020230000_eva_salvy_private_rpc.sql"],
+      "edgeFunctions": [
+        "salvy-inventory-sync",
+        "salvy-webhook",
+        "salvy-provisioning",
+        "salvy-reconnect"
+      ],
+      "application": false,
+      "rule": "Preview reconciles only 20261020230000. Apply only after exact-SHA successful main CI, a clean preview receipt and separate production authorization; apply the migration, then deploy only salvy-inventory-sync, salvy-webhook, salvy-provisioning and salvy-reconnect without pruning. No application, provider, scheduler, runtime environment, secret, billing or external-effect mutation."
+    }
+  }
+}

@@ -1,0 +1,11 @@
+[Unit]
+Description=EVA RFB incremental sync timer (prepared, disabled)
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 UTC
+RandomizedDelaySec=30m
+Persistent=true
+Unit=rfb-incremental.service
+
+[Install]
+WantedBy=timers.target

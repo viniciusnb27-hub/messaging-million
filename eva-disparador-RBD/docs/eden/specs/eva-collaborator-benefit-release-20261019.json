@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-COLLABORATOR-TELEMEDICINE-BENEFIT-RELEASE-20261019",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-17",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "MOBIMEDICAL_COLLABORATOR_TELEMEDICINE_BENEFIT_PAID_BY_EVA",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261019210000_eva_collaborator_telemedicine_benefit.sql"],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "This manifest prepares the courtesy plan 'Cortesia — equipe interna' decided by the owner on 2026-10-17: every collaborator and every seller (EVA staff and all franchise staff, CLT and MEI) gets a MobiMedical patient account paid by EVA, holder only (no dependents). 20261019210000 adds a private append-only benefit record, C-Level RPCs (overview, grant, grant all, revoke) authorized by private.eva_patient_principal_assert and recorded as audited commands, a wrapper of the clinical finance state that keeps the collaborator's own lead PAGANTE as an LSX Individual (203) only while they are live-eligible and CANCELADO when they leave or are revoked, and one PA entitlement per benefit. A grant prepares the existing separate patient account (phone on the staff identity only when missing, staff identity <-> own lead link); the collaborator still activates portal access with the self-binding card and a WhatsApp code. The application adds the 'Cortesia — equipe interna' card to Equipe and shows the plan name in the patient portal. No contract, installment or receivable is created: no revenue, commission or franchise share. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization. Granting benefits stays a C-Level action after deploy; no provider, secret, runtime environment, scheduler or billing change."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "edgeFunctionMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true,
+    "benefitGrantsNotIncluded": true,
+    "requiresAppliedReleases": ["patient_postpaid_lives_20261019"]
+  },
+  "domains": {
+    "eva_collaborator_benefit_20261019": {
+      "migrationsPrefix": ["20261019210000"],
+      "migrations": ["20261019210000_eva_collaborator_telemedicine_benefit.sql"],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "Preview reconciles only 20261019210000, after patient_postpaid_lives_20261019. Apply only after exact-SHA successful main CI, a clean preview receipt and separate production authorization; publish the matching immutable application SHA. No Edge Function, provider, runtime environment, secret, scheduler, billing or benefit-grant mutation."
+    }
+  }
+}

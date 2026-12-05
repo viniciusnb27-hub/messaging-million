@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-31-RELEASE-20261029",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-29",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_31_20261029",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261028530000_eva_voice_economy.sql",
+        "20261028530100_eva_voice_library_50_seed.sql",
+        "20261028530200_eva_voice_roberta_eleven_v4.sql",
+        "20261028540000_eva_lsx_fornecedor_tela.sql",
+        "20261028560000_eva_whatsapp_cadastro_chat.sql",
+        "20261029100000_eva_llm_gpt6_luna_precos.sql",
+        "20261029110000_eva_whatsapp_consulta_completa.sql",
+        "20261029400000_eva_fluxos_motor_dados.sql",
+        "20261029400100_eva_fluxos_motor_executor.sql",
+        "20261029420000_eva_fluxos_sistema_ao_vivo.sql",
+        "20261029420100_eva_fluxos_resultados_lista_modelos.sql",
+        "20261029430000_eva_fluxos_w5_editores_rpcs.sql",
+        "20261029440000_eva_fluxos_integracao.sql",
+        "20261029450000_eva_supervisor_flow.sql"
+      ],
+      "edgeFunctions": [
+        "advanced-agent-report",
+        "ai-report-openai",
+        "appointment-reminders-cron",
+        "device-create-instance",
+        "eden-runtime",
+        "eva-agent-llm-health",
+        "eva-conversation-insights",
+        "eva-flow-engine",
+        "eva-supervisor-resumo",
+        "eva-voice-library-render",
+        "evolution-webhook",
+        "extract-lead-data",
+        "followup-engine",
+        "generate-variations",
+        "process-message",
+        "process-message-worker",
+        "public-simulator-chat",
+        "simulate-chat",
+        "transfer-on-pause",
+        "uazapi-webhook",
+        "whatsapp-cloud-webhook"
+      ],
+      "application": true,
+      "rule": "Thirty-first release train, from main 540063d02 (#961, train 30): lean train, only PRs with green CI. All new flags stay off."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "540063d02157e81151b2298fd844a776b0db4d0a",
+    "rule": "main 540063d02 after train 30; production carries every migration of train 30.",
+    "renumbered": {},
+    "outOfOrderSince": "20261016000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) waits for owner review"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 is built on #706 and waits with it"
+      }
+    ]
+  },
+  "pullRequests": {
+    "ia_luna": [962],
+    "chips": [965],
+    "chat_whatsapp": [960, 955],
+    "voz": [963],
+    "lsx": [964],
+    "fluxos": [953]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://app.mobimedical.com.br/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://app.mobimedical.com.br/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_31_20261029": {
+      "memberDomains": [
+        "eva_whatsapp_consulta_completa_20261028",
+        "eva_whatsapp_cadastro_chat_20261028",
+        "eva_fluxos_sistema_ao_vivo_20261028",
+        "eva_lsx_fornecedor_tela_20261028",
+        "eva_supervisor_flow_20261028",
+        "eva_fluxos_integracao_20261028",
+        "eva_fluxos_motor_20261028",
+        "eva_fluxos_w5_editores_20261028",
+        "eva_ia_gpt6_luna_20261028",
+        "eva_voz_economica_20261028"
+      ],
+      "migrationsPrefix": [
+        "20261028530000",
+        "20261028530100",
+        "20261028530200",
+        "20261028540000",
+        "20261028560000",
+        "20261029100000",
+        "20261029110000",
+        "20261029400000",
+        "20261029400100",
+        "20261029420000",
+        "20261029420100",
+        "20261029430000",
+        "20261029440000",
+        "20261029450000"
+      ],
+      "migrations": [
+        "20261028530000_eva_voice_economy.sql",
+        "20261028530100_eva_voice_library_50_seed.sql",
+        "20261028530200_eva_voice_roberta_eleven_v4.sql",
+        "20261028540000_eva_lsx_fornecedor_tela.sql",
+        "20261028560000_eva_whatsapp_cadastro_chat.sql",
+        "20261029100000_eva_llm_gpt6_luna_precos.sql",
+        "20261029110000_eva_whatsapp_consulta_completa.sql",
+        "20261029400000_eva_fluxos_motor_dados.sql",
+        "20261029400100_eva_fluxos_motor_executor.sql",
+        "20261029420000_eva_fluxos_sistema_ao_vivo.sql",
+        "20261029420100_eva_fluxos_resultados_lista_modelos.sql",
+        "20261029430000_eva_fluxos_w5_editores_rpcs.sql",
+        "20261029440000_eva_fluxos_integracao.sql",
+        "20261029450000_eva_supervisor_flow.sql"
+      ],
+      "edgeFunctions": [
+        "advanced-agent-report",
+        "ai-report-openai",
+        "appointment-reminders-cron",
+        "device-create-instance",
+        "eden-runtime",
+        "eva-agent-llm-health",
+        "eva-conversation-insights",
+        "eva-flow-engine",
+        "eva-supervisor-resumo",
+        "eva-voice-library-render",
+        "evolution-webhook",
+        "extract-lead-data",
+        "followup-engine",
+        "generate-variations",
+        "process-message",
+        "process-message-worker",
+        "public-simulator-chat",
+        "simulate-chat",
+        "transfer-on-pause",
+        "uazapi-webhook",
+        "whatsapp-cloud-webhook"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Preview reconciles exactly the forward migrations of the member domains of the backend package, which must equal the list above. Apply only after exact-SHA successful main CI, a clean preview receipt and separate owner production authorization; the apply run applies the migrations, deploys the listed Edge Functions and the application, then runs the post-deploy checks. No provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

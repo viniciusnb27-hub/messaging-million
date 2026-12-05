@@ -1,0 +1,116 @@
+name: Deploy PR156 UI-only production
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_sha:
+        description: Exact 40-character HEAD SHA of prep/eva-full-eden-under10-20260818
+        required: true
+        type: string
+      confirmation:
+        description: Type UI_ONLY_PR156 to confirm frontend-only production cutover
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eva-production
+  cancel-in-progress: false
+
+jobs:
+  ui-only-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: production
+    env:
+      RELEASE_SHA: ${{ inputs.release_sha }}
+      EXPECTED_BRANCH: prep/eva-full-eden-under10-20260818
+      VPS_SSH_USER: ederson.junior
+    steps:
+      - name: Validate explicit UI-only request
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "${{ inputs.confirmation }}" = "UI_ONLY_PR156"
+
+      - name: Resolve exact PR156 branch head
+        uses: actions/checkout@v4
+        with:
+          ref: prep/eva-full-eden-under10-20260818
+          fetch-depth: 0
+
+      - name: Require requested SHA to equal current branch HEAD
+        run: |
+          set -euo pipefail
+          git fetch origin "$EXPECTED_BRANCH"
+          branch_head="$(git rev-parse "origin/$EXPECTED_BRANCH")"
+          test "$RELEASE_SHA" = "$branch_head"
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          test -x scripts/deploy-production-ui-only-vps.sh
+          echo "UI_ONLY_RELEASE_SHA=$RELEASE_SHA"
+          echo "PRODUCTION_MUTATION_SCOPE=frontend_cutover_only"
+          echo "MIGRATIONS=false"
+          echo "EDGE_FUNCTIONS=false"
+          echo "SCHEDULER_CHANGE=false"
+          echo "EXTERNAL_EFFECTS=false"
+
+      - name: Configure pinned SSH access
+        env:
+          VPS_DEPLOY_KEY: ${{ secrets.VPS_DEPLOY_KEY }}
+          VPS_DEPLOY_KEY_PASSPHRASE: ${{ secrets.VPS_DEPLOY_KEY_PASSPHRASE }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_DEPLOY_KEY"
+          test -n "$VPS_KNOWN_HOSTS"
+          test "$VPS_SSH_USER" = "ederson.junior"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_DEPLOY_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+          SSH_AUTH_SOCK="$RUNNER_TEMP/ssh-agent.sock"
+          export SSH_AUTH_SOCK
+          ssh-agent -a "$SSH_AUTH_SOCK" >/dev/null
+          printf 'SSH_AUTH_SOCK=%s\n' "$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+          if [[ -n "$VPS_DEPLOY_KEY_PASSPHRASE" ]]; then
+            askpass="$RUNNER_TEMP/ssh-askpass"
+            printf '%s\n' '#!/usr/bin/env sh' 'printf "%s\n" "$VPS_DEPLOY_KEY_PASSPHRASE"' > "$askpass"
+            chmod 700 "$askpass"
+            DISPLAY=none SSH_ASKPASS="$askpass" SSH_ASKPASS_REQUIRE=force ssh-add ~/.ssh/id_ed25519 </dev/null
+            rm -f "$askpass"
+          else
+            ssh-add ~/.ssh/id_ed25519
+          fi
+          rm -f ~/.ssh/id_ed25519
+
+      - name: Deploy immutable frontend only
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_HOST"
+          ssh -o BatchMode=yes -o HostKeyAlias=eva-production -o StrictHostKeyChecking=yes -p "${VPS_PORT:-22}" "$VPS_SSH_USER@$VPS_HOST" 'bash -s' -- "$RELEASE_SHA" <<'REMOTE'
+          set -euo pipefail
+          release_sha="$1"
+          repo=/opt/evadisparador/release-source
+          release_dir="/opt/evadisparador/releases/${release_sha}"
+          git -C "$repo" fetch --no-tags origin "$release_sha"
+          if [[ ! -d "$release_dir" ]]; then
+            git -C "$repo" worktree add --detach "$release_dir" "$release_sha"
+          fi
+          test "$(git -C "$release_dir" rev-parse HEAD)" = "$release_sha"
+          chmod +x "$release_dir/scripts/deploy-production-ui-only-vps.sh"
+          EVA_REPO_DIR="$repo" "$release_dir/scripts/deploy-production-ui-only-vps.sh" "$release_sha"
+          REMOTE
+
+      - name: Final posture receipt
+        run: |
+          echo "RESULT=PR156_UI_ONLY_PRODUCTION_RELEASE_REQUEST_COMPLETED"
+          echo "release_sha=$RELEASE_SHA"
+          echo "migrations=false"
+          echo "edge_functions=false"
+          echo "scheduler_change=false"
+          echo "external_effects=false"

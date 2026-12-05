@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "projectRef": "cuzhggjtfamlhdvbzafj",
+  "capturedAt": "2026-09-22",
+  "sourceSha": "2c325b1ef8bee74367331c2f816ab074cd7f9454",
+  "productionMutation": false,
+  "audit": {
+    "method": "string_literal_preserving_token_comparison",
+    "sourceAndRemoteTokenCount": 1125,
+    "differences": 0,
+    "scope": "comments_and_formatting_only"
+  },
+  "rows": [
+    {
+      "candidateVersion": "20260921150852",
+      "remoteVersion": "20260921182517",
+      "remoteName": "eva_patient_whatsapp_login_and_holder_scope",
+      "localSha256": "3c687b775f972a17b8ed644e523a93b32c308add88a8c2aabf4d44c7e8022d9d",
+      "remoteFetchSha256": "0a03a37102460c7a2c21c62e375aba0d8e8a722ffb866e351d40a20e53e0ff4d",
+      "classification": "identical_sql"
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "product": "YATTA_SUPER_GESTOR",
+  "version": "3.0.0",
+  "generatedAt": "2026-09-22T11:18:39.523Z",
+  "requireRuntime": true,
+  "requireEvaDesign": true,
+  "ready": false,
+  "blockers": [
+    {
+      "name": "eva-design-source",
+      "ok": false,
+      "required": true,
+      "localPath": "/Users/edersonromualdodacostajunior/Documents/Codex/2026-09-20/referenced-chatgpt-conversation-this-is-an/work/eva-disparador",
+      "localAvailable": false,
+      "cloneConfigured": false
+    }
+  ],
+  "warnings": [
+    {
+      "name": "command-corepack",
+      "ok": false,
+      "required": false,
+      "output": ""
+    }
+  ],
+  "checks": [
+    {
+      "name": "node-22",
+      "ok": true,
+      "required": true,
+      "version": "24.19.0"
+    },
+    {
+      "name": "command-git",
+      "ok": true,
+      "required": true,
+      "output": "git version 2.53.0"
+    },
+    {
+      "name": "command-corepack",
+      "ok": false,
+      "required": false,
+      "output": ""
+    },
+    {
+      "name": "command-pnpm",
+      "ok": true,
+      "required": true,
+      "output": "11.19.0"
+    },
+    {
+      "name": "command-docker",
+      "ok": true,
+      "required": true,
+      "output": "Docker version 29.7.2, build a7dcaa6"
+    },
+    {
+      "name": "docker-running",
+      "ok": true,
+      "required": true,
+      "output": "29.7.2"
+    },
+    {
+      "name": "npm-registry-dns",
+      "ok": true,
+      "required": true,
+      "error": null
+    },
+    {
+      "name": "eva-design-source",
+      "ok": false,
+      "required": true,
+      "localPath": "/Users/edersonromualdodacostajunior/Documents/Codex/2026-09-20/referenced-chatgpt-conversation-this-is-an/work/eva-disparador",
+      "localAvailable": false,
+      "cloneConfigured": false
+    },
+    {
+      "name": "file-package.json",
+      "ok": true,
+      "required": true
+    },
+    {
+      "name": "file-pnpm-workspace.yaml",
+      "ok": true,
+      "required": true
+    },
+    {
+      "name": "file-AGENTS.md",
+      "ok": true,
+      "required": true
+    },
+    {
+      "name": "file-CODEX_START_HERE.md",
+      "ok": true,
+      "required": true
+    },
+    {
+      "name": "file-codex/taskboard.yaml",
+      "ok": true,
+      "required": true
+    },
+    {
+      "name": "file-tenants/luto-cruzeiro.json",
+      "ok": true,
+      "required": true
+    },
+    {
+      "name": "file-tenants/celomar-patrimonio.json",
+      "ok": true,
+      "required": true
+    }
+  ]
+}

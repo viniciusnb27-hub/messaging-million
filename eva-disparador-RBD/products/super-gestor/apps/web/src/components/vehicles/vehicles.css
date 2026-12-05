@@ -1,0 +1,489 @@
+/* Estoque de veículos (/estoque). Usa os tokens de apps/web/src/styles.css. */
+
+.inventory-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 18px;
+}
+
+.inventory-summary > div {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #f8f9fc;
+}
+
+.inventory-summary dt {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.inventory-summary dd {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.inventory-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.inventory-search {
+  flex: 1 1 240px;
+  min-height: 42px;
+}
+
+.inventory-filter {
+  display: grid;
+  gap: 4px;
+  min-width: 130px;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.inventory-filter select,
+.inventory-filter input {
+  min-height: 42px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: white;
+  color: #172033;
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.inventory-filter-money {
+  min-width: 110px;
+  max-width: 130px;
+}
+
+.inventory-result-count {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.vehicle-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vehicle-card {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  transition:
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.vehicle-card:hover,
+.vehicle-card.is-selected {
+  border-color: var(--blue);
+  box-shadow: var(--shadow);
+}
+
+.vehicle-card-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.vehicle-card-button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: -3px;
+}
+
+.vehicle-card-photo {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: #eef1f6;
+}
+
+.vehicle-card-photo img,
+.vehicle-gallery-main img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vehicle-card-status {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+}
+
+.vehicle-card-photo-count {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(16, 26, 46, 0.72);
+  color: white;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.vehicle-photo-fallback {
+  display: grid;
+  height: 100%;
+  min-height: 140px;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.vehicle-card-body {
+  display: grid;
+  gap: 10px;
+  padding: 14px 15px 15px;
+}
+
+.vehicle-card-title {
+  display: grid;
+  gap: 2px;
+}
+
+.vehicle-card-title strong {
+  font-size: 1rem;
+}
+
+.vehicle-card-title span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.vehicle-card-price {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.vehicle-card-facts,
+.vehicle-detail-facts {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.vehicle-card-facts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.vehicle-card-facts dt,
+.vehicle-detail-facts dt {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.vehicle-card-facts dd,
+.vehicle-detail-facts dd {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.is-negative {
+  color: var(--red);
+}
+
+.vehicle-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.vehicle-card-reserved {
+  color: var(--amber);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.vehicle-detail-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(16, 26, 46, 0.45);
+}
+
+.vehicle-detail {
+  width: min(1040px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 24px 60px rgba(16, 26, 46, 0.28);
+}
+
+.vehicle-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.vehicle-detail-header h2 {
+  margin: 2px 0 4px;
+  font-size: 1.2rem;
+}
+
+.vehicle-detail-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.vehicle-detail-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vehicle-detail-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr);
+  gap: 22px;
+  padding: 20px 22px 24px;
+}
+
+.vehicle-gallery {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.vehicle-gallery-main {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  background: #eef1f6;
+}
+
+.vehicle-gallery-skeleton {
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+}
+
+.vehicle-gallery-nav {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.vehicle-gallery-nav.is-prev {
+  left: 10px;
+}
+
+.vehicle-gallery-nav.is-next {
+  right: 10px;
+}
+
+.vehicle-gallery-counter {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(16, 26, 46, 0.72);
+  color: white;
+  font-size: 0.72rem;
+}
+
+.vehicle-gallery-thumbs {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+}
+
+.vehicle-gallery-thumbs button {
+  position: relative;
+  width: 76px;
+  height: 52px;
+  overflow: hidden;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: #eef1f6;
+  cursor: pointer;
+}
+
+.vehicle-gallery-thumbs button.is-active {
+  border-color: var(--blue);
+}
+
+.vehicle-gallery-thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vehicle-gallery-cover {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  color: var(--gold);
+  fill: var(--gold);
+}
+
+.vehicle-detail-side {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.vehicle-detail-price {
+  display: grid;
+  gap: 2px;
+}
+
+.vehicle-detail-price span,
+.vehicle-detail-price small {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.vehicle-detail-price strong {
+  font-size: 1.6rem;
+}
+
+.vehicle-detail-facts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+}
+
+.vehicle-reservation {
+  display: grid;
+  gap: 2px;
+  font-size: 0.84rem;
+}
+
+.vehicle-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vehicle-sell {
+  min-width: 120px;
+}
+
+.vehicle-action-form,
+.vehicle-confirm {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #f8f9fc;
+}
+
+.vehicle-confirm {
+  border-color: #f2c7cb;
+  background: var(--red-soft);
+  font-size: 0.86rem;
+}
+
+.vehicle-action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.vehicle-action-form .field input,
+.vehicle-action-form .field select,
+.vehicle-action-form .field textarea {
+  width: 100%;
+  padding: 8px 10px;
+}
+
+.vehicle-action-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.vehicle-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+}
+
+@media (max-width: 900px) {
+  .inventory-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .vehicle-detail-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .vehicle-detail-backdrop {
+    padding: 0;
+  }
+
+  .vehicle-detail {
+    max-height: 100vh;
+    border-radius: 0;
+  }
+
+  .vehicle-action-grid,
+  .vehicle-detail-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .inventory-filter,
+  .inventory-filter-money {
+    flex: 1 1 140px;
+    max-width: none;
+  }
+}

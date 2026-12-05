@@ -1,0 +1,163 @@
+schema_version: 2
+id: EDEN-MCP-CONTROL-PLANE-MANIFEST-20260817
+status: PREBUILD_READY_DEFAULT_OFF
+owner: Eden/Terra
+external_effects: false
+external_mcp_live: false
+preserve_supabase_auth: true
+alter_sso: false
+
+role: artifact_of_eva_one_super_execution_max
+not_separate_execution_plan: true
+
+runtime_target:
+  gateway: eva-mcp existing server
+  reuse:
+    - src/lib/mcp/index.ts
+    - src/routes/mcp.ts
+    - src/routes/[.mcp]/list-tools.ts
+    - src/routes/[.mcp]/invoke-tool/$tool.ts
+    - src/routes/[.well-known]/oauth-protected-resource.ts
+
+ui_harvest:
+  source_pr: 148
+  source_commit: 9a8184778cd0f581fa0e8e5f50c269f14d880631
+  mode: selective_harvest_only
+  merge_pr_wholesale: false
+  apply_script: docs/eden/prebuild/mcp/apply/apply-mcp-ui-prebuild.sh
+  files:
+    - src/pages/v11/McpControlV11Page.tsx
+    - src/pages/v11/McpToolsV11Page.tsx
+    - src/pages/v11/McpGovernanceV11Page.tsx
+
+must_be_ready_in_code:
+  - mcp_gateway
+  - client_registry
+  - tool_registry
+  - tool_packs
+  - agent_registry_binding
+  - temporary_grants
+  - dry_run_write_effect
+  - explain_why_reason_codes
+  - cost_rate_execution_budgets
+  - tenant_product_capability_enforcement
+  - policy_arbiter_binding
+  - privacy_data_minimization
+  - timeout_retry_deadline
+  - circuit_breaker
+  - cycle_detection
+  - audit_trace_correlation
+  - kill_switches
+  - eden_control_plane_read_adapters
+  - domain_adapters
+  - resources_prompts_foundation
+  - c_level_control_surface
+  - c_level_tool_registry_surface
+  - c_level_governance_surface
+
+client_types:
+  - EVA_INTERNAL
+  - CODEX
+  - CHATGPT
+  - ELEVENLABS
+  - PARTNER_FUTURE
+
+external_clients_live:
+  CODEX: false
+  CHATGPT: false
+  ELEVENLABS: false
+  PARTNER_FUTURE: false
+
+risk_classes:
+  - READ
+  - WRITE
+  - EFFECT
+
+tool_packs:
+  - PACK_EDEN_READ
+  - PACK_SELLER_READ
+  - PACK_SELLER_OPERATIONAL
+  - PACK_SUPERVISOR
+  - PACK_CRM_MANAGER
+  - PACK_FINANCE_READ
+  - PACK_FINANCE_ADMIN
+  - PACK_C_LEVEL_READ
+  - PACK_ORCHESTRA
+  - PACK_ELEVENLABS_SALES
+
+reason_codes:
+  - MCP_CLIENT_DISABLED
+  - MCP_AGENT_DISABLED
+  - MCP_TOOL_DISABLED
+  - MCP_TOOL_NOT_ALLOWED
+  - MCP_CAPABILITY_MISSING
+  - MCP_TENANT_DENIED
+  - MCP_PRODUCT_DENIED
+  - MCP_POLICY_DENIED
+  - MCP_PRIVACY_DENIED
+  - MCP_CUSTOMER_OPTOUT
+  - MCP_TEMP_GRANT_REQUIRED
+  - MCP_TEMP_GRANT_EXPIRED
+  - MCP_RATE_LIMITED
+  - MCP_COST_BUDGET_EXCEEDED
+  - MCP_CIRCUIT_OPEN
+  - MCP_DEADLINE_EXCEEDED
+  - MCP_DRY_RUN_UNSUPPORTED
+  - MCP_EXTERNAL_EFFECTS_DISABLED
+  - MCP_DATA_QUALITY_GAP
+  - MCP_STOP_REQUIRED
+
+c_level_routes:
+  - /admin/mcp
+  - /admin/mcp/tools
+  - /admin/mcp/governanca
+
+required_negative_tests:
+  - client_disabled_denied
+  - agent_disabled_denied
+  - tool_outside_allowlist_denied
+  - pack_without_capability_denied
+  - cross_tenant_denied
+  - cross_product_denied
+  - temporary_grant_expired_denied
+  - temporary_grant_exhausted_denied
+  - dry_run_write_zero_external_effect
+  - dry_run_effect_zero_provider_effect
+  - explain_why_no_pii_or_secret
+  - prompt_tool_injection_denied_or_sanitized
+  - replay_write_effect_deduped
+  - retry_budget_enforced
+  - agent_cycle_blocked
+  - deadline_enforced
+  - circuit_open_blocks
+  - half_open_probe_only
+  - rate_limit_enforced
+  - cost_budget_enforced
+  - stop_required_blocks_scale
+  - client_agent_disagreement_denied
+  - read_tool_respects_privacy_tenant
+  - finance_no_second_ledger
+  - dispatch_no_second_authority
+  - eden_no_second_truth
+  - secrets_never_output_or_trace
+  - external_effects_fail_closed
+
+invariants:
+  second_identity_provider: false
+  second_crm: false
+  second_ledger: false
+  second_policy_engine: false
+  second_dispatch_authority: false
+  external_effects: false
+
+completion_states:
+  - EVA_MCP_GATEWAY_READY_IN_CODE
+  - EVA_MCP_CLIENT_REGISTRY_READY
+  - EVA_MCP_TOOL_REGISTRY_READY
+  - EVA_MCP_TOOL_PACKS_READY
+  - EVA_MCP_TEMPORARY_GRANTS_READY
+  - EVA_MCP_DRY_RUN_READY
+  - EVA_MCP_EXPLAIN_WHY_READY
+  - EVA_MCP_COST_GOVERNANCE_READY
+  - EVA_MCP_CLEVEL_CONTROL_SURFACES_READY
+  - EVA_INTELLIGENCE_CONTROL_PLANE_READY_IN_CODE

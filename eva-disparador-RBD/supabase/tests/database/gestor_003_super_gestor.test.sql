@@ -1,0 +1,41 @@
+-- GestorFlow (schema gestor) — portado de products/super-gestor/supabase/tests/003_super_gestor.test.sql
+begin;
+select plan(34);
+
+select has_table('gestor','customer_accounts','customer 360 exists');
+select has_table('gestor','customer_account_members','customer members exist');
+select has_table('gestor','customer_relationships','customer relationships exist');
+select has_table('gestor','billing_agreements','universal billing agreements exist');
+select has_table('gestor','billing_agreement_schedules','universal schedules exist');
+select has_table('gestor','receivable_obligations','universal receivables exist');
+select has_table('gestor','payment_allocations','payment allocations exist');
+select has_table('gestor','settlement_quotes','settlement quotes exist');
+select has_table('gestor','renegotiations','renegotiations exist');
+select has_table('gestor','custom_field_definitions','custom fields exist');
+select has_table('gestor','form_definitions','dynamic forms exist');
+select has_table('gestor','form_versions','form versions exist');
+select has_table('gestor','workflow_definitions','workflow definitions exist');
+select has_table('gestor','workflow_instances','workflow instances exist');
+select has_table('gestor','workflow_action_runs','workflow actions exist');
+select has_table('gestor','notification_messages','notifications exist');
+select has_table('gestor','document_render_jobs','document builder exists');
+select has_table('gestor','import_mapping_profiles','universal importer exists');
+select has_table('gestor','payment_portal_subjects','universal portal subjects exist');
+select has_table('gestor','platform_usage_events','saas metering exists');
+select has_table('gestor','backup_runs','backup evidence exists');
+select has_view('gestor','app_customer_360_directory','customer 360 view exists');
+select has_view('gestor','app_receivable_obligation_balances','balance view exists');
+select has_view('gestor','app_public_payment_directory_v2','universal payment portal view exists');
+select has_function('gestor_private','generate_billing_obligations','receivable generation function exists');
+select has_function('gestor_private','allocate_payment_waterfall','payment allocation function exists');
+select has_function('gestor_private','apply_workflow_transition','workflow transition function exists');
+select has_function('gestor_private','claim_notification_messages','notification claim function exists');
+select has_function('gestor_private','claim_workflow_action_runs','workflow action claim exists');
+select has_function('gestor_private','operational_diagnostic','operational diagnostic exists');
+select has_function('gestor','command_create_universal_charge','universal charge command exists');
+select has_function('gestor','command_record_universal_payment','universal payment command exists');
+select ok((select c.relrowsecurity from pg_class c where c.oid = 'gestor.customer_accounts'::regclass), 'RLS active on customer accounts');
+select ok((select c.relrowsecurity from pg_class c where c.oid = 'gestor.payment_portal_subjects'::regclass), 'RLS active on portal subjects');
+
+select * from finish();
+rollback;

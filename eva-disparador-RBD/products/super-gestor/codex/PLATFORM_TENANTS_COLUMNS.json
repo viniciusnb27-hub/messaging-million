@@ -1,0 +1,114 @@
+[
+  {
+    "name": "id",
+    "definition": "id uuid primary key default gen_random_uuid()",
+    "not_null": false,
+    "has_default": true,
+    "identity": false
+  },
+  {
+    "name": "organization_id",
+    "definition": "organization_id uuid not null unique references public.organizations(id)",
+    "not_null": true,
+    "has_default": false,
+    "identity": false
+  },
+  {
+    "name": "slug",
+    "definition": "slug citext not null unique",
+    "not_null": true,
+    "has_default": false,
+    "identity": false
+  },
+  {
+    "name": "plan_id",
+    "definition": "plan_id uuid references public.platform_plans(id)",
+    "not_null": false,
+    "has_default": false,
+    "identity": false
+  },
+  {
+    "name": "vertical_template_id",
+    "definition": "vertical_template_id uuid references public.vertical_templates(id)",
+    "not_null": false,
+    "has_default": false,
+    "identity": false
+  },
+  {
+    "name": "status",
+    "definition": "status text not null default 'TRIAL'\n    check (status in ('PROVISIONING','TRIAL','ACTIVE','SUSPENDED','CANCELLED','FAILED'))",
+    "not_null": true,
+    "has_default": true,
+    "identity": false
+  },
+  {
+    "name": "locale",
+    "definition": "locale text not null default 'pt-BR'",
+    "not_null": true,
+    "has_default": true,
+    "identity": false
+  },
+  {
+    "name": "currency",
+    "definition": "currency char(3) not null default 'BRL'",
+    "not_null": true,
+    "has_default": true,
+    "identity": false
+  },
+  {
+    "name": "trial_ends_at",
+    "definition": "trial_ends_at date",
+    "not_null": false,
+    "has_default": false,
+    "identity": false
+  },
+  {
+    "name": "production_enabled",
+    "definition": "production_enabled boolean not null default false",
+    "not_null": true,
+    "has_default": true,
+    "identity": false
+  },
+  {
+    "name": "production_block_reason",
+    "definition": "production_block_reason text",
+    "not_null": false,
+    "has_default": false,
+    "identity": false
+  },
+  {
+    "name": "provisioned_at",
+    "definition": "provisioned_at timestamptz",
+    "not_null": false,
+    "has_default": false,
+    "identity": false
+  },
+  {
+    "name": "suspended_at",
+    "definition": "suspended_at timestamptz",
+    "not_null": false,
+    "has_default": false,
+    "identity": false
+  },
+  {
+    "name": "metadata",
+    "definition": "metadata jsonb not null default '{}'::jsonb",
+    "not_null": true,
+    "has_default": true,
+    "identity": false
+  },
+  {
+    "name": "created_at",
+    "definition": "created_at timestamptz not null default timezone('utc', now())",
+    "not_null": true,
+    "has_default": true,
+    "identity": false
+  },
+  {
+    "name": "updated_at",
+    "definition": "updated_at timestamptz not null default timezone('utc', now())",
+    "not_null": true,
+    "has_default": true,
+    "identity": false
+  }
+]

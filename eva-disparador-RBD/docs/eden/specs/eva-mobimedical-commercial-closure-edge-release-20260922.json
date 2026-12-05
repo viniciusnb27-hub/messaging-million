@@ -1,0 +1,29 @@
+{
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "pruningRemoteFunctionsForbidden": true,
+    "providerActivationForbidden": true
+  },
+  "domains": {
+    "mobimedical_commercial_closure_20260922": {
+      "migrationsPrefix": [
+        "20260922122109",
+        "20260922122133",
+        "20260922122506",
+        "20260922162136",
+        "20260922182936"
+      ],
+      "edgeFunctions": [
+        "eva-auth-login",
+        "eva-patient-account-lookup",
+        "eva-patient-first-access-request",
+        "eva-patient-first-access-otp-worker",
+        "eva-patient-password-recovery",
+        "eva-finance-sale-checkout"
+      ],
+      "rule": "Publish reviewed phone access, recovery, and scoped checkout after forward migrations. Deployment alone does not activate message delivery, charges, appointments, or campaigns. Existing provider-completion Edge logic remains unchanged; its RPC is updated by the reviewed migration."
+    }
+  }
+}

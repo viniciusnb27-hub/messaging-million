@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-INBOUND-RESET-CUTOFF-RELEASE-20261020",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-18",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_INBOUND_ROUTE_HISTORY_RESET_CUTOFF",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261020210000_eva_inbound_reset_cutoff.sql"],
+      "edgeFunctions": [],
+      "application": false,
+      "rule": "Prepares a narrowly scoped, migration-only release that fixes a regression found by tests/sql/eva-conversation-recoverable-reset.sql: 20260909103000_eva_device_product_routing recreated public.resolve_inbound_route without the cutoff added by 20260906201427_eva_conversation_recoverable_reset, so after a conversation history reset a reply from an old campaign contact was routed back to the archived campaign agent. Preview reconciles only the listed forward migration. Apply requires exact-main successful CI, a clean remote migration preview and separate exact-SHA production authorization from the owner. The migration only restores that cutoff through an exact-fragment patch; it reads or writes no data, calls no provider and does not modify identities, sessions, clinical or financial data, campaigns, providers, secrets, the Cofre or external effects."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "edgeFunctionMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "eva_inbound_reset_cutoff_20261020": {
+      "migrationsPrefix": ["20261020210000"],
+      "migrations": ["20261020210000_eva_inbound_reset_cutoff.sql"],
+      "edgeFunctions": [],
+      "application": false,
+      "rule": "Preview reconciles only the single listed forward migration. Apply only after exact-SHA successful main CI, clean preview receipt and separate owner production authorization. The migration only patches one exact fragment of public.resolve_inbound_route so that a reply from a campaign contact sent before the tenant's executed conversation history reset is no longer routed back to that old campaign agent; every other routing branch is unchanged, and OID, owner, grants and security attributes are verified. It reads or writes no data, deletes nothing, and performs no application, Edge Function, provider, scheduler, runtime environment, secret, Cofre or external-effect mutation."
+    }
+  }
+}

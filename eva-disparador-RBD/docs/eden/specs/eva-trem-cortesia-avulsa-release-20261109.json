@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-CORTESIA-AVULSA-RELEASE-20261109",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-11-09",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_CORTESIA_AVULSA_20261109",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261115740000_eva_clinic_cortesia_consulta_avulsa.sql"],
+      "edgeFunctions": ["eva-clinic-catalog"],
+      "application": true,
+      "rule": "Trem cortesia avulsa (pedido do dono, 09/11): o paciente com plano cortesia (Diretoria, C-Level, cadastro) é tratado como pagante para consulta avulsa: só a mensalidade é isenta; a consulta é paga pelo portal (PIX/cartão pelo gateway atual) com o preço da tabela única, sem desconto. 1 migration (20261115740000): contrato só de consultas (completed, sem mensalidade nem assinatura) criado no primeiro PIX, remendos no contexto e no pedido da consulta paga e a flag eva.clinic_courtesy_paid_consultation DESLIGADA. Sem cron ou secret. Sem plano, cortesia vencida/cancelada, degustação e inadimplente seguem bloqueados. Mesma tela: histórico com data passada nunca mostra Em andamento (só portal) e cache de 60 s dos dias com agenda por especialidade na Edge eva-clinic-catalog (já empacotada por outro domínio e republicada pelo manifesto do trem) + pré-carga dos horários no portal; a conferência ao vivo antes de confirmar/cobrar não muda."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "217dcd4a588fae0e8c0eeea1767adb6c2084f2b5",
+    "rule": "origin/main 217dcd4a5 (#1139). Toda migration adicionada depois deste baseline e toda Edge Function com import closure alterado deve constar neste escopo.",
+    "renumbered": {},
+    "outOfOrderSince": "20261115740000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) espera revisão do dono"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 depende de #706 e espera revisão do dono"
+      }
+    ],
+    "integratedMigrationRenumbering": {}
+  },
+  "pullRequests": {},
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://app.mobimedical.com.br/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://app.mobimedical.com.br/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_cortesia_avulsa_20261109": {
+      "memberDomains": ["eva_trem_cortesia_avulsa_20261109"],
+      "migrationsPrefix": ["20261115740000"],
+      "migrations": ["20261115740000_eva_clinic_cortesia_consulta_avulsa.sql"],
+      "edgeFunctions": ["eva-clinic-catalog"],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Prévia reconcilia somente a migration do domínio membro. Aplicação depende de CI verde no SHA exato da main, preview remoto limpo e autorização do dono. Nenhum provedor, runtime env, secret, scheduler, billing ou efeito externo será alterado."
+    }
+  }
+}

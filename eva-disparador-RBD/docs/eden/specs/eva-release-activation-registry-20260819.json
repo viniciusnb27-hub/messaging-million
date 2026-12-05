@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "id": "EVA-RELEASE-ACTIVATION-REGISTRY-20260819",
+  "status": "CANONICAL",
+  "authority": "docs/eden/EDEN-EVA-RELEASE-PLANES-20260819.md",
+  "financeMaximumAuthority": "docs/eden/specs/full-eden-under10/financial-maximum-completeness-20260820.json",
+  "defaultExternalEffects": false,
+  "states": [
+    "UI_AVAILABLE_BACKEND_PENDING",
+    "BACKEND_READY_EFFECTS_OFF",
+    "READY_FOR_ACTIVATION",
+    "ACTIVE_GOVERNED",
+    "SUSPENDED",
+    "BLOCKED"
+  ],
+  "productionPolicy": {
+    "frontendMayDeployIndependently": true,
+    "backendSubstrateMayDeployIndependently": true,
+    "activationRequiresExplicitGo": true,
+    "frontendDeployMayApplyMigrations": false,
+    "frontendDeployMayDeployEdgeFunctions": false,
+    "frontendDeployMayChangeScheduler": false,
+    "backendDeployMayAutoActivateProviders": false,
+    "unknownCapabilityFailsClosed": true,
+    "internalFinanceMayBeFullyOperationalWithoutPaymentExecution": true
+  },
+  "modules": {
+    "navigation": { "state": "UI_AVAILABLE_BACKEND_PENDING", "externalEffect": false },
+    "eden": { "state": "UI_AVAILABLE_BACKEND_PENDING", "externalEffect": false },
+    "crm": { "state": "UI_AVAILABLE_BACKEND_PENDING", "externalEffect": false },
+    "academy": { "state": "UI_AVAILABLE_BACKEND_PENDING", "externalEffect": false },
+    "orchestrator": {
+      "state": "UI_AVAILABLE_BACKEND_PENDING",
+      "externalEffect": false,
+      "activationGate": "sales_autonomy"
+    },
+    "clinic": {
+      "state": "UI_AVAILABLE_BACKEND_PENDING",
+      "externalEffect": false,
+      "activationGate": "clinic_provider_effects"
+    },
+    "finance_core": { "state": "UI_AVAILABLE_BACKEND_PENDING", "externalEffect": false },
+    "finance_intelligence": { "state": "UI_AVAILABLE_BACKEND_PENDING", "externalEffect": false },
+    "finance_controls": { "state": "UI_AVAILABLE_BACKEND_PENDING", "externalEffect": false },
+    "treasury_control": { "state": "UI_AVAILABLE_BACKEND_PENDING", "externalEffect": false },
+    "accounts_payable_receivable": {
+      "state": "UI_AVAILABLE_BACKEND_PENDING",
+      "externalEffect": false
+    },
+    "month_close": { "state": "UI_AVAILABLE_BACKEND_PENDING", "externalEffect": false },
+    "intercompany": { "state": "UI_AVAILABLE_BACKEND_PENDING", "externalEffect": false },
+    "budget_forecast": { "state": "UI_AVAILABLE_BACKEND_PENDING", "externalEffect": false },
+    "unit_economics": { "state": "UI_AVAILABLE_BACKEND_PENDING", "externalEffect": false },
+    "capital_allocation_dry_run": {
+      "state": "UI_AVAILABLE_BACKEND_PENDING",
+      "externalEffect": false
+    },
+    "commission_calculation": {
+      "state": "UI_AVAILABLE_BACKEND_PENDING",
+      "externalEffect": false,
+      "activationGate": "commission_payout"
+    },
+    "fiscal_accounting_bridge": {
+      "state": "UI_AVAILABLE_BACKEND_PENDING",
+      "externalEffect": false
+    },
+    "dispatch": { "state": "BLOCKED", "externalEffect": true, "activationGate": "dispatch" },
+    "salvy": { "state": "BLOCKED", "externalEffect": true, "activationGate": "salvy" },
+    "voice_elevenlabs": { "state": "BLOCKED", "externalEffect": true, "activationGate": "voice" },
+    "whatsapp": { "state": "BLOCKED", "externalEffect": true, "activationGate": "whatsapp" },
+    "email": { "state": "BLOCKED", "externalEffect": true, "activationGate": "email" },
+    "campaigns": { "state": "BLOCKED", "externalEffect": true, "activationGate": "campaigns" },
+    "erp": { "state": "BLOCKED", "externalEffect": true, "activationGate": "erp" },
+    "finance_posting": {
+      "state": "BLOCKED",
+      "externalEffect": true,
+      "activationGate": "finance_posting"
+    },
+    "commission_payout": {
+      "state": "BLOCKED",
+      "externalEffect": true,
+      "activationGate": "commission_payout"
+    },
+    "external_payment_settlement": {
+      "state": "BLOCKED",
+      "externalEffect": true,
+      "activationGate": "payments"
+    },
+    "profit_distribution_payout": {
+      "state": "BLOCKED",
+      "externalEffect": true,
+      "activationGate": "profit_distribution"
+    },
+    "mcp_mutation": {
+      "state": "BLOCKED",
+      "externalEffect": true,
+      "activationGate": "mcp_mutation"
+    },
+    "new_scheduler_jobs": {
+      "state": "BLOCKED",
+      "externalEffect": true,
+      "activationGate": "scheduler"
+    }
+  },
+  "rules": [
+    "UI presence never implies backend readiness",
+    "backend presence never implies activation",
+    "activation never occurs by deployment side effect",
+    "production state changes require exact SHA receipts",
+    "external effects remain false until module-specific explicit GO",
+    "finance may become internally complete and governed while every real money settlement remains blocked",
+    "commission calculation and closing are allowed; commission payout remains blocked",
+    "no AI recommendation, approval or simulation may automatically execute payment"
+  ]
+}

@@ -1,0 +1,12 @@
+# Review-only template. Installing/enabling timers is a separate activation.
+[Unit]
+Description=Schedule Aiqfome window at midnight in Sao Paulo
+
+[Timer]
+OnCalendar=*-*-* 00:00:00 America/Sao_Paulo
+Persistent=false
+AccuracySec=1s
+Unit=eva-aiqfome-nightly.service
+
+[Install]
+WantedBy=timers.target

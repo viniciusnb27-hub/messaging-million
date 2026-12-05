@@ -1,0 +1,46 @@
+# Desligado por padrão: sem EVA_NFSE_DIRECT_ENABLED=true em queue-worker.env o tick não faz nada.
+# Instalar e ligar só quando o dono pedir (certificado A1 no Vault e configuração fiscal prontos).
+# Usuário dinâmico sem sudo e sem escrita no disco: o serviço só lê o código e fala com o
+# Supabase e o Emissor Nacional pela rede. O certificado fica só em memória.
+[Unit]
+Description=EVA NFS-e direto (Emissor Nacional)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/opt/eva/app
+EnvironmentFile=/opt/eva/config/queue-worker.env
+# Cache do transpilador do Bun num diretório próprio do serviço (único lugar com escrita).
+CacheDirectory=eva-nfse-direct
+Environment=BUN_RUNTIME_TRANSPILER_CACHE_PATH=/var/cache/eva-nfse-direct
+ExecStart=/usr/bin/env bun workers/eva-queue/src/nfse-direct-main.ts
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=45
+KillSignal=SIGTERM
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/opt/eva/app
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

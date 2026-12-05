@@ -1,0 +1,131 @@
+name: Activate EVA continuous receptive voice
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Type ENABLE_EVA_CONTINUOUS_VOICE for the approved four MobiMedical devices
+        required: true
+        type: string
+      budget_confirmation:
+        description: Type EXISTING_CREDITS_AUTO_RECHARGE_OFF after verifying the provider account
+        required: true
+        type: string
+      reset_confirmation:
+        description: Type ARCHIVE_MOBIMEDICAL_HISTORY_RECOVERABLY for the approved recoverable reset
+        required: true
+        type: string
+      expected_conversations:
+        description: Exact read-only preflight count of unarchived MobiMedical conversations
+        required: true
+        type: string
+      expected_messages:
+        description: Exact read-only preflight count of messages in those conversations
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eva-production
+  cancel-in-progress: false
+
+jobs:
+  activate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: production
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      ACTIVATION_CONFIRMATION: ${{ inputs.confirmation }}
+      BUDGET_CONFIRMATION: ${{ inputs.budget_confirmation }}
+      RESET_CONFIRMATION: ${{ inputs.reset_confirmation }}
+      RESET_EXPECTED_CONVERSATIONS: ${{ inputs.expected_conversations }}
+      RESET_EXPECTED_MESSAGES: ${{ inputs.expected_messages }}
+      VPS_SSH_USER: ederson.junior
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.111.0
+      - name: Require exact approved mainline
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/main"
+          test "$ACTIVATION_CONFIRMATION" = "ENABLE_EVA_CONTINUOUS_VOICE"
+          test "$BUDGET_CONFIRMATION" = "EXISTING_CREDITS_AUTO_RECHARGE_OFF"
+          test "$RESET_CONFIRMATION" = "ARCHIVE_MOBIMEDICAL_HISTORY_RECOVERABLY"
+          [[ "$RESET_EXPECTED_CONVERSATIONS" =~ ^[0-9]+$ ]]
+          [[ "$RESET_EXPECTED_MESSAGES" =~ ^[0-9]+$ ]]
+          git fetch --no-tags origin main
+          test "$GITHUB_SHA" = "$(git rev-parse origin/main)"
+      - name: Configure pinned SSH for read-only runtime verification
+        env:
+          VPS_DEPLOY_KEY: ${{ secrets.VPS_DEPLOY_KEY }}
+          VPS_DEPLOY_KEY_PASSPHRASE: ${{ secrets.VPS_DEPLOY_KEY_PASSPHRASE }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_DEPLOY_KEY"
+          test -n "$VPS_KNOWN_HOSTS"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_DEPLOY_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+          SSH_AUTH_SOCK="$RUNNER_TEMP/ssh-agent.sock"
+          export SSH_AUTH_SOCK
+          ssh-agent -a "$SSH_AUTH_SOCK" >/dev/null
+          printf 'SSH_AUTH_SOCK=%s\n' "$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+          if [[ -n "$VPS_DEPLOY_KEY_PASSPHRASE" ]]; then
+            askpass="$RUNNER_TEMP/ssh-askpass"
+            printf '%s\n' '#!/usr/bin/env sh' 'printf "%s\\n" "$VPS_DEPLOY_KEY_PASSPHRASE"' > "$askpass"
+            chmod 700 "$askpass"
+            DISPLAY=none SSH_ASKPASS="$askpass" SSH_ASKPASS_REQUIRE=force ssh-add ~/.ssh/id_ed25519 </dev/null
+            rm -f "$askpass"
+          else
+            ssh-add ~/.ssh/id_ed25519
+          fi
+          rm -f ~/.ssh/id_ed25519
+      - name: Verify existing receptive scheduler without changing any mode
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          set -euo pipefail
+          ssh -o BatchMode=yes -o HostKeyAlias=eva-production -o StrictHostKeyChecking=yes \
+            -p "${VPS_PORT:-22}" "$VPS_SSH_USER@$VPS_HOST" 'bash -s' -- "$GITHUB_SHA" <<'REMOTE'
+          set -euo pipefail
+          expected="$1"
+          state=/opt/evadisparador/production/releases
+          test "$(tr -d '\r\n' < "$state/active-release")" = "$expected"
+          scheduler="$(tr -d '\r\n' < "$state/active-scheduler")"
+          test "$(docker inspect --format '{{.State.Running}}' "$scheduler")" = true
+          test "$(docker inspect --format '{{index .Config.Labels "com.yatta.eva.release"}}' "$scheduler")" = "$expected"
+          docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$scheduler" | grep -qx 'AGENT_REPLIES_ENABLED=true'
+          docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$scheduler" | grep -qx 'OUTBOUND_MESSAGES_ENABLED=false'
+          printf '%s\n' 'RECEPTIVE_SCHEDULER_VERIFIED_NO_MODE_CHANGE'
+          REMOTE
+          printf '%s\n' 'EVA_SCHEDULER_MODE_VERIFIED=true' >> "$GITHUB_ENV"
+      - name: Preserve platform zero retention and verify credential presence
+        run: |
+          set -euo pipefail
+          supabase secrets list --project-ref cuzhggjtfamlhdvbzafj --output json | \
+            jq -e 'map(.name) | index("ELEVENLABS_API_KEY") != null' >/dev/null
+          supabase secrets set --yes --project-ref cuzhggjtfamlhdvbzafj \
+            ELEVENLABS_ZERO_RETENTION_MODE=true >/dev/null
+      - name: Activate and reconcile existing voice policy
+        env:
+          VOICE_RECEIPT_PATH: ${{ runner.temp }}/eva-continuous-voice.json
+        run: node scripts/voice/activate-continuous-voice.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eva-continuous-voice-receipt
+          path: ${{ runner.temp }}/eva-continuous-voice.json
+          if-no-files-found: ignore

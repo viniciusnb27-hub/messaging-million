@@ -1,0 +1,1 @@
+ALTER TABLE public.agent_clinic_config ADD COLUMN IF NOT EXISTS portal_url text;

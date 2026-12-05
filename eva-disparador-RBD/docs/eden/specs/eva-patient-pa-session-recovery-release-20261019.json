@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-PATIENT-PA-SESSION-RECOVERY-20261019",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-16",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "MOBIMEDICAL_PATIENT_PA_VIDEO_SESSION_RECOVERY_AFTER_PROVIDER_CANCELLATION",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261019120000_eva_clinic_emergency_session_stale_recovery.sql"],
+      "edgeFunctions": ["eva-clinic-emergency-session"],
+      "application": true,
+      "rule": "This manifest prepares one narrowly scoped release that stops the patient portal from reopening a PA video link LSX already canceled. 20261019120000 adds a service-role RPC that hands eva-clinic-emergency-session the one ACTIVE session to confirm with LSX's authenticated consultation history (read-only GET) before reuse, records a provider-proven FINISHED/CANCELED through the existing terminal receipt, gives a paid PA use back once on a provider-proven cancellation, and expires an ACTIVE link older than 6 hours (EXPIRED restores nothing and proves nothing clinical). The application shows a clear cancellation notice with a 'Solicitar novo atendimento' action and refreshes readiness after a refusal. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization. It does not enable the clinical finance sync worker or change any provider, secret, runtime environment, scheduler or billing setting."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true,
+    "clinicalFinanceSyncActivationNotIncluded": true
+  },
+  "domains": {
+    "patient_pa_session_recovery_20261019": {
+      "migrationsPrefix": ["20261019120000"],
+      "edgeFunctions": ["eva-clinic-emergency-session"],
+      "application": true,
+      "rule": "Preview reconciles only 20261019120000. Apply only after exact-SHA successful main CI, a clean preview receipt and separate production authorization; deploy only eva-clinic-emergency-session without pruning and publish the matching immutable application SHA. No provider, runtime environment, secret, scheduler, billing or clinical finance sync activation."
+    }
+  }
+}

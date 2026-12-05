@@ -1,0 +1,9 @@
+[Unit]
+Description=EVA follow-up scheduler
+
+[Service]
+Type=oneshot
+User=deploy
+WorkingDirectory=/opt/evadisparador/app
+Environment=EVA_JOBS_ENV=/opt/evadisparador/production/jobs.env
+ExecStart=/opt/evadisparador/app/scripts/run-scheduled-job.sh followup-cron

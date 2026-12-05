@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-13-RELEASE-20261026",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-26",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_13_20261026",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261026195000_eva_escopo_supervisor_franquia.sql"],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "Thirteenth release train, from main f5ac1ee2 (#806, train 12 published). One PR merged with --no-ff: #801 (front G6, GES-06, GES-07, VEN-11: supervisor and franchise manager read only their own team; restrictive identity policy; route guard in the app). Its migration is renumbered from 20261026150000 to 20261026195000 so it applies after train 12 (20261026190700) and before the 2026102620xxxx-29xxxx bands of train 14. Its pgTAP had broken dollar quoting ($ instead of $$), fixed here. No Edge Function; the application ships. Migrations apply in timestamp order, then the application. scripts/eden/check-trem-unico-release-scope.mjs --scope eva_trem_13_20261026 fails when main or production has a migration or a changed Edge Function outside this scope. No provider, secret, runtime environment, DNS, scheduler or billing mutation. Tenant isolation (RLS) change: human review requested by AGENTS.md. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization from the owner."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "f5ac1ee25e199550ccecac50a4d4930c132e0e96",
+    "rule": "main after eva_trem_12_20261025; production is expected to carry every migration up to 20261026190700 before this train's preview. Every migration added to main after it must be in this scope, and every Edge Function whose static import closure changed after it must be in edgeFunctions or in edgeFunctionsDeferred with a reason.",
+    "renumbered": {
+      "20261026150000": "20261026195000"
+    },
+    "outOfOrderSince": "20261016000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) waits for owner review"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 is built on #706 and waits with it"
+      }
+    ]
+  },
+  "pullRequests": {
+    "seguranca": [801]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://paciente.yattatecnologia.com/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://paciente.yattatecnologia.com/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_13_20261026": {
+      "memberDomains": ["eva_escopo_supervisor_franquia_20261026"],
+      "migrationsPrefix": ["20261026195000"],
+      "migrations": ["20261026195000_eva_escopo_supervisor_franquia.sql"],
+      "edgeFunctions": [],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Preview reconciles exactly the forward migrations of the member domains of the backend package, which must equal the list above. Apply only after exact-SHA successful main CI, a clean preview receipt and separate owner production authorization; the apply run applies the migrations, deploys the listed Edge Functions and the application, then runs the post-deploy checks. No provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

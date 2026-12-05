@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-11-RELEASE-20261025",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-25",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_11_20261025",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261025220000_eva_clinic_courtesy_safety.sql",
+        "20261025230000_eva_finance_asaas_reconciliation_policies.sql",
+        "20261025240000_eva_cockpit_signups_fix.sql",
+        "20261025240100_eva_followup_candidates_finished_touch.sql",
+        "20261025240200_eva_whatsapp_destination_sem_campanha.sql",
+        "20261026110000_eva_flags_diretoria_mobimedical.sql",
+        "20261026120000_eva_finance_receivables_open_overdue.sql",
+        "20261026160000_eva_finance_asaas_overdue_deleted.sql",
+        "20261026170000_eva_finance_dre_tax_provision.sql"
+      ],
+      "edgeFunctions": [
+        "asaas-payment-inbox-worker",
+        "asaas-webhook",
+        "eva-clinic-lsx-patient-import-worker"
+      ],
+      "application": true,
+      "rule": "Eleventh release train, from main e6351b1f (#788, LSX phone train). PRs merged with --no-ff in migration order: #787 (30-day courtesy safety: no draft contract, flag off; Edge eva-clinic-lsx-patient-import-worker), #786 (Asaas reconciliation: minimal policies on the private tables), #789 (cockpit RPC read a missing column, /cockpit never loaded), #790 (a skipped or failed follow-up touch starved the candidate list), #791 (WhatsApp destination guard refused every send without a campaign; accepted only with the owner's global dispatch on; human review), #792 (patient portal 7-day withdrawal text test), #793 (C-Level menu e2e and seven screens), #794 (eva.finance_planning on for MobiMedical), #795 (Asaas webhook: a refused event no longer pauses the inbox; OVERDUE and DELETED handled; Edge asaas-payment-inbox-worker and asaas-webhook), #797 (finance G3: contracts and approvals without RangeError, open and overdue receivables, closing screen) and #802 (tax provision in the DRE). Each PR's own train scope is folded into this one. Migrations apply in timestamp order; then the listed Edge Functions; then the application. scripts/eden/check-trem-unico-release-scope.mjs --scope eva_trem_11_20261025 fails when main or production has a migration or a changed Edge Function outside this scope. Every behaviour that can reach a provider stays behind its existing default-off flag. No secret, runtime environment, DNS, scheduler or billing mutation. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization from the owner."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "e6351b1f784ffb67a2ff612411cb1406c57395c6",
+    "rule": "main after #788 (e6351b1f, train eva_trem_lsx_telefone_20261025); production is expected to carry every migration up to 20261025210000 before this train's preview. Every migration added to main after it must be in this scope, and every Edge Function whose static import closure changed after it must be in edgeFunctions or in edgeFunctionsDeferred with a reason.",
+    "renumbered": {},
+    "outOfOrderSince": "20261016000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) waits for owner review"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 is built on #706 and waits with it"
+      }
+    ]
+  },
+  "pullRequests": {
+    "clinic": [787],
+    "finance": [786, 795, 797, 802],
+    "homolog_fixes": [789, 790, 791],
+    "portal": [792],
+    "diretoria": [793, 794]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://paciente.yattatecnologia.com/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://paciente.yattatecnologia.com/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_11_20261025": {
+      "memberDomains": [
+        "eva_clinic_cortesia_seguranca_20261025",
+        "eva_finance_asaas_reconciliation_policies_20261025",
+        "eva_cockpit_signups_fix_20261025",
+        "eva_followup_candidates_finished_touch_20261025",
+        "eva_whatsapp_destination_sem_campanha_20261025",
+        "eva_flags_diretoria_mobimedical_20261026",
+        "eva_finance_asaas_overdue_deleted_20261026",
+        "eva_g3_financeiro_diretoria_20261026",
+        "eva_finance_dre_imposto_20261026"
+      ],
+      "migrationsPrefix": [
+        "20261025220000",
+        "20261025230000",
+        "20261025240000",
+        "20261025240100",
+        "20261025240200",
+        "20261026110000",
+        "20261026120000",
+        "20261026160000",
+        "20261026170000"
+      ],
+      "migrations": [
+        "20261025220000_eva_clinic_courtesy_safety.sql",
+        "20261025230000_eva_finance_asaas_reconciliation_policies.sql",
+        "20261025240000_eva_cockpit_signups_fix.sql",
+        "20261025240100_eva_followup_candidates_finished_touch.sql",
+        "20261025240200_eva_whatsapp_destination_sem_campanha.sql",
+        "20261026110000_eva_flags_diretoria_mobimedical.sql",
+        "20261026120000_eva_finance_receivables_open_overdue.sql",
+        "20261026160000_eva_finance_asaas_overdue_deleted.sql",
+        "20261026170000_eva_finance_dre_tax_provision.sql"
+      ],
+      "edgeFunctions": [
+        "asaas-payment-inbox-worker",
+        "asaas-webhook",
+        "eva-clinic-lsx-patient-import-worker"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Preview reconciles exactly the forward migrations of the member domains of the backend package, which must equal the list above. Apply only after exact-SHA successful main CI, a clean preview receipt and separate owner production authorization; the apply run applies the migrations, deploys the listed Edge Functions and the application, then runs the post-deploy checks. No provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

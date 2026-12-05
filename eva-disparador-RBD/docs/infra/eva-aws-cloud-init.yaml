@@ -1,0 +1,222 @@
+#cloud-config
+# EVA production host (AWS sa-east-1). Used as EC2 user_data by eva-aws.tf.
+# Recreates only what the existing deploy workflow expects from the Contabo VPS:
+#   - SSH user ederson.junior in the docker group (deploy-production.yml asserts this name);
+#   - /opt/evadisparador layout (runtime.env, scheduler.env, stable-proxy/Caddyfile, releases);
+#   - Docker network "easypanel" (scripts/deploy-production-vps.sh default EVA_FRONTEND_NETWORK);
+#   - stable Caddy "evadisparador-production-stable" behind an edge Traefik (TLS + middlewares).
+# No secret lives here. runtime.env/scheduler.env are copied by the owner (see migracao-aws.md).
+# /usr/local/sbin/eva-host-bootstrap.sh is idempotent: rerun it any time with sudo.
+# Rendered by Terraform templatefile(): a literal shell dollar-brace must be doubled ($$).
+
+package_update: true
+package_upgrade: true
+packages:
+  - ca-certificates
+  - curl
+  - git
+  - jq
+  - fail2ban
+  - unattended-upgrades
+
+users:
+  - default
+  - name: ederson.junior
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ${deploy_public_key}
+
+ssh_pwauth: false
+disable_root: true
+
+write_files:
+  - path: /etc/ssh/sshd_config.d/90-eva.conf
+    permissions: "0644"
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin no
+      AllowUsers ederson.junior ubuntu
+
+  - path: /etc/docker/daemon.json
+    permissions: "0644"
+    content: |
+      {
+        "log-driver": "json-file",
+        "log-opts": { "max-size": "20m", "max-file": "5" },
+        "live-restore": true
+      }
+
+  - path: /etc/easypanel/traefik/traefik.yml
+    permissions: "0644"
+    content: |
+      entryPoints:
+        http:
+          address: ":80"
+        https:
+          address: ":443"
+      providers:
+        file:
+          directory: /etc/easypanel/traefik/config
+          watch: true
+      certificatesResolvers:
+        letsencrypt:
+          acme:
+            email: ${acme_email}
+            storage: /acme/acme.json
+            httpChallenge:
+              entryPoint: http
+      log:
+        level: WARN
+      accessLog: {}
+
+  # Same middlewares as Contabo /etc/easypanel/traefik/config/eva-security.yml.
+  # Traefik overwrites X-Real-Ip with the TCP peer; EVA_PATIENT_AUTH_TRUSTED_IP_HEADER=x-real-ip depends on it.
+  - path: /etc/easypanel/traefik/config/eva-security.yml
+    permissions: "0644"
+    content: |
+      http:
+        middlewares:
+          redirect-to-https:
+            redirectScheme:
+              scheme: https
+              permanent: true
+          eva-security-headers:
+            headers:
+              contentTypeNosniff: true
+              frameDeny: true
+              referrerPolicy: strict-origin-when-cross-origin
+              stsSeconds: 31536000
+              stsIncludeSubdomains: true
+              permissionsPolicy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+              customResponseHeaders:
+                Content-Security-Policy: "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://www.yattatecnologia.com https://*.supabase.co wss://*.supabase.co https://ai.gateway.lovable.dev; media-src 'self' data: blob: https:; upgrade-insecure-requests"
+                X-Powered-By: ""
+          eva-request-limits:
+            buffering:
+              maxRequestBodyBytes: 1048576
+              memRequestBodyBytes: 262144
+              retryExpression: IsNetworkError() && Attempts() < 2
+          eva-rate-limit:
+            rateLimit:
+              average: 120
+              burst: 240
+              period: 1m
+          eva-auth-rate-limit:
+            rateLimit:
+              average: 10
+              burst: 20
+              period: 1m
+
+  # crm + paciente + a temporary test host (aws-crm) for pre-cutover smoke tests.
+  - path: /etc/easypanel/traefik/config/eva-routes.yml
+    permissions: "0644"
+    content: |
+      http:
+        routers:
+          eva-http:
+            rule: Host(`crm.yattatecnologia.com`) || Host(`paciente.yattatecnologia.com`) || Host(`${test_host}`)
+            entryPoints: [http]
+            middlewares: [redirect-to-https]
+            service: eva-stable
+            priority: 1250
+          eva-crm-https:
+            rule: Host(`crm.yattatecnologia.com`)
+            entryPoints: [https]
+            middlewares: [eva-security-headers, eva-request-limits, eva-rate-limit]
+            service: eva-stable
+            priority: 1250
+            tls:
+              certResolver: letsencrypt
+          eva-paciente-https:
+            rule: Host(`paciente.yattatecnologia.com`)
+            entryPoints: [https]
+            middlewares: [eva-security-headers, eva-request-limits, eva-rate-limit]
+            service: eva-stable
+            priority: 1250
+            tls:
+              certResolver: letsencrypt
+          eva-test-https:
+            rule: Host(`${test_host}`)
+            entryPoints: [https]
+            middlewares: [eva-security-headers, eva-request-limits, eva-rate-limit]
+            service: eva-stable
+            priority: 1250
+            tls:
+              certResolver: letsencrypt
+        services:
+          eva-stable:
+            loadBalancer:
+              passHostHeader: true
+              servers:
+                - url: http://evadisparador-production-stable:3000
+
+  - path: /usr/local/sbin/eva-host-bootstrap.sh
+    permissions: "0755"
+    content: |
+      #!/usr/bin/env bash
+      # Idempotent. Safe to rerun: sudo /usr/local/sbin/eva-host-bootstrap.sh
+      set -Eeuo pipefail
+      deploy_user=ederson.junior
+
+      # 4 GiB swap: the release image is built on the host (vite build).
+      if ! swapon --show=NAME --noheadings | grep -qx /swapfile; then
+        [[ -f /swapfile ]] || { fallocate -l 4G /swapfile; chmod 600 /swapfile; mkswap /swapfile; }
+        swapon /swapfile
+        grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' >>/etc/fstab
+      fi
+
+      # Docker Engine from the official apt repository.
+      if ! command -v docker >/dev/null; then
+        install -m 0755 -d /etc/apt/keyrings
+        curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+        chmod a+r /etc/apt/keyrings/docker.asc
+        . /etc/os-release
+        echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $${VERSION_CODENAME} stable" \
+          >/etc/apt/sources.list.d/docker.list
+        apt-get update
+        apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+      fi
+      systemctl enable --now docker
+      usermod -aG docker "$deploy_user"
+
+      # Layout expected by scripts/deploy-production-vps.sh and the workflow.
+      install -d -m 755 -o "$deploy_user" -g "$deploy_user" /opt/evadisparador
+      install -d -m 700 -o "$deploy_user" -g "$deploy_user" \
+        /opt/evadisparador/production /opt/evadisparador/production/releases \
+        /opt/evadisparador/production/releases/history /opt/evadisparador/releases
+      install -d -m 755 -o "$deploy_user" -g "$deploy_user" /opt/evadisparador/stable-proxy
+      chown -R "$deploy_user:$deploy_user" /etc/easypanel/traefik/config
+      install -d -m 700 /var/lib/eva-traefik-acme
+
+      docker network inspect easypanel >/dev/null 2>&1 || docker network create easypanel
+
+      # Placeholder until the owner bootstraps the first web container.
+      if [[ ! -s /opt/evadisparador/stable-proxy/Caddyfile ]]; then
+        printf ':3000 {\n    respond "EVA bootstrap pending" 503\n}\n' >/opt/evadisparador/stable-proxy/Caddyfile
+        chown "$deploy_user:$deploy_user" /opt/evadisparador/stable-proxy/Caddyfile
+      fi
+
+      if ! docker inspect evadisparador-production-stable >/dev/null 2>&1; then
+        docker run -d --name evadisparador-production-stable --restart unless-stopped \
+          --network easypanel \
+          --volume /opt/evadisparador/stable-proxy/Caddyfile:/etc/caddy/Caddyfile:ro \
+          caddy:2.8-alpine
+      fi
+
+      if ! docker inspect eva-edge-traefik >/dev/null 2>&1; then
+        docker run -d --name eva-edge-traefik --restart unless-stopped \
+          --network easypanel -p 80:80 -p 443:443 \
+          --volume /etc/easypanel/traefik/traefik.yml:/etc/traefik/traefik.yml:ro \
+          --volume /etc/easypanel/traefik/config:/etc/easypanel/traefik/config:ro \
+          --volume /var/lib/eva-traefik-acme:/acme \
+          traefik:3.6.7
+      fi
+
+      systemctl enable --now fail2ban unattended-upgrades
+      systemctl reload ssh || systemctl reload sshd || true
+      echo "eva-host-bootstrap: ok"
+
+runcmd:
+  - [bash, /usr/local/sbin/eva-host-bootstrap.sh]

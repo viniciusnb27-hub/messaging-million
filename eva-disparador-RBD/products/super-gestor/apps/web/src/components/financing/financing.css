@@ -1,0 +1,195 @@
+/* Prévia das parcelas (venda parcelada). */
+
+.fin-money {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.fin-metric strong.fin-money {
+  overflow-wrap: normal;
+}
+
+.fin-schedule td {
+  white-space: nowrap;
+}
+
+.fin-schedule-actions,
+.fin-schedule .fin-toggle-cell {
+  display: none;
+}
+
+.fin-link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--navy);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.fin-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--navy);
+  cursor: pointer;
+}
+
+.fin-toggle svg {
+  transition: transform 0.15s ease;
+}
+
+.fin-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.fin-link-button:focus-visible,
+.fin-toggle:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+/* Celular: cada parcela vira um cartão; juros, amortização e saldo abrem no botão. */
+@media (max-width: 720px) {
+  .fin-schedule-actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .table-scroll.fin-schedule-scroll {
+    overflow-x: visible;
+  }
+
+  .table-scroll .data-table.fin-schedule {
+    min-width: 0;
+  }
+
+  .fin-schedule,
+  .fin-schedule tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .fin-schedule thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .fin-schedule tbody {
+    display: grid;
+    gap: 8px;
+  }
+
+  .fin-schedule tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 40px;
+    grid-template-areas:
+      "sequence amount toggle"
+      "due amount toggle";
+    column-gap: 12px;
+    row-gap: 2px;
+    align-items: center;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+
+  .fin-schedule tbody tr:hover {
+    background: var(--surface);
+  }
+
+  .fin-schedule tbody tr[data-expanded="true"] {
+    grid-template-areas:
+      "sequence amount toggle"
+      "due amount toggle"
+      "interest interest interest"
+      "principal principal principal"
+      "balance balance balance";
+  }
+
+  .fin-schedule td,
+  .fin-schedule tbody tr:last-child td {
+    padding: 0;
+    border: 0;
+  }
+
+  .fin-schedule .fin-toggle-cell {
+    display: block;
+    grid-area: toggle;
+  }
+
+  .fin-cell-sequence {
+    grid-area: sequence;
+    color: var(--navy);
+    font-weight: 700;
+  }
+
+  .fin-cell-sequence::before {
+    content: "Parcela ";
+    font-weight: 500;
+  }
+
+  .fin-cell-due {
+    grid-area: due;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  .fin-cell-due::before {
+    content: "Vence em ";
+  }
+
+  .fin-cell-amount {
+    grid-area: amount;
+    color: var(--navy);
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-align: right;
+  }
+
+  .fin-cell-detail {
+    display: none;
+  }
+
+  .fin-schedule tr[data-expanded="true"] .fin-cell-detail {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 6px;
+    font-size: 0.8rem;
+  }
+
+  .fin-schedule tr[data-expanded="true"] .fin-cell-detail:nth-of-type(5) {
+    grid-area: interest;
+    margin-top: 6px;
+    border-top: 1px solid #edf0f5;
+  }
+
+  .fin-schedule tr[data-expanded="true"] .fin-cell-detail:nth-of-type(6) {
+    grid-area: principal;
+  }
+
+  .fin-schedule tr[data-expanded="true"] .fin-cell-detail:nth-of-type(7) {
+    grid-area: balance;
+  }
+
+  .fin-cell-detail::before {
+    content: attr(data-label);
+    color: var(--muted);
+  }
+}

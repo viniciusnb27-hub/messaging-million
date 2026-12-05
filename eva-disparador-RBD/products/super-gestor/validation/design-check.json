@@ -1,0 +1,240 @@
+{
+  "ok": true,
+  "releaseTarget": "pilot",
+  "source": {
+    "exact_snapshot": true,
+    "source": "eva-repository",
+    "sourceRoot": "/Users/edersonromualdodacostajunior/Documents/Codex/2026-09-20/referenced-chatgpt-conversation-this-is-an/work/yatta-super-gestor/.generated/eva-reference",
+    "sourceCommit": "3e76b373742fde3816659dfe7975b9a717f89dbd",
+    "sourceDirty": false,
+    "files": [
+      {
+        "path": "packages/yatta-ui/src/eva/assets/2m-digital-logo.png",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/assets/eva-logo-dark.png.asset.json",
+        "sha256": "155c4c43d9e0750eaffb764f85694566f2d7ca4260616c84f51527c5dd91fd24"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/assets/eva-logo.png.asset.json",
+        "sha256": "ec69b1386428afd3a2972f3c2d972c2eca8e768edfd866c7c942589a779b794d"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/accordion.tsx",
+        "sha256": "0903efcd7b746eef0a10c954a541b0dfa7aa1172f3c380a1a88f4e19a317fda3"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/alert-dialog.tsx",
+        "sha256": "ee4d7f3341a1e5592787b7dac8e924bd226189492819f6704d8a7faf8fe64d20"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/alert.tsx",
+        "sha256": "e7f4c2e6f78c59270905b4152b7d3ef4d5c6b9e3b2d370daa7b301aa7cbd27b3"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/aspect-ratio.tsx",
+        "sha256": "d72c73d629e37995a0a71647d851d68d6fdcd7ec120797f36ab83a8ee89f2cab"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/avatar.tsx",
+        "sha256": "0326c9041c5a0b1ba31ff29822c51950b6aeac485cd0985e7df714741a54e7f4"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/badge.tsx",
+        "sha256": "6519775252fe729f21c60b92c7c9feefd1fe7d0a8c2cf16d6f1c2fa7e153fe75"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/breadcrumb.tsx",
+        "sha256": "d5224e87344b3ac0f8b002e5dda6a71ff8fee296db8a5fbe6b034d06bd5c2ae1"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/button.tsx",
+        "sha256": "e39813b666ba434660ec088356a0349246b6803a4e99961295d0c82bab1ab862"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/calendar.tsx",
+        "sha256": "3205837b76f652de06126eb65ab7af601013ca989025cd21ed4cda33bd780b46"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/card.tsx",
+        "sha256": "50216553fd75812a71792797f4939ee841fcfd37f29be3361063bafe9dfbe4a5"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/carousel.tsx",
+        "sha256": "568e00e8edbfab8af67ee902ca9ef5ceb6d5ed6f3045e7f9b3c15b4f7ef9e974"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/chart.tsx",
+        "sha256": "81b1f692f9334ba3030213ff37eeaf2dd762b644e5d96e51ada7072109f07430"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/checkbox.tsx",
+        "sha256": "c44d02535d5c9c92807576804407dd63d01e7189dbde526e925b53885e645fd4"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/collapsible.tsx",
+        "sha256": "5f0a45d8f6ca72d37ed10bf0a85306158b67d7cbc386319186ce013ead9bc0a6"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/command.tsx",
+        "sha256": "ba8c0f8b23044ce9a5066e66d7ab7be3a3c79bfc4a0ab7dfae6ffafe439145a3"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/context-menu.tsx",
+        "sha256": "9ba8c0fc29c25f440a1d8806e16d42c1083e9909e7ed1f1b9b0deb2ae00e1d13"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/dialog.tsx",
+        "sha256": "1aebb6862b95d4363602b6065feec49706fc1d3a7ebfb127ca13ca86d4975e0f"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/drawer.tsx",
+        "sha256": "478c487f66245641d5fa0f0d1c53a07d68bd60c4b3c497ec4c41ce08b482e14b"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/dropdown-menu.tsx",
+        "sha256": "c6eb5ff28e5bc3cdbe38a11d680aae56d885285e4aca7c8288609811effc04cb"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/form.tsx",
+        "sha256": "1ed53d4ab564a64708938643de590f2bef3718b0b2a309c1019c57e9c1fde23f"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/hover-card.tsx",
+        "sha256": "69dc172ece56ac77bf3a044a1cd60ed601b0041945d16b5da4c6cc4f42116988"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/input-otp.tsx",
+        "sha256": "9b94ff8e296ba320ebec6550e0fd1a9763132d7edfa4cac842d4ca926dd5f2e3"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/input.tsx",
+        "sha256": "92debb7d6d2d96d9e607a42d5ce8f37b2d63384ae5dd9ffbbf5f047b680ffb85"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/label.tsx",
+        "sha256": "9f72e2ecf16206593aa9e3c4fbc14cd8e81aa8488d57d92d4a950b30935a9fa9"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/menubar.tsx",
+        "sha256": "e8a3269de7348e04dc1335cf6227bdcdaf2649484da4654f6a6b20f1c8423a84"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/navigation-menu.tsx",
+        "sha256": "755aecc77b7911ab61159c9fbb9b25254009eb4c32c95b1430b6b5b7d37ed8f0"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/pagination.tsx",
+        "sha256": "cbe8559c578ee2d34c7daef5ee75dc3afeb795851e294b111dec375ba44a9a2d"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/popover.tsx",
+        "sha256": "861c18577ea5988c6f5ca00d1c677200319fd427cf8b424e59a5cca6ff24f830"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/progress.tsx",
+        "sha256": "418f612946a520d1380b7a0d058185bb6a6d09846846dd6d6904a0016152dd4a"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/radio-group.tsx",
+        "sha256": "8c55aa0496b00a27fc4f609ca8b43a7e82c6802f6bf613998438b7632899fa96"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/resizable.tsx",
+        "sha256": "f0399fec7bc334f06433b41b6ebf34255942ce4916b99173898893fa7fcc8281"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/scroll-area.tsx",
+        "sha256": "b607f562455152a079d70a22538c95072b0267e0d59a1a1cf16a905a2e373a6f"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/select.tsx",
+        "sha256": "6d4deee18cf7ced0354eb719300833a83caf46400de6ee9c3d1942fa4c579ad4"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/separator.tsx",
+        "sha256": "bf5838b692e5f74fde7083280b99492dd402bce6966e912e79f5e23f14bc98eb"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/sheet.tsx",
+        "sha256": "a82f9341962e766ee925a2fe883b0a9ab5d5dd8475c402ac8e491ee37dc95fde"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/sidebar.tsx",
+        "sha256": "ca172f0276d99a7b4031a866f2c407b56c9cc397f5162c0c3dff73ebe6ffd5fd"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/skeleton.tsx",
+        "sha256": "f4c42257d73925b0b856a3500e2cbdd918fe6744fcd6be87ef28bb88e7eb7366"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/slider.tsx",
+        "sha256": "d307cf3ff05b54be4a04389ef4379f9e8b4dc49720197937991ce843a8d4b5ec"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/sonner.tsx",
+        "sha256": "3ad40f66c339e799b1a57c00e10b4627294c7d580d99d8a48ae0d8d4c13cf931"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/switch.tsx",
+        "sha256": "c3c298df4ffb56695e4a8f0ff3e37eee08437dec542a677153ec16bed0820107"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/table.tsx",
+        "sha256": "1e945e564c2cc5ca3ef33019ba7da7a8b94cbc73feb3cbc2b7b33c36ea648d92"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/tabs.tsx",
+        "sha256": "e9b454d2f987c83b36cc8870bba47d9355db4e8f5c733b310dbc1119a7d27654"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/textarea.tsx",
+        "sha256": "35617a2cf053e52c9e56983bde82d556861d38e462f9e578876c8e99a0432687"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/toast.tsx",
+        "sha256": "ec4118d16094d71bfc3deb33031ebfef1b9cd02c559ca37fb1cd15f484f7b995"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/toaster.tsx",
+        "sha256": "7df6d57b2a3cd96066e47000b8fc5dd4c7fd147f45de92b6be240586af020103"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/toggle-group.tsx",
+        "sha256": "d59cd3937c967a3e221fdfcfe4ea5cd57eb97cbe37e1ac98126664c9c7db49c1"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/toggle.tsx",
+        "sha256": "62e6e21993f1ab633b9f830cbbf0c181f3d161bae3a7792dbf2d842d42a2f09c"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/tooltip.tsx",
+        "sha256": "9682690fc3755d0f4b8684f2d7b1f77945876d41a45b723d0761b26804ad5010"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/components/use-toast.ts",
+        "sha256": "d48c4c490e5101aa42ceed9b8ca49642d66152ba11daf7ee6c29bee0f5172c37"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/eva-styles.css",
+        "sha256": "105d526543cf99984578abd90b75255c89e44ec3d15759982d5553bae3076c0e"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/hooks/use-mobile.tsx",
+        "sha256": "21eff740f9e5c965c7f0782925a7e8f67ddfcdf0f58b6613550f99c3e1c454e9"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/hooks/use-toast.ts",
+        "sha256": "0602ac84d95719f2a27075ce60333db73128e09c0b07365dce7f9c77441c9d7c"
+      },
+      {
+        "path": "packages/yatta-ui/src/eva/utils.ts",
+        "sha256": "d1f1e0d62cb8d8d1e04c26e14de842d8a151f75812d81b046c65b5d1fe8e4b27"
+      }
+    ]
+  },
+  "failures": [],
+  "warnings": [],
+  "checkedAt": "2026-09-21T10:39:32.370Z"
+}

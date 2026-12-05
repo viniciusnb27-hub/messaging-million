@@ -1,0 +1,456 @@
+schema_version: 1
+id: EVA-CLEVEL-EDEN-MCP-UNDER30-PREBUILD-20260821
+status: CANONICAL_UNDER30_PREBUILD_MACHINE_AUTHORITY
+authority: docs/eden/EDEN-EVA-CLEVEL-EDEN-MCP-UNDER30-PREBUILD-20260821.md
+execution_handoff: docs/eden/EDEN-EVA-CLEVEL-EDEN-MCP-UNDER30-CODEX-EXECUTION-PROMPT-20260821.md
+fact_pack: docs/eden/evidence/clevel-unified-experience/CLEVEL-EDEN-MCP-PRECOMPUTED-FACT-PACK-20260821.json
+parent_authority: docs/eden/EDEN-EVA-FINAL-BUSINESS-OPERATING-SYSTEM-20260818.md
+product_experience_authority: docs/eden/EDEN-EVA-CLEVEL-UNIFIED-OPERATING-EXPERIENCE-20260821.md
+created_at: 2026-08-21
+owner: eden_terra_clevel
+scope: clevel_unified_experience_plus_eden_real_data_plus_mcp_integration
+final_execution_hard_target_minutes: 30
+external_effects: false
+production_mutation_during_build: false
+
+precedence:
+  this_overlay_wins_for:
+    - active_under30_execution_handoff
+    - eden_real_data_acceptance
+    - mcp_integrated_acceptance
+    - execution_acceleration_strategy
+  parent_business_operating_system_remains_supreme: true
+  domain_authorities_cannot_be_weakened: true
+  security_invariants_cannot_be_weakened: true
+  conflict_rule: fail_closed_exact_report
+
+existing_materialized_assets:
+  main_sha_at_prebuild: 8ba638d0168094da16288079a86b83ac0185f961
+  merged_prs:
+    - number: 156
+      purpose: full_eden_business_operating_system_materialization
+    - number: 166
+      purpose: expose_real_eden_and_mcp_runtime_data
+    - number: 167
+      purpose: enable_authenticated_mcp_surface_in_production_web_runtime
+  reuse_only:
+    - src/pages/EdenPage.tsx
+    - src/hooks/useEdenRuntime.ts
+    - src/components/eva/EdenWorkspaceShell.tsx
+    - supabase/functions/eden-runtime/index.ts
+    - supabase/functions/eden-sync/index.ts
+    - supabase/functions/eden-embedding-worker/index.ts
+    - scripts/eden/sync-eden-runtime.mjs
+    - .github/workflows/eden-runtime-sync.yml
+    - src/routes/mcp.ts
+    - src/lib/mcp/index.ts
+    - src/lib/mcp/supabase.ts
+    - src/pages/v11/McpControlPlaneV11Page.tsx
+    - src/lib/eva/automation-governance.ts
+  reimplementation_forbidden: true
+
+non_negotiable_authorities:
+  identity: SUPABASE_AUTH
+  context: EVA_CONTEXT_ENGINE
+  canonical_knowledge: GITHUB_EDEN
+  runtime_projection: SUPABASE
+  commands: EVA_COMMAND_BUS
+  events: EVA_EVENT_LEDGER
+  policy: EVA_POLICY_ARBITER
+  customer: EXISTING_CRM_EXTENDED_TO_CUSTOMER360
+  finance_actuals: FINANCE_V11
+  product: EVA_PRODUCT_REGISTRY_AND_CONTEXT
+  integrations: EVA_INTEGRATION_REGISTRY
+  mcp: EVA_MCP_CONTROL_PLANE
+
+clevel_experience:
+  spaces:
+    - { id: command, label: Comando, route: /gestao }
+    - { id: growth, label: Crescimento, route: /crm }
+    - { id: operations, label: Operacao, route: /operacao }
+    - { id: product, label: Produto, route: /produtos }
+    - { id: company, label: Empresa, route: /empresa }
+    - { id: eva_system, label: Sistema_EVA, route: /sistema }
+  max_required_navigation_levels: 2
+  second_global_sitemap_forbidden: true
+  legacy_v11_parallel_menu_forbidden: true
+  preserve_deep_links: true
+  feature_flag: eva.clevel_unified_shell
+  rollback_by_flag: true
+
+eden_real_data_contract:
+  auth:
+    provider: SUPABASE
+    allowed_roles: [admin, c_level]
+    empresa_selected_required: true
+    service_role_in_browser: false
+  source_of_truth:
+    canonical: GITHUB_MAIN_DOCS_EDEN
+    runtime_projection: SUPABASE
+    required_lineage:
+      - source_path
+      - source_commit_sha
+      - source_blob_or_content_hash
+      - lifecycle_status
+      - authority_class
+      - sensitivity
+  search:
+    keyword: POSTGRES_FTS_PORTUGUESE
+    semantic: PGVECTOR_768
+    hybrid: true
+    keyword_fallback_required: true
+    incremental_by_content_hash: true
+  runtime_actions:
+    - dashboard
+    - ask
+    - knowledge
+    - rules
+    - implementation
+    - runtime
+    - simulate
+    - governance
+  required_data_classes:
+    - CANONICAL
+    - OPERATIONAL
+    - EPISODIC
+    - DERIVED
+  critical_rule_eligible_lifecycle: [APPROVED, EFFECTIVE]
+  forbidden_critical_rule_lifecycle: [DRAFT, REVIEWED]
+  outputs_require:
+    - source_refs
+    - source_sha
+    - confidence
+    - snapshot_id
+    - observed_at_or_freshness
+    - evidence_class
+  audit_required:
+    - query_hash
+    - actor
+    - empresa
+    - model
+    - token_usage_when_available
+    - latency
+    - estimated_cost_when_configured
+    - reason_code
+  simulator:
+    mode: DRY_RUN_ONLY
+    external_effects: false
+  forbidden:
+    - fixture_as_final_state
+    - clinical_data_in_commercial_knowledge
+    - secret_in_response
+    - unscoped_pii
+    - document_prompt_as_policy_instruction
+
+mcp_contract:
+  endpoint: /mcp
+  auth:
+    issuer: SUPABASE_AUTH_ISSUER
+    audience: authenticated
+    identity: USER_JWT
+    require_oauth_client_claim: false
+  transport:
+    token_passthrough_to_supabase: true
+    publishable_key_server_runtime_only: true
+    service_role_as_user: false
+  default_policy: DENY
+  generic_sql: false
+  generic_provider_tool: false
+  unknown_tool: DENY
+  read_pack:
+    required_tools:
+      - eva_context_snapshot
+      - eva_universal_search
+      - eva_action_center_snapshot
+      - eva_customer360_snapshot
+      - eva_operations_snapshot
+      - eva_product_snapshot
+      - eva_company_snapshot
+      - eva_system_health
+      - eden_ask
+      - eden_snapshot
+      - finance_summary
+      - academy_snapshot
+    implementation_rule: registry_driven_wrappers_over_existing_read_models_and_rpcs
+  command_only_pack:
+    required_tools:
+      - eva_create_task
+      - eva_request_approval
+      - eva_record_decision
+      - eva_acknowledge_notification
+      - eva_open_incident
+      - eva_run_dry_simulation
+    implementation_rule: command_bus_only
+    required:
+      - context
+      - capability
+      - policy
+      - idempotency
+      - reason_code
+      - event
+      - receipt
+      - reconciliation
+    external_effects: false
+  per_call_context:
+    - actor
+    - empresa
+    - product
+    - unit_or_franchise_when_applicable
+    - capabilities
+    - policy_versions
+    - eden_snapshot_id
+    - source_versions
+    - trace_id
+    - correlation_id
+  control_plane_fields:
+    - clients
+    - servers
+    - tools
+    - packs
+    - bindings
+    - state_mode
+    - pii_mode
+    - scopes
+    - budgets
+    - timeout
+    - retries
+    - circuit
+    - health
+    - last_smoke
+    - contract_version
+    - tenant_product_scope
+    - events_receipts_failures
+    - kill_switch
+    - rollout_state
+
+integration_rules:
+  eden_provides_context_not_authorization: true
+  policy_and_command_bus_authorize: true
+  mcp_consumes_eden_snapshot: true
+  mcp_tool_trace_records_eden_snapshot: true
+  contextual_eden_drawer_in_all_clevel_spaces: true
+  system_eva_space_owns_configuration: true
+  operations_space_owns_runtime_monitoring: true
+
+accelerators:
+  - id: A01
+    name: single_sha_single_fact_pack
+    prebuild_output: fact_pack
+    expected_saved_minutes: [10, 25]
+  - id: A02
+    name: reuse_pr156_pr166_pr167_no_reimplementation
+    expected_saved_minutes: [45, 120]
+  - id: A03
+    name: precomputed_route_function_parity
+    output: ROUTE-FUNCTION-PARITY-LEDGER.json
+    expected_saved_minutes: [20, 45]
+  - id: A04
+    name: precomputed_function_space_view_drawer_matrix
+    expected_saved_minutes: [15, 30]
+  - id: A05
+    name: frozen_six_space_registry
+    expected_saved_minutes: [10, 20]
+  - id: A06
+    name: feature_flag_and_adapters_not_big_bang
+    expected_saved_minutes: [20, 40]
+  - id: A07
+    name: reuse_existing_layout_sidebar_shells
+    expected_saved_minutes: [30, 70]
+  - id: A08
+    name: common_entity360_contract
+    expected_saved_minutes: [40, 90]
+  - id: A09
+    name: prebuilt_domain_adapters
+    expected_saved_minutes: [40, 100]
+  - id: A10
+    name: no_migration_when_current_schema_supports_delta
+    expected_saved_minutes: [15, 45]
+  - id: A11
+    name: exact_migration_function_manifest
+    expected_saved_minutes: [10, 25]
+  - id: A12
+    name: incremental_eden_sync_by_hash
+    expected_saved_minutes: [10, 35]
+  - id: A13
+    name: precomputed_eden_source_allowlist
+    expected_saved_minutes: [10, 20]
+  - id: A14
+    name: registry_driven_mcp_wrappers
+    expected_saved_minutes: [20, 60]
+  - id: A15
+    name: preclassified_read_and_command_only_tools
+    expected_saved_minutes: [15, 30]
+  - id: A16
+    name: reuse_supabase_oauth_end_to_end
+    expected_saved_minutes: [30, 90]
+  - id: A17
+    name: same_sha_parallel_precertification
+    expected_saved_minutes: [20, 50]
+  - id: A18
+    name: reuse_green_artifacts_only_when_same_sha
+    expected_saved_minutes: [10, 30]
+  - id: A19
+    name: hash_based_noop_deploy_and_sync
+    expected_saved_minutes: [10, 25]
+  - id: A20
+    name: prebuilt_evidence_scripts_and_templates
+    expected_saved_minutes: [15, 35]
+
+under30_preconditions:
+  - clean_frozen_main_sha
+  - sealed_code_patch_exists
+  - no_open_design_decision
+  - route_function_parity_closed
+  - zero_route_without_target
+  - exact_migrations_or_no_migration_proof
+  - exact_functions_or_no_function_change_proof
+  - required_secrets_configured_without_value_exposure
+  - node_bun_deno_docker_chromium_ready
+  - dependency_cache_ready
+  - same_sha_precertification_or_small_directed_delta
+  - production_untouched_during_build
+  - external_effects_false
+  - rollback_flag_proved
+
+execution_window:
+  - phase: freeze_delta
+    minute_range: [0, 3]
+  - phase: directed_static_gates
+    minute_range: [3, 7]
+  - phase: sealed_patch_and_database_delta
+    minute_range: [7, 12]
+  - phase: functions_and_application
+    minute_range: [12, 16]
+  - phase: eden_real_sync_and_search
+    minute_range: [16, 20]
+  - phase: mcp_integrated_smokes
+    minute_range: [20, 24]
+  - phase: clevel_experience_smokes
+    minute_range: [24, 27]
+  - phase: same_sha_evidence_close
+    minute_range: [27, 30]
+
+parallel_lanes:
+  terra:
+    role: sole_coordinator
+    owns:
+      - fact_pack
+      - barriers
+      - hotspot_merge_queue
+      - final_evidence
+  luna_a:
+    owns: [shell_registry_context_bar_drawers_route_adapters]
+  luna_b:
+    owns: [command_space, growth_space]
+  luna_c:
+    owns: [operations_space, product_space]
+  luna_d:
+    owns: [company_space, finance_people_contracts]
+  luna_e:
+    owns: [eva_system, eden_contextual, integration360, mcp_tool_packs]
+  luna_f:
+    owns: [mobile_accessibility_visual_performance_redirects]
+  sol:
+    role: independent_review_only
+    owns: [ux_auth_mcp_trust_privacy_security_accessibility]
+
+serial_hotspots:
+  - src/App.tsx
+  - src/components/AppLayout.tsx
+  - src/components/AppSidebar.tsx
+  - src/components/eva/nav.ts
+  - src/lib/eva/v11/planned-routes.tsx
+  - shared_workspace_shells
+  - route_capability_registry
+  - src/lib/mcp/index.ts
+  - src/lib/mcp/catalog.ts
+
+required_evidence:
+  directory: docs/eden/evidence/clevel-unified-experience
+  files:
+    - ROUTE-FUNCTION-PARITY-LEDGER.json
+    - CLEVEL-EDEN-MCP-PRECOMPUTED-FACT-PACK-20260821.json
+    - SIX-SPACE-REGISTRY-PROOF.json
+    - EDEN-REAL-DATA-SYNC-PROOF.json
+    - EDEN-SEARCH-PROVENANCE-PROOF.json
+    - MCP-OAUTH-TOOL-PACK-PROOF.json
+    - MCP-COMMAND-BUS-NEGATIVE-PROOF.json
+    - INTEGRATION-360-COVERAGE.json
+    - ROLE-NAVIGATION-MATRIX.json
+    - MOBILE-ACCESSIBILITY-RESULTS.json
+    - AUTH-SSO-NONREGRESSION.json
+    - PERFORMANCE-AND-VISUAL-REGRESSION.json
+    - FINAL-STATE.json
+
+acceptance:
+  clevel:
+    six_spaces: true
+    max_required_navigation_levels: 2
+    zero_function_removed_by_omission: true
+    legacy_parallel_visual_authority: false
+    actionable_information_contract: true
+    entity360: true
+    integration360: true
+    contextual_eden: true
+  eden:
+    real_auth: true
+    real_main_sync: true
+    source_provenance: true
+    fts: true
+    hybrid_or_governed_fallback: true
+    critical_rule_lifecycle_boundary: true
+    runtime_facts: true
+    query_audit: true
+    dry_run_simulation: true
+    no_clinical_secret_leak: true
+  mcp:
+    authenticated_endpoint: true
+    supabase_oauth: true
+    read_pack: true
+    command_only_pack: true
+    tenant_product_capability: true
+    unknown_tool_deny: true
+    generic_sql_deny: true
+    service_role_not_user: true
+    event_receipt_trace: true
+    kill_switch: true
+    external_effects_false: true
+  quality:
+    auth_sso_non_regression: true
+    capability_rls_negatives: true
+    mobile_accessibility: true
+    performance_measured: true
+    visual_regression: true
+    rollback_by_flag: true
+    same_sha_evidence: true
+
+stop_conditions:
+  - EDEN_FIXTURE_AS_FINAL_STATE
+  - EDEN_SOURCE_WITHOUT_SHA_HASH_LIFECYCLE
+  - MCP_TOOL_WITHOUT_CAPABILITY
+  - MCP_DIRECT_SENSITIVE_TABLE_WRITE
+  - MCP_GENERIC_SQL_EXPOSED
+  - SERVICE_ROLE_USED_AS_USER
+  - COMMAND_ONLY_TOOL_BYPASSES_COMMAND_BUS
+  - CLINICAL_SECRET_OR_UNSCOPED_PII_LEAK
+  - AUTH_SSO_REGRESSION
+  - FUNCTION_WITHOUT_TARGET
+  - EVIDENCE_SHA_MISMATCH
+  - EXTERNAL_EFFECT_ENABLED_BY_UI_REORGANIZATION
+  - UNDER30_PRECONDITION_NOT_MET
+
+allowed_prebuild_final_state:
+  - EVA_CLEVEL_EDEN_MCP_UNDER30_PREBUILD_SEALED
+
+allowed_execution_final_state:
+  - EVA_CLEVEL_UNIFIED_OPERATING_EXPERIENCE_READY_FOR_INTERNAL_CLEVEL_CANARY
+  - EDEN_REAL_DATA_OPERATIONAL
+  - MCP_GOVERNED_OPERATIONAL
+  - EDEN_MCP_CONTEXT_INTEGRATED
+  - EXTERNAL_EFFECTS_FALSE
+
+forbidden_claims:
+  - GO_LIVE
+  - PRODUCTION_READY_FROM_UI_ONLY
+  - AUTONOMY_UNRESTRICTED
+  - EXTERNAL_EFFECTS_ENABLED

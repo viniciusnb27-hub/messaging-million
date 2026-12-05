@@ -1,0 +1,38 @@
+import {
+  AudioLines,
+  BadgeDollarSign,
+  Database,
+  FileText,
+  Flame,
+  Globe,
+  Mail,
+  Megaphone,
+  MessageCircle,
+  MessageSquare,
+  PanelsTopLeft,
+  PlugZap,
+  Smartphone,
+  Stethoscope,
+  Target,
+  type LucideIcon,
+} from "lucide-react";
+import type { IntegrationKey } from "@/lib/eva/integrations/integration-catalog";
+
+export const INTEGRATION_ICON: Record<IntegrationKey, LucideIcon> = {
+  asaas: BadgeDollarSign,
+  uazapi: MessageCircle,
+  "whatsapp-oficial": MessageSquare,
+  salvy: Smartphone,
+  automind: Flame,
+  lsx: Stethoscope,
+  brasilnfe: FileText,
+  resend: Mail,
+  elevenlabs: AudioLines,
+  "meta-lead-ads": Megaphone,
+  "meta-pixel": Target,
+  "meta-capi": PlugZap,
+  "google-ads": Target,
+  "landing-pages": PanelsTopLeft,
+  site: Globe,
+  "base-de-leads": Database,
+};

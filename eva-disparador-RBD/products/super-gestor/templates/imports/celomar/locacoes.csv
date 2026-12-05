@@ -1,0 +1,3 @@
+numero_contrato;codigo_cliente;codigo_veiculo;codigo_motorista;data_inicio;data_fim;valor_semanal;caucao;data_primeira_cobranca;quilometragem_inicial;plataforma;multa_atraso;juros_mora_mensal;carencia_dias;observacoes
+LOC-0001;CLI-002;VEI-003;;01/09/2026;;650,00;1.300,00;01/09/2026;78000;UBER;2;1;2;Motorista é a própria cliente
+LOC-0002;CLI-003;VEI-004;CLI-004;13/10/2026;12/10/2027;580,00;1.160,00;20/10/2026;21000;99;2;1;2;Empresa locatária com motorista indicado

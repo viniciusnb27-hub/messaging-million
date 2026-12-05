@@ -1,0 +1,87 @@
+name: Provision Academy bridge
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eva-academy-bridge
+  cancel-in-progress: false
+
+jobs:
+  provision:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: production
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: cuzhggjtfamlhdvbzafj
+      VPS_SSH_USER: ${{ secrets.VPS_USER }}
+    steps:
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Configure pinned SSH access
+        env:
+          VPS_DEPLOY_KEY: ${{ secrets.VPS_DEPLOY_KEY }}
+          VPS_DEPLOY_KEY_PASSPHRASE: ${{ secrets.VPS_DEPLOY_KEY_PASSPHRASE }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_DEPLOY_KEY"
+          test -n "$VPS_KNOWN_HOSTS"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_DEPLOY_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+          SSH_AUTH_SOCK="$RUNNER_TEMP/ssh-agent.sock"
+          export SSH_AUTH_SOCK
+          ssh-agent -a "$SSH_AUTH_SOCK" >/dev/null
+          printf 'SSH_AUTH_SOCK=%s\n' "$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+          if [[ -n "$VPS_DEPLOY_KEY_PASSPHRASE" ]]; then
+            askpass="$RUNNER_TEMP/ssh-askpass"
+            printf '%s\n' '#!/usr/bin/env sh' 'printf "%s\n" "$VPS_DEPLOY_KEY_PASSPHRASE"' > "$askpass"
+            chmod 700 "$askpass"
+            DISPLAY=none SSH_ASKPASS="$askpass" SSH_ASKPASS_REQUIRE=force ssh-add ~/.ssh/id_ed25519 </dev/null
+            rm -f "$askpass"
+          else
+            ssh-add ~/.ssh/id_ed25519
+          fi
+          rm -f ~/.ssh/id_ed25519
+
+      - name: Copy the existing Central key directly to Supabase secrets
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_ACCESS_TOKEN"
+          test -n "$VPS_HOST"
+          test -n "$VPS_SSH_USER"
+          central_api_key="$(
+            ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -p "${VPS_PORT:-22}" \
+              "$VPS_SSH_USER@$VPS_HOST" \
+              "docker exec gestorusuarios /bin/sh -lc 'set -a; . /run/secrets/gestor.env; set +a; test -n \"\$CENTRAL_API_KEY\"; printf %s \"\$CENTRAL_API_KEY\"'"
+          )"
+          test -n "$central_api_key"
+          printf '::add-mask::%s\n' "$central_api_key"
+          secrets_file="$RUNNER_TEMP/academy-bridge.env"
+          umask 077
+          {
+            printf 'CENTRAL_API_KEY=%s\n' "$central_api_key"
+            printf 'CENTRAL_SSO_SERVICE_URL=%s\n' 'https://www.yattatecnologia.com/gestor-usuarios'
+          } > "$secrets_file"
+          supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" --env-file "$secrets_file"
+          rm -f "$secrets_file"
+          unset central_api_key
+
+      - name: Verify secret names and public Academy reachability
+        run: |
+          set -euo pipefail
+          supabase secrets list --project-ref "$SUPABASE_PROJECT_REF" --output json \
+            | jq -e '[.[].name] | contains(["CENTRAL_API_KEY", "CENTRAL_SSO_SERVICE_URL"])' >/dev/null
+          curl --fail --silent --show-error --location --max-time 20 \
+            --output /dev/null https://academy.yattatecnologia.com/

@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "tenantSlug": "luto-cruzeiro",
+  "status": "DRAFT",
+  "currency": "BRL",
+  "valuesAreExamples": true,
+  "notice": "EXEMPLO_ILUSTRATIVO: valores de demonstração para conferir a fórmula do termo (adesão por pessoa em parcelas + manutenção sobre a adesão + telemedicina por vida). Não são preços da Cruzeiro do Sul. Conferido por scripts/run-golden-tests.mjs e por packages/domain/tests/plan-rules-config.test.ts (mesma conta no motor de preço). Os casos com valores reais do cliente ficam em config/luto-cruzeiro/golden-pricing-cases.json.",
+  "scenarios": [
+    {
+      "code": "FUNERAL_ONE_LIFE_DEMO",
+      "label": "EXEMPLO_ILUSTRATIVO",
+      "inputs": {
+        "lives": 1,
+        "adhesionPerLifeCents": 50000,
+        "installments": 10,
+        "maintenanceBasisPoints": 100,
+        "telemedicinePerLifeCents": 0
+      },
+      "expected": {
+        "adhesionTotalCents": 50000,
+        "firstInstallmentCents": 5000,
+        "maintenanceCents": 500,
+        "firstCycleCents": 5500
+      }
+    },
+    {
+      "code": "COMBO_THREE_LIVES_DEMO",
+      "label": "EXEMPLO_ILUSTRATIVO",
+      "inputs": {
+        "lives": 3,
+        "adhesionPerLifeCents": 50000,
+        "installments": 10,
+        "maintenanceBasisPoints": 100,
+        "telemedicinePerLifeCents": 3990
+      },
+      "expected": {
+        "adhesionTotalCents": 150000,
+        "firstInstallmentCents": 15000,
+        "maintenanceCents": 1500,
+        "telemedicineCents": 11970,
+        "firstCycleCents": 28470
+      }
+    },
+    {
+      "code": "COMBO_FIVE_LIVES_EXEMPLO",
+      "label": "EXEMPLO_ILUSTRATIVO",
+      "inputs": {
+        "lives": 5,
+        "adhesionPerLifeCents": 50000,
+        "installments": 10,
+        "maintenanceBasisPoints": 100,
+        "telemedicinePerLifeCents": 3990
+      },
+      "expected": {
+        "adhesionTotalCents": 250000,
+        "firstInstallmentCents": 25000,
+        "maintenanceCents": 2500,
+        "telemedicineCents": 19950,
+        "firstCycleCents": 47450
+      }
+    },
+    {
+      "code": "FUNERAL_ROUNDING_EXEMPLO",
+      "label": "EXEMPLO_ILUSTRATIVO",
+      "description": "Adesão que não divide exato: a parcela regular é arredondada para baixo e a manutenção meio-para-cima.",
+      "inputs": {
+        "lives": 3,
+        "adhesionPerLifeCents": 33333,
+        "installments": 12,
+        "maintenanceBasisPoints": 100,
+        "telemedicinePerLifeCents": 0
+      },
+      "expected": {
+        "adhesionTotalCents": 99999,
+        "firstInstallmentCents": 8333,
+        "maintenanceCents": 1000,
+        "firstCycleCents": 9333
+      }
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+name: eva
+
+x-eva-web: &eva-web
+  restart: unless-stopped
+  expose:
+    - "3000"
+  healthcheck:
+    test:
+      [
+        "CMD",
+        "node",
+        "-e",
+        "fetch('http://127.0.0.1:3000/readyz').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))",
+      ]
+    interval: 30s
+    timeout: 5s
+    start_period: 20s
+    retries: 3
+  networks:
+    - edge
+
+services:
+  caddy:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    env_file:
+      - ${EVA_CADDY_ENV_FILE:-/opt/eva/caddy.env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${EVA_CADDY_ROUTES_FILE:-/opt/eva/caddy/routes.caddy}:/etc/caddy/routes.caddy:ro
+      - eva_caddy_data:/data
+      - eva_caddy_config:/config
+      - /var/log/eva/caddy:/var/log/caddy
+    networks:
+      - edge
+
+  eva-staging-blue:
+    <<: *eva-web
+    image: ${EVA_STAGING_BLUE_IMAGE:?Set EVA_STAGING_BLUE_IMAGE in the server compose env file}
+    env_file:
+      - ${EVA_STAGING_RUNTIME_ENV_FILE:-/opt/eva/staging/runtime.env}
+
+  eva-staging-green:
+    <<: *eva-web
+    image: ${EVA_STAGING_GREEN_IMAGE:?Set EVA_STAGING_GREEN_IMAGE in the server compose env file}
+    env_file:
+      - ${EVA_STAGING_RUNTIME_ENV_FILE:-/opt/eva/staging/runtime.env}
+
+  eva-production-blue:
+    <<: *eva-web
+    image: ${EVA_PRODUCTION_BLUE_IMAGE:?Set EVA_PRODUCTION_BLUE_IMAGE in the server compose env file}
+    env_file:
+      - ${EVA_PRODUCTION_RUNTIME_ENV_FILE:-/opt/eva/production/runtime.env}
+
+  eva-production-green:
+    <<: *eva-web
+    image: ${EVA_PRODUCTION_GREEN_IMAGE:?Set EVA_PRODUCTION_GREEN_IMAGE in the server compose env file}
+    env_file:
+      - ${EVA_PRODUCTION_RUNTIME_ENV_FILE:-/opt/eva/production/runtime.env}
+
+  eva-staging-scheduler:
+    image: ${EVA_STAGING_SCHEDULER_IMAGE:?Set EVA_STAGING_SCHEDULER_IMAGE in the server compose env file}
+    restart: unless-stopped
+    command: ["node", "/app/scripts/eva-scheduler.mjs"]
+    env_file:
+      - ${EVA_STAGING_SCHEDULER_ENV_FILE:-/opt/eva/staging/scheduler.env}
+    healthcheck:
+      test: ["CMD", "node", "/app/scripts/eva-scheduler.mjs", "healthcheck"]
+      interval: 10s
+      timeout: 3s
+      start_period: 30s
+      retries: 3
+    networks:
+      - edge
+
+  eva-production-scheduler:
+    image: ${EVA_PRODUCTION_SCHEDULER_IMAGE:?Set EVA_PRODUCTION_SCHEDULER_IMAGE in the server compose env file}
+    restart: unless-stopped
+    command: ["node", "/app/scripts/eva-scheduler.mjs"]
+    env_file:
+      - ${EVA_PRODUCTION_SCHEDULER_ENV_FILE:-/opt/eva/production/scheduler.env}
+    healthcheck:
+      test: ["CMD", "node", "/app/scripts/eva-scheduler.mjs", "healthcheck"]
+      interval: 10s
+      timeout: 3s
+      start_period: 30s
+      retries: 3
+    networks:
+      - edge
+
+networks:
+  edge:
+    driver: bridge
+
+volumes:
+  eva_caddy_data:
+  eva_caddy_config:

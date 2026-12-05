@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "id": "PR156-REMOTE-MISSING-15-SOURCE-RECOVERY-20260820",
+  "capturedAt": "2026-08-20T07:19:00.000Z",
+  "projectRef": "cuzhggjtfamlhdvbzafj",
+  "status": "CATALOG_READ_CONFIRMED_SEMANTIC_RECONCILIATION_PENDING",
+  "scope": "exact source recovery for the production-only migration records that are absent from every local Git history examined",
+  "sourceEvidence": {
+    "reconciliationArtifact": "docs/eden/evidence/PR156-REMOTE-MIGRATION-RECONCILIATION-20260820.json",
+    "remoteOnlyVersionCount": 148,
+    "versionsFoundInAllLocalGitHistory": 133,
+    "versionsMissingFromAllLocalGitHistory": 15,
+    "missingVersionSha256": "7d9d07e9cee867bd25d4f2e95f923f66a4add380016bcc30375ed8df0e52961d",
+    "searchMethod": "read-only git log --all --format= --name-only over the current checkout, then rg --files over the known PR156 and EVA checkouts",
+    "applicationFilesChanged": false,
+    "remoteDatabaseChanged": false
+  },
+  "catalogEvidence": {
+    "source": "supabase_migrations.schema_migrations via authenticated Supabase MCP execute_sql",
+    "rowsExpected": 15,
+    "rowsReceived": 15,
+    "statementArraysPresent": true,
+    "statementCountPerRow": 1,
+    "rows": [
+      {
+        "version": "20260804131610",
+        "name": "fruto_proibido_knowledge_foundation",
+        "statementsSha256": "1c51427817ee0af61607f6aedbd90f051a624283658faac9f0b7e2db01c0dc94"
+      },
+      {
+        "version": "20260804131641",
+        "name": "eva_finance_gateway_foundation_disabled",
+        "statementsSha256": "ef61c6410d4ea42bd019dfd22ddaa49818425f6b7f633398078bda61d8237388"
+      },
+      {
+        "version": "20260804155143",
+        "name": "eva_finance_gateway_posture_rpc",
+        "statementsSha256": "1df15ea3a6c37fb489cff7e9242ad5b89ef9f7116dfc141e467b04aba157b78b"
+      },
+      {
+        "version": "20260804172210",
+        "name": "safe_warmup_simulation_dispatch",
+        "statementsSha256": "aca91810470e530416c639ed687afa95aa1f2bce310c20626145bd03acec4aa4"
+      },
+      {
+        "version": "20260804172217",
+        "name": "agent_chain_handoffs",
+        "statementsSha256": "2d092ffe3702f18119a15e346b43c0bc8e70a78e108038ed952519954a151a88"
+      },
+      {
+        "version": "20260804214459",
+        "name": "activate_asaas_receivables_guardrails",
+        "statementsSha256": "5164f0abccc5e6348be5b245a0826bddbf1b7f3cc1250419867d2318d7f1e74a"
+      },
+      {
+        "version": "20260804214525",
+        "name": "asaas_receivables_ledger",
+        "statementsSha256": "e3e64531dfa5e1a68cf65c64f834cb5edf3033366f4f1688c63a64ffb21311cc"
+      },
+      {
+        "version": "20260805002451",
+        "name": "erp_wallet_payout_governance",
+        "statementsSha256": "216ec0969bc90f144f30a951171a21ec702108fe1658a377dab092db1d5aa2c3"
+      },
+      {
+        "version": "20260811150140",
+        "name": "enable_reactive_whatsapp_replies",
+        "statementsSha256": "4946c7719fb7df99af99fd5d433a1ae305d5c743dba1d8ecdf2546f7afc44cff"
+      },
+      {
+        "version": "20260811172633",
+        "name": "restore_authenticated_device_read",
+        "statementsSha256": "2d46f68d9b38d8c1068a81195edfb55781fe77fc110bccc44a7653b6a841af4b"
+      },
+      {
+        "version": "20260811174043",
+        "name": "fallback_inactive_inbound_conversations",
+        "statementsSha256": "f49ca3558402cd35d77febf8b51fbdea75ce031e8e903e511482c996e872692f"
+      },
+      {
+        "version": "20260811174535",
+        "name": "fix_inactive_conversation_fallback_return",
+        "statementsSha256": "72bfedd36fd70d09a1106b227e816574a8851f8af1c1fb00c539cbeb3c6917c9"
+      },
+      {
+        "version": "20260811195600",
+        "name": "whatsapp_outbound_destination_guard",
+        "statementsSha256": "32f86ae6df0a027f547b45a8d9a509ca83c16f7dd7490613fcfcf9c30264c171"
+      },
+      {
+        "version": "20260811210131",
+        "name": "restrict_device_browser_read_to_safe_columns",
+        "statementsSha256": "836c49f938eb450dc4a608548af799d085d0b9afed00031a856985fb254acd45"
+      },
+      {
+        "version": "20260816230823",
+        "name": "eva_product_configuration_read_gates",
+        "statementsSha256": "c1420fe96016a81c605ebfd3562ac76ab7925cdad3f03f7917dfdba7940ba1a8"
+      }
+    ],
+    "nextStep": "compare returned statements with approved immutable sources and schema before forward-only dry-run",
+    "remoteMutation": false
+  },
+  "missingRemoteOnlyVersions": [
+    "20260804131610",
+    "20260804131641",
+    "20260804155143",
+    "20260804172210",
+    "20260804172217",
+    "20260804214459",
+    "20260804214525",
+    "20260805002451",
+    "20260811150140",
+    "20260811172633",
+    "20260811174043",
+    "20260811174535",
+    "20260811195600",
+    "20260811210131",
+    "20260816230823"
+  ],
+  "exactSmallestNextAction": {
+    "type": "READ_ONLY_DATABASE_QUERY_OR_APPROVED_IMMUTABLE_EXPORT",
+    "query": "select version, name, statements from supabase_migrations.schema_migrations where version in ('20260804131610','20260804131641','20260804155143','20260804172210','20260804172217','20260804214459','20260804214525','20260805002451','20260811150140','20260811172633','20260811174043','20260811174535','20260811195600','20260811210131','20260816230823') order by version",
+    "requiredAccess": "production database read-only connection or Supabase SQL editor session with SELECT access",
+    "expectedResult": "15 rows including exact version, name and applied statement arrays",
+    "afterReadOnlyResult": [
+      "hash and store the returned catalog rows as Eden evidence without secrets",
+      "recover exact SQL sources from the approved immutable export or an audited release artifact",
+      "compare recovered SQL with production schema and current HEAD",
+      "only then prepare a forward-only reconciliation plan"
+    ]
+  },
+  "forbiddenUntilReconciled": [
+    "migration repair",
+    "supabase db push",
+    "--include-all",
+    "reapply W0 versions 20260817144041, 20260817144412, 20260817144519",
+    "remote migration mutation",
+    "Edge Function prune or deploy",
+    "SSO change"
+  ],
+  "externalEffects": false
+}

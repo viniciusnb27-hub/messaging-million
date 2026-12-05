@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-41-RELEASE-20261028",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-28",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_41_20261028",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261031140000_eva_base_leads_whatsapp_confirmado.sql",
+        "20261031140100_eva_venda_autonoma_mei.sql",
+        "20261031140200_eva_venda_autonoma_chat_alinhamento.sql",
+        "20261031140300_eva_blast_meta_diaria.sql"
+      ],
+      "edgeFunctions": [
+        "blast-processor",
+        "eva-flow-engine",
+        "process-message",
+        "transfer-on-pause"
+      ],
+      "application": true,
+      "rule": "Trem 41, montado sobre o Trem 40 (#993). Inclui #938 (Eva vende sozinha para MEI/PF), #946 (pipeline de disparo para 10 mil/dia), #966 (Base de Leads só com WhatsApp confirmado) e #968 (estabilização do E2E de fechamento e portal). As quatro migrations são aditivas e foram renumeradas para depois das nove do Trem 40. As flags eva.venda_autonoma_mei e eva.blast_meta_diaria nascem desligadas; nenhuma flag de disparo, WhatsApp ou cobrança é ligada e o disparo global continua fechado. Sem secrets, provedores, scheduler, billing, deploy ou mutação de produção."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "2f18e0a6a6fb921b71c81a177f732cf17ac6936b",
+    "rule": "Head do Trem 40 (#993, release/eva-trem-unico-20261028). Se o #993 entrar na main por squash ou rebase, avançar este baseline para o SHA da main com o Trem 40 e refazer o Trem 41 sobre ele. Toda migration adicionada depois deste baseline e toda Edge Function com import closure alterado deve constar neste escopo.",
+    "renumbered": {},
+    "outOfOrderSince": "20261031140000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) espera revisão do dono"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 depende de #706 e espera revisão do dono"
+      }
+    ],
+    "integratedMigrationRenumbering": {
+      "20261029480300_eva_base_leads_whatsapp_confirmado.sql": "20261031140000_eva_base_leads_whatsapp_confirmado.sql",
+      "20261029500000_eva_venda_autonoma_mei.sql": "20261031140100_eva_venda_autonoma_mei.sql",
+      "20261029500100_eva_venda_autonoma_chat_alinhamento.sql": "20261031140200_eva_venda_autonoma_chat_alinhamento.sql",
+      "20261029500200_eva_blast_meta_diaria.sql": "20261031140300_eva_blast_meta_diaria.sql"
+    }
+  },
+  "pullRequests": {
+    "venda_autonoma_mei": [938],
+    "blast_10k_dia": [946],
+    "base_leads_validacao": [966],
+    "estabilizar_e2e_fechamento_portal": [968]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://app.mobimedical.com.br/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://app.mobimedical.com.br/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_41_20261028": {
+      "memberDomains": [
+        "eva_base_leads_whatsapp_confirmado_20261028",
+        "eva_venda_autonoma_mei_20261028",
+        "eva_blast_meta_diaria_20261028"
+      ],
+      "migrationsPrefix": ["20261031140000", "20261031140100", "20261031140200", "20261031140300"],
+      "migrations": [
+        "20261031140000_eva_base_leads_whatsapp_confirmado.sql",
+        "20261031140100_eva_venda_autonoma_mei.sql",
+        "20261031140200_eva_venda_autonoma_chat_alinhamento.sql",
+        "20261031140300_eva_blast_meta_diaria.sql"
+      ],
+      "edgeFunctions": [
+        "blast-processor",
+        "eva-flow-engine",
+        "process-message",
+        "transfer-on-pause"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Prévia reconcilia somente as migrations dos domínios membros do Trem 41. Aplicação depende de CI verde no SHA exato da main, preview remoto limpo e autorização separada do dono. Nenhum provedor, runtime env, secret, scheduler, billing ou efeito externo será alterado; eva.venda_autonoma_mei e eva.blast_meta_diaria permanecem OFF."
+    }
+  }
+}

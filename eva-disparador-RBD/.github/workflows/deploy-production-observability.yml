@@ -1,0 +1,36 @@
+name: Deploy EVA production observability
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure SSH
+        env:
+          DEPLOY_KEY: ${{ secrets.VPS_DEPLOY_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          test -n "$DEPLOY_KEY"
+          test -n "$VPS_KNOWN_HOSTS"
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+      - name: Configure credential and deploy
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          FRUTO_OBSERVABILITY_KEY: ${{ secrets.FRUTO_OBSERVABILITY_KEY }}
+        run: |
+          test -n "$FRUTO_OBSERVABILITY_KEY"
+          printf '%s\n' "$FRUTO_OBSERVABILITY_KEY" | ssh -o BatchMode=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -p "${VPS_PORT:-22}" "$VPS_USER@$VPS_HOST" \
+            "cd /opt/evadisparador/app && git fetch --tags origin && git checkout --detach '${GITHUB_SHA}' && scripts/configure-fruto-observability.sh production && scripts/deploy-vps.sh production"

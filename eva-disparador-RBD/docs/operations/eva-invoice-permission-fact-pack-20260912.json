@@ -1,0 +1,19 @@
+{
+  "task_id": "EVA_INVOICE_PERMISSION_FIX_20260912",
+  "base_sha": "d90ff6dd228bdc305165a1793e8b51b77e62ccb1",
+  "captured_at": "2026-09-12T20:10:00Z",
+  "finding": "EVA_FINANCE_OPEN_INVOICE_ANON_EXECUTE_20260912",
+  "signature": "public.eva_finance_get_open_invoice_for_whatsapp(uuid,text)",
+  "signature_count": 1,
+  "remote_definition_md5": "e466edd354b1f1e6641dd9c96945a40d",
+  "privileges": {
+    "anon": true,
+    "authenticated": true,
+    "service_role": true
+  },
+  "security_definer": true,
+  "scope": "Metadata and code only; no customer invoices queried",
+  "proof_source": ".artifacts/yatta-lab/publication-receipt-d90ff6dd.json",
+  "independent_investigation": "luna_invoice_boundary",
+  "approved_boundary": "ACL-only; preserve body and all finance data"
+}

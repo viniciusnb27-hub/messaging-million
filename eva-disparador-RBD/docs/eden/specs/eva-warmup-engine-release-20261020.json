@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-WARMUP-ENGINE-RELEASE-20261020",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-18",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "YATTA_AQUECIMENTO_CHIP_WARMUP_ENGINE",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261020000200_eva_warmup_engine.sql"],
+      "edgeFunctions": ["warmup-engine", "uazapi-webhook", "evolution-webhook"],
+      "application": true,
+      "rule": "Prepares Yatta Aquecimento: Eva-owned chips exchange human-like PT-BR dialogues with each other (never with a customer) on a daily ramp (10/20/40/60) capped by the owner's chip budget and stopped by the same kill switch. 20261020000200 adds private pool, session and message tables, a readiness score per chip, owner RPCs (pool) and service-role RPCs (plan, script, claim, record, inbound observer); a destination is always the phone of another active pool chip. The warmup-engine Edge Function plans and sends only with WARMUP_ENGINE_ENABLED=true, OUTBOUND on, the whatsapp external effect allowed and the budget enabled (all unset or off in production). uazapi-webhook and evolution-webhook skip pool-to-pool messages before any routing or write. The application replaces the read-only /warmup page with the dashboard and the scheduler gains the warmup-engine job (WARMUP_ENGINE_ENABLED=false by default). Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization. No secret, runtime environment, scheduler flag, provider activation or billing change."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true,
+    "customerMessagesNotIncluded": true,
+    "requiresAppliedReleases": ["eva_chip_pipeline_20261020"]
+  },
+  "domains": {
+    "eva_warmup_engine_20261020": {
+      "migrationsPrefix": ["20261020000200"],
+      "migrations": ["20261020000200_eva_warmup_engine.sql"],
+      "edgeFunctions": ["warmup-engine", "uazapi-webhook", "evolution-webhook"],
+      "application": true,
+      "rule": "Preview reconciles only 20261020000200, after eva_chip_pipeline_20261020. Apply only after exact-SHA successful main CI, a clean preview receipt and separate production authorization; deploy the three listed Edge Functions and the application. WARMUP_ENGINE_ENABLED stays unset; no provider, runtime environment, secret, scheduler flag or billing mutation."
+    }
+  }
+}

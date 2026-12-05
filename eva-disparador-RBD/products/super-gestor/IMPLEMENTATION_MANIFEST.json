@@ -1,0 +1,65 @@
+{
+  "name": "yatta-super-gestor-codex-ready",
+  "productCode": "YATTA_GESTOR_NEGOCIOS",
+  "version": "3.0.0",
+  "generatedAt": "2026-09-20T18:45:03.110Z",
+  "commercialProducts": ["YATTA_PLANOS_BENEFICIOS", "YATTA_PATRIMONIO_RECEBIVEIS"],
+  "tenants": ["luto-cruzeiro", "celomar-patrimonio"],
+  "stack": {
+    "packageManager": "pnpm@11.8.0",
+    "node": ">=22",
+    "react": "19",
+    "typescript": "5.8",
+    "supabase": "Postgres 17"
+  },
+  "inventory": {
+    "files": 512,
+    "bytes": 1875762,
+    "typescriptFiles": 174,
+    "sqlMigrations": 52,
+    "edgeFunctions": 14,
+    "workflows": 5,
+    "dynamicForms": 5,
+    "platformModules": 30,
+    "goldenScenarios": 5,
+    "tenants": 2
+  },
+  "capabilities": [
+    "multi-tenant SaaS core",
+    "Customer 360",
+    "universal receivables engine",
+    "public CPF/CNPJ + OTP payment portal",
+    "custom fields and dynamic forms",
+    "declarative workflows and worker",
+    "multichannel notification center and worker",
+    "document builder",
+    "universal importer",
+    "support console",
+    "SaaS lifecycle and metering",
+    "tenant/product factory",
+    "Luto Cruzeiro funeral and telemedicine vertical",
+    "Celomar vehicle sales, property leases and vehicle rentals vertical",
+    "EVA design-system synchronizer",
+    "Paglog, MobiMedical, signature and notification provider adapters",
+    "one-command Codex runtime certification"
+  ],
+  "validation": {
+    "staticPassed": true,
+    "runtimeCertified": false,
+    "exactEvaDesign": false,
+    "goldenScenarios": "5/5"
+  },
+  "oneCommand": "EVA_REPO_PATH=../eva-disparador bash scripts/codex-go.sh",
+  "externalBlockers": [
+    "exact EVA design synchronization",
+    "runtime certification with npm and Docker/Supabase",
+    "Paglog official API and sandbox",
+    "MobiMedical official API and sandbox",
+    "signature provider and sandbox",
+    "notification/OTP provider",
+    "approved business and legal rules",
+    "real-data migration and reconciliation",
+    "backup restore proof",
+    "production canary"
+  ]
+}

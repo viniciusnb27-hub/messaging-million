@@ -1,0 +1,15 @@
+{
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "pruningRemoteFunctionsForbidden": true,
+    "providerActivationForbidden": true
+  },
+  "domains": {
+    "patient_clinic_return_20260926": {
+      "edgeFunctions": ["eva-clinic-emergency-session", "eva-clinic-readiness", "process-message"],
+      "rule": "Publish only the authenticated patient emergency-session and readiness handlers plus the existing WhatsApp command consumer, so every caller validates the LSX return against the patient portal origin. No migrations, provider calls, patient creation, messages, charges, or runtime activation are authorized by this manifest."
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "@yatta/provision",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "tenant:validate": "tsx src/cli.ts validate",
+    "tenant:plan": "tsx src/cli.ts plan",
+    "tenant:provision": "tsx src/cli.ts provision",
+    "tenant:smoke": "tsx src/cli.ts smoke",
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.101.1",
+    "@yatta/tenant-config": "workspace:*",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "tsx": "^4.20.5",
+    "vitest": "^4.1.10"
+  }
+}

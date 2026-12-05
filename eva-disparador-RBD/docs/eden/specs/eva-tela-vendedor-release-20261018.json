@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TELA-VENDEDOR-RELEASE-20261018",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-16",
+    "mode": "SCOPED_OWNER_AUTHORIZATION_AFTER_CERTIFICATION",
+    "scope": {
+      "purpose": "EVA_SELLER_SCREEN_SALES_READY_UI_ONLY",
+      "codeOnlyUntilMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [],
+      "edgeFunctions": [],
+      "application": true
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "migrationMutationForbidden": true,
+    "edgeFunctionMutationForbidden": true,
+    "schedulerMutationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "eva_tela_vendedor_20261018": {
+      "migrationsPrefix": [],
+      "migrations": [],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "Publish only the reorganized seller screen: new AI-transfer leads on Meu Dia, a sale bar and 'Abrir venda' link in Conversas, a Venda tab on the lead sheet with the Telemedicina price table (NR-1 em breve), the existing sale draft and PIX checkout with a calm 'pagamento ainda não liberado' state and a one-click send of the approved link in the same conversation, and plain-language Vendas with the month goal. Every read and command keeps the existing RLS, RPC and Edge Function authorization; the legacy ERP form stays for administrators only. It changes no migration, Edge Function, scheduler, runtime value, secret, provider, billing or Asaas activation."
+    }
+  }
+}

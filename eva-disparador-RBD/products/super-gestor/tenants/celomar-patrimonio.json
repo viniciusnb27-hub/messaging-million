@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "slug": "celomar-patrimonio",
+  "product": {
+    "code": "YATTA_GESTOR_NEGOCIOS",
+    "planCode": "BUSINESS_ASSETS",
+    "verticalTemplateCode": "ASSET_RECEIVABLES_V1",
+    "releaseChannel": "pilot",
+    "commercialProductCode": "YATTA_PATRIMONIO_RECEBIVEIS",
+    "commercialProductName": "Yatta Gestor de Patrimônio e Recebíveis"
+  },
+  "organization": {
+    "legalName": "A DEFINIR — OPERAÇÃO CELOMAR",
+    "tradeName": "Celomar Patrimônio e Recebíveis",
+    "timezone": "America/Sao_Paulo",
+    "locale": "pt-BR",
+    "currency": "BRL"
+  },
+  "units": [
+    {
+      "code": "MATRIZ",
+      "name": "Unidade Principal",
+      "timezone": "America/Sao_Paulo"
+    }
+  ],
+  "branding": {
+    "productName": "Celomar — Patrimônio e Recebíveis",
+    "shortName": "Celomar",
+    "primaryColor": "#101A2E",
+    "secondaryColor": "#3156D3",
+    "accentColor": "#B89245",
+    "backgroundColor": "#F4F6FA",
+    "supportEmail": "A_DEFINIR@cliente.com.br",
+    "supportPhone": "A_DEFINIR"
+  },
+  "domains": [
+    {
+      "hostname": "gestao.celomarautomoveis.com",
+      "kind": "APP",
+      "primary": true
+    },
+    {
+      "hostname": "celomarautomoveis.com",
+      "kind": "PORTAL",
+      "primary": true
+    },
+    {
+      "hostname": "gestao.celomarautomoveis.com",
+      "kind": "PAYMENT_PORTAL",
+      "primary": true
+    }
+  ],
+  "modules": [
+    "dashboard",
+    "customers",
+    "contracts",
+    "billing",
+    "assets",
+    "vehicle_sales",
+    "vehicle_rentals",
+    "asset_expenses",
+    "receivable_schedules",
+    "public_payment_portal",
+    "client_portal",
+    "integrations",
+    "imports",
+    "reports",
+    "audit",
+    "settings",
+    "customer_360",
+    "notifications",
+    "document_builder",
+    "universal_billing"
+  ],
+  "payments": {
+    "gateway": "ASAAS"
+  },
+  "integrations": {
+    "asaas": {
+      "mode": "SANDBOX",
+      "enabled": true
+    },
+    "eva": {
+      "mode": "FAKE",
+      "enabled": false
+    },
+    "paglog": {
+      "mode": "FAKE",
+      "enabled": true
+    },
+    "mobimedical": {
+      "mode": "FAKE",
+      "enabled": false
+    },
+    "signature": {
+      "mode": "FAKE",
+      "enabled": true
+    }
+  },
+  "publicPaymentPortal": {
+    "enabled": true,
+    "requireOtp": true,
+    "lookupIdentifiers": ["CPF", "CNPJ"],
+    "allowedMethods": ["PIX", "BOLETO"],
+    "tokenMinutes": 15,
+    "maxAttempts": 5
+  },
+  "businessConfig": {
+    "productionSalesBlocked": true,
+    "pricingApproved": false,
+    "splitApproved": true,
+    "commissionApproved": true,
+    "legalDocumentsApproved": false,
+    "migrationApproved": false,
+    "notes": [
+      "Razão social, CNPJ, e-mail e telefone precisam ser fornecidos (campos A_DEFINIR).",
+      "Domínios: celomarautomoveis.com é o site público (apps/site, kind PORTAL); gestao.celomarautomoveis.com é a plataforma (APP) e a segunda via em /segunda-via (PAYMENT_PORTAL). PAYMENT_PORTAL fica por último em domains: tenant_domains tem hostname único e o provisionamento grava o último tipo, que a régua de cobrança usa no link da segunda via.",
+      "Gateway padrão do Celomar: Asaas (payments.gateway = ASAAS). O valor efetivo fica em organization_payment_settings e o administrador pode trocar para Paglog na tela de Integrações.",
+      "Asaas em SANDBOX durante os testes; a chave fica só em segredo do Supabase (ASAAS_API_KEY) ou no Vault do parceiro, nunca neste arquivo.",
+      "Juros do parcelamento, multa, mora, carência e desconto são definidos no cadastro de cada cobrança; os valores em config/tenants/celomar-patrimonio/business-rules.json são apenas sugestões editáveis.",
+      "Paglog permanece habilitada em modo FAKE como alternativa de gateway e para compatibilidade com a segunda via.",
+      "Locação de imóveis (property_leases) está desligada; para religar, inclua o módulo em modules e rode client:celomar:validate e client:celomar:provision.",
+      "Os contratos de venda parcelada e locação de veículos precisam de aprovação jurídica.",
+      "A segunda via pública exige OTP; CPF/CNPJ isolado não revela dados financeiros."
+    ]
+  },
+  "initialAdmin": {
+    "email": "A_DEFINIR@cliente.com.br",
+    "fullName": "Celomar"
+  },
+  "metadata": {
+    "secondCustomer": true,
+    "estimatedInstallmentVehicleSales": 150,
+    "estimatedPropertyLeases": 40,
+    "estimatedRideHailingVehicleRentals": 30,
+    "source": "user-requirements-2026-09-20",
+    "revisedBy": "user-decisions-2026-10-16-asaas-vehicles",
+    "focus": "VEHICLES",
+    "disabledModules": ["property_leases"],
+    "reenableHint": "Para religar locação de imóveis, adicione \"property_leases\" em modules.",
+    "pendingDefinitions": [
+      "organization.legalName",
+      "organization.taxId",
+      "branding.supportEmail",
+      "branding.supportPhone",
+      "initialAdmin.email",
+      "integrations.asaas: chave de produção do Celomar (hoje chave de teste)",
+      "approval: contratos, preços e migração de dados"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Foto em breve">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E7ECF5"/>
+      <stop offset="1" stop-color="#D5DCEA"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#g)"/>
+  <g fill="none" stroke="#9AA6BD" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M86 186h228M104 186l22-52a16 16 0 0 1 14.7-9.7h118.6a16 16 0 0 1 14.7 9.7l22 52"/>
+    <path d="M90 186v22h36v-22M274 186v22h36v-22"/>
+  </g>
+  <circle cx="140" cy="186" r="12" fill="#9AA6BD"/>
+  <circle cx="260" cy="186" r="12" fill="#9AA6BD"/>
+  <text x="200" y="250" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" fill="#6B7790">Foto em breve</text>
+</svg>

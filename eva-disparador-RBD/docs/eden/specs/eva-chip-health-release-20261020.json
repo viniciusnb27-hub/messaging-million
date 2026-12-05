@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-CHIP-HEALTH-RELEASE-20261020",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-18",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "WHATSAPP_CHIP_HEALTH_AND_CAMPAIGN_REALLOCATION",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261020000100_eva_blast_campaign_auto_resume.sql"],
+      "edgeFunctions": ["blast-processor", "uazapi-webhook", "device-connect", "device-status"],
+      "application": false,
+      "rule": "Prepares chip health and campaign reallocation. Before: the first chip denied for daily capacity paused the whole campaign, and a campaign paused for 'no healthy device' never resumed. 20261020000100 adds blast_campaigns.pause_code (nullable; existing 'no healthy device' pauses are backfilled), the CHIP_HEALTH reason code and the service-role RPC eva_blast_resume_after_device_recovery, which resumes only campaigns paused for lack of a healthy chip when a connected chip of the same agent and company reports back. blast-processor rotates to the next eligible chip on device-scoped denials (daily capacity exhausted, not dispatchable, product mismatch) and keeps the campaign running when every chip is out for the day; uazapi-webhook, device-connect and device-status call the resume RPC when a chip reports connected (a missing RPC is logged and ignored, so function-before-migration order is safe). No message is sent by this release; sending stays behind OUTBOUND_MESSAGES_ENABLED / WHATSAPP_CAMPAIGNS_ENABLED and the whatsapp external effect. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization. No secret, runtime environment, scheduler, provider activation or billing change."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true,
+    "requiresAppliedReleases": ["eva_salvy_uazapi_20261016", "eva_piloto_whatsapp_20261016"]
+  },
+  "domains": {
+    "eva_chip_health_20261020": {
+      "migrationsPrefix": ["20261020000100"],
+      "migrations": ["20261020000100_eva_blast_campaign_auto_resume.sql"],
+      "edgeFunctions": ["blast-processor", "uazapi-webhook", "device-connect", "device-status"],
+      "application": false,
+      "rule": "Preview reconciles only 20261020000100. Apply only after exact-SHA successful main CI, a clean preview receipt and separate production authorization; deploy only the four listed Edge Functions. No provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

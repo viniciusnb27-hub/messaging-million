@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 9,
+  "questionnaire": "docs/eden/EDEN-EVA-FINAL-200-DECISIONS-20260818.md",
+  "status": "ALL_200_USER_DECISIONS_ANSWERED",
+  "userAnsweredCount": 200,
+  "userUnansweredCount": 0,
+  "resolutionRule": {
+    "default": "FOLLOW_RECOMMENDATION",
+    "meaning": "Every question not listed in explicitExceptions follows the recommendation written in the questionnaire. In practice this is option A for all remaining questions except question 71, whose recommendation is D.",
+    "source": "user_explicit_2026-08-18"
+  },
+  "explicitExceptions": {
+    "38": { "option": "B", "source": "user_explicit_2026-08-18" },
+    "49": {
+      "option": "B",
+      "source": "user_explicit_2026-08-18",
+      "semanticGuard": "Phone availability is commercially sufficient to initiate checkout delivery, but runtime still enforces applicable legal basis, suppression/opt-out, context scope, dispatch gate and audit."
+    },
+    "71": {
+      "option": "D",
+      "source": "user_explicit_follow_recommendations_2026-08-18",
+      "decision": "One person equals one CLIENT identity; patient is clinical context only; clinical data remains segregated."
+    },
+    "85": {
+      "option": "C",
+      "source": "user_explicit_2026-08-18",
+      "decision": "After required tests and formal approval, switch 100% of the approved scope to the new AI version at once; preserve immediate rollback."
+    },
+    "91": {
+      "option": "C",
+      "source": "user_explicit_2026-08-18",
+      "semanticGuard": "C-Level may edit the published workflow in UX, but implementation creates a new immutable version and preserves history."
+    },
+    "99": {
+      "option": "C",
+      "source": "user_explicit_2026-08-18",
+      "semanticGuard": "User wants real provider availability; nevertheless provider OFF remains a fail-safe kill switch and cannot be bypassed by workflow execution."
+    },
+    "103": {
+      "option": "C",
+      "source": "user_explicit_2026-08-18",
+      "decision": "First real campaign canary is 50% of the approved target scope, after required readiness and explicit GO."
+    },
+    "120": {
+      "option": "B",
+      "source": "user_explicit_2026-08-18",
+      "semanticGuard": "Presumed consent is used only where legally valid; runtime still applies transparency, legal-basis, jurisdiction/channel and recording-policy controls."
+    },
+    "178": {
+      "option": "B",
+      "source": "user_explicit_2026-08-18",
+      "semanticGuard": "C-Level may manage, rotate and verify secrets, but plaintext secret display remains prohibited."
+    },
+    "191": {
+      "option": "B",
+      "source": "user_explicit_2026-08-18",
+      "semanticGuard": "First full test may occur in production using controlled test accounts/scopes; external effects remain gated unless separately authorized."
+    },
+    "194": {
+      "option": "D",
+      "source": "user_explicit_2026-08-18",
+      "decision": "When a P1 is found, correct it before advancing; do not knowingly continue rollout with the P1 unresolved."
+    },
+    "195": {
+      "option": "B",
+      "source": "user_explicit_2026-08-18",
+      "decision": "First real use may go to all approved users after technical readiness, required human smoke and P0/P1 policy are satisfied."
+    }
+  },
+  "specialFailClosedBusinessDefinitions": {
+    "146": "Follow recommendation A: until Michael's accounting/tax base is formally defined, EVA may calculate projections but blocks definitive posting/payment dependent on the undefined classification.",
+    "147": "Follow recommendation A: until the BRL 40,000 financing terms are formally defined, EVA records a pending definition and does not invent definitive debt terms or real postings."
+  },
+  "processing": {
+    "questionnaireComplete": true,
+    "updateBusinessRules": true,
+    "updateLaneManifests": true,
+    "updateHighRiskRuleProofs": true,
+    "updateDirectedTests": true,
+    "materializeRuntimeDecisionRegistry": true,
+    "preserveSafetyLegalInvariants": true,
+    "createParallelPlan": false
+  }
+}

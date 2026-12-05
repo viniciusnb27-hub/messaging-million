@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-INTEGRACOES-VERIFICADORES-RELEASE-20261020",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-18",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_INTEGRATIONS_READ_ONLY_CONNECTION_CHECKS",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [],
+      "edgeFunctions": ["integration-connection-check"],
+      "application": false,
+      "rule": "Edge-only. Deploy only integration-connection-check without pruning, after exact-SHA successful main CI and separate production authorization. No migration preview/apply and no application publish (the /admin/integracoes panel ships with the normal application release). The Function is C-Level-only and read-only: one GET per check (UAZAPI /instance/all, Salvy virtual-phone-accounts, LSX scheduling/specialties, Resend /domains) and timestamps of the last webhook events. No provider activation, runtime environment, secret, scheduler, campaign, billing or external-effect mutation."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "migrationsNotIncluded": true,
+    "applicationNotIncluded": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "eva_integracoes_verificadores_20261020": {
+      "migrationsPrefix": [],
+      "edgeFunctions": ["integration-connection-check"],
+      "application": false,
+      "rule": "Edge-only. Deploy only integration-connection-check without pruning, after exact-SHA successful main CI and separate production authorization. No migration preview/apply and no application publish (the /admin/integracoes panel ships with the normal application release). The Function is C-Level-only and read-only: one GET per check (UAZAPI /instance/all, Salvy virtual-phone-accounts, LSX scheduling/specialties, Resend /domains) and timestamps of the last webhook events. No provider activation, runtime environment, secret, scheduler, campaign, billing or external-effect mutation."
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-FINANCE-ACTIVATION-GRANT-RELEASE-20261020",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-18",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "MOBIMEDICAL_FINANCE_ACTIVATION_PREFLIGHT_READ_ONLY_AUTHORITY_GRANT",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261020200100_eva_finance_activation_readonly_authority.sql"],
+      "edgeFunctions": [],
+      "application": false,
+      "rule": "Preview reconciles only the single listed forward migration. Apply only after exact-SHA successful main CI, clean preview receipt and separate owner production authorization. The migration only grants EXECUTE on private.eva_profile_is_active(uuid), private.eva_is_c_level_owner(uuid) and private.eva_has_capability(uuid,text,uuid) to supabase_read_only_user (the role of the Management API read-only query used by scripts/patient-finance-activation.mjs); it is idempotent and already applied by the owner on 2026-10-18. No application, Edge Function, identity, session, clinical, financial, provider, scheduler, runtime environment, secret or external-effect mutation; no grant to anon, authenticated or service_role changes."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "edgeFunctionMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "eva_finance_activation_grant_20261020": {
+      "migrationsPrefix": ["20261020200100"],
+      "migrations": ["20261020200100_eva_finance_activation_readonly_authority.sql"],
+      "edgeFunctions": [],
+      "application": false,
+      "rule": "Preview reconciles only the single listed forward migration. Apply only after exact-SHA successful main CI, clean preview receipt and separate owner production authorization. The migration only grants EXECUTE on private.eva_profile_is_active(uuid), private.eva_is_c_level_owner(uuid) and private.eva_has_capability(uuid,text,uuid) to supabase_read_only_user (the role of the Management API read-only query used by scripts/patient-finance-activation.mjs); it is idempotent and already applied by the owner on 2026-10-18. No application, Edge Function, identity, session, clinical, financial, provider, scheduler, runtime environment, secret or external-effect mutation; no grant to anon, authenticated or service_role changes."
+    }
+  }
+}

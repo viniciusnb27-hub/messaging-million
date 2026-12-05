@@ -1,0 +1,243 @@
+{
+  "product": "YATTA_GESTOR_NEGOCIOS",
+  "commercialProducts": ["YATTA_PLANOS_BENEFICIOS", "YATTA_PATRIMONIO_RECEBIVEIS"],
+  "generatedAt": "2026-09-21T10:39:33.071Z",
+  "ok": true,
+  "warnings": [],
+  "checks": [
+    {
+      "name": "required-files",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "luto-cruzeiro:schema-version",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "luto-cruzeiro:platform-product",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "luto-cruzeiro:commercial-product",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "luto-cruzeiro:vertical-template",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "luto-cruzeiro:production-blocked",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "luto-cruzeiro:no-production-integrations",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "luto-cruzeiro:required-modules",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "luto-cruzeiro:first-customer",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "celomar-patrimonio:schema-version",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "celomar-patrimonio:platform-product",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "celomar-patrimonio:commercial-product",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "celomar-patrimonio:vertical-template",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "celomar-patrimonio:production-blocked",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "celomar-patrimonio:no-production-integrations",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "celomar-patrimonio:required-modules",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "celomar-patrimonio:second-customer",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "celomar-patrimonio:portfolio-size",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "celomar-patrimonio:secure-public-payment",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "celomar-patrimonio:no-unneeded-clinical-integration",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "package-name",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "package-script:tenant:provision",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "package-script:client:luto:validate",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "package-script:client:celomar:validate",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "package-script:quickstart:all",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "package-script:import:validate",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "package-script:import:apply",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "package-script:design:sync",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "package-script:codex:go",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "package-script:product:validate",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "package-script:golden:test",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "package-script:tenant:diagnose",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "package-script:sbom:generate",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "commercial-products-catalog",
+      "ok": true,
+      "severity": "required",
+      "details": ["YATTA_PLANOS_BENEFICIOS", "YATTA_PATRIMONIO_RECEBIVEIS"]
+    },
+    {
+      "name": "eva-design-exact-snapshot",
+      "ok": true,
+      "severity": "warning",
+      "details": []
+    },
+    {
+      "name": "public-payment:no-anon-table-policy",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "public-payment:otp-required",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "public-payment:universal-directory",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    },
+    {
+      "name": "public-payment:phone-maps-to-sms",
+      "ok": true,
+      "severity": "required",
+      "details": []
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+http:
+  # Homologação da Eva (dados fictícios). Arquivo separado do da produção:
+  # scripts/deploy-homolog-vps.sh troca __HOMOLOG_CONTAINER__ pelo container
+  # publicado e instala como eva-homolog.yml no diretório do Traefik.
+  routers:
+    eva-homolog-http:
+      rule: Host(`crm-homolog.yattatecnologia.com`) || Host(`paciente-homolog.yattatecnologia.com`)
+      entryPoints:
+        - http
+      middlewares:
+        - eva-homolog-https-redirect
+      service: eva-homolog
+      priority: 1600
+    eva-homolog-https:
+      rule: Host(`crm-homolog.yattatecnologia.com`) || Host(`paciente-homolog.yattatecnologia.com`)
+      entryPoints:
+        - https
+      middlewares:
+        - eva-homolog-security
+        - eva-homolog-rate-limit
+      service: eva-homolog
+      priority: 1600
+      tls:
+        certResolver: letsencrypt
+        domains:
+          - main: crm-homolog.yattatecnologia.com
+            sans:
+              - paciente-homolog.yattatecnologia.com
+  middlewares:
+    eva-homolog-https-redirect:
+      redirectScheme:
+        scheme: https
+        permanent: true
+    eva-homolog-security:
+      headers:
+        contentTypeNosniff: true
+        frameDeny: true
+        referrerPolicy: strict-origin-when-cross-origin
+        permissionsPolicy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+        customResponseHeaders:
+          X-Robots-Tag: "noindex, nofollow"
+          X-Powered-By: ""
+    eva-homolog-rate-limit:
+      rateLimit:
+        average: 60
+        burst: 120
+        period: 1m
+  services:
+    eva-homolog:
+      loadBalancer:
+        passHostHeader: true
+        healthCheck:
+          path: /healthz
+          interval: 10s
+          timeout: 3s
+        servers:
+          - url: http://__HOMOLOG_CONTAINER__:3000

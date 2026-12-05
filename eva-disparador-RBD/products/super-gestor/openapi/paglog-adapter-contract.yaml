@@ -1,0 +1,71 @@
+openapi: 3.1.0
+info:
+  title: Paglog Adapter Contract — Placeholder
+  version: 0.1.0
+  description: >
+    Este arquivo define capacidades exigidas pela plataforma, não endpoints reais.
+    O Codex deve substituir paths e payloads somente com documentação oficial do Jean.
+paths:
+  /__REPLACE__/customers:
+    post:
+      operationId: createCustomer
+      x-blocked-until-official-docs: true
+      responses:
+        "501": { description: Não implementado }
+  /__REPLACE__/recipients:
+    post:
+      operationId: createRecipient
+      x-blocked-until-official-docs: true
+      responses:
+        "501": { description: Não implementado }
+  /__REPLACE__/charges/pix:
+    post:
+      operationId: createPixCharge
+      x-blocked-until-official-docs: true
+      responses:
+        "501": { description: Não implementado }
+  /__REPLACE__/charges/boleto:
+    post:
+      operationId: createBoletoCharge
+      x-blocked-until-official-docs: true
+      responses:
+        "501": { description: Não implementado }
+  /__REPLACE__/charges/{externalId}:
+    get:
+      operationId: getCharge
+      x-blocked-until-official-docs: true
+      responses:
+        "501": { description: Não implementado }
+  /__REPLACE__/refunds:
+    post:
+      operationId: createRefund
+      x-blocked-until-official-docs: true
+      responses:
+        "501": { description: Não implementado }
+  /__REPLACE__/settlements:
+    get:
+      operationId: listSettlements
+      x-blocked-until-official-docs: true
+      responses:
+        "501": { description: Não implementado }
+components:
+  schemas:
+    RequiredChargeCapability:
+      type: object
+      required: [idempotencyKey, customerId, amountCents, method, dueDate, allocations]
+      properties:
+        idempotencyKey: { type: string }
+        customerId: { type: string }
+        amountCents: { type: string }
+        method:
+          type: string
+          enum: [PIX, BOLETO]
+        dueDate: { type: string, format: date }
+        allocations:
+          type: array
+          items:
+            type: object
+            required: [recipientId, amountCents]
+            properties:
+              recipientId: { type: string }
+              amountCents: { type: string }

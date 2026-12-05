@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-SEGURANCA-CHECAGENS-LOGIN-20261020",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-18",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_SECURITY_AUDIT_SHARED_LOGIN_CHECKS",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [],
+      "edgeFunctions": ["admin-create-user", "device-create-instance"],
+      "application": false,
+      "rule": "This manifest prepares one Edge-only release from the security and LGPD audit. It deploys only admin-create-user and device-create-instance without pruning. Both now authenticate through the shared requireUser checks (inactive profile, portal session, patient session) instead of a bare token check, so a deactivated Super Admin can no longer manage users with a still-valid token. device-create-instance also requires an operation the caller belongs to and allows 10 creations per user per hour, because each call creates a real instance on the shared provider account. Apply requires exact-main successful CI and separate exact-SHA production authorization. No migration, application, provider, secret, runtime environment, scheduler, billing or external-effect change."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "migrationsNotIncluded": true,
+    "applicationNotIncluded": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "eva_seguranca_checagens_login_20261020": {
+      "migrationsPrefix": [],
+      "edgeFunctions": ["admin-create-user", "device-create-instance"],
+      "application": false,
+      "rule": "Edge-only. Deploy only admin-create-user and device-create-instance without pruning, after exact-SHA successful main CI and separate production authorization. No migration preview/apply and no application publish. No provider activation, runtime environment, secret, scheduler, billing or external-effect mutation."
+    }
+  }
+}

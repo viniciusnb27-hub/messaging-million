@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "code": "assets-receivables",
+  "version": 1,
+  "name": "Patrimônio e Recebíveis",
+  "description": "Venda parcelada de veículos, locação de imóveis, locação de veículos e gestão de recebíveis.",
+  "extends": "generic-business@1",
+  "modules": [
+    "vertical.assets",
+    "vertical.vehicle-sales",
+    "vertical.property-leases",
+    "vertical.vehicle-rentals",
+    "vertical.receivables",
+    "portal.payment-copy",
+    "integration.paglog",
+    "integration.signature",
+    "core.documents",
+    "core.reports"
+  ],
+  "roles": ["ASSET_MANAGER", "RECEIVABLES_OPERATOR", "LEASE_OPERATOR"],
+  "defaultFeatureFlags": {
+    "assets.vehicle_inventory": true,
+    "assets.property_inventory": true,
+    "receivables.installment_schedules": true,
+    "receivables.overdue_update": true,
+    "payments.public_second_copy": true,
+    "payments.otp_required": true,
+    "vehicle_sales.cash_and_installment": true,
+    "property_leases.recurring_billing": true,
+    "vehicle_rentals.ride_hailing": true
+  },
+  "seedFiles": [],
+  "requiredApprovals": [
+    "legal_contracts",
+    "receivable_rules",
+    "late_fee_rules",
+    "paglog_sandbox",
+    "signature_sandbox",
+    "migration"
+  ]
+}

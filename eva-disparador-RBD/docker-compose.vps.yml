@@ -1,0 +1,125 @@
+name: evadisparador
+
+x-evadisparador-web: &evadisparador-web
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,size=32m
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  expose:
+    - "3000"
+  healthcheck:
+    test:
+      [
+        "CMD",
+        "node",
+        "-e",
+        "fetch('http://127.0.0.1:3000/readyz').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))",
+      ]
+    interval: 30s
+    timeout: 5s
+    start_period: 20s
+    retries: 3
+
+x-evadisparador-scheduler: &evadisparador-scheduler
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,size=32m
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  command: ["node", "/app/scripts/eva-scheduler.mjs"]
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+  healthcheck:
+    test: ["CMD", "node", "/app/scripts/eva-scheduler.mjs", "healthcheck"]
+    interval: 10s
+    timeout: 3s
+    start_period: 30s
+    retries: 3
+
+services:
+  evadisparador-staging-blue:
+    <<: *evadisparador-web
+    container_name: evadisparador-staging-blue
+    hostname: evadisparador-staging-blue
+    image: ${EVA_STAGING_BLUE_IMAGE:?Set EVA_STAGING_BLUE_IMAGE in the VPS compose env file}
+    env_file:
+      - ${EVA_STAGING_RUNTIME_ENV_FILE:-/opt/evadisparador/staging/runtime.env}
+    networks:
+      edge:
+        aliases:
+          - evadisparador-staging-blue
+
+  evadisparador-staging-green:
+    <<: *evadisparador-web
+    container_name: evadisparador-staging-green
+    hostname: evadisparador-staging-green
+    image: ${EVA_STAGING_GREEN_IMAGE:?Set EVA_STAGING_GREEN_IMAGE in the VPS compose env file}
+    env_file:
+      - ${EVA_STAGING_RUNTIME_ENV_FILE:-/opt/evadisparador/staging/runtime.env}
+    networks:
+      edge:
+        aliases:
+          - evadisparador-staging-green
+
+  evadisparador-production-blue:
+    <<: *evadisparador-web
+    container_name: evadisparador-production-blue
+    hostname: evadisparador-production-blue
+    image: ${EVA_PRODUCTION_BLUE_IMAGE:?Set EVA_PRODUCTION_BLUE_IMAGE in the VPS compose env file}
+    env_file:
+      - ${EVA_PRODUCTION_RUNTIME_ENV_FILE:-/opt/evadisparador/production/runtime.env}
+    networks:
+      edge:
+        aliases:
+          - evadisparador-production-blue
+
+  evadisparador-production-green:
+    <<: *evadisparador-web
+    container_name: evadisparador-production-green
+    hostname: evadisparador-production-green
+    image: ${EVA_PRODUCTION_GREEN_IMAGE:?Set EVA_PRODUCTION_GREEN_IMAGE in the VPS compose env file}
+    env_file:
+      - ${EVA_PRODUCTION_RUNTIME_ENV_FILE:-/opt/evadisparador/production/runtime.env}
+    networks:
+      edge:
+        aliases:
+          - evadisparador-production-green
+
+  evadisparador-staging-scheduler:
+    <<: *evadisparador-scheduler
+    container_name: evadisparador-staging-scheduler
+    hostname: evadisparador-staging-scheduler
+    image: ${EVA_STAGING_SCHEDULER_IMAGE:?Set EVA_STAGING_SCHEDULER_IMAGE in the VPS compose env file}
+    env_file:
+      - ${EVA_STAGING_SCHEDULER_ENV_FILE:-/opt/evadisparador/staging/scheduler.env}
+    networks:
+      edge:
+        aliases:
+          - evadisparador-staging-scheduler
+
+  evadisparador-production-scheduler:
+    <<: *evadisparador-scheduler
+    container_name: evadisparador-production-scheduler
+    hostname: evadisparador-production-scheduler
+    image: ${EVA_PRODUCTION_SCHEDULER_IMAGE:?Set EVA_PRODUCTION_SCHEDULER_IMAGE in the VPS compose env file}
+    env_file:
+      - ${EVA_PRODUCTION_SCHEDULER_ENV_FILE:-/opt/evadisparador/production/scheduler.env}
+    networks:
+      edge:
+        aliases:
+          - evadisparador-production-scheduler
+
+networks:
+  edge:
+    external: true
+    name: ${EVA_SHARED_DOCKER_NETWORK:?Set EVA_SHARED_DOCKER_NETWORK in the VPS compose env file}

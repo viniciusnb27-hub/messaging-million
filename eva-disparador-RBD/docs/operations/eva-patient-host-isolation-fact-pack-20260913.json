@@ -1,0 +1,41 @@
+{
+  "fact_pack_id": "EVA_PATIENT_HOST_ISOLATION_FACTS_20260913",
+  "captured_at": "2026-09-13T19:20:00Z",
+  "scope": "candidate-only host isolation for paciente.yattatecnologia.com",
+  "facts": [
+    {
+      "id": "dns-authority",
+      "state": "CONFIRMED_CURRENT",
+      "evidence": "Hostinger zone yattatecnologia.com is authoritative via aurora.dns-parking.com and nebula.dns-parking.com; paciente has no record."
+    },
+    {
+      "id": "public-edge",
+      "state": "CONFIRMED_CURRENT",
+      "evidence": "crm.yattatecnologia.com resolves to 75.119.151.19. Production Traefik has exact crm routers only and forwards Host to evadisparador-production-stable:3000."
+    },
+    {
+      "id": "certificate",
+      "state": "CONFIRMED_CURRENT",
+      "evidence": "Observed CRM certificate contains only crm.yattatecnologia.com; a patient DNS record alone cannot serve HTTPS."
+    },
+    {
+      "id": "application-surface",
+      "state": "CONFIRMED_CURRENT",
+      "evidence": "The existing SPA includes CRM routes and src/server.ts delegates all unhandled paths to the server entry. Client-side authorization alone is insufficient for a dedicated hostname."
+    },
+    {
+      "id": "auth-cors",
+      "state": "CONFIRMED_CURRENT",
+      "evidence": "supabase/functions/eva-auth-login/index.ts contains a fixed origin set and does not include https://paciente.yattatecnologia.com."
+    }
+  ],
+  "production_mutations": false,
+  "external_effects": false,
+  "reconciliation_required_before_release": [
+    "candidate SHA and tests",
+    "Traefik dynamic configuration and ACME certificate on the exact release host",
+    "Hostinger DNS record",
+    "Supabase Auth redirect allowlist and production Edge Function deployment",
+    "public HTTPS, login and authorized patient-route proof"
+  ]
+}

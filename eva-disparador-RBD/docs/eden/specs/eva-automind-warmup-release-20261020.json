@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-AUTOMIND-WARMUP-RELEASE-20261020",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-19",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "YATTA_AQUECIMENTO_VIA_AUTOMIND",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261020220000_eva_automind_warmup.sql"],
+      "edgeFunctions": ["automind-warmup", "warmup-engine", "chip-pipeline"],
+      "application": true,
+      "rule": "Switches Yatta Aquecimento from the internal chip-to-chip engine to Automind (the external maturator), keeping the pool, the /warmup dashboard, the readiness score, the kill switch (owner chip budget) and the 'warming' step of the chip pipeline. 20261020220000 adds the private Automind enrollment table (RLS on, service-role policy, no token stored), two-phase owner/service RPCs (begin, finish, resolve unknown, manual release, required days, automatic removal list), compensating replacements of eva_chip_pipeline_attach_agent (warming no longer enters the sales rotation), eva_chip_pipeline_record_step, eva_warmup_overview and eva_warmup_observe_inbound (Automind traffic never becomes a lead), the new eva_chip_pipeline_assign_after_warmup (sales rotation only after the days and after leaving Automind), and revokes EXECUTE on the internal engine RPCs; no table or row is dropped. automind-warmup calls Automind only with AUTOMIND_WARMUP_ENABLED=true and the fixed tenant AUTOMIND_WARMUP_EMPRESA_ID (both unset in production); warmup-engine answers 410; chip-pipeline enrolls on 'warming' and removes before 'assigned' behind the same gate. The application points /warmup to automind-warmup and the scheduler replaces the warmup-engine job with the automind-warmup sweep (AUTOMIND_WARMUP_ENABLED=false by default). Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization. No secret, runtime environment, scheduler flag, provider activation or billing change."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true,
+    "customerMessagesNotIncluded": true,
+    "requiresAppliedReleases": ["eva_chip_pipeline_20261020", "eva_warmup_engine_20261020"]
+  },
+  "domains": {
+    "eva_automind_warmup_20261020": {
+      "migrationsPrefix": ["20261020220000"],
+      "migrations": ["20261020220000_eva_automind_warmup.sql"],
+      "edgeFunctions": ["automind-warmup", "warmup-engine", "chip-pipeline"],
+      "application": true,
+      "rule": "Preview reconciles only 20261020220000, after eva_chip_pipeline_20261020 and eva_warmup_engine_20261020. Apply only after exact-SHA successful main CI, a clean preview receipt and separate production authorization; deploy the three listed Edge Functions and the application. AUTOMIND_WARMUP_ENABLED and AUTOMIND_WARMUP_EMPRESA_ID stay unset; no Automind or UAZAPI call, provider, runtime environment, secret, scheduler flag or billing mutation."
+    }
+  }
+}

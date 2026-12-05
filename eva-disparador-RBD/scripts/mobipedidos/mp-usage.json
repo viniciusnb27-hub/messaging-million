@@ -1,0 +1,199 @@
+{
+  "rpcs": {
+    "mobipedidos_cashier_close_session": [
+      "p_counted_amount_cents",
+      "p_expected_version",
+      "p_idempotency_key",
+      "p_notes",
+      "p_session_id"
+    ],
+    "mobipedidos_cashier_open_session": [
+      "p_idempotency_key",
+      "p_opening_amount_cents",
+      "p_register_code",
+      "p_restaurant_id"
+    ],
+    "mobipedidos_cashier_register_movement": [
+      "p_amount_cents",
+      "p_expected_version",
+      "p_idempotency_key",
+      "p_movement_type",
+      "p_reason",
+      "p_session_id"
+    ],
+    "mobipedidos_cashier_session_summary": ["p_session_id"],
+    "mobipedidos_change_member_role": ["p_expected_version", "p_membership_id", "p_role"],
+    "mobipedidos_channel_connect": ["p_channel_code", "p_external_merchant_id", "p_restaurant_id"],
+    "mobipedidos_channel_order_contact": ["p_order_id"],
+    "mobipedidos_channel_order_state": ["p_order_ids", "p_restaurant_id"],
+    "mobipedidos_channel_overview": ["p_restaurant_id"],
+    "mobipedidos_channel_request_cancellation": [
+      "p_expected_version",
+      "p_order_id",
+      "p_reason_code"
+    ],
+    "mobipedidos_create_courier": [
+      "p_display_name",
+      "p_idempotency_key",
+      "p_membership_id",
+      "p_restaurant_id"
+    ],
+    "mobipedidos_dispatch_delivery": [
+      "p_command",
+      "p_courier_id",
+      "p_expected_version",
+      "p_idempotency_key",
+      "p_order_id",
+      "p_reason_code"
+    ],
+    "mobipedidos_get_store_profile": ["p_restaurant_id"],
+    "mobipedidos_get_store_settings": ["p_restaurant_id"],
+    "mobipedidos_has_capability": ["p_capability", "p_restaurant_id"],
+    "mobipedidos_kds_advance_ticket": [
+      "p_command",
+      "p_expected_version",
+      "p_idempotency_key",
+      "p_ticket_id"
+    ],
+    "mobipedidos_list_team": ["p_restaurant_id"],
+    "mobipedidos_menu_delete_modifier_group": [
+      "p_expected_revision",
+      "p_group_id",
+      "p_restaurant_id"
+    ],
+    "mobipedidos_menu_discard_draft": ["p_expected_revision", "p_restaurant_id"],
+    "mobipedidos_menu_editor_state": ["p_restaurant_id"],
+    "mobipedidos_menu_open_draft": ["p_restaurant_id"],
+    "mobipedidos_menu_publish_draft": ["p_expected_revision", "p_restaurant_id"],
+    "mobipedidos_menu_reorder": [
+      "p_entity",
+      "p_expected_revision",
+      "p_ids",
+      "p_parent_id",
+      "p_restaurant_id"
+    ],
+    "mobipedidos_menu_set_archived": [
+      "p_archived",
+      "p_entity",
+      "p_expected_revision",
+      "p_id",
+      "p_restaurant_id"
+    ],
+    "mobipedidos_menu_set_product_groups": [
+      "p_expected_revision",
+      "p_group_ids",
+      "p_product_id",
+      "p_restaurant_id"
+    ],
+    "mobipedidos_menu_upsert_category": ["p_category", "p_expected_revision", "p_restaurant_id"],
+    "mobipedidos_menu_upsert_modifier_group": ["p_expected_revision", "p_group", "p_restaurant_id"],
+    "mobipedidos_menu_upsert_product": ["p_expected_revision", "p_product", "p_restaurant_id"],
+    "mobipedidos_od_upsert_profile": ["p_expected_version", "p_profile", "p_restaurant_id"],
+    "mobipedidos_order_customer_details": ["p_order_ids"],
+    "mobipedidos_order_payment_summary": ["p_order_id"],
+    "mobipedidos_pdv_create_order": ["p_idempotency_key", "p_payload", "p_restaurant_id"],
+    "mobipedidos_plan_usage": ["p_restaurant_id"],
+    "mobipedidos_replace_business_hours": [
+      "p_expected_version",
+      "p_hours",
+      "p_restaurant_id",
+      "p_timezone"
+    ],
+    "mobipedidos_report_order_history": [
+      "p_cursor_created_at",
+      "p_cursor_id",
+      "p_from",
+      "p_limit",
+      "p_order_type",
+      "p_restaurant_id",
+      "p_status",
+      "p_to"
+    ],
+    "mobipedidos_report_summary": ["p_from", "p_restaurant_id", "p_to"],
+    "mobipedidos_report_timeseries": ["p_bucket", "p_from", "p_restaurant_id", "p_to", "p_tz"],
+    "mobipedidos_report_top_products": ["p_from", "p_limit", "p_restaurant_id", "p_to"],
+    "mobipedidos_set_delivery_zone_active": ["p_active", "p_expected_version", "p_zone_id"],
+    "mobipedidos_set_member_active": ["p_active", "p_expected_version", "p_membership_id"],
+    "mobipedidos_transition_order": [
+      "p_command",
+      "p_expected_version",
+      "p_idempotency_key",
+      "p_order_id",
+      "p_reason_code"
+    ],
+    "mobipedidos_update_courier": [
+      "p_active",
+      "p_courier_id",
+      "p_display_name",
+      "p_expected_version",
+      "p_idempotency_key",
+      "p_membership_id"
+    ],
+    "mobipedidos_update_store_profile": ["p_patch", "p_restaurant_id"],
+    "mobipedidos_update_store_settings": ["p_expected_version", "p_patch", "p_restaurant_id"],
+    "mobipedidos_upsert_delivery_zone": [
+      "p_expected_version",
+      "p_idempotency_key",
+      "p_restaurant_id",
+      "p_zone",
+      "p_zone_id"
+    ]
+  },
+  "functions": {
+    "mobipedidos_apply_eva_provision": ["jsonb"],
+    "mobipedidos_cashier_close_session": ["uuid", "integer", "bigint", "text", "text"],
+    "mobipedidos_cashier_open_session": ["uuid", "text", "bigint", "text"],
+    "mobipedidos_cashier_register_movement": ["uuid", "integer", "text", "bigint", "text", "text"],
+    "mobipedidos_cashier_session_summary": ["uuid"],
+    "mobipedidos_change_member_role": ["uuid", "integer", "membership_role"],
+    "mobipedidos_consume_fake_eva_handoff": ["text"],
+    "mobipedidos_create_courier": ["uuid", "text", "uuid", "text"],
+    "mobipedidos_create_order": ["text", "text", "jsonb"],
+    "mobipedidos_dispatch_delivery": ["uuid", "integer", "text", "text", "uuid", "text"],
+    "mobipedidos_get_store_profile": ["uuid"],
+    "mobipedidos_get_store_settings": ["uuid"],
+    "mobipedidos_has_capability": ["uuid", "text"],
+    "mobipedidos_issue_fake_eva_handoff": ["text", "text", "text", "integer"],
+    "mobipedidos_kds_advance_ticket": ["uuid", "integer", "text", "text"],
+    "mobipedidos_link_auth_user": ["text", "uuid", "uuid", "membership_role"],
+    "mobipedidos_list_team": ["uuid"],
+    "mobipedidos_menu_delete_modifier_group": ["uuid", "integer", "uuid"],
+    "mobipedidos_menu_discard_draft": ["uuid", "integer"],
+    "mobipedidos_menu_editor_state": ["uuid"],
+    "mobipedidos_menu_open_draft": ["uuid"],
+    "mobipedidos_menu_publish_draft": ["uuid", "integer"],
+    "mobipedidos_menu_reorder": ["uuid", "integer", "text", "uuid", "uuid[]"],
+    "mobipedidos_menu_set_archived": ["uuid", "integer", "text", "uuid", "boolean"],
+    "mobipedidos_menu_set_product_groups": ["uuid", "integer", "uuid", "uuid[]"],
+    "mobipedidos_menu_upsert_category": ["uuid", "integer", "jsonb"],
+    "mobipedidos_menu_upsert_modifier_group": ["uuid", "integer", "jsonb"],
+    "mobipedidos_menu_upsert_product": ["uuid", "integer", "jsonb"],
+    "mobipedidos_order_customer_details": ["uuid[]"],
+    "mobipedidos_pdv_create_order": ["uuid", "text", "jsonb"],
+    "mobipedidos_public_storefront": ["text"],
+    "mobipedidos_publish_menu": ["uuid", "jsonb"],
+    "mobipedidos_replace_business_hours": ["uuid", "integer", "text", "jsonb"],
+    "mobipedidos_report_order_history": [
+      "uuid",
+      "timestamptz",
+      "timestamptz",
+      "text",
+      "text",
+      "timestamptz",
+      "uuid",
+      "integer"
+    ],
+    "mobipedidos_report_summary": ["uuid", "timestamptz", "timestamptz"],
+    "mobipedidos_report_timeseries": ["uuid", "timestamptz", "timestamptz", "text", "text"],
+    "mobipedidos_report_top_products": ["uuid", "timestamptz", "timestamptz", "integer"],
+    "mobipedidos_resolve_sso_context": ["text", "text"],
+    "mobipedidos_set_delivery_zone_active": ["uuid", "integer", "boolean"],
+    "mobipedidos_set_member_active": ["uuid", "integer", "boolean"],
+    "mobipedidos_track_order": ["text"],
+    "mobipedidos_transition_order": ["uuid", "integer", "text", "text", "text"],
+    "mobipedidos_update_courier": ["uuid", "integer", "text", "uuid", "boolean", "text"],
+    "mobipedidos_update_store_profile": ["uuid", "jsonb"],
+    "mobipedidos_update_store_settings": ["uuid", "integer", "jsonb"],
+    "mobipedidos_upsert_delivery_zone": ["uuid", "uuid", "integer", "jsonb", "text"]
+  }
+}

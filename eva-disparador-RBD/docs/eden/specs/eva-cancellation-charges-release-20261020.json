@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-CANCELLATION-CHARGES-RELEASE-20261020",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-18",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "MONEY_AFTER_PLAN_CANCELLATION_AND_WITHDRAWAL",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261019230400_eva_finance_cancellation_charges.sql"],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "This manifest prepares the cancellation money fixes found by the full finance test (2026-10-18). 20261019230400, with asserted in-place patches: the portal shows no PIX for a cancelled contract or subscription; a PIX of a cancelled subscription paid before Asaas deletes it stays held without access under received_after_cancellation_refund_required and opens a C-Level data quality issue to refund it; a refund or chargeback of an already paid cycle of a cancelled subscription is recorded on its period and a full refund reaches the canonical reversal; a 7-day withdrawal ends access at the cancel and opens a C-Level issue listing the confirmed payments to refund; an Asaas subscription cancel that exhausted its attempts opens a C-Level issue. No refund or other provider call is made. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization; the application is published from the same SHA. No Edge Function, provider, secret, runtime environment, scheduler or billing change."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "edgeFunctionMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "eva_cancelamento_cobranca_20261020": {
+      "migrationsPrefix": ["20261019230400"],
+      "migrations": ["20261019230400_eva_finance_cancellation_charges.sql"],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "Preview reconciles only 20261019230400. Apply only after exact-SHA successful main CI, a clean preview receipt and separate production authorization; publish the matching immutable application SHA. No Edge Function, provider, runtime environment, secret, scheduler, billing or refund mutation."
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "generatedAt": "2026-09-20T18:45:02.104Z",
+  "ok": true,
+  "fileCount": 569,
+  "checks": [
+    {
+      "name": "json",
+      "ok": true,
+      "details": []
+    },
+    {
+      "name": "bash-syntax",
+      "ok": true,
+      "details": []
+    },
+    {
+      "name": "secrets",
+      "ok": true,
+      "details": []
+    }
+  ]
+}

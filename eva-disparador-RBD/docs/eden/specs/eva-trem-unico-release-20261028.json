@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-40-RELEASE-20261028",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-28",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_UNICO_20261028",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261031120000_eva_daily_dispatch_ramp_core.sql",
+        "20261031120100_eva_daily_dispatch_ramp_chip_pool.sql",
+        "20261031120200_eva_daily_dispatch_ramp_outbox.sql",
+        "20261031120300_eva_daily_dispatch_ramp_reservation.sql",
+        "20261031120400_eva_aprendizado_conversas_outcomes.sql",
+        "20261031120500_eva_conversation_rule_signals.sql",
+        "20261031120600_eva_mensagens_variadas.sql",
+        "20261031120700_eva_mensagens_variadas_seed.sql",
+        "20261031120800_eva_mensagens_variadas_followup.sql"
+      ],
+      "edgeFunctions": [
+        "blast-processor",
+        "eva-flow-engine",
+        "evolution-webhook",
+        "followup-engine",
+        "process-message",
+        "transfer-on-pause",
+        "uazapi-webhook",
+        "whatsapp-cloud-webhook"
+      ],
+      "application": true,
+      "rule": "Trem Único 40, preparado sobre main 27596b1 (#981 já incorporado). Inclui #985 somente pelo commit isolado #979 reaplicado após #981; #980, #982, #984, #986, #967, #987 e #989. #983 fica fora deste trem. #938 e #946 ficam fora porque a validação E2E independente não terminou verde. #987 e #989 só permanecem se os pgTAPs de segurança/RLS e equivalência com flag OFF passarem no VPS. Todas as flags de efeito externo permanecem desligadas. Sem secrets, provedores, scheduler, billing, deploy ou mutação de produção."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "27596b114e51cc3dec467f2f44c88504091ba159",
+    "rule": "main após Trem 34 (#981); incluir somente migrations da lista única, sem colisões; toda migration adicionada depois deste baseline e toda Edge Function com import closure alterado deve constar neste escopo.",
+    "renumbered": {},
+    "outOfOrderSince": "20261016000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) espera revisão do dono"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 depende de #706 e espera revisão do dono"
+      }
+    ],
+    "integratedMigrationRenumbering": {
+      "20261029510000_eva_daily_dispatch_ramp_core.sql": "20261031120000_eva_daily_dispatch_ramp_core.sql",
+      "20261029510100_eva_daily_dispatch_ramp_chip_pool.sql": "20261031120100_eva_daily_dispatch_ramp_chip_pool.sql",
+      "20261029510200_eva_daily_dispatch_ramp_outbox.sql": "20261031120200_eva_daily_dispatch_ramp_outbox.sql",
+      "20261029510300_eva_daily_dispatch_ramp_reservation.sql": "20261031120300_eva_daily_dispatch_ramp_reservation.sql",
+      "20261029520000_eva_aprendizado_conversas_outcomes.sql": "20261031120400_eva_aprendizado_conversas_outcomes.sql",
+      "20261029520100_eva_conversation_rule_signals.sql": "20261031120500_eva_conversation_rule_signals.sql",
+      "20261030100000_eva_mensagens_variadas.sql": "20261031120600_eva_mensagens_variadas.sql",
+      "20261030100100_eva_mensagens_variadas_seed.sql": "20261031120700_eva_mensagens_variadas_seed.sql",
+      "20261030100200_eva_mensagens_variadas_followup.sql": "20261031120800_eva_mensagens_variadas_followup.sql"
+    }
+  },
+  "pullRequests": {
+    "pr985_only_979_after_981": [985],
+    "trem_38": [980, 982, 984, 986],
+    "mensagens_variadas": [967],
+    "aprendizado_conversas": [987],
+    "rampa_diaria": [989]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://app.mobimedical.com.br/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://app.mobimedical.com.br/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_unico_20261028": {
+      "memberDomains": [
+        "eva_rampa_diaria_20261028",
+        "eva_aprendizado_conversas_20261028",
+        "eva_mensagens_variadas_20261030"
+      ],
+      "migrationsPrefix": [
+        "20261031120000",
+        "20261031120100",
+        "20261031120200",
+        "20261031120300",
+        "20261031120400",
+        "20261031120500",
+        "20261031120600",
+        "20261031120700",
+        "20261031120800"
+      ],
+      "migrations": [
+        "20261031120000_eva_daily_dispatch_ramp_core.sql",
+        "20261031120100_eva_daily_dispatch_ramp_chip_pool.sql",
+        "20261031120200_eva_daily_dispatch_ramp_outbox.sql",
+        "20261031120300_eva_daily_dispatch_ramp_reservation.sql",
+        "20261031120400_eva_aprendizado_conversas_outcomes.sql",
+        "20261031120500_eva_conversation_rule_signals.sql",
+        "20261031120600_eva_mensagens_variadas.sql",
+        "20261031120700_eva_mensagens_variadas_seed.sql",
+        "20261031120800_eva_mensagens_variadas_followup.sql"
+      ],
+      "edgeFunctions": [
+        "blast-processor",
+        "eva-flow-engine",
+        "evolution-webhook",
+        "followup-engine",
+        "process-message",
+        "transfer-on-pause",
+        "uazapi-webhook",
+        "whatsapp-cloud-webhook"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Prévia reconcilia somente as migrations dos domínios membros do Trem 40. Aplicação depende de CI verde no SHA exato da main, preview remoto limpo e autorização separada do dono. Nenhum provedor, runtime env, secret, scheduler, billing ou efeito externo será alterado; todas as flags permanecem OFF."
+    }
+  }
+}

@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "templates": [
+    {
+      "code": "FUNERAL_ACTIVATION",
+      "vertical": "FUNERAL_TELEMEDICINE_V1",
+      "entityType": "SUBSCRIPTION",
+      "initialState": "DRAFT",
+      "states": ["DRAFT", "AWAITING_SIGNATURE", "AWAITING_PAYMENT", "WAITING_CARENCY", "ACTIVE"],
+      "transitions": [
+        {
+          "code": "REQUEST_SIGNATURE",
+          "from": "DRAFT",
+          "to": "AWAITING_SIGNATURE"
+        },
+        {
+          "code": "CONFIRM_SIGNATURE",
+          "from": "AWAITING_SIGNATURE",
+          "to": "AWAITING_PAYMENT"
+        },
+        {
+          "code": "CONFIRM_PAYMENT",
+          "from": "AWAITING_PAYMENT",
+          "to": "WAITING_CARENCY"
+        },
+        {
+          "code": "END_CARENCY",
+          "from": "WAITING_CARENCY",
+          "to": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "code": "VEHICLE_SALE_ACTIVATION",
+      "vertical": "ASSET_RECEIVABLES_V1",
+      "entityType": "ASSET_AGREEMENT",
+      "initialState": "DRAFT",
+      "states": ["DRAFT", "RESERVED", "AWAITING_SIGNATURE", "AWAITING_DOWN_PAYMENT", "ACTIVE"],
+      "transitions": [
+        {
+          "code": "RESERVE",
+          "from": "DRAFT",
+          "to": "RESERVED"
+        },
+        {
+          "code": "REQUEST_SIGNATURE",
+          "from": "RESERVED",
+          "to": "AWAITING_SIGNATURE"
+        },
+        {
+          "code": "CONFIRM_SIGNATURE",
+          "from": "AWAITING_SIGNATURE",
+          "to": "AWAITING_DOWN_PAYMENT"
+        },
+        {
+          "code": "CONFIRM_DOWN_PAYMENT",
+          "from": "AWAITING_DOWN_PAYMENT",
+          "to": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "code": "PROPERTY_LEASE_ACTIVATION",
+      "vertical": "ASSET_RECEIVABLES_V1",
+      "entityType": "ASSET_AGREEMENT",
+      "initialState": "DRAFT",
+      "states": ["DRAFT", "AWAITING_SIGNATURE", "ACTIVE"],
+      "transitions": [
+        {
+          "code": "REQUEST_SIGNATURE",
+          "from": "DRAFT",
+          "to": "AWAITING_SIGNATURE"
+        },
+        {
+          "code": "ACTIVATE",
+          "from": "AWAITING_SIGNATURE",
+          "to": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "code": "VEHICLE_RENTAL_ACTIVATION",
+      "vertical": "ASSET_RECEIVABLES_V1",
+      "entityType": "ASSET_AGREEMENT",
+      "initialState": "DRAFT",
+      "states": ["DRAFT", "AWAITING_SIGNATURE", "ACTIVE"],
+      "transitions": [
+        {
+          "code": "REQUEST_SIGNATURE",
+          "from": "DRAFT",
+          "to": "AWAITING_SIGNATURE"
+        },
+        {
+          "code": "ACTIVATE",
+          "from": "AWAITING_SIGNATURE",
+          "to": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "code": "DELINQUENCY_COLLECTION",
+      "vertical": "CORE_V1",
+      "entityType": "BILLING_AGREEMENT",
+      "initialState": "CURRENT",
+      "states": ["CURRENT", "DUE_SOON", "OVERDUE", "COLLECTION", "SUSPENDED", "RESOLVED"],
+      "transitions": [
+        {
+          "code": "DUE_SOON",
+          "from": "CURRENT",
+          "to": "DUE_SOON"
+        },
+        {
+          "code": "MARK_OVERDUE",
+          "from": "DUE_SOON",
+          "to": "OVERDUE"
+        },
+        {
+          "code": "START_COLLECTION",
+          "from": "OVERDUE",
+          "to": "COLLECTION"
+        },
+        {
+          "code": "SUSPEND",
+          "from": "COLLECTION",
+          "to": "SUSPENDED"
+        },
+        {
+          "code": "RESOLVE_OVERDUE",
+          "from": "OVERDUE",
+          "to": "RESOLVED"
+        },
+        {
+          "code": "RESOLVE_COLLECTION",
+          "from": "COLLECTION",
+          "to": "RESOLVED"
+        },
+        {
+          "code": "RESOLVE_SUSPENSION",
+          "from": "SUSPENDED",
+          "to": "RESOLVED"
+        }
+      ]
+    },
+    {
+      "code": "COLLECTION_CADENCE",
+      "vertical": "ASSET_RECEIVABLES_V1",
+      "entityType": "RECEIVABLE_INSTALLMENT",
+      "initialState": "IN_CADENCE",
+      "states": ["IN_CADENCE", "UNDER_REVIEW", "SETTLED", "CLOSED"],
+      "policy": {
+        "settings": "collection_cadence_settings",
+        "steps": "collection_cadence_steps",
+        "scheduler": "RUN_COLLECTION_CADENCE",
+        "defaults": {
+          "timezone": "America/Sao_Paulo",
+          "sendWindow": "08:00-20:00",
+          "INSTALLMENT": [
+            "D-3 aviso",
+            "D0 aviso",
+            "D+1 aviso",
+            "D+7 aviso + tarefa de cobrança",
+            "D+15 revisão manual"
+          ],
+          "WEEKLY_RENTAL": ["D-1 aviso", "D0 aviso"]
+        },
+        "stopOn": ["PAID", "CANCELLED", "RENEGOTIATED"],
+        "channels": ["WHATSAPP (EVA)", "EMAIL"]
+      },
+      "transitions": [
+        {
+          "code": "SEND_REMINDER",
+          "from": "IN_CADENCE",
+          "to": "IN_CADENCE",
+          "actions": ["QUEUE_NOTIFICATION"]
+        },
+        {
+          "code": "START_COLLECTION",
+          "from": "IN_CADENCE",
+          "to": "IN_CADENCE",
+          "actions": ["QUEUE_NOTIFICATION", "CREATE_TASK"]
+        },
+        {
+          "code": "REQUEST_MANUAL_REVIEW",
+          "from": "IN_CADENCE",
+          "to": "UNDER_REVIEW",
+          "actions": ["CREATE_TASK"]
+        },
+        {
+          "code": "RESUME_CADENCE",
+          "from": "UNDER_REVIEW",
+          "to": "IN_CADENCE"
+        },
+        {
+          "code": "SETTLE",
+          "from": "IN_CADENCE",
+          "to": "SETTLED"
+        },
+        {
+          "code": "SETTLE_AFTER_REVIEW",
+          "from": "UNDER_REVIEW",
+          "to": "SETTLED"
+        },
+        {
+          "code": "CLOSE",
+          "from": "IN_CADENCE",
+          "to": "CLOSED"
+        },
+        {
+          "code": "CLOSE_AFTER_REVIEW",
+          "from": "UNDER_REVIEW",
+          "to": "CLOSED"
+        }
+      ]
+    }
+  ]
+}

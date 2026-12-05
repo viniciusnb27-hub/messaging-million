@@ -1,0 +1,140 @@
+<!--
+  Formulário de captação da Eva para site e landing page (MobiMedical).
+  Cole este bloco onde o formulário deve aparecer. Troque só FONTE (source_key cadastrada
+  em private.eva_lead_intake_sources) se usar outra página. Sem dependências.
+
+  - Envia para a Edge lead-intake; o domínio da página precisa estar em allowed_origins da fonte.
+  - Lê as UTM, gclid e fbclid da URL da página e guarda na sessão (sobrevivem à navegação).
+  - O campo "website" é armadilha para robô (honeypot): fica escondido e vazio.
+  - O consentimento LGPD é obrigatório; o texto e a hora vão junto com o lead.
+  - Botão de WhatsApp: link para a mesma Edge com wa=1, que grava a origem e abre o wa.me.
+-->
+<form id="eva-lead-form" novalidate style="display: grid; gap: 12px; max-width: 420px">
+  <label
+    >Nome <input name="name" autocomplete="name" required minlength="2" maxlength="120"
+  /></label>
+  <label
+    >WhatsApp
+    <input
+      name="phone"
+      type="tel"
+      inputmode="tel"
+      autocomplete="tel"
+      required
+      placeholder="(41) 99999-9999"
+  /></label>
+  <label
+    >E-mail (opcional) <input name="email" type="email" autocomplete="email" maxlength="254"
+  /></label>
+  <div
+    aria-hidden="true"
+    style="position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden"
+  >
+    <label>Site <input name="website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+  <label style="display: flex; gap: 8px; align-items: flex-start">
+    <input name="consent" type="checkbox" required />
+    <span id="eva-consent-text"
+      >Aceito que a MobiMedical entre em contato comigo pelo WhatsApp e por e-mail sobre os planos
+      de telemedicina, conforme a Política de Privacidade. Posso cancelar a qualquer momento
+      respondendo SAIR.</span
+    >
+  </label>
+  <button type="submit">Quero falar com a Eva</button>
+  <p id="eva-lead-status" role="status" aria-live="polite"></p>
+  <a id="eva-whatsapp-link" href="#" rel="noopener">Prefiro chamar no WhatsApp</a>
+</form>
+<script>
+  (function () {
+    var FONTE = "mobimedical-site";
+    var ENDPOINT =
+      "https://cuzhggjtfamlhdvbzafj.supabase.co/functions/v1/lead-intake?source=" + FONTE;
+    var KEYS = [
+      "utm_source",
+      "utm_medium",
+      "utm_campaign",
+      "utm_content",
+      "utm_term",
+      "gclid",
+      "fbclid",
+    ];
+    var params = new URLSearchParams(location.search);
+    var attribution = {};
+    try {
+      attribution = JSON.parse(sessionStorage.getItem("eva_attribution") || "{}");
+    } catch (e) {}
+    KEYS.forEach(function (key) {
+      if (params.get(key)) attribution[key] = params.get(key);
+    });
+    try {
+      sessionStorage.setItem("eva_attribution", JSON.stringify(attribution));
+    } catch (e) {}
+
+    var wa = new URLSearchParams(attribution);
+    wa.set("source", FONTE);
+    wa.set("wa", "1");
+    wa.set("page_url", location.href.split("#")[0]);
+    document.getElementById("eva-whatsapp-link").href =
+      ENDPOINT.split("?")[0] + "?" + wa.toString();
+
+    var form = document.getElementById("eva-lead-form");
+    var status = document.getElementById("eva-lead-status");
+    function field(name) {
+      return form.elements.namedItem(name);
+    }
+    var submissionId =
+      (crypto.randomUUID && crypto.randomUUID()) || String(Date.now()) + Math.random();
+    var messages = {
+      invalid_phone: "Confira o número de WhatsApp (com DDD).",
+      invalid_name: "Informe seu nome.",
+      invalid_email: "Confira o e-mail.",
+      consent_required: "Marque a autorização de contato para continuar.",
+      rate_limited: "Recebemos muitos envios. Tente de novo em alguns minutos.",
+    };
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (!field("consent").checked) {
+        status.textContent = messages.consent_required;
+        return;
+      }
+      var body = Object.assign({}, attribution, {
+        name: field("name").value,
+        phone: field("phone").value,
+        email: field("email").value,
+        website: field("website").value,
+        consent: true,
+        consent_text: document
+          .getElementById("eva-consent-text")
+          .textContent.replace(/\s+/g, " ")
+          .trim(),
+        consent_at: new Date().toISOString(),
+        submission_id: submissionId,
+        page_url: location.href.split("#")[0],
+        referrer: document.referrer,
+      });
+      form.querySelector("button").disabled = true;
+      status.textContent = "Enviando…";
+      fetch(ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      })
+        .then(function (response) {
+          return response.json().then(function (data) {
+            if (response.ok && data.ok) {
+              status.textContent = "Pronto! A Eva vai te chamar no WhatsApp em instantes.";
+              form.reset();
+              return;
+            }
+            status.textContent =
+              messages[data.error] || "Não conseguimos enviar agora. Tente pelo WhatsApp.";
+            form.querySelector("button").disabled = false;
+          });
+        })
+        .catch(function () {
+          status.textContent = "Não conseguimos enviar agora. Tente pelo WhatsApp.";
+          form.querySelector("button").disabled = false;
+        });
+    });
+  })();
+</script>

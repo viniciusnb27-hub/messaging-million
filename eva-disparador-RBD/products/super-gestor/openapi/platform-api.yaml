@@ -1,0 +1,390 @@
+openapi: 3.1.0
+info:
+  title: Luto Cruzeiro Platform API
+  version: 0.1.0
+  description: >
+    Contrato canônico da plataforma. Valores monetários são strings de centavos
+    inteiros para evitar perda de precisão.
+servers:
+  - url: http://localhost:8787
+    description: Mock local
+tags:
+  - name: Health
+  - name: Sales
+  - name: Onboarding
+  - name: Billing
+  - name: Integrations
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      operationId: getHealth
+      responses:
+        "200":
+          description: Estado da aplicação
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /api/v1/eva/sales-intents:
+    post:
+      tags: [Sales]
+      operationId: receiveEvaSalesIntent
+      parameters:
+        - in: header
+          name: X-EVA-Signature
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Event-Id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SalesIntent"
+      responses:
+        "202":
+          description: Evento persistido para processamento
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AcceptedEvent"
+        "200":
+          description: Evento duplicado já aceito
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /api/v1/public/onboarding:
+    post:
+      tags: [Onboarding]
+      operationId: startPublicOnboarding
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublicOnboardingRequest"
+      responses:
+        "201":
+          description: Onboarding criado
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [onboardingId, nextUrl]
+                properties:
+                  onboardingId: { type: string, format: uuid }
+                  nextUrl: { type: string }
+        "429":
+          description: Limite de tentativas excedido
+
+  /api/v1/quotes:
+    post:
+      tags: [Sales]
+      operationId: calculateQuote
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuoteRequest"
+      responses:
+        "200":
+          description: Cotação com snapshot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+
+  /api/v1/orders:
+    post:
+      tags: [Sales]
+      operationId: createOrder
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [householdId, offerId, pricingSnapshot]
+              properties:
+                householdId: { type: string, format: uuid }
+                offerId: { type: string, format: uuid }
+                sellerId: { type: string, format: uuid }
+                pricingSnapshot: { type: object, additionalProperties: true }
+                source:
+                  type: string
+                  enum: [MANUAL, EVA, PUBLIC_ONBOARDING, IMPORT]
+      responses:
+        "201":
+          description: Pedido criado
+
+  /api/v1/orders/{orderId}/signature:
+    post:
+      tags: [Sales]
+      operationId: requestOrderSignature
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrderId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "202":
+          description: Envelope criado
+
+  /api/v1/orders/{orderId}/charges:
+    post:
+      tags: [Billing]
+      operationId: createOrderCharge
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrderId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [method, dueDate]
+              properties:
+                method:
+                  type: string
+                  enum: [PIX, BOLETO]
+                dueDate:
+                  type: string
+                  format: date
+      responses:
+        "201":
+          description: Cobrança registrada no provider
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Charge"
+
+  /api/v1/webhooks/paglog:
+    post:
+      tags: [Integrations]
+      operationId: receivePaglogWebhook
+      parameters:
+        - in: header
+          name: X-Paglog-Signature
+          required: true
+          schema: { type: string }
+      responses:
+        "202":
+          description: Evento persistido
+        "200":
+          description: Evento duplicado
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/v1/webhooks/signature:
+    post:
+      tags: [Integrations]
+      operationId: receiveSignatureWebhook
+      responses:
+        "202":
+          description: Evento persistido
+
+  /api/v1/webhooks/mobimedical:
+    post:
+      tags: [Integrations]
+      operationId: receiveMobiMedicalWebhook
+      responses:
+        "202":
+          description: Evento persistido
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    OrderId:
+      in: path
+      name: orderId
+      required: true
+      schema: { type: string, format: uuid }
+    IdempotencyKey:
+      in: header
+      name: Idempotency-Key
+      required: true
+      schema: { type: string, minLength: 8, maxLength: 200 }
+
+  responses:
+    Unauthorized:
+      description: Assinatura ou token inválido
+    ValidationError:
+      description: Dados inválidos
+
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, timestamp]
+      properties:
+        status:
+          type: string
+          enum: [healthy, degraded, unhealthy]
+        timestamp:
+          type: string
+          format: date-time
+        integrations:
+          type: array
+          items:
+            type: object
+            properties:
+              provider: { type: string }
+              status: { type: string }
+              mode: { type: string }
+
+    AcceptedEvent:
+      type: object
+      required: [accepted, duplicate, requestId]
+      properties:
+        accepted: { type: boolean }
+        duplicate: { type: boolean }
+        inboxId: { type: [string, "null"], format: uuid }
+        requestId: { type: string }
+
+    SalesIntent:
+      type: object
+      required:
+        [
+          externalEventId,
+          externalLeadId,
+          externalSellerId,
+          organizationId,
+          customer,
+          interestedProducts,
+        ]
+      properties:
+        externalEventId: { type: string }
+        externalLeadId: { type: string }
+        externalSellerId: { type: string }
+        externalCampaignId: { type: string }
+        organizationId: { type: string, format: uuid }
+        customer:
+          type: object
+          required: [name, phone]
+          properties:
+            name: { type: string, minLength: 3 }
+            phone: { type: string }
+            email: { type: string, format: email }
+        interestedProducts:
+          type: array
+          minItems: 1
+          maxItems: 2
+          items:
+            type: string
+            enum: [FUNERAL, TELEMEDICINE]
+        metadata:
+          type: object
+          additionalProperties: true
+
+    PublicOnboardingRequest:
+      type: object
+      required: [organizationId, fullName, phone, offerCode, privacyAccepted, captchaToken]
+      properties:
+        organizationId: { type: string, format: uuid }
+        referralCode: { type: string }
+        fullName: { type: string, minLength: 3 }
+        phone: { type: string }
+        email: { type: string, format: email }
+        offerCode:
+          type: string
+          enum: [FUNERAL_ONLY, TELEMEDICINE_ONLY, COMBO]
+        privacyAccepted: { type: boolean, const: true }
+        captchaToken: { type: string }
+
+    QuoteRequest:
+      type: object
+      required: [offerId, beneficiaries]
+      properties:
+        offerId: { type: string, format: uuid }
+        beneficiaries:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [personId, roles, billable, funeralCovered, telemedicineCovered]
+            properties:
+              personId: { type: string, format: uuid }
+              roles:
+                type: array
+                items: { type: string }
+              relationship: { type: string }
+              billable: { type: boolean }
+              funeralCovered: { type: boolean }
+              telemedicineCovered: { type: boolean }
+        selectedComponentCodes:
+          type: array
+          items: { type: string }
+
+    Quote:
+      type: object
+      required:
+        [
+          lines,
+          oneTimeTotalCents,
+          installmentTotalCents,
+          recurringTotalCents,
+          grandFirstCycleCents,
+          snapshot,
+        ]
+      properties:
+        lines:
+          type: array
+          items:
+            type: object
+            required:
+              [componentCode, productCode, quantity, unitAmountCents, totalAmountCents, cadence]
+            properties:
+              componentCode: { type: string }
+              productCode:
+                type: string
+                enum: [FUNERAL, TELEMEDICINE]
+              quantity: { type: integer }
+              unitAmountCents: { type: string, pattern: "^-?\\d+$" }
+              totalAmountCents: { type: string, pattern: "^-?\\d+$" }
+              cadence:
+                type: string
+                enum: [ONE_TIME, INSTALLMENT, RECURRING, DISCOUNT]
+        oneTimeTotalCents: { type: string }
+        installmentTotalCents: { type: string }
+        recurringTotalCents: { type: string }
+        grandFirstCycleCents: { type: string }
+        snapshot:
+          type: object
+          additionalProperties: true
+
+    Charge:
+      type: object
+      required: [id, provider, method, status, amountCents, dueDate]
+      properties:
+        id: { type: string, format: uuid }
+        provider: { type: string }
+        externalId: { type: string }
+        method:
+          type: string
+          enum: [PIX, BOLETO]
+        status: { type: string }
+        amountCents: { type: string }
+        dueDate: { type: string, format: date }
+        paymentUrl: { type: string, format: uri }
+        pixCopyPaste: { type: string }
+        boletoBarcode: { type: string }

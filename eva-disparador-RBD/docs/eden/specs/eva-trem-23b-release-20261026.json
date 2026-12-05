@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-23B-RELEASE-20261026",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-26",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_23B_20261026",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "Release train 23b, built on train 23 (#881, head e721b4e9) and waiting for it. Owner approval of 26/10 (item 14, cleanup of the Diretoria menu, with the owner adjustments). One PR, the Diretoria menu cleanup, one commit per block: hide (unused or technical screens leave the menu and hubs and their routes redirect to the parent screen; nothing is deleted; Aquisição, Metas and Gestão Academy stay), merge (menu only: merged screens appear as shortcuts in the parent screen, routes keep opening) and Éden as Manual (shadow Control Tower panels, the effect-mode badge, the voice canary button and the register buttons of the operating workspaces leave the screens; new read-only Manual chapter). No migration and no Edge Function: the application only. No flag, secret, runtime environment, DNS, scheduler or billing mutation. Apply requires exact-main successful CI and separate exact-SHA production authorization from the owner."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "e721b4e96290f6da66ce427b550b282b95c8113f",
+    "rule": "Head e721b4e9 of train 23 (#881). Production is expected to carry train 23 (every migration up to 20261026752000) before this train. Nothing after it adds a migration or changes an Edge Function import closure.",
+    "renumbered": {},
+    "outOfOrderSince": "20261016000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) waits for owner review"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 is built on #706 and waits with it"
+      }
+    ]
+  },
+  "pullRequests": {
+    "menu_diretoria": [883]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://paciente.yattatecnologia.com/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://paciente.yattatecnologia.com/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_23b_20261026": {
+      "memberDomains": [],
+      "migrationsPrefix": [],
+      "migrations": [],
+      "edgeFunctions": [],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "No migrations and no Edge Functions: the apply run deploys only the application, after exact-SHA successful main CI, the scope check and separate owner production authorization, then runs the post-deploy checks."
+    }
+  }
+}

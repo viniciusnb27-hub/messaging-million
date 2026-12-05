@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "release": {
+    "technical_id": "eva-final-homologacao",
+    "display_name": "EVA Final Homologação",
+    "channel": "homologation",
+    "source_branch": "codex/eva-final-homologacao",
+    "release_identity": {
+      "type": "git-sha",
+      "required_format": "40 lowercase hexadecimal characters",
+      "purpose": "The Git SHA remains the immutable identity for every deployable release."
+    }
+  },
+  "scope": {
+    "classification": "documentation-only",
+    "runtime_effect": "none",
+    "does_not_change": [
+      "UI",
+      "authentication",
+      "SSO",
+      "domain",
+      "Docker containers",
+      "Docker aliases",
+      "deployment workflows",
+      "external feature flags"
+    ],
+    "ui": "read-only V11 workspaces for Team, Goals and Franchise Home; no commands or external effects",
+    "auth": "unchanged",
+    "database": "unchanged",
+    "external_effects": "unchanged and disabled"
+  },
+  "evidence": {
+    "required_for_promotion": [
+      "full_git_sha",
+      "source_branch",
+      "quality_validation_reference",
+      "container_image_tag",
+      "OCI revision label",
+      "public X-EVA-Release response header",
+      "web and scheduler health verification"
+    ],
+    "recording_rule": "Keep promotion evidence with the deployment run or release ticket. This manifest is declarative and must not be used as runtime configuration."
+  },
+  "deployment": {
+    "runbook": "docs/releases/eva-final-homologacao-deploy.md",
+    "existing_production_runbook": "docs/production-release-runbook.md",
+    "migration_default": false,
+    "edge_function_deploy_default": false
+  },
+  "operationalSlices": ["management.team", "management.goals", "franchise.home"]
+}

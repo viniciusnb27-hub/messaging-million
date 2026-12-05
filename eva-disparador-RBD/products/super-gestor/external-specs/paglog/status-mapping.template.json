@@ -1,0 +1,48 @@
+{
+  "source": "PAGLOG",
+  "status": "WAITING_OFFICIAL_DOCUMENTATION",
+  "mappings": [
+    {
+      "externalStatus": "TO_FILL",
+      "canonicalStatus": "CREATED",
+      "effect": "NONE",
+      "commissionEffect": "NONE",
+      "evaEvent": null
+    },
+    {
+      "externalStatus": "TO_FILL",
+      "canonicalStatus": "PENDING",
+      "effect": "AWAIT_PAYMENT",
+      "commissionEffect": "NONE",
+      "evaEvent": "billing.charge.created.v1"
+    },
+    {
+      "externalStatus": "TO_FILL",
+      "canonicalStatus": "PAID",
+      "effect": "CONFIRM_PAYMENT",
+      "commissionEffect": "CALCULATE",
+      "evaEvent": "billing.payment.confirmed.v1"
+    },
+    {
+      "externalStatus": "TO_FILL",
+      "canonicalStatus": "SETTLED",
+      "effect": "CONFIRM_SETTLEMENT",
+      "commissionEffect": "NONE",
+      "evaEvent": null
+    },
+    {
+      "externalStatus": "TO_FILL",
+      "canonicalStatus": "REFUNDED",
+      "effect": "REVERSE",
+      "commissionEffect": "REVERSE",
+      "evaEvent": "billing.payment.refunded.v1"
+    },
+    {
+      "externalStatus": "TO_FILL",
+      "canonicalStatus": "CHARGEBACK",
+      "effect": "SUSPEND_AND_REVIEW",
+      "commissionEffect": "REVERSE",
+      "evaEvent": "billing.payment.chargeback.v1"
+    }
+  ]
+}

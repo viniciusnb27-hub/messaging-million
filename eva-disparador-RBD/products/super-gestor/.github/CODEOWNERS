@@ -1,0 +1,6 @@
+* @yattatecnologia-stack
+/supabase/migrations/ @yattatecnologia-stack
+/packages/domain/src/money.ts @yattatecnologia-stack
+/packages/domain/src/split.ts @yattatecnologia-stack
+/packages/domain/src/commission.ts @yattatecnologia-stack
+/packages/integrations/src/paglog-provider.ts @yattatecnologia-stack

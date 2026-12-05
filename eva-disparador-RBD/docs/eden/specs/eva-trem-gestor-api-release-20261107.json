@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-GESTOR-API-RELEASE-20261107",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-11-07",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_GESTOR_API_20261107",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261110310000_eva_api_manager.sql",
+        "20261110311000_eva_api_tokens.sql",
+        "20261110312000_eva_api_mobimedical_lives.sql",
+        "20261110320000_eva_api_core_schema.sql",
+        "20261110321000_eva_api_core_rpcs.sql",
+        "20261110330000_eva_api_mobimedical_resto.sql",
+        "20261110340000_eva_api_cardapio.sql"
+      ],
+      "edgeFunctions": [
+        "yatta-api-cardapio",
+        "yatta-api-core",
+        "yatta-api-mobimedical",
+        "yatta-api-token"
+      ],
+      "application": true,
+      "rule": "Trem Gestor de API: tela da Diretoria para parceiros e credenciais, emissão de token, base da API (webhooks, eventos, uso), MobiMedical (vidas, empresas, lotes, uso, faturas) e Cardápio para parceiros. Publica com a flag eva.api_manager e as flags EVA_API_TOKEN_ENABLED, EVA_API_CORE_ENABLED, EVA_API_WEBHOOK_DELIVERY_ENABLED, EVA_API_MOBIMEDICAL_ENABLED e EVA_API_CARDAPIO_ENABLED desligadas; nenhum parceiro acessa nada."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "b75e6cd64991fd5ed12f00f83254e5c69b1682cb",
+    "rule": "Main b75e6cd64 (#1086). Toda migration adicionada depois deste baseline e toda Edge Function com import closure alterado deve constar neste escopo.",
+    "renumbered": {},
+    "outOfOrderSince": "20261110310000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) espera revisão do dono"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 depende de #706 e espera revisão do dono"
+      }
+    ],
+    "integratedMigrationRenumbering": {}
+  },
+  "pullRequests": {},
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://app.mobimedical.com.br/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://app.mobimedical.com.br/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_gestor_api_20261107": {
+      "memberDomains": ["gestor_api_20261110"],
+      "migrationsPrefix": [
+        "20261110310000",
+        "20261110311000",
+        "20261110312000",
+        "20261110320000",
+        "20261110321000",
+        "20261110330000",
+        "20261110340000"
+      ],
+      "migrations": [
+        "20261110310000_eva_api_manager.sql",
+        "20261110311000_eva_api_tokens.sql",
+        "20261110312000_eva_api_mobimedical_lives.sql",
+        "20261110320000_eva_api_core_schema.sql",
+        "20261110321000_eva_api_core_rpcs.sql",
+        "20261110330000_eva_api_mobimedical_resto.sql",
+        "20261110340000_eva_api_cardapio.sql"
+      ],
+      "edgeFunctions": [
+        "yatta-api-cardapio",
+        "yatta-api-core",
+        "yatta-api-mobimedical",
+        "yatta-api-token"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Trem Gestor de API: tela da Diretoria para parceiros e credenciais, emissão de token, base da API (webhooks, eventos, uso), MobiMedical (vidas, empresas, lotes, uso, faturas) e Cardápio para parceiros. Publica com a flag eva.api_manager e as flags EVA_API_TOKEN_ENABLED, EVA_API_CORE_ENABLED, EVA_API_WEBHOOK_DELIVERY_ENABLED, EVA_API_MOBIMEDICAL_ENABLED e EVA_API_CARDAPIO_ENABLED desligadas; nenhum parceiro acessa nada."
+    }
+  }
+}

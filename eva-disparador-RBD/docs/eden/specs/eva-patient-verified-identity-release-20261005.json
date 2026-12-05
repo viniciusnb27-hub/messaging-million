@@ -1,0 +1,28 @@
+{
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-05",
+    "scope": {
+      "migrations": ["20261005152216_eva_patient_verified_identity.sql"],
+      "edgeFunctions": [],
+      "application": true
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "accountReconciliationForbidden": true
+  },
+  "domains": {
+    "patient_verified_identity": {
+      "edgeFunctions": [],
+      "rule": "Publish only the single forward migration 20261005152216_eva_patient_verified_identity.sql and matching application SHA after existing CI, isolated database tests and exact remote reconciliation. Preserve CPF linkage, staff access, native Auth authority, route activation, runtime secrets and all existing Edge Functions. Preview-only is non-mutating. No provider activation or automatic OTP replay."
+    }
+  }
+}

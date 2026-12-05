@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "PR156-SOL-COORDINATION-RECONCILIATION-20260820",
+  "status": "CANONICAL_RECONCILIATION",
+  "authority": "docs/eden/EDEN-EVA-PR156-FINAL-5MIN-EXECUTION-PROMPT-20260819.md",
+  "rule": {
+    "solCoordinatesFinalExecution": true,
+    "solIsMandatoryProofLane": false,
+    "solDeepEscalationIsRequiredForPass": false,
+    "solDeepEscalationDefault": "DENY",
+    "solDeepEscalationAllowedOnlyFor": "UNRESOLVED_HIGH_RISK_OR_P0_REQUIRING_DEEP_REASONING",
+    "terraAndLunaRemainPrimaryParallelExecutionFamilies": true
+  },
+  "interpretation": "Legacy contracts that say SOL requiredForPass=false or SOL_REQUIRED=false mean Sol is not a mandatory independent proof lane and deep Sol escalation is not required. They do not prohibit Sol from coordinating the final multi-agent execution.",
+  "timeBudget": {
+    "totalSessionIdealSeconds": 300,
+    "totalSessionDesiredCeilingSeconds": 1200,
+    "finalAggregateCertificationHardCeilingSeconds": 600,
+    "finalSealAndDriftHardCeilingSeconds": 300,
+    "timeBudgetMayWeakenTests": false
+  },
+  "externalEffects": false
+}

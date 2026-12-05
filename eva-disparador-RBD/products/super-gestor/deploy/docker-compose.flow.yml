@@ -1,0 +1,42 @@
+# OBSOLETO: o cliente passa a rodar na imagem única (deploy/web-gestor.Dockerfile). Mantido até a migração.
+name: eva-flow-modular
+
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_APP_NAME: ${VITE_APP_NAME:-EVA Flow}
+        VITE_USE_MOCKS: "false"
+        VITE_API_URL: "/api"
+        VITE_PRODUCT_CODE: ${YATTA_PRODUCT_CODE:-EVA_FLOW}
+        VITE_TENANT_PROFILE: ${VITE_TENANT_PROFILE:-flow}
+        VITE_TENANT_SLUG: ${FLOW_TENANT_SLUG:-eva-flow}
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:?Set VITE_SUPABASE_URL to the Supabase project URL}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:?Set VITE_SUPABASE_ANON_KEY to the public anon key}
+    expose:
+      - "80"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: easypanel
+      traefik.http.routers.eva-flow-modular.rule: "Host(`evaflow.yattatecnologia.com`)"
+      traefik.http.routers.eva-flow-modular.entrypoints: https
+      traefik.http.routers.eva-flow-modular.priority: ${FLOW_ROUTER_PRIORITY:-1000}
+      traefik.http.routers.eva-flow-modular.tls: "true"
+      traefik.http.routers.eva-flow-modular.tls.certresolver: letsencrypt
+      traefik.http.routers.eva-flow-modular.service: eva-flow-modular
+      traefik.http.services.eva-flow-modular.loadbalancer.server.port: "80"
+    networks:
+      - easypanel
+
+networks:
+  easypanel:
+    external: true

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-PATIENT-ACCOUNT-PIN-LOGIN-RELEASE-20261018",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-16",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "MOBIMEDICAL_PATIENT_PORTAL_CPF_PIN_LOGIN_FROM_ANY_DEVICE",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261018010000_eva_patient_account_pin_login.sql"],
+      "edgeFunctions": ["eva-patient-auth-notify"],
+      "application": true,
+      "rule": "This manifest prepares a narrowly scoped release only. Preview reconciles only the listed forward migration. Apply requires exact-main successful CI, a clean remote migration preview, and separate exact-SHA production authorization, and then applies that migration, deploys only eva-patient-auth-notify without pruning, and publishes the matching immutable application SHA, whose patient portal accepts CPF + account PIN from any browser, keeps the WhatsApp code as the alternative login and the PIN reset path, and queues WhatsApp security notices for new-device logins and PIN resets. Existing device PINs keep unlocking their own browser and are upgraded on first use. It does not change providers, secrets, runtime environment, scheduler, clinical or financial data."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "ownerApprovalOfPinRiskTradeOffRequired": true
+  },
+  "domains": {
+    "patient_account_pin_20261018": {
+      "migrationsPrefix": ["20261018010000"],
+      "migrations": ["20261018010000_eva_patient_account_pin_login.sql"],
+      "edgeFunctions": ["eva-patient-auth-notify"],
+      "application": true,
+      "rule": "Preview reconciles only the single listed forward migration. Apply only after exact-SHA successful main CI, clean preview receipt, and separate production authorization; deploy only eva-patient-auth-notify without pruning and publish the matching immutable application SHA. No provider, scheduler, runtime environment, secret, clinical or financial mutation."
+    }
+  }
+}

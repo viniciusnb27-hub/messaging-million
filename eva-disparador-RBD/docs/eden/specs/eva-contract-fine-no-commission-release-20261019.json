@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-CONTRACT-FINE-NO-SELLER-COMMISSION-RELEASE-20261019",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-17",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "CONTRACT_CANCELLATION_FINE_EXCLUDED_FROM_SELLER_COMMISSION",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261019200000_eva_contract_fine_no_seller_commission.sql"],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "This manifest prepares the owner decisions of 2026-10-17: a paid cancellation fine generates no seller commission, CLT and MEI alike, and stays out of the franchise 30% share. 20261019200000 adds private.eva_finance_payment_is_contract_fine and patches, in place and only where an asserted fragment appears exactly once, the v11 payment sequence and first available receivable, the weekly closure suspended commission basis, the reseller seller commission, the franchise share accrual and the reseller share statement so they skip fine receipts. The fine stays revenue in the management ledger. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization; the application is published from the same SHA. No Edge Function, provider, secret, runtime environment, scheduler or billing change; no commission is released, reversed or paid by this release."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "edgeFunctionMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true,
+    "franchiseShareExcluded": true
+  },
+  "domains": {
+    "eva_contract_fine_no_commission_20261019": {
+      "migrationsPrefix": ["20261019200000"],
+      "migrations": ["20261019200000_eva_contract_fine_no_seller_commission.sql"],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "Preview reconciles only 20261019200000. Apply only after exact-SHA successful main CI, a clean preview receipt and separate production authorization; publish the matching immutable application SHA. No Edge Function, provider, runtime environment, secret, scheduler, billing, commission or franchise share payout mutation."
+    }
+  }
+}

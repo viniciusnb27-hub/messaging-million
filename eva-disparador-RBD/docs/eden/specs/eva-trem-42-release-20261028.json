@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-42-RELEASE-20261028",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-28",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_42_20261028",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261031150000_eva_portal_handoff.sql",
+        "20261031150100_eva_portal_signup_conversion_flow.sql",
+        "20261031150300_eva_flow_modelo_pre_cadastro_site.sql",
+        "20261031150400_eva_portal_conversion_failures_flag.sql"
+      ],
+      "edgeFunctions": ["crm-inbound-lead"],
+      "application": true,
+      "rule": "Trem 42, montado sobre a main com o Trem 41 (#997). Inclui #996 (pré-cadastro do site → cadastro no portal → consulta grátis) e as otimizações das frentes 42-N. As migrations são aditivas e ficam na faixa 20261031150000–20261031150499 (150000/150100 do #996; 150200–150499 reservadas às frentes 42-3, 42-4 e 42-5). Para ampliar: acrescente o arquivo aqui e em domains.eva_trem_42_20261028 (migrations e migrationsPrefix), o domínio membro no pacote backend e ajuste --expected-migrations no deploy-production.yml. Toda funcionalidade nova nasce atrás de flag desligada; disparo para novos clientes continua pausado. Sem secrets, provedores, scheduler, billing, deploy ou mutação de produção."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "94550c7db9282f89c04019d370cbe438bf187c4e",
+    "rule": "Main com o Trem 41 (merge do #997). Toda migration adicionada depois deste baseline e toda Edge Function com import closure alterado deve constar neste escopo.",
+    "renumbered": {},
+    "outOfOrderSince": "20261031150000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) espera revisão do dono"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 depende de #706 e espera revisão do dono"
+      }
+    ],
+    "integratedMigrationRenumbering": {
+      "20261029490000_eva_portal_handoff.sql": "20261031150000_eva_portal_handoff.sql",
+      "20261029490100_eva_portal_signup_conversion_flow.sql": "20261031150100_eva_portal_signup_conversion_flow.sql"
+    }
+  },
+  "pullRequests": {
+    "portal_site_handoff": [996]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://app.mobimedical.com.br/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://app.mobimedical.com.br/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_42_20261028": {
+      "memberDomains": ["eva_portal_site_handoff_20261029"],
+      "migrationsPrefix": ["20261031150000", "20261031150100", "20261031150300", "20261031150400"],
+      "migrations": [
+        "20261031150000_eva_portal_handoff.sql",
+        "20261031150100_eva_portal_signup_conversion_flow.sql",
+        "20261031150300_eva_flow_modelo_pre_cadastro_site.sql",
+        "20261031150400_eva_portal_conversion_failures_flag.sql"
+      ],
+      "edgeFunctions": ["crm-inbound-lead"],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Prévia reconcilia somente as migrations dos domínios membros do Trem 42, todas na faixa 20261031150000–20261031150499. Aplicação depende de CI verde no SHA exato da main, preview remoto limpo e autorização separada do dono. Nenhum provedor, runtime env, secret, scheduler, billing ou efeito externo será alterado; o pré-cadastro do site só emite passagem quando o site pede (portal_handoff: true)."
+    }
+  }
+}

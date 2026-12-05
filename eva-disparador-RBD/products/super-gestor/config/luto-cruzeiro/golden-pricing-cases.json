@@ -1,0 +1,417 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "tenantSlug": "luto-cruzeiro",
+  "currency": "BRL",
+  "rulesSource": "config/tenants/luto-cruzeiro/business-rules.json#planRules",
+  "referenceDate": "2026-10-17",
+  "notice": [
+    "expectedFirstCycleCents e expectedRecurringCents são os valores reais da Cruzeiro do Sul. Ficam null enquanto houver PENDENTE_CLIENTE nas regras; quando o cliente responder, o teste passa a calcular com as regras reais e exige esses dois números.",
+    "expectedRecurringCents = mensalidade depois de quitar a adesão (manutenção + telemedicina).",
+    "exampleExpected usa os blocos example (EXEMPLO_ILUSTRATIVO) das regras. Não são preços da Cruzeiro do Sul; só provam a conta.",
+    "Casos com exampleOnly true servem só para testar uma variação de regra (ruleOverrides) e não recebem valor real.",
+    "Pessoas e datas de nascimento são fictícias."
+  ],
+  "cases": [
+    {
+      "code": "FUNERAL_HOLDER",
+      "description": "Só o titular, plano funerário.",
+      "lives": 1,
+      "products": ["FUNERAL"],
+      "composition": [{ "personId": "titular", "role": "PRIMARY_HOLDER" }],
+      "expectedFirstCycleCents": null,
+      "expectedRecurringCents": null,
+      "exampleExpected": {
+        "label": "EXEMPLO_ILUSTRATIVO",
+        "adhesionTotalCents": 50000,
+        "adhesionInstallmentCents": 5000,
+        "adhesionLastInstallmentCents": 5000,
+        "maintenanceMonthlyCents": 500,
+        "telemedicineMonthlyCents": 0,
+        "oneTimeCents": 0,
+        "firstCycleCents": 5500,
+        "monthlyDuringAdhesionCents": 5500,
+        "monthlyAfterAdhesionCents": 500
+      }
+    },
+    {
+      "code": "FUNERAL_FAMILY_3",
+      "description": "Titular e dois dependentes, plano funerário.",
+      "lives": 3,
+      "products": ["FUNERAL"],
+      "composition": [
+        { "personId": "titular", "role": "PRIMARY_HOLDER" },
+        {
+          "personId": "dependente-1",
+          "role": "DEPENDENT",
+          "relationship": "SPOUSE",
+          "birthDate": "1985-03-20"
+        },
+        {
+          "personId": "dependente-2",
+          "role": "DEPENDENT",
+          "relationship": "CHILD",
+          "birthDate": "2015-05-10"
+        }
+      ],
+      "expectedFirstCycleCents": null,
+      "expectedRecurringCents": null,
+      "exampleExpected": {
+        "label": "EXEMPLO_ILUSTRATIVO",
+        "adhesionTotalCents": 150000,
+        "adhesionInstallmentCents": 15000,
+        "adhesionLastInstallmentCents": 15000,
+        "maintenanceMonthlyCents": 1500,
+        "telemedicineMonthlyCents": 0,
+        "oneTimeCents": 0,
+        "firstCycleCents": 16500,
+        "monthlyDuringAdhesionCents": 16500,
+        "monthlyAfterAdhesionCents": 1500
+      }
+    },
+    {
+      "code": "TELEMEDICINE_FAMILY_4",
+      "description": "Titular e três dependentes, só telemedicina.",
+      "lives": 4,
+      "products": ["TELEMEDICINE"],
+      "composition": [
+        { "personId": "titular", "role": "PRIMARY_HOLDER" },
+        {
+          "personId": "dependente-1",
+          "role": "DEPENDENT",
+          "relationship": "SPOUSE",
+          "birthDate": "1985-03-20"
+        },
+        {
+          "personId": "dependente-2",
+          "role": "DEPENDENT",
+          "relationship": "CHILD",
+          "birthDate": "2015-05-10"
+        },
+        {
+          "personId": "dependente-3",
+          "role": "DEPENDENT",
+          "relationship": "CHILD",
+          "birthDate": "2018-11-02"
+        }
+      ],
+      "expectedFirstCycleCents": null,
+      "expectedRecurringCents": null,
+      "exampleExpected": {
+        "label": "EXEMPLO_ILUSTRATIVO",
+        "adhesionTotalCents": 0,
+        "adhesionInstallmentCents": 0,
+        "adhesionLastInstallmentCents": 0,
+        "maintenanceMonthlyCents": 0,
+        "telemedicineMonthlyCents": 15960,
+        "oneTimeCents": 0,
+        "firstCycleCents": 15960,
+        "monthlyDuringAdhesionCents": 15960,
+        "monthlyAfterAdhesionCents": 15960
+      }
+    },
+    {
+      "code": "COMBO_FAMILY_5",
+      "description": "Titular, 2º titular e três dependentes, plano funerário com telemedicina.",
+      "lives": 5,
+      "products": ["FUNERAL", "TELEMEDICINE"],
+      "composition": [
+        { "personId": "titular", "role": "PRIMARY_HOLDER" },
+        { "personId": "segundo-titular", "role": "SECONDARY_HOLDER" },
+        {
+          "personId": "dependente-1",
+          "role": "DEPENDENT",
+          "relationship": "CHILD",
+          "birthDate": "2015-05-10"
+        },
+        {
+          "personId": "dependente-2",
+          "role": "DEPENDENT",
+          "relationship": "CHILD",
+          "birthDate": "2018-11-02"
+        },
+        {
+          "personId": "dependente-3",
+          "role": "DEPENDENT",
+          "relationship": "PARENT",
+          "birthDate": "1950-01-15"
+        }
+      ],
+      "expectedFirstCycleCents": null,
+      "expectedRecurringCents": null,
+      "exampleExpected": {
+        "label": "EXEMPLO_ILUSTRATIVO",
+        "adhesionTotalCents": 250000,
+        "adhesionInstallmentCents": 25000,
+        "adhesionLastInstallmentCents": 25000,
+        "maintenanceMonthlyCents": 2500,
+        "telemedicineMonthlyCents": 19950,
+        "oneTimeCents": 0,
+        "firstCycleCents": 47450,
+        "monthlyDuringAdhesionCents": 47450,
+        "monthlyAfterAdhesionCents": 22450
+      }
+    },
+    {
+      "code": "DEPENDENT_INCLUSION",
+      "description": "Inclusão de um dependente num contrato com funeral e telemedicina que já tem 2 dependentes e 3 vidas de telemedicina.",
+      "lives": 1,
+      "products": ["FUNERAL", "TELEMEDICINE"],
+      "existingDependents": 2,
+      "existingTelemedicineLives": 3,
+      "composition": [
+        {
+          "personId": "dependente-novo",
+          "role": "DEPENDENT",
+          "relationship": "CHILD",
+          "birthDate": "2020-08-30",
+          "addedAfterStart": true
+        }
+      ],
+      "expectedFirstCycleCents": null,
+      "expectedRecurringCents": null,
+      "exampleExpected": {
+        "label": "EXEMPLO_ILUSTRATIVO",
+        "adhesionTotalCents": 50000,
+        "adhesionInstallmentCents": 5000,
+        "adhesionLastInstallmentCents": 5000,
+        "maintenanceMonthlyCents": 500,
+        "telemedicineMonthlyCents": 3990,
+        "oneTimeCents": 5000,
+        "firstCycleCents": 14490,
+        "monthlyDuringAdhesionCents": 9490,
+        "monthlyAfterAdhesionCents": 4490
+      }
+    },
+    {
+      "code": "FUNERAL_HOLDER_NOT_BILLED_EXEMPLO",
+      "description": "Variação: o titular não paga adesão nem manutenção; só os dependentes.",
+      "exampleOnly": true,
+      "lives": 3,
+      "products": ["FUNERAL"],
+      "ruleOverrides": {
+        "pricing": { "billedPeople": { "primaryHolder": false } }
+      },
+      "composition": [
+        { "personId": "titular", "role": "PRIMARY_HOLDER" },
+        {
+          "personId": "dependente-1",
+          "role": "DEPENDENT",
+          "relationship": "SPOUSE",
+          "birthDate": "1985-03-20"
+        },
+        {
+          "personId": "dependente-2",
+          "role": "DEPENDENT",
+          "relationship": "CHILD",
+          "birthDate": "2015-05-10"
+        }
+      ],
+      "exampleExpected": {
+        "label": "EXEMPLO_ILUSTRATIVO",
+        "adhesionTotalCents": 100000,
+        "adhesionInstallmentCents": 10000,
+        "adhesionLastInstallmentCents": 10000,
+        "maintenanceMonthlyCents": 1000,
+        "telemedicineMonthlyCents": 0,
+        "oneTimeCents": 0,
+        "firstCycleCents": 11000,
+        "monthlyDuringAdhesionCents": 11000,
+        "monthlyAfterAdhesionCents": 1000
+      }
+    },
+    {
+      "code": "FUNERAL_MAINTENANCE_AFTER_ADHESION_EXEMPLO",
+      "description": "Variação: a manutenção só começa depois de quitar a adesão.",
+      "exampleOnly": true,
+      "lives": 2,
+      "products": ["FUNERAL"],
+      "ruleOverrides": {
+        "pricing": { "maintenance": { "startsAt": "AFTER_ADHESION_PAID" } }
+      },
+      "composition": [
+        { "personId": "titular", "role": "PRIMARY_HOLDER" },
+        {
+          "personId": "dependente-1",
+          "role": "DEPENDENT",
+          "relationship": "CHILD",
+          "birthDate": "2015-05-10"
+        }
+      ],
+      "exampleExpected": {
+        "label": "EXEMPLO_ILUSTRATIVO",
+        "adhesionTotalCents": 100000,
+        "adhesionInstallmentCents": 10000,
+        "adhesionLastInstallmentCents": 10000,
+        "maintenanceMonthlyCents": 1000,
+        "telemedicineMonthlyCents": 0,
+        "oneTimeCents": 0,
+        "firstCycleCents": 10000,
+        "monthlyDuringAdhesionCents": 10000,
+        "monthlyAfterAdhesionCents": 1000
+      }
+    },
+    {
+      "code": "FUNERAL_ROUNDING_EXEMPLO",
+      "description": "Variação: adesão que não divide exato; a sobra vai para a última parcela.",
+      "exampleOnly": true,
+      "lives": 3,
+      "products": ["FUNERAL"],
+      "ruleOverrides": {
+        "pricing": { "adhesion": { "perLifeCents": 33333, "installments": 12 } }
+      },
+      "composition": [
+        { "personId": "titular", "role": "PRIMARY_HOLDER" },
+        {
+          "personId": "dependente-1",
+          "role": "DEPENDENT",
+          "relationship": "SPOUSE",
+          "birthDate": "1985-03-20"
+        },
+        {
+          "personId": "dependente-2",
+          "role": "DEPENDENT",
+          "relationship": "CHILD",
+          "birthDate": "2015-05-10"
+        }
+      ],
+      "exampleExpected": {
+        "label": "EXEMPLO_ILUSTRATIVO",
+        "adhesionTotalCents": 99999,
+        "adhesionInstallmentCents": 8333,
+        "adhesionLastInstallmentCents": 8336,
+        "maintenanceMonthlyCents": 1000,
+        "telemedicineMonthlyCents": 0,
+        "oneTimeCents": 0,
+        "firstCycleCents": 9333,
+        "monthlyDuringAdhesionCents": 9333,
+        "monthlyAfterAdhesionCents": 1000
+      }
+    },
+    {
+      "code": "DEPENDENT_AGE_ABOVE_LIMIT_EXEMPLO",
+      "description": "Variação: filho acima da idade máxima do exemplo é recusado.",
+      "exampleOnly": true,
+      "lives": 2,
+      "products": ["FUNERAL"],
+      "composition": [
+        { "personId": "titular", "role": "PRIMARY_HOLDER" },
+        {
+          "personId": "dependente-1",
+          "role": "DEPENDENT",
+          "relationship": "CHILD",
+          "birthDate": "2004-01-10"
+        }
+      ],
+      "exampleExpected": {
+        "label": "EXEMPLO_ILUSTRATIVO",
+        "violations": ["AGE_ABOVE_LIMIT"]
+      }
+    },
+    {
+      "code": "TOO_MANY_DEPENDENTS_EXEMPLO",
+      "description": "Variação: mais dependentes do que o limite do exemplo é recusado.",
+      "exampleOnly": true,
+      "lives": 9,
+      "products": ["FUNERAL"],
+      "composition": [
+        { "personId": "titular", "role": "PRIMARY_HOLDER" },
+        {
+          "personId": "d1",
+          "role": "DEPENDENT",
+          "relationship": "CHILD",
+          "birthDate": "2010-01-01"
+        },
+        {
+          "personId": "d2",
+          "role": "DEPENDENT",
+          "relationship": "CHILD",
+          "birthDate": "2011-01-01"
+        },
+        {
+          "personId": "d3",
+          "role": "DEPENDENT",
+          "relationship": "CHILD",
+          "birthDate": "2012-01-01"
+        },
+        {
+          "personId": "d4",
+          "role": "DEPENDENT",
+          "relationship": "CHILD",
+          "birthDate": "2013-01-01"
+        },
+        {
+          "personId": "d5",
+          "role": "DEPENDENT",
+          "relationship": "CHILD",
+          "birthDate": "2014-01-01"
+        },
+        {
+          "personId": "d6",
+          "role": "DEPENDENT",
+          "relationship": "CHILD",
+          "birthDate": "2015-01-01"
+        },
+        {
+          "personId": "d7",
+          "role": "DEPENDENT",
+          "relationship": "CHILD",
+          "birthDate": "2016-01-01"
+        },
+        {
+          "personId": "d8",
+          "role": "DEPENDENT",
+          "relationship": "CHILD",
+          "birthDate": "2017-01-01"
+        }
+      ],
+      "exampleExpected": {
+        "label": "EXEMPLO_ILUSTRATIVO",
+        "violations": ["TOO_MANY_DEPENDENTS"]
+      }
+    }
+  ],
+  "adjustmentCases": [
+    {
+      "code": "TELEMEDICINE_IPCA_POSITIVE",
+      "description": "Telemedicina por vida reajustada por um índice positivo.",
+      "amountCents": 3990,
+      "indexRateBasisPoints": 450,
+      "expectedCents": null,
+      "exampleExpectedCents": 4170
+    },
+    {
+      "code": "MAINTENANCE_IPCA_POSITIVE",
+      "description": "Manutenção reajustada (arredondamento meio-para-cima).",
+      "amountCents": 2500,
+      "indexRateBasisPoints": 450,
+      "expectedCents": null,
+      "exampleExpectedCents": 2613
+    },
+    {
+      "code": "IPCA_NEGATIVE_KEEPS_PRICE",
+      "description": "Índice negativo com KEEP_PRICE não reduz o preço.",
+      "amountCents": 3990,
+      "indexRateBasisPoints": -120,
+      "expectedCents": null,
+      "exampleExpectedCents": 3990
+    },
+    {
+      "code": "IPCA_NEGATIVE_REDUCES_PRICE_EXEMPLO",
+      "description": "Variação: índice negativo com REDUCE_PRICE reduz o preço.",
+      "exampleOnly": true,
+      "ruleOverrides": { "negativeIndex": "REDUCE_PRICE" },
+      "amountCents": 3990,
+      "indexRateBasisPoints": -120,
+      "exampleExpectedCents": 3942
+    },
+    {
+      "code": "FIXED_RATE_EXEMPLO",
+      "description": "Variação: percentual fixo em vez de índice.",
+      "exampleOnly": true,
+      "ruleOverrides": { "index": "FIXED", "fixedRateBasisPoints": 500 },
+      "amountCents": 2500,
+      "exampleExpectedCents": 2625
+    }
+  ]
+}

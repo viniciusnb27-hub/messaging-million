@@ -1,0 +1,21 @@
+{
+  "secret": "academy-sso-test-secret-0123456789abcdef",
+  "nowSeconds": 1800000000,
+  "claims": {
+    "iss": "eva",
+    "aud": "academy",
+    "sub": "11111111-1111-4111-8111-111111111111",
+    "jti": "22222222-2222-4222-8222-222222222222",
+    "iat": 1800000000,
+    "exp": 1800000060,
+    "email": "vendedor@yatta.test",
+    "name": "Vendedor Teste",
+    "role": "supervisor"
+  },
+  "assertionParts": [
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+    "eyJpc3MiOiJldmEiLCJhdWQiOiJhY2FkZW15Iiwic3ViIjoiMTExMTExMTEtMTExMS00MTExLTgxMTEtMTExMTExMTExMTExIiwianRpIjoiMjIyMjIyMjItMjIyMi00MjIyLTgyMjItMjIyMjIyMjIyMjIyIiwiaWF0IjoxODAwMDAwMDAwLCJleHAiOjE4MDAwMDAwNjAsImVtYWlsIjoidmVuZGVkb3JAeWF0dGEudGVzdCIsIm5hbWUiOiJWZW5kZWRvciBUZXN0ZSIsInJvbGUiOiJzdXBlcnZpc29yIn0",
+    "17XUFeGbRjUCKiqPbUVMJ3g9YJlSk5rHqJexbHHmXqs"
+  ],
+  "note": "Assertion de teste guardada em partes (junte com \".\"); assinada com segredo de teste, nao e credencial."
+}

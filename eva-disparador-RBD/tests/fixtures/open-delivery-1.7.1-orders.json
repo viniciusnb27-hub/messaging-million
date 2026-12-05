@@ -1,0 +1,997 @@
+{
+  "_source": "Open Delivery v1.7.1 openapi.yaml, components.schemas (Orders), descricoes removidas",
+  "roots": [
+    "TokenRequest",
+    "TokenResponse",
+    "Error",
+    "Event",
+    "EventMetadataCancel",
+    "AckEvents",
+    "Order",
+    "OrderConfirmed",
+    "RequestCancelled"
+  ],
+  "schemas": {
+    "TokenRequest": {
+      "type": "object",
+      "required": ["client_id", "client_secret", "grant_type"],
+      "properties": {
+        "client_id": {
+          "type": "string"
+        },
+        "client_secret": {
+          "type": "string"
+        },
+        "grant_type": {
+          "type": "string",
+          "enum": ["client_credentials"]
+        }
+      }
+    },
+    "TokenResponse": {
+      "type": "object",
+      "required": ["access_token", "token_type"],
+      "properties": {
+        "access_token": {
+          "type": "string"
+        },
+        "token_type": {
+          "type": "string",
+          "enum": ["bearer"]
+        },
+        "expires_in": {
+          "type": "number",
+          "format": "double"
+        }
+      }
+    },
+    "Error": {
+      "type": "object",
+      "required": ["title", "status"],
+      "properties": {
+        "status": {
+          "type": "integer"
+        }
+      }
+    },
+    "Event": {
+      "type": "object",
+      "required": ["eventId", "eventType", "orderId", "orderURL", "createdAt"],
+      "discriminator": {
+        "propertyName": "eventType",
+        "mapping": {
+          "CREATED": "#/components/schemas/EventMetadata",
+          "CONFIRMED": "#/components/schemas/EventMetadataConfirm",
+          "PREPARATION_REQUESTED": "#/components/schemas/EventMetadata",
+          "PREPARING": "#/components/schemas/EventMetadata",
+          "READY_FOR_PICKUP": "#/components/schemas/EventMetadata",
+          "DISPATCHED": "#/components/schemas/EventMetadata",
+          "PICKUP_AREA_ASSIGNED": "#/components/schemas/EventMetadataPickup",
+          "PICKED_UP": "#/components/schemas/EventMetadata",
+          "DELIVERED": "#/components/schemas/EventMetadata",
+          "CONCLUDED": "#/components/schemas/EventMetadata",
+          "ORDER_CANCELLATION_REQUEST": "#/components/schemas/EventMetadataCancel",
+          "CANCELLATION_REQUESTED": "#/components/schemas/EventMetadataCancel",
+          "CANCELLATION_REQUEST_DENIED": "#/components/schemas/EventMetadataCancel",
+          "CANCELLED": "#/components/schemas/EventMetadataCancel",
+          "CANCELLED_DENIED": "#/components/schemas/EventMetadataCancel"
+        }
+      },
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "eventType": {
+          "type": "string",
+          "enum": [
+            "CREATED",
+            "CONFIRMED",
+            "PREPARATION_REQUESTED",
+            "PREPARING",
+            "DISPATCHED",
+            "READY_FOR_PICKUP",
+            "PICKUP_AREA_ASSIGNED",
+            "PICKED_UP",
+            "DELIVERED",
+            "CONCLUDED",
+            "CANCELLATION_REQUESTED",
+            "CANCELLATION_REQUEST_DENIED",
+            "CANCELLED",
+            "ORDER_CANCELLATION_REQUEST",
+            "CANCELLED_DENIED"
+          ]
+        },
+        "orderId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "orderURL": {
+          "type": "string",
+          "format": "uri"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "sourceAppId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "virtualBrand": {
+          "type": "string"
+        }
+      }
+    },
+    "EventMetadataCancel": {
+      "required": ["metadata"],
+      "allOf": [
+        {
+          "$ref": "#/components/schemas/Event"
+        },
+        {
+          "type": "object"
+        },
+        {
+          "properties": {
+            "metadata": {
+              "required": ["reason", "code"],
+              "type": "object",
+              "properties": {
+                "reason": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "SYSTEMIC_ISSUES",
+                    "DUPLICATE_APPLICATION",
+                    "UNAVAILABLE_ITEM",
+                    "RESTAURANT_WITHOUT_DELIVERY_PERSON",
+                    "OUTDATED_MENU",
+                    "ORDER_OUTSIDE_THE_DELIVERY_AREA",
+                    "BLOCKED_CUSTOMER",
+                    "OUTSIDE_DELIVERY_HOURS",
+                    "INTERNAL_DIFFICULTIES_OF_THE_RESTAURANT",
+                    "RISK_AREA",
+                    "DELIVERY_PROBLEM",
+                    "CONSUMER_CANCELLATION_REQUESTED",
+                    "OTHER_CANCELLATION_REASON"
+                  ]
+                },
+                "clientId": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AckEvents": {
+      "type": "object",
+      "required": ["id", "orderId", "eventType"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "orderId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "eventType": {
+          "type": "string",
+          "enum": [
+            "CREATED",
+            "CONFIRMED",
+            "PREPARATION_REQUESTED",
+            "PREPARING",
+            "DISPATCHED",
+            "READY_FOR_PICKUP",
+            "PICKUP_AREA_ASSIGNED",
+            "PICKED_UP",
+            "DELIVERED",
+            "CONCLUDED",
+            "CANCELLATION_REQUESTED",
+            "CANCELLATION_REQUEST_DENIED",
+            "CANCELLED",
+            "ORDER_CANCELLATION_REQUEST",
+            "CANCELLED_DENIED"
+          ]
+        }
+      }
+    },
+    "Order": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "displayId",
+        "createdAt",
+        "orderTiming",
+        "preparationStartDateTime",
+        "merchant",
+        "items",
+        "total",
+        "payments"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["DELIVERY", "TAKEOUT", "INDOOR"]
+        },
+        "displayId": {
+          "type": "string"
+        },
+        "sourceAppId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "salesChannel": {
+          "type": "string"
+        },
+        "virtualBrand": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["FOOD", "GROCERY", "DRUGSTORE", "PETSTORE"],
+          "default": "FOOD"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastEvent": {
+          "type": "string",
+          "enum": [
+            "CREATED",
+            "CONFIRMED",
+            "PREPARATION_REQUESTED",
+            "PREPARING",
+            "DISPATCHED",
+            "READY_FOR_PICKUP",
+            "PICKUP_AREA_ASSIGNED",
+            "PICKED_UP",
+            "DELIVERED",
+            "CONCLUDED",
+            "CANCELLATION_REQUESTED",
+            "CANCELLATION_REQUEST_DENIED",
+            "CANCELLED",
+            "ORDER_CANCELLATION_REQUEST",
+            "CANCELLED_DENIED"
+          ]
+        },
+        "orderTiming": {
+          "type": "string",
+          "enum": ["INSTANT", "SCHEDULED", "ONDEMAND"]
+        },
+        "preparationStartDateTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "merchant": {
+          "type": "object",
+          "required": ["id", "name"],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 36,
+              "maxLength": 100
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 500
+            }
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "unit",
+              "quantity",
+              "unitPrice",
+              "totalPrice",
+              "externalCode"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "index": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "externalCode": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string",
+                "enum": ["UN", "KG", "L", "OZ", "LB", "GAL"]
+              },
+              "ean": {
+                "type": "string"
+              },
+              "quantity": {
+                "type": "number",
+                "format": "decimal"
+              },
+              "specialInstructions": {
+                "type": "string"
+              },
+              "unitPrice": {
+                "type": "object",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Price"
+                  }
+                ]
+              },
+              "originalPrice": {
+                "type": "object",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Price"
+                  }
+                ]
+              },
+              "scalePriceApplied": {
+                "type": "boolean",
+                "default": false
+              },
+              "optionsPrice": {
+                "type": "object",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Price"
+                  }
+                ]
+              },
+              "subtotalPrice": {
+                "type": "object",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Price"
+                  }
+                ]
+              },
+              "totalPrice": {
+                "type": "object",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Price"
+                  }
+                ]
+              },
+              "indoor": {
+                "type": "object",
+                "properties": {
+                  "productionPoint": {
+                    "type": "string"
+                  }
+                }
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name",
+                    "externalCode",
+                    "unit",
+                    "quantity",
+                    "unitPrice",
+                    "totalPrice"
+                  ],
+                  "properties": {
+                    "index": {
+                      "type": "integer"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "externalCode": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": "string",
+                      "enum": ["UN", "KG", "L", "OZ", "LB", "GAL"]
+                    },
+                    "ean": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "number",
+                      "format": "decimal"
+                    },
+                    "unitPrice": {
+                      "type": "object",
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Price"
+                        }
+                      ]
+                    },
+                    "originalPrice": {
+                      "type": "object",
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Price"
+                        }
+                      ]
+                    },
+                    "subtotalPrice": {
+                      "type": "object",
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Price"
+                        }
+                      ]
+                    },
+                    "totalPrice": {
+                      "type": "object",
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Price"
+                        }
+                      ]
+                    },
+                    "specialInstructions": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "otherFees": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "type", "receivedBy", "price"],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": ["DELIVERY_FEE", "SERVICE_FEE", "TIP", "MIN_ORDER_FEE"]
+              },
+              "receivedBy": {
+                "type": "string",
+                "enum": ["MARKETPLACE", "MERCHANT", "LOGISTIC_SERVICES"]
+              },
+              "receiverDocument": {
+                "type": "string"
+              },
+              "price": {
+                "type": "object",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Price"
+                  }
+                ]
+              },
+              "observation": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "discounts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["amount", "target", "sponsorshipValues"],
+            "properties": {
+              "amount": {
+                "type": "object",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Price"
+                  }
+                ]
+              },
+              "target": {
+                "type": "string",
+                "enum": ["CART", "DELIVERY_FEE", "ITEM"]
+              },
+              "targetId": {
+                "type": "string"
+              },
+              "sponsorshipValues": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["name", "amount"],
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "enum": ["MARKETPLACE", "MERCHANT", "CHAIN"]
+                    },
+                    "amount": {
+                      "type": "object",
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Price"
+                        }
+                      ]
+                    },
+                    "discountCode": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "total": {
+          "type": "object",
+          "required": ["itemsPrice", "otherFees", "orderAmount", "discount"],
+          "properties": {
+            "itemsPrice": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Price"
+                }
+              ]
+            },
+            "otherFees": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Price"
+                }
+              ]
+            },
+            "discount": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Price"
+                }
+              ]
+            },
+            "orderAmount": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Price"
+                }
+              ]
+            }
+          }
+        },
+        "payments": {
+          "type": "object",
+          "required": ["prepaid", "pending", "methods"],
+          "properties": {
+            "prepaid": {
+              "type": "number",
+              "format": "decimal"
+            },
+            "pending": {
+              "type": "number",
+              "format": "decimal"
+            },
+            "methods": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["value", "currency", "type", "method"],
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "format": "decimal"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": ["PREPAID", "PENDING"]
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "CREDIT",
+                      "DEBIT",
+                      "MEAL_VOUCHER",
+                      "FOOD_VOUCHER",
+                      "DIGITAL_WALLET",
+                      "PIX",
+                      "CASH",
+                      "CREDIT_DEBIT",
+                      "COUPON",
+                      "REDEEM",
+                      "PREPAID_REDEEM",
+                      "OTHER"
+                    ]
+                  },
+                  "brand": {
+                    "type": "string",
+                    "enum": [
+                      "VISA",
+                      "MASTERCARD",
+                      "DINERS",
+                      "AMEX",
+                      "HIPERCARD",
+                      "ELO",
+                      "AURA",
+                      "DISCOVER",
+                      "VR_BENEFICIOS",
+                      "SODEXO",
+                      "TICKET",
+                      "GOOD_CARD",
+                      "BANESCARD",
+                      "SOROCARD",
+                      "POLICARD",
+                      "VALECARD",
+                      "AGICARD",
+                      "JCB",
+                      "CREDSYSTEM",
+                      "CABAL",
+                      "GREEN_CARD",
+                      "VEROCHEQUE",
+                      "AVISTA",
+                      "OTHER"
+                    ]
+                  },
+                  "methodInfo": {
+                    "type": "string"
+                  },
+                  "transaction": {
+                    "type": "object",
+                    "properties": {
+                      "authorizationCode": {
+                        "type": "string"
+                      },
+                      "acquirerDocument": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "changeFor": {
+                    "type": "number",
+                    "format": "decimal"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "taxInvoice": {
+          "type": "object",
+          "properties": {
+            "issued": {
+              "type": "boolean",
+              "default": false
+            },
+            "taxInvoiceURL": {
+              "type": "string"
+            }
+          }
+        },
+        "customer": {
+          "type": "object",
+          "required": ["id", "phone", "name", "ordersCountOnMerchant"],
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "name": {
+              "type": "string"
+            },
+            "documentNumber": {
+              "type": "string"
+            },
+            "phone": {
+              "type": "object",
+              "required": ["number"],
+              "properties": {
+                "number": {
+                  "type": "string"
+                },
+                "extension": {
+                  "type": "string"
+                }
+              }
+            },
+            "email": {
+              "type": "string"
+            },
+            "ordersCountOnMerchant": {
+              "type": "number",
+              "format": "decimal"
+            }
+          }
+        },
+        "schedule": {
+          "type": "object",
+          "required": ["scheduledDateTimeStart", "scheduledDateTimeEnd"],
+          "properties": {
+            "scheduledDateTimeStart": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "scheduledDateTimeEnd": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "orderPriority": {
+          "type": "string",
+          "enum": ["PRIORITY1", "PRIORITY2", "PRIORITY3", "PRIORITY4", "PRIORITY5"]
+        },
+        "delivery": {
+          "type": "object",
+          "required": ["deliveredBy", "deliveryAddress", "estimatedDeliveryDateTime"],
+          "properties": {
+            "deliveredBy": {
+              "type": "string",
+              "enum": ["MERCHANT", "MARKETPLACE"]
+            },
+            "deliveryAddress": {
+              "type": "object",
+              "required": [
+                "country",
+                "street",
+                "formattedAddress",
+                "number",
+                "city",
+                "postalCode",
+                "coordinates",
+                "district",
+                "state"
+              ],
+              "properties": {
+                "country": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{2}$"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "city": {
+                  "type": "string"
+                },
+                "district": {
+                  "type": "string"
+                },
+                "street": {
+                  "type": "string"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "complement": {
+                  "type": "string"
+                },
+                "reference": {
+                  "type": "string"
+                },
+                "formattedAddress": {
+                  "type": "string"
+                },
+                "postalCode": {
+                  "type": "string"
+                },
+                "coordinates": {
+                  "type": "object",
+                  "required": ["latitude", "longitude"],
+                  "properties": {
+                    "latitude": {
+                      "type": "number",
+                      "format": "float"
+                    },
+                    "longitude": {
+                      "type": "number",
+                      "format": "float"
+                    }
+                  }
+                }
+              }
+            },
+            "estimatedDeliveryDateTime": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "deliveryDateTime": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "pickupCode": {
+              "type": "string"
+            }
+          }
+        },
+        "takeout": {
+          "type": "object",
+          "required": ["mode", "takeoutDateTime"],
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": ["DEFAULT", "PICKUP_AREA"]
+            },
+            "takeoutDateTime": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "billingAddress": {
+              "type": "object",
+              "properties": {
+                "country": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{2}$"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "city": {
+                  "type": "string"
+                },
+                "district": {
+                  "type": "string"
+                },
+                "street": {
+                  "type": "string"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "postalCode": {
+                  "type": "string"
+                },
+                "complement": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "indoor": {
+          "type": "object",
+          "required": ["mode", "indoorDateTime"],
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": ["DEFAULT", "PLACE", "TAB", "TERMINAL"]
+            },
+            "indoorDateTime": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "place": {
+              "type": "string"
+            },
+            "tab": {
+              "type": "string"
+            },
+            "seat": {
+              "type": "string"
+            },
+            "waiterCode": {
+              "type": "string"
+            }
+          }
+        },
+        "sendPreparing": {
+          "type": "boolean"
+        },
+        "sendDelivered": {
+          "type": "boolean"
+        },
+        "sendPickedUp": {
+          "type": "boolean"
+        },
+        "sendTracking": {
+          "type": "boolean"
+        },
+        "extraInfo": {
+          "type": "string"
+        }
+      }
+    },
+    "Price": {
+      "type": "object",
+      "required": ["value", "currency"],
+      "properties": {
+        "value": {
+          "type": "number",
+          "format": "decimal"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      }
+    },
+    "OrderConfirmed": {
+      "type": "object",
+      "required": ["createdAt", "orderExternalCode"],
+      "properties": {
+        "reason": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "orderExternalCode": {
+          "type": "string"
+        },
+        "preparationTime": {
+          "type": "integer"
+        }
+      }
+    },
+    "RequestCancelled": {
+      "type": "object",
+      "required": ["reason", "code", "mode"],
+      "properties": {
+        "reason": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string",
+          "enum": [
+            "SYSTEMIC_ISSUES",
+            "DUPLICATE_APPLICATION",
+            "UNAVAILABLE_ITEM",
+            "RESTAURANT_WITHOUT_DELIVERY_PERSON",
+            "OUTDATED_MENU",
+            "ORDER_OUTSIDE_THE_DELIVERY_AREA",
+            "BLOCKED_CUSTOMER",
+            "OUTSIDE_DELIVERY_HOURS",
+            "INTERNAL_DIFFICULTIES_OF_THE_RESTAURANT",
+            "RISK_AREA",
+            "DELIVERY_PROBLEM"
+          ]
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["AUTO", "MANUAL"]
+        },
+        "outOfStockItems": {
+          "type": "array",
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "maxItems": 100
+        },
+        "invalidItems": {
+          "type": "array",
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "maxItems": 100
+        }
+      }
+    }
+  }
+}

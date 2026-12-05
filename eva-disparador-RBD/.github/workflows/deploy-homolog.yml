@@ -1,0 +1,307 @@
+name: deploy-homolog
+
+# Publica um SHA na HOMOLOGAÇÃO (Supabase tvgxoxlpdpwxbndlncdy, dados fictícios).
+# Nunca toca a produção: o ref de homologação é fixo aqui e cada job confere
+# o segredo contra ele e contra o ref da produção antes de qualquer comando.
+# Só roda à mão (workflow_dispatch), no ambiente "staging" do GitHub.
+# Roteiro completo: docs/empresa/homologacao.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: SHA de 40 caracteres já validado pelo CI
+        required: true
+        type: string
+      aplicar_migrations:
+        description: Aplicar as migrations do repositório no banco de homologação
+        type: boolean
+        default: false
+      recriar_banco:
+        description: Zerar o banco de homologação e reaplicar todas as migrations em ordem (apaga os dados fictícios; exige aplicar_migrations e recarregar_seed)
+        type: boolean
+        default: false
+      publicar_functions:
+        description: Publicar todas as Edge Functions na homologação
+        type: boolean
+        default: false
+      recarregar_seed:
+        description: Rodar o seed de dados fictícios (scripts/homolog)
+        type: boolean
+        default: false
+      publicar_web:
+        description: Publicar o container web de homologação na VPS
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-homolog
+  cancel-in-progress: false
+
+env:
+  HOMOLOG_REF: tvgxoxlpdpwxbndlncdy
+  PRODUCTION_REF: cuzhggjtfamlhdvbzafj
+
+jobs:
+  trava:
+    runs-on: ubuntu-24.04
+    environment: staging
+    steps:
+      - name: Conferir SHA e project ref
+        env:
+          SHA: ${{ inputs.sha }}
+          SECRET_REF: ${{ secrets.SUPABASE_HOMOLOG_PROJECT_REF }}
+          APLICAR_MIGRATIONS: ${{ inputs.aplicar_migrations }}
+          RECRIAR_BANCO: ${{ inputs.recriar_banco }}
+          RECARREGAR_SEED: ${{ inputs.recarregar_seed }}
+        run: |
+          set -euo pipefail
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "SHA inválido"; exit 1; }
+          # Segredo vazio = não existe no repositório nem no ambiente "staging"
+          # (foi o que derrubou a run 40035092764: rodou antes do segredo ser criado).
+          [[ -n "$SECRET_REF" ]] || { echo "TRAVA_HOMOLOG: segredo SUPABASE_HOMOLOG_PROJECT_REF vazio ou ausente"; exit 1; }
+          [[ "$SECRET_REF" == "$HOMOLOG_REF" ]] || { echo "TRAVA_HOMOLOG: segredo do ref diferente de $HOMOLOG_REF"; exit 1; }
+          [[ "$SECRET_REF" != "$PRODUCTION_REF" ]] || { echo "TRAVA_HOMOLOG: ref da produção"; exit 1; }
+          if [[ "$RECRIAR_BANCO" == true ]]; then
+            [[ "$APLICAR_MIGRATIONS" == true && "$RECARREGAR_SEED" == true ]] || {
+              echo "recriar_banco exige aplicar_migrations=true e recarregar_seed=true"
+              exit 1
+            }
+          fi
+
+  banco:
+    if: inputs.aplicar_migrations
+    needs: trava
+    runs-on: ubuntu-24.04
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.111.0
+      - name: Aplicar migrations na homologação (histórico do repositório)
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_HOMOLOG_DB_PASSWORD }}
+          EVA_HOMOLOG_DB_URL: ${{ secrets.SUPABASE_HOMOLOG_DB_URL }}
+          RECRIAR_BANCO: ${{ inputs.recriar_banco }}
+        run: |
+          set -euo pipefail
+          supabase link --project-ref "$HOMOLOG_REF" --password "$SUPABASE_DB_PASSWORD"
+          linked="$(cat supabase/.temp/project-ref)"
+          [[ "$linked" == "$HOMOLOG_REF" ]] || { echo "TRAVA_HOMOLOG: link em $linked"; exit 1; }
+          # O banco de homologação já tem search_path padrão com "extensions"
+          # (alter database feito na montagem de 22/10); sem isso o push falha
+          # em 20260831173000 (digest). O reset preserva esse ajuste do banco.
+          export LC_ALL=C
+          lower_url="${EVA_HOMOLOG_DB_URL,,}"
+          [[ "$lower_url" == *"$HOMOLOG_REF"* && "$lower_url" != *"$PRODUCTION_REF"* ]] || {
+            echo "TRAVA_HOMOLOG: SUPABASE_HOMOLOG_DB_URL não é do projeto $HOMOLOG_REF"
+            exit 1
+          }
+          sudo apt-get install -y -qq postgresql-client >/dev/null
+
+          if [[ "$RECRIAR_BANCO" == true ]]; then
+            # Apaga os objetos do banco de homologação e reaplica todas as
+            # migrations em ordem de versão, como o "db reset --local" do CI.
+            # Único caminho correto quando o repositório ganhou versões mais
+            # antigas que a última aplicada (histórico da produção trazido em 23/10).
+            # O reset apaga tudo numa transação só e estoura os locks do banco
+            # (max_locks_per_transaction=64: "out of shared memory", run
+            # 40199058641). Antes dele, cada tabela e cada função dos schemas da
+            # aplicação cai no seu próprio comando (psql sem -1 = autocommit);
+            # o reset só apaga o que sobrou. Schemas do Supabase e objetos de
+            # extensão ficam de fora, como no reset.
+            PGCONNECT_TIMEOUT=15 psql "$EVA_HOMOLOG_DB_URL" -X -A -t -v ON_ERROR_STOP=1 > "$RUNNER_TEMP/drops.sql" <<'SQL'
+          with app as (
+            select n.oid, n.nspname from pg_namespace n
+            where n.nspname !~ '^(pg_|_)' and n.nspname not in (
+              'information_schema', 'auth', 'extensions', 'pgbouncer', 'realtime', 'storage',
+              'supabase_functions', 'supabase_migrations', 'cron', 'dbdev', 'graphql',
+              'graphql_public', 'net', 'pgmq', 'pgsodium', 'pgsodium_masks', 'pgtle', 'repack',
+              'tiger', 'tiger_data', 'topology', 'vault')
+          ), ext as (
+            select objid from pg_depend where deptype = 'e'
+          )
+          select format('drop table if exists %I.%I cascade;', a.nspname, c.relname)
+            from pg_class c join app a on a.oid = c.relnamespace
+           where c.relkind in ('r', 'p') and not c.relispartition
+             and c.oid not in (select objid from ext)
+          union all
+          select format('drop routine if exists %s cascade;', p.oid::regprocedure)
+            from pg_proc p join app a on a.oid = p.pronamespace
+           where p.prokind <> 'a' and p.oid not in (select objid from ext);
+          SQL
+            # As filas pgmq (q_*/a_*) não são membros da extensão: o reset apaga a
+            # extensão e deixa as tabelas órfãs, e a 20260808160036 não recria as
+            # filas (run 40199338984). As migrations recriam pgmq e as filas.
+            printf '%s\n' 'drop extension if exists pgmq cascade;' 'drop schema if exists pgmq cascade;' >> "$RUNNER_TEMP/drops.sql"
+            echo "Apagando $(wc -l < "$RUNNER_TEMP/drops.sql") objetos um a um antes do reset."
+            # Sem ON_ERROR_STOP: um objeto que já caiu em cascata não para a limpeza.
+            PGCONNECT_TIMEOUT=15 psql "$EVA_HOMOLOG_DB_URL" -X -q -f "$RUNNER_TEMP/drops.sql" || true
+            supabase db reset --linked --no-seed --yes
+            exit 0
+          fi
+
+          # Modo incremental: só aceita versões novas depois da última aplicada.
+          # Versão antiga pendente seria aplicada fora de ordem por cima de
+          # definições mais novas; versão só no banco faz o push abortar.
+          PGCONNECT_TIMEOUT=15 psql "$EVA_HOMOLOG_DB_URL" -X -A -t -v ON_ERROR_STOP=1 \
+            -c 'select version from supabase_migrations.schema_migrations order by 1' > "$RUNNER_TEMP/remoto.txt"
+          find supabase/migrations -maxdepth 1 -name '*.sql' -printf '%f\n' | sed 's/_.*//' | sort -u > "$RUNNER_TEMP/local.txt"
+          ultima="$(tail -n 1 "$RUNNER_TEMP/remoto.txt")"
+          so_remoto="$(comm -23 "$RUNNER_TEMP/remoto.txt" "$RUNNER_TEMP/local.txt")"
+          antigas="$(comm -13 "$RUNNER_TEMP/remoto.txt" "$RUNNER_TEMP/local.txt" | awk -v u="$ultima" '$1 < u')"
+          novas="$(comm -13 "$RUNNER_TEMP/remoto.txt" "$RUNNER_TEMP/local.txt" | awk -v u="$ultima" '$1 > u' | wc -l)"
+          echo "Última versão aplicada: $ultima. Novas a aplicar: $novas."
+          if [[ -n "$so_remoto" || -n "$antigas" ]]; then
+            echo "::error::Histórico da homologação divergente do repositório. Rode de novo com recriar_banco=true (e recarregar_seed=true)."
+            [[ -z "$so_remoto" ]] || printf 'Só no banco (renomeadas ou removidas no repo):\n%s\n' "$so_remoto"
+            [[ -z "$antigas" ]] || printf 'No repo, mais antigas que %s e não aplicadas (%s):\n%s\n' "$ultima" "$(wc -l <<<"$antigas")" "$antigas"
+            exit 1
+          fi
+          supabase db push --linked --dry-run
+          supabase db push --linked --yes
+
+  functions:
+    needs: [trava, banco]
+    # Roda mesmo quando "banco" foi pulado, mas não depois de uma falha dele.
+    if: ${{ always() && inputs.publicar_functions && needs.trava.result == 'success' && needs.banco.result != 'failure' }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.111.0
+      - name: Publicar todas as Edge Functions na homologação
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          supabase functions deploy --project-ref "$HOMOLOG_REF"
+
+  seed:
+    needs: [trava, banco]
+    if: ${{ always() && inputs.recarregar_seed && needs.trava.result == 'success' && needs.banco.result != 'failure' }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+      - name: Rodar o seed de dados fictícios
+        env:
+          EVA_HOMOLOG_DB_URL: ${{ secrets.SUPABASE_HOMOLOG_DB_URL }}
+          EVA_HOMOLOG_SEED_PASSWORD: ${{ secrets.EVA_HOMOLOG_SEED_PASSWORD }}
+          RECRIAR_BANCO: ${{ inputs.recriar_banco }}
+        run: |
+          set -euo pipefail
+          test -x scripts/homolog/seed-homolog.sh || { echo "Este SHA ainda não tem scripts/homolog (PR #649)."; exit 1; }
+          sudo apt-get install -y -qq postgresql-client >/dev/null
+          if [[ "$RECRIAR_BANCO" == true ]]; then
+            # Depois do reset, regrava o marcador do Vault que o seed exige.
+            # Idempotente: só avisa se já existir, e recusa marcador de outro ambiente.
+            EVA_HOMOLOG_CONFIRMO_MARCAR=sim bash scripts/homolog/seed-homolog.sh --marcar
+          fi
+          # A trava do runner recusa qualquer URL que não seja do projeto de homologação.
+          bash scripts/homolog/seed-homolog.sh
+
+  web:
+    needs: [trava, banco]
+    if: ${{ always() && inputs.publicar_web && needs.trava.result == 'success' && needs.banco.result != 'failure' }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+          fetch-depth: 0
+      - name: Publicar o container de homologação pela chave fixada da VPS
+        env:
+          SHA: ${{ inputs.sha }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_DEPLOY_KEY: ${{ secrets.VPS_DEPLOY_KEY }}
+          VPS_DEPLOY_KEY_PASSPHRASE: ${{ secrets.VPS_DEPLOY_KEY_PASSPHRASE }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          # Mesma máquina e mesmo usuário da produção (deploy-production.yml).
+          VPS_SSH_USER: ederson.junior
+        run: |
+          set -euo pipefail
+          # Copiar do ambiente "production" para o "staging": VPS_HOST, VPS_PORT,
+          # VPS_DEPLOY_KEY, VPS_DEPLOY_KEY_PASSPHRASE (se existir) e VPS_KNOWN_HOSTS.
+          for name in VPS_HOST VPS_DEPLOY_KEY VPS_KNOWN_HOSTS; do
+            [[ -n "${!name:-}" ]] || { echo "Segredo de $name vazio no ambiente staging."; exit 1; }
+          done
+          test "$(git rev-parse HEAD)" = "$SHA"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_DEPLOY_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+          export SSH_AUTH_SOCK="$RUNNER_TEMP/ssh-agent.sock"
+          ssh-agent -a "$SSH_AUTH_SOCK" >/dev/null
+          if [[ -n "${VPS_DEPLOY_KEY_PASSPHRASE:-}" ]]; then
+            askpass="$RUNNER_TEMP/ssh-askpass"
+            printf '%s\n' '#!/usr/bin/env sh' 'printf "%s\n" "$VPS_DEPLOY_KEY_PASSPHRASE"' > "$askpass"
+            chmod 700 "$askpass"
+            DISPLAY=none SSH_ASKPASS="$askpass" SSH_ASKPASS_REQUIRE=force ssh-add ~/.ssh/id_ed25519 </dev/null
+            rm -f "$askpass"
+          else
+            ssh-add ~/.ssh/id_ed25519
+          fi
+          rm -f ~/.ssh/id_ed25519
+          # O known_hosts da produção registra a chave do host com o alias eva-production.
+          ssh_options=(-o BatchMode=yes -o HostKeyAlias=eva-production -o StrictHostKeyChecking=yes -o ConnectTimeout=20 -p "${VPS_PORT:-22}")
+
+          # A VPS não busca código no GitHub: o SHA vai num bundle, como na produção,
+          # para um repositório só da homologação (o release-source da produção não é tocado).
+          git branch -f homolog-release "$SHA"
+          bundle="$RUNNER_TEMP/eva-homolog-${SHA}.bundle"
+          git bundle create "$bundle" refs/heads/homolog-release
+          test "$(git bundle list-heads "$bundle")" = "$SHA refs/heads/homolog-release"
+          bundle_sha256="$(sha256sum "$bundle" | cut -d ' ' -f 1)"
+          bundle_dir="$(ssh "${ssh_options[@]}" "$VPS_SSH_USER@$VPS_HOST" 'install -d -m 700 /opt/evadisparador/homolog && umask 077 && mktemp -d /opt/evadisparador/homolog/.bundle-XXXXXXXXXX')"
+          [[ "$bundle_dir" =~ ^/opt/evadisparador/homolog/\.bundle-[A-Za-z0-9]+$ ]]
+          scp -o BatchMode=yes -o HostKeyAlias=eva-production -o StrictHostKeyChecking=yes -o ConnectTimeout=20 \
+            -P "${VPS_PORT:-22}" "$bundle" "$VPS_SSH_USER@$VPS_HOST:$bundle_dir/source.bundle"
+          ssh "${ssh_options[@]}" "$VPS_SSH_USER@$VPS_HOST" 'bash -s' -- "$SHA" "$bundle_sha256" "$bundle_dir" <<'REMOTE'
+          set -euo pipefail
+          sha="$1"
+          bundle_sha256="$2"
+          bundle_dir="$3"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ && "$bundle_sha256" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$bundle_dir" =~ ^/opt/evadisparador/homolog/\.bundle-[A-Za-z0-9]+$ ]]
+          bundle="$bundle_dir/source.bundle"
+          trap 'rm -f -- "$bundle"; rmdir -- "$bundle_dir"' EXIT
+          test "$(sha256sum "$bundle" | cut -d ' ' -f 1)" = "$bundle_sha256"
+          repo=/opt/evadisparador/homolog/source
+          [[ -d "$repo/.git" ]] || git init --quiet "$repo"
+          git -C "$repo" bundle verify "$bundle" >/dev/null
+          git -C "$repo" fetch --quiet --no-tags "$bundle" "refs/heads/homolog-release:refs/homolog/$sha"
+          test "$(git -C "$repo" rev-parse "refs/homolog/$sha")" = "$sha"
+          release="/opt/evadisparador/homolog/releases/$sha"
+          install -d -m 755 /opt/evadisparador/homolog/releases
+          [[ -d "$release" ]] || git -C "$repo" worktree add --detach "$release" "$sha"
+          test "$(git -C "$release" rev-parse HEAD)" = "$sha"
+          bash "$release/scripts/deploy-homolog-vps.sh" "$sha"
+          REMOTE
+      - name: Conferir o SHA publicado
+        env:
+          SHA: ${{ inputs.sha }}
+        run: |
+          set -euo pipefail
+          for _ in $(seq 1 30); do
+            got="$(curl -fsS -D - -o /dev/null https://crm-homolog.yattatecnologia.com/readyz | tr -d '\r' | sed -n 's/^x-eva-release: //Ip')" || true
+            [[ "$got" == "$SHA" ]] && exit 0
+            sleep 10
+          done
+          echo "crm-homolog não respondeu com o SHA $SHA"
+          exit 1

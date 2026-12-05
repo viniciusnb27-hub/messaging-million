@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "projectRef": "cuzhggjtfamlhdvbzafj",
+  "capturedAt": "2026-09-20",
+  "sourceSha": "f2cc6b310dcf6e61139ebae2546bdb7dc328e728",
+  "failedRun": "https://github.com/yattatecnologia/eva-disparador/actions/runs/35515801103/job/106126966275",
+  "remoteFetchSerialization": "statements.join(';\\n') + ';\\n'",
+  "productionMutation": false,
+  "rows": [
+    {
+      "candidateVersion": "20260909195908",
+      "remoteVersion": "20260909200108",
+      "remoteName": "claim_specific_agent_message_job",
+      "localSha256": "b6eacf7e7b7f9e81e69f28d53ca19648c62823b37bd5cea3edbea04362028d77",
+      "remoteFetchSha256": "1a593aab1f7990fce4ea19d58a0a574c7b40e813da76a2fd96566dbe73073bc7",
+      "classification": "identical_sql"
+    },
+    {
+      "candidateVersion": "20260911155057",
+      "remoteVersion": "20260911160739",
+      "remoteName": "mobimedical_inbound_queue_backpressure",
+      "localSha256": "66db9d8a49202b7c0974d1a130f829ca011be76417939c42ccb4f29331d78c79",
+      "remoteFetchSha256": "7a899eef9794e4803162dbed68b904de1188830f96419ac416f68134ad68b0cb",
+      "classification": "identical_sql"
+    },
+    {
+      "candidateVersion": "20260911174500",
+      "remoteVersion": "20260911161616",
+      "remoteName": "eva_selective_conversation_cutoff_archive",
+      "localSha256": "fc477ad4cf8b5b13f7e29de7c56ba0ddcf47db5b05d1a13f60681e83c39a24fb",
+      "remoteFetchSha256": "34f9def86a808f5fa873de5bcb3a5eac1190433b71ab35767782eb6506cc6c54",
+      "classification": "identical_sql"
+    },
+    {
+      "candidateVersion": "20260911181500",
+      "remoteVersion": "20260911161958",
+      "remoteName": "eva_cutoff_archive_requires_no_new_activity",
+      "localSha256": "7df10ff66e0d6d319d696cc7d4ba31a5778db4dab61a2ad2add482c53e50c790",
+      "remoteFetchSha256": "d06ad5af4d74c66905a65803744a13986c2d1f86ba1e05616145e24927745671",
+      "classification": "identical_sql"
+    },
+    {
+      "candidateVersion": "20260911183500",
+      "remoteVersion": "20260911162219",
+      "remoteName": "eva_cutoff_archive_excludes_unreconciled_delivery",
+      "localSha256": "898812fc1a65418e54f179fffd0b12694c500a3fe54c999f83d9d3fa78e955bc",
+      "remoteFetchSha256": "e6c80944b30087665e2e6ec65b07735e3b8720046ee46783f5d7cdcf76cd4ed0",
+      "classification": "identical_sql"
+    },
+    {
+      "candidateVersion": "20260912164008",
+      "remoteVersion": "20260912195650",
+      "remoteName": "eva_campaign_provider_receipts",
+      "localSha256": "4c011320410f24d06fbb9da4226c90ce409913f297de9cb131fc420bce62dfe5",
+      "remoteFetchSha256": "ee6dc495f4864f527167747e3cc811e3aa996166d30c7c6c78a1bbb59c471979",
+      "classification": "identical_sql"
+    },
+    {
+      "candidateVersion": "20260912202256",
+      "remoteVersion": "20260912203432",
+      "remoteName": "eva_whatsapp_open_invoice_service_role_only",
+      "localSha256": "5e88c92c9fdc1695ade0e9a780b4a4fb85d375ba421a961997a45fd072faa1ee",
+      "remoteFetchSha256": "08c348ed073170206a7c9ac7433fc273794251b2c8603a10082095cb6d707439",
+      "classification": "identical_sql"
+    },
+    {
+      "candidateVersion": "20260914190000",
+      "remoteVersion": "20260915021619",
+      "remoteName": "eva_client_payment_snapshot",
+      "localSha256": "0dde22a7ffa8dc03c06b4c764937af0d17bbd4d49b7d6ed057cb0436ffaff61d",
+      "remoteFetchSha256": "7aafcea5bb738eea481305b54cede0bdbc47c04983002cbd92fbb2aef827ff58",
+      "classification": "historical_with_required_forward",
+      "requiredForwardVersion": "20260919201434",
+      "requiredForwardSha256": "8f34639a1a524d7dd208cc123afc8769de5eaf83c9cd9dc0185eeca33ea08dbc"
+    },
+    {
+      "candidateVersion": "20260915050000",
+      "remoteVersion": "20260915043241",
+      "remoteName": "eva_receptive_text_continuous_activation",
+      "localSha256": "2e9276084420b93d76ccefa0f71cfc708d980f8fb1b6b678d56e860f4e222203",
+      "remoteFetchSha256": "ba167cef202c907837b4586db0ddc1ceee0328a73c8052fbf2bb66a4fd04cda1",
+      "classification": "identical_sql"
+    },
+    {
+      "candidateVersion": "20260915055236",
+      "remoteVersion": "20260915062033",
+      "remoteName": "eva_patient_first_access_whatsapp",
+      "localSha256": "57c336928d168a2fa29fdfaac9a0a9daf47157147d2b88adce8dcd09d68f78c3",
+      "remoteFetchSha256": "dcb3086130f2c38925f08b8ff63e241a5527c1682e1edda7973bad3cb5cce240",
+      "classification": "identical_sql"
+    },
+    {
+      "candidateVersion": "20260915085000",
+      "remoteVersion": "20260915082704",
+      "remoteName": "eva_patient_first_access_reconcile_closed_conversation",
+      "localSha256": "9de3eee0dd63e5f9249c87dceb4dd5427dcbf7e4722ccd5f6471677f6605d8b7",
+      "remoteFetchSha256": "a0aa80b05c89a677c8b3ae63982d97f3b0e1acc9e46407c728d97d470310b45a",
+      "classification": "comments_only"
+    },
+    {
+      "candidateVersion": "20260915091000",
+      "remoteVersion": "20260915124111",
+      "remoteName": "eva_patient_first_access_capture_email",
+      "localSha256": "8fc8d65124dd2bea683368543d6dc7db5ee98d163fdc3fcdfdf73d11f0b31eb7",
+      "remoteFetchSha256": "4577ad94a1505638009602bd9a7ce1edc62b949819a8f7037857ec01e2d189a7",
+      "classification": "comments_only"
+    },
+    {
+      "candidateVersion": "20260915100000",
+      "remoteVersion": "20260915133043",
+      "remoteName": "eva_patient_whatsapp_clinic_guest_handoff",
+      "localSha256": "237d12a9cc67a823b436c11013ec1cc08867553eeb6e9945c488b04635be2fe7",
+      "remoteFetchSha256": "e1278d1c13ae40d9120eda772a70645e2442e92fa6abdbcc5d3cc9d7c437e86f",
+      "classification": "comments_only"
+    }
+  ]
+}

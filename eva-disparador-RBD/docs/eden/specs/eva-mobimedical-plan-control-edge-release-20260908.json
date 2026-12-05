@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-MOBIMEDICAL-PLAN-CONTROL-EDGE-RELEASE-20260908",
+  "status": "PACKAGED_NOT_ACTIVATED",
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactShaRequired": true,
+    "providerActivationForbidden": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true
+  },
+  "domains": {
+    "mobimedical_plans": {
+      "state": "PACKAGED_NOT_ACTIVATED",
+      "edgeFunctions": ["process-message", "eva-finance-mobimedical-plan-offers"],
+      "externalEffects": false,
+      "rule": "Publish only the server-derived MobiMedical plan prompt context and governed plan-control adapter. This release creates no checkout, charge, payment, contract, entitlement, clinical activation, patient/provider binding, dispatch, scheduler mutation, or provider effect."
+    }
+  }
+}

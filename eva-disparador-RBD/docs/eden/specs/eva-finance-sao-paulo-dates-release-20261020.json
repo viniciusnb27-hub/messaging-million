@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-FINANCE-SAO-PAULO-DATES-RELEASE-20261020",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-18",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "MONEY_AND_ACCESS_DATES_IN_SAO_PAULO_TIME",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261019230100_eva_finance_sao_paulo_dates.sql"],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "This manifest prepares the finance date fix found by the full finance test (2026-10-18). 20261019230100 patches in place, only where an asserted fragment appears the expected number of times, six functions that read a calendar date or today in the UTC session instead of São Paulo: the canonical Asaas inbox worker and the contract receivables worker now record paid_at as São Paulo midnight of the Asaas paymentDate (it was 21:00 the day before, shifting the fidelity start, the 7-day withdrawal and the commission month); the monthly coverage deadline is São Paulo midnight of the next due date; the prepaid financial state, the subscription period restriction and the C-Level overdue payables use the São Paulo date. Rows already written are not rewritten. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization; the application is published from the same SHA. No Edge Function, provider, secret, runtime environment, scheduler or billing change."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "edgeFunctionMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "eva_financeiro_datas_sp_20261020": {
+      "migrationsPrefix": ["20261019230100"],
+      "migrations": ["20261019230100_eva_finance_sao_paulo_dates.sql"],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "Preview reconciles only 20261019230100. Apply only after exact-SHA successful main CI, a clean preview receipt and separate production authorization; publish the matching immutable application SHA. No Edge Function, provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "synthetic": true,
+  "generatedAt": "2026-09-20T17:27:00.632Z",
+  "counts": {
+    "counterparties.csv": 220,
+    "vehicles.csv": 180,
+    "properties.csv": 40,
+    "vehicle-sales.csv": 150,
+    "property-leases.csv": 40,
+    "vehicle-rentals.csv": 30,
+    "asset-open-receivables.csv": 450
+  },
+  "warning": "Dados inteiramente sintéticos. Não usar como cadastro real."
+}

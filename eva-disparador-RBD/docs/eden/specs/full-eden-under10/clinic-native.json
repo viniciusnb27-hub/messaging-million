@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-FULL-EDEN-CLINIC-NATIVE-20260818",
+  "status": "MANDATORY_PREBUILD_CONTRACT",
+  "authority": "docs/eden/EDEN-EVA-CLINIC-NATIVE-PR156-OVERRIDE-20260818.md",
+  "identity": {
+    "canonicalEntity": "CLIENT",
+    "patientIdentityAuthorityForbidden": true,
+    "patientMeaning": "clinical context of an existing CLIENT",
+    "supabaseAuthSingleAuthority": true,
+    "dependentMayExistWithoutOwnLogin": true,
+    "duplicateUserForPayerDependentForbidden": true
+  },
+  "relationships": {
+    "required": ["financial_responsible", "dependent", "beneficiary"],
+    "optionalWhenApplicable": ["legal_guardian", "corporate_beneficiary"],
+    "authorizationRule": "active relationship + company + product + entitlement + capability + policy",
+    "identifierOnlyAuthorizationForbidden": true
+  },
+  "product": {
+    "clinicIsEvaProduct": true,
+    "authorityScope": "company_product",
+    "agentOwnsClinic": false,
+    "agentConsumesViaCapability": true,
+    "legacyAgentClinicConfig": "COMPATIBILITY_ONLY_UNTIL_CALLERS_RECONCILED"
+  },
+  "provider": {
+    "role": "ClinicProvider",
+    "whiteLabelIsReplaceable": true,
+    "frontendDirectProviderCall": false,
+    "frontendProviderSecret": false,
+    "reuseFirst": [
+      "supabase/functions/_shared/mobmedical.ts",
+      "supabase/functions/simulator-mobmedical/index.ts",
+      "supabase/functions/simulator-clinic-create/index.ts",
+      "src/pages/AppointmentsPage.tsx",
+      "appointments",
+      "supabase/functions/appointment-reminders-cron/index.ts"
+    ],
+    "capabilitiesToReconcile": [
+      "create_client",
+      "update_client",
+      "client_status",
+      "client_lookup",
+      "consultation_history",
+      "specialties",
+      "business_days",
+      "available_times",
+      "doctors",
+      "create_consultation",
+      "magic_link",
+      "payment_status",
+      "tags"
+    ],
+    "doNotInventUntilProviderProof": ["cancel_consultation", "reschedule_consultation"]
+  },
+  "portal": {
+    "targetRoute": "/cliente/saude",
+    "backofficeRoute": "/clinica",
+    "sameSupabaseIdentity": true,
+    "outsideInternalBackofficeShell": true,
+    "mobileFirst": true,
+    "requiredCapabilities": [
+      "authorized_beneficiary_switch",
+      "product_entitlement",
+      "pa_24_7_when_eligible",
+      "next_consultation",
+      "scheduling",
+      "consultation_history_operational",
+      "temporary_scoped_consultation_entry",
+      "minimum_profile",
+      "payment_state_when_applicable"
+    ]
+  },
+  "appointments": {
+    "reuseExistingReadModel": true,
+    "availabilityRecheckBeforeCommit": true,
+    "providerReferenceRequired": true,
+    "idempotencyRequired": true,
+    "reconciliationRequired": true,
+    "duplicateLogicalConsultationForbidden": true
+  },
+  "finance": {
+    "payerAuthority": "EVA",
+    "beneficiaryAuthority": "EVA",
+    "entitlementAuthority": "EVA",
+    "standaloneConsultationPrepaid": true,
+    "trialByOfferRegistry": true,
+    "realPaymentEffect": false,
+    "financePostingEffect": false,
+    "salesCommissionEffect": false
+  },
+  "privacySecurity": {
+    "clinicalDataCommercialScoring": false,
+    "customer360ClinicalContent": "MINIMUM_OPERATIONAL_ONLY",
+    "crossClientDeny": true,
+    "crossCompanyDeny": true,
+    "crossProductDeny": true,
+    "capabilityDeny": true,
+    "serviceRoleInBrowser": false,
+    "fullCpfInLogs": false,
+    "magicLinkInLogsOrPersistence": false,
+    "clinicalContentInGeneralEventLedger": false,
+    "legalHoldPrecedesPurge": true,
+    "commercialAgentSymptomInterpretation": false
+  },
+  "lanes": {
+    "LUNA_A": [
+      "client relationships",
+      "product authority",
+      "clinic admin",
+      "client portal",
+      "customer identity integration"
+    ],
+    "LUNA_B": [
+      "commands/events",
+      "ClinicProvider registration",
+      "integration control plane",
+      "policy/reason/audit contracts"
+    ],
+    "LUNA_C": [
+      "appointments effect boundary",
+      "reminders through dispatch gates",
+      "handoff/reconciliation"
+    ],
+    "LUNA_D": ["privacy/RLS negatives", "retention/legal hold", "finance boundary", "security QA"],
+    "TERRA": [
+      "drift diff",
+      "hotspot integration",
+      "conflict resolution",
+      "final security decision",
+      "acceptance and seal"
+    ],
+    "SOL": "DENY_BY_DEFAULT; allowed only after documented unresolved Terra P0 escalation"
+  },
+  "execution": {
+    "reuseBeforeCreate": true,
+    "noGlobalRediscovery": true,
+    "clinicDeltaDirectBudgetSeconds": 240,
+    "separateFinalExecutionPhase": false,
+    "fullPr156RunnerHardCeilingSeconds": 600,
+    "solRequiredForPass": false
+  },
+  "mandatoryProofs": [
+    "client_not_patient_identity",
+    "payer_dependent_relationship",
+    "dependent_without_login_supported",
+    "authorized_beneficiary_switch",
+    "clinic_product_authority",
+    "agent_not_clinic_owner",
+    "provider_boundary_no_browser_secret",
+    "existing_adapter_reused_or_reasoned_replacement",
+    "appointments_idempotent_reconciled",
+    "portal_client_health_ready",
+    "cross_client_negative",
+    "cross_company_negative",
+    "cross_product_negative",
+    "capability_negative",
+    "pii_phi_redaction",
+    "clinical_commercial_separation",
+    "external_effects_off",
+    "sol_not_required"
+  ],
+  "completion": "CLINIC_NATIVE_READY only when every mandatoryProof has observed PASS on the sealed head SHA"
+}

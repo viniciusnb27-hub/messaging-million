@@ -1,0 +1,16 @@
+{
+  "name": "eva-lead-data-api",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Nó privado do Cofre: API semântica somente leitura para a Eva",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "pg": "8.13.1"
+  }
+}

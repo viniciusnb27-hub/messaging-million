@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Resumo da Contratação</title>
+  </head>
+  <body>
+    <h1>Resumo da Contratação</h1>
+    <p>Pedido {{order.number}}</p>
+    {{#each items}}
+    <section>
+      <h2>{{product_name}}</h2>
+      <p>Status independente: {{status}}</p>
+      <p>Primeiro ciclo: {{first_cycle_formatted}}</p>
+      <p>Recorrência: {{recurring_formatted}}</p>
+    </section>
+    {{/each}}
+    <p>Valor total do primeiro ciclo: {{order.first_cycle_formatted}}</p>
+  </body>
+</html>

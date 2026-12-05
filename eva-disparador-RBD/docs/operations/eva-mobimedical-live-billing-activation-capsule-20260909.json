@@ -1,0 +1,116 @@
+{
+  "task_id": "EVA_MOBIMEDICAL_LIVE_BILLING_ACTIVATION_20260909",
+  "capsule_version": 1,
+  "capsule_hash": "8adb6938fc3765b59ceee9e1c4464e4128d0897f2e843a26b42960303fa54641",
+  "product_id": "MOBIMEDICAL",
+  "business_title": "Ativação governada de billing MobiMedical",
+  "business_why": "O usuário autorizou a venda real ponta a ponta; o checkout existente permanece bloqueado porque billing_enabled está falso.",
+  "expected_outcome": "Comando C-Level idempotente e auditado que habilita/desabilita o billing do MobiMedical somente quando a configuração Asaas live e a oferta comercial completa são inequivocamente únicas.",
+  "scope_in": [
+    "Comando/RPC de postura de billing",
+    "Endpoint autenticado para C-Level",
+    "Testes negativos e recibo operacional",
+    "Manifesto de Function e documentação de operação",
+    "Correção documental do estado bloqueado da integração Aiqfome já publicada"
+  ],
+  "scope_out": [
+    "Emitir cobrança durante implementação",
+    "Enviar campanha",
+    "Criar paciente ou consulta",
+    "Alterar credencial Asaas",
+    "Alterar migrations históricas"
+  ],
+  "acceptance_criteria": [
+    "Ativação exige C-Level, confirmação explícita, Asaas live e uma única empresa MobiMedical elegível",
+    "Elegibilidade exige binding executado, recibo/evento, hash de oferta e identidade legal ainda válidos",
+    "Replay idempotente preserva o recibo e rejeita intenção divergente",
+    "Ambiguidade, gateway inválido ou oferta inativa bloqueiam",
+    "Desativação também é auditada e não apaga histórico"
+  ],
+  "risk_level": "CRITICAL",
+  "change_classification": [
+    "BACKEND",
+    "DATABASE",
+    "EDGE_FUNCTION",
+    "AUTH",
+    "SECURITY",
+    "FINANCIAL"
+  ],
+  "base_branch": "main",
+  "base_sha": "92c1e136bf0bf655829c47db37423beb54ffc972",
+  "candidate_branch": "codex/eva-commercial-readiness-20260909",
+  "allowed_paths": [
+    "supabase/migrations/20260909175924_mobimedical_billing_activation_command.sql",
+    "supabase/functions/eva-finance-mobimedical-billing/**",
+    "supabase/config.toml",
+    "supabase/functions/inventory.extensions.json",
+    "supabase/tests/database/eva_mobimedical_billing_activation.test.sql",
+    "tests/unit/mobimedical-billing-activation.test.ts",
+    "docs/operations/eva-mobimedical-live-billing-activation-*",
+    "docs/operations/aiqfome-commercial-intelligence.md",
+    "docs/operations/aiqfome-base-enrichment-deploy-20260906.md"
+  ],
+  "forbidden_paths": [
+    ".env*",
+    "historical migrations",
+    "campaign functions",
+    "provider credentials",
+    "direct database updates"
+  ],
+  "authority_refs": [
+    {
+      "id": "AGENTS.md",
+      "version_or_hash": "b657ded38aa8137571c7526e0ad51fb251fca0649be81e47a3ca4aa07a72212d"
+    },
+    {
+      "id": "docs/eden/EDEN-EVA-FINAL-BUSINESS-OPERATING-SYSTEM-20260818.md",
+      "version_or_hash": "07d8ea60cd11b059346d689fb49e5c49d390f3bb3cc5ee80c46b404bdfb3f21a"
+    }
+  ],
+  "required_context_resources": [],
+  "known_constraints": [
+    "User authorized live sales, but this implementation does not issue a charge; a later activation command is separately receipted.",
+    "Aiqfome and LSX provider effects remain independent gates."
+  ],
+  "required_tests": [
+    "Focused unit tests",
+    "PostgreSQL migration test",
+    "format",
+    "typecheck",
+    "diff check"
+  ],
+  "negative_tests": [
+    "non-C-Level actor",
+    "missing acknowledgement",
+    "ambiguous company",
+    "non-live gateway",
+    "stale/inactive offer",
+    "invalid binding receipt",
+    "idempotency conflict"
+  ],
+  "stop_conditions": [
+    "Remote configuration differs from audited live setting",
+    "missing external activation approval",
+    "provider secret or PII required in source"
+  ],
+  "allowed_tools": [
+    "local edit",
+    "local tests",
+    "read-only remote metadata",
+    "certified deploy after gates"
+  ],
+  "allowed_capabilities": ["local.implementation", "local.validation"],
+  "owner": "root",
+  "agent_plan": {
+    "root": "implementation and integration",
+    "terra": "read-only journey inventory",
+    "luna": "mechanical review when capacity permits"
+  },
+  "planned_minutes": 120,
+  "production_effects": false,
+  "external_effects": false,
+  "output_contract": {
+    "receipt_required": true,
+    "ready_state": "CERTIFIED_ACTIVATION_COMMAND_READY"
+  }
+}

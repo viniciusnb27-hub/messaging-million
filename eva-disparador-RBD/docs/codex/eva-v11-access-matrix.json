@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "principle": "role/position is descriptive; capability + scope authorizes; feature flag activates",
+  "personas": {
+    "ceo": {
+      "positions": ["ceo", "cto", "legal_executive"],
+      "capabilities": ["*"],
+      "must_access": [
+        "seller.home",
+        "management.home",
+        "management.team",
+        "management.hr",
+        "management.goals",
+        "management.franchises",
+        "management.bi",
+        "finance.management",
+        "finance.dre",
+        "finance.centers",
+        "finance.units",
+        "finance.debts",
+        "finance.cash",
+        "finance.budget",
+        "franchise.home",
+        "franchise.finance",
+        "franchise.bi",
+        "legal.tenders"
+      ]
+    },
+    "finance_manager": {
+      "positions": ["finance_manager"],
+      "capabilities": [
+        "finance.management.read",
+        "finance.management.manage",
+        "finance.dre.read",
+        "finance.centers.read",
+        "finance.centers.manage",
+        "finance.units.read",
+        "finance.units.manage",
+        "finance.payables.manage",
+        "finance.receivables.read",
+        "finance.debt.read",
+        "finance.debt.manage",
+        "finance.cash.read",
+        "finance.budget.read",
+        "finance.budget.manage",
+        "finance.closing.manage",
+        "franchise.read.all",
+        "bi.finance.read"
+      ],
+      "must_access": [
+        "finance.management",
+        "finance.dre",
+        "finance.centers",
+        "finance.units",
+        "finance.debts",
+        "finance.cash",
+        "finance.budget"
+      ],
+      "must_not_access": ["management.hr", "legal.tenders"]
+    },
+    "mcc_manager": {
+      "positions": ["mcc_manager"],
+      "capabilities": [
+        "sales.workspace.read",
+        "goals.read",
+        "goals.manage",
+        "campaign.read",
+        "campaign.manage"
+      ],
+      "must_access": ["seller.home", "management.goals"],
+      "must_not_access": ["management.hr", "finance.dre", "finance.debts"]
+    },
+    "supervisor": {
+      "positions": ["supervisor"],
+      "capabilities": [
+        "sales.workspace.read",
+        "sales.claim",
+        "goals.read",
+        "inbox.read",
+        "inbox.takeover",
+        "inbox.send"
+      ],
+      "must_access": ["seller.home", "management.goals"],
+      "must_not_access": ["management.hr", "finance.dre", "legal.tenders"]
+    },
+    "seller": {
+      "positions": ["seller"],
+      "capabilities": [
+        "sales.workspace.read",
+        "sales.claim",
+        "sales.proposal.manage",
+        "inbox.read",
+        "inbox.takeover",
+        "inbox.send"
+      ],
+      "must_access": ["seller.home"],
+      "must_not_access": [
+        "management.hr",
+        "management.bi",
+        "finance.dre",
+        "franchise.finance",
+        "legal.tenders"
+      ]
+    },
+    "franchise_owner": {
+      "positions": ["franchise_owner"],
+      "capabilities": [
+        "franchise.own.read",
+        "franchise.finance.own.read",
+        "franchise.finance.own.manage",
+        "franchise.bi.own.read",
+        "goals.read"
+      ],
+      "must_access": ["management.goals", "franchise.home", "franchise.finance", "franchise.bi"],
+      "must_not_access": ["management.hr", "management.bi", "finance.dre", "legal.tenders"]
+    },
+    "legal_tenders": {
+      "positions": ["legal_tenders"],
+      "capabilities": ["legal.tenders.read", "legal.tenders.manage"],
+      "must_access": ["legal.tenders"],
+      "must_not_access": ["management.hr", "finance.dre", "franchise.finance"]
+    }
+  }
+}

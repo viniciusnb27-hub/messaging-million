@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-30-RELEASE-20261027",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-27",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_30_20261027",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261028250000_eva_aquecer_chips_proprios.sql",
+        "20261028260000_eva_decisoes_dono_meta_e_retencao_5_anos.sql",
+        "20261028270000_eva_preco_unico_consulta.sql",
+        "20261028280000_eva_conciliacao_hora_em_hora.sql",
+        "20261028290000_eva_diretoria_definicao_unica_multa.sql",
+        "20261028300000_eva_campanha_publico_mei_cofre.sql",
+        "20261028310000_eva_disparo_seguro.sql",
+        "20261028320000_eva_disparo_hoje.sql",
+        "20261028330000_eva_patient_legal_retention_5y.sql",
+        "20261028340000_eva_patient_registration_consent_v2.sql",
+        "20261028410000_eva_w3_agentes_unificados.sql",
+        "20261028510000_eva_whatsapp_consulta_chat.sql",
+        "20261028510100_eva_whatsapp_consulta_video_claim.sql",
+        "20261028520000_eva_dependente_cpf_telefone_obrigatorios.sql"
+      ],
+      "edgeFunctions": [
+        "appointment-reminders-cron",
+        "automind-warmup",
+        "blast-processor",
+        "chip-pipeline",
+        "email-delivery-worker",
+        "eva-patient-auth-notify",
+        "eva-patient-auth-send-code",
+        "eva-patient-auth-send-sms",
+        "eva-patient-first-access-otp-worker",
+        "eva-patient-plan-checkout",
+        "eva-patient-self-registration-complete",
+        "eva-patient-self-registration-start",
+        "eva-postconsult-engine",
+        "evolution-webhook",
+        "extract-lead-data",
+        "followup-engine",
+        "process-message",
+        "process-message-worker",
+        "uazapi-webhook",
+        "whatsapp-cloud-webhook"
+      ],
+      "application": true,
+      "rule": "Thirtieth release train, from main 182b84c8b (#932, train 29): price, retention, reconciliation, chips, MEI, WhatsApp consultation, agents and Flow screen. All new flags stay off."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "182b84c8bbd3811e6bc8665325fb2509c52af25b",
+    "rule": "main 182b84c8b after train 29; production is expected to carry every migration of train 29 before this train preview.",
+    "renumbered": {},
+    "outOfOrderSince": "20261016000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) waits for owner review"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 is built on #706 and waits with it"
+      }
+    ]
+  },
+  "pullRequests": {
+    "preco_retencao_conciliacao": [935, 933, 944, 940],
+    "chips": [934, 943, 936],
+    "publico_mei": [937, 952],
+    "consulta_whatsapp": [947],
+    "portal_termos": [931],
+    "fluxos": [959, 951],
+    "dependentes": [954]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://app.mobimedical.com.br/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://app.mobimedical.com.br/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_30_20261027": {
+      "memberDomains": [
+        "eva_aquecer_chips_proprios_20261028",
+        "eva_decisoes_dono_meta_retencao_20261028",
+        "eva_preco_unico_consulta_20261028",
+        "eva_conciliacao_hora_em_hora_20261028",
+        "eva_diretoria_multa_definicao_unica_20261028",
+        "eva_campanha_publico_mei_cofre_20261028",
+        "eva_disparo_seguro_20261028",
+        "eva_escala_disparo_hoje_20261028",
+        "eva_patient_legal_retention_5y_20261028",
+        "eva_w3_agentes_unificados_20261028",
+        "eva_whatsapp_consulta_chat_20261028",
+        "eva_dependente_cpf_telefone_20261028"
+      ],
+      "migrationsPrefix": [
+        "20261028250000",
+        "20261028260000",
+        "20261028270000",
+        "20261028280000",
+        "20261028290000",
+        "20261028300000",
+        "20261028310000",
+        "20261028320000",
+        "20261028330000",
+        "20261028340000",
+        "20261028410000",
+        "20261028510000",
+        "20261028510100",
+        "20261028520000"
+      ],
+      "migrations": [
+        "20261028250000_eva_aquecer_chips_proprios.sql",
+        "20261028260000_eva_decisoes_dono_meta_e_retencao_5_anos.sql",
+        "20261028270000_eva_preco_unico_consulta.sql",
+        "20261028280000_eva_conciliacao_hora_em_hora.sql",
+        "20261028290000_eva_diretoria_definicao_unica_multa.sql",
+        "20261028300000_eva_campanha_publico_mei_cofre.sql",
+        "20261028310000_eva_disparo_seguro.sql",
+        "20261028320000_eva_disparo_hoje.sql",
+        "20261028330000_eva_patient_legal_retention_5y.sql",
+        "20261028340000_eva_patient_registration_consent_v2.sql",
+        "20261028410000_eva_w3_agentes_unificados.sql",
+        "20261028510000_eva_whatsapp_consulta_chat.sql",
+        "20261028510100_eva_whatsapp_consulta_video_claim.sql",
+        "20261028520000_eva_dependente_cpf_telefone_obrigatorios.sql"
+      ],
+      "edgeFunctions": [
+        "appointment-reminders-cron",
+        "automind-warmup",
+        "blast-processor",
+        "chip-pipeline",
+        "email-delivery-worker",
+        "eva-patient-auth-notify",
+        "eva-patient-auth-send-code",
+        "eva-patient-auth-send-sms",
+        "eva-patient-first-access-otp-worker",
+        "eva-patient-plan-checkout",
+        "eva-patient-self-registration-complete",
+        "eva-patient-self-registration-start",
+        "eva-postconsult-engine",
+        "evolution-webhook",
+        "extract-lead-data",
+        "followup-engine",
+        "process-message",
+        "process-message-worker",
+        "uazapi-webhook",
+        "whatsapp-cloud-webhook"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Preview reconciles exactly the forward migrations of the member domains of the backend package, which must equal the list above. Apply only after exact-SHA successful main CI, a clean preview receipt and separate owner production authorization; the apply run applies the migrations, deploys the listed Edge Functions and the application, then runs the post-deploy checks. No provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

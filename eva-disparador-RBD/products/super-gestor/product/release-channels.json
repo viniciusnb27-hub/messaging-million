@@ -1,0 +1,16 @@
+{
+  "channels": [
+    {
+      "code": "stable",
+      "automatic": false
+    },
+    {
+      "code": "pilot",
+      "automatic": false
+    },
+    {
+      "code": "beta",
+      "automatic": false
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "seller": [
+    {
+      "id": "below-threshold",
+      "production_cents": 999999,
+      "threshold_cents": 1000000,
+      "expected_excess_cents": 0,
+      "expected_multiplier_bps": 0,
+      "expected_entitlement_cents": 0
+    },
+    {
+      "id": "tier-100",
+      "production_cents": 1200000,
+      "threshold_cents": 1000000,
+      "expected_excess_cents": 200000,
+      "expected_multiplier_bps": 10000,
+      "expected_entitlement_cents": 200000,
+      "expected_settlements_cents": [66666, 66666, 66668]
+    },
+    {
+      "id": "tier-105",
+      "production_cents": 1700000,
+      "threshold_cents": 1000000,
+      "expected_excess_cents": 700000,
+      "expected_multiplier_bps": 10500,
+      "expected_entitlement_cents": 735000,
+      "expected_settlements_cents": [245000, 245000, 245000]
+    }
+  ],
+  "supervisor": [
+    {
+      "id": "below-goal",
+      "goal_attainment_percent": 99,
+      "minimum_goal_percent": 100,
+      "eligible_seller_pool_cents": 1000000,
+      "override_rate_bps": 1500,
+      "expected_override_cents": 0
+    },
+    {
+      "id": "goal-achieved",
+      "goal_attainment_percent": 112,
+      "minimum_goal_percent": 100,
+      "eligible_seller_pool_cents": 1000000,
+      "override_rate_bps": 1500,
+      "expected_override_cents": 150000
+    }
+  ],
+  "franchise": [
+    {
+      "id": "net-after-tax-share",
+      "gross_received_cents": 500000,
+      "tax_cents": 55000,
+      "share_bps": 3000,
+      "expected_eligible_base_cents": 445000,
+      "expected_share_cents": 133500
+    },
+    {
+      "id": "no-receipt-no-share",
+      "gross_received_cents": 0,
+      "tax_cents": 0,
+      "share_bps": 3000,
+      "expected_eligible_base_cents": 0,
+      "expected_share_cents": 0
+    }
+  ],
+  "debt": [
+    {
+      "id": "principal-not-dre-expense",
+      "principal_cents": 2000000,
+      "interest_cents": 500000,
+      "fees_cents": 10000,
+      "expected_cash_outflow_cents": 2510000,
+      "expected_dre_expense_cents": 510000
+    }
+  ],
+  "tender": [
+    {
+      "id": "max-pool",
+      "realized_contribution_profit_cents": 10000000,
+      "approved_pool_bps": 3000,
+      "expected_pool_cents": 3000000,
+      "allocations": [
+        { "beneficiary": "lucas", "split_bps": 7000, "expected_amount_cents": 2100000 },
+        { "beneficiary": "commercial", "split_bps": 3000, "expected_amount_cents": 900000 }
+      ]
+    }
+  ],
+  "consolidation": [
+    { "mode": "full", "expected_consolidates": true },
+    { "mode": "management_only", "expected_consolidates": false },
+    { "mode": "none", "expected_consolidates": false }
+  ]
+}

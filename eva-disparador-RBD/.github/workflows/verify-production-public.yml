@@ -1,0 +1,59 @@
+name: Verify EVA public production release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_sha:
+        description: Full 40-character SHA expected at the public EVA endpoints
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eva-production-public-verification
+  cancel-in-progress: false
+
+jobs:
+  verify-public-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Validate requested release
+        env:
+          RELEASE_SHA: ${{ inputs.release_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+
+      - name: Verify CRM and patient public release headers
+        env:
+          RELEASE_SHA: ${{ inputs.release_sha }}
+        run: |
+          set -euo pipefail
+
+          verify_endpoint() {
+            local endpoint="$1"
+            local headers
+            headers="$(mktemp)"
+            trap 'rm -f "$headers"' RETURN
+
+            curl \
+              --fail \
+              --silent \
+              --show-error \
+              --retry 4 \
+              --retry-all-errors \
+              --retry-delay 5 \
+              --max-time 20 \
+              --dump-header "$headers" \
+              --output /dev/null \
+              "$endpoint"
+
+            tr -d '\r' <"$headers" | grep -Fxi "x-eva-release: ${RELEASE_SHA}" >/dev/null
+            printf 'verified_public_endpoint=%s\n' "$endpoint"
+          }
+
+          verify_endpoint 'https://crm.yattatecnologia.com/readyz'
+          verify_endpoint 'https://app.mobimedical.com.br/releasez'

@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 2,
+  "status": "CAPTURED_READ_ONLY",
+  "capturedAt": "2026-08-19T12:29:53Z",
+  "lastGateRecheckAt": "2026-08-19T13:10:00Z",
+  "projectRef": "cuzhggjtfamlhdvbzafj",
+  "database": {
+    "name": "postgres",
+    "postgresVersion": "17.6",
+    "latestObservedMigrationVersion": "20260817144519",
+    "latestObservedMigrationName": "scope_scheduled_whatsapp_report_by_empresa",
+    "pr156MigrationFamilyApplied": false
+  },
+  "legacyApplicationRegistry": {
+    "table": "public.eva_products",
+    "observedRows": 11,
+    "observedColumns": [
+      "id",
+      "name",
+      "description",
+      "url",
+      "status",
+      "icon",
+      "created_at",
+      "updated_at"
+    ],
+    "conclusion": "Production still uses eva_products as the historical application/SSO registry. PR156 must separate this authority before creating the business Product Registry. Migration 20260818191350_eva_application_registry_separation.sql exists for this purpose."
+  },
+  "edgeFunctions": {
+    "existingCompatibilitySurfacesObserved": [
+      "academy-sso",
+      "academy-sso-handoff",
+      "clinic-sso",
+      "clinic-test-connection",
+      "appointment-reminders-cron",
+      "blast-processor",
+      "process-message-worker",
+      "agent-handoff-worker",
+      "salvy-reconcile"
+    ],
+    "pr156FunctionsNotYetObservedInProduction": [
+      "eden-runtime",
+      "eden-sync",
+      "eden-embedding-worker",
+      "eva-clinic-appointment"
+    ],
+    "rule": "Absence is expected before governed PR156 deployment and is not a failure. Deploy only after same-SHA certification and merge."
+  },
+  "liveOperationalPosture": {
+    "doNotNormalizeDuringValidation": true,
+    "effectControls": {
+      "whatsapp": {
+        "mode": "enabled",
+        "globalAllowed": true,
+        "observedReason": "WhatsApp operational; campaigns execute only after manual start in EVA"
+      },
+      "whatsapp_agent_reply": {
+        "mode": "allowlist",
+        "globalAllowed": false,
+        "allowedCompanies": 1
+      },
+      "email": { "mode": "disabled", "globalAllowed": false },
+      "salvy": { "mode": "disabled", "globalAllowed": false },
+      "erp": { "mode": "disabled", "globalAllowed": false }
+    },
+    "runtimeGates": {
+      "finance_posting": true,
+      "sales_commission": true
+    },
+    "campaigns": {
+      "total": 160,
+      "activeOrPending": 0,
+      "queueKernelEnabled": 0
+    },
+    "rule": "Validation is local/cloud and must not mutate production. Later deploy must preserve the observed live posture unless a separate explicit GO/change authorizes a transition. Do not globally switch effects OFF or ON as part of PR156 validation."
+  },
+  "securityAdvisor": {
+    "captured": true,
+    "importantCurrentFindings": [
+      "legacy public/private tables with RLS enabled and no policy are reported by the advisor; private-schema cases may be intentional deny-all boundaries",
+      "multiple existing public SECURITY DEFINER RPCs are reported executable by authenticated; each requires intent/auth-body review rather than blind revocation",
+      "public.eva_enforce_portal_data_api() is currently executable by anon and SECURITY DEFINER; PR156 now carries additive migration 20260818191850_eva_portal_data_api_anon_hardening.sql plus pgTAP proof to revoke anon without redefining SSO/session behavior",
+      "leaked password protection is currently disabled"
+    ],
+    "postDdlReviewRequired": true,
+    "blindAutoRemediationAllowed": false
+  },
+  "validationPolicy": {
+    "productionMutationAllowed": false,
+    "newExternalEffectEnablementAllowed": false,
+    "livePostureMustBePreserved": true,
+    "supabaseAuthSsoMutationAllowed": false
+  },
+  "next": "Run exact-SHA validation using docs/eden/EDEN-EVA-PR156-CODEX-START-HERE-20260819.md. If clean, close exact-SHA evidence and seal before merge/deploy."
+}

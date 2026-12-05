@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-PUBLICOS-RELEASE-20261110",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-11-10",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_PUBLICOS_20261110",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261117400000_eva_pente_fino_rls_v2_bank_wallet.sql",
+        "20261117400100_eva_pente_fino_rls_v2_collaborator_benefit.sql",
+        "20261117500000_eva_daily_dispatch_ramp_per_chip_steps.sql",
+        "20261118000000_eva_publicos_agentes.sql",
+        "20261118000100_eva_agentes_unificados_publicos.sql",
+        "20261118100000_eva_chips_venda_compartilhados.sql",
+        "20261118100100_eva_chips_venda_sync_e_escopo.sql",
+        "20261118100200_eva_chips_venda_teto_por_chip.sql",
+        "20261118200000_eva_flow_publicos_agente_eva.sql",
+        "20261118300000_eva_lotes_agente_por_publico.sql"
+      ],
+      "edgeFunctions": [
+        "advanced-agent-report",
+        "ai-report-openai",
+        "automind-warmup",
+        "blast-processor",
+        "eden-runtime",
+        "eva-agent-llm-health",
+        "eva-agent-prompt-rewrite",
+        "eva-conversation-insights",
+        "eva-flow-engine",
+        "eva-flow-rewrite",
+        "eva-lead-profile-worker",
+        "eva-supervisor-resumo",
+        "extract-lead-data",
+        "generate-variations",
+        "process-message",
+        "process-message-worker",
+        "public-simulator-chat",
+        "simulate-chat",
+        "transfer-on-pause",
+        "uazapi-webhook"
+      ],
+      "application": true,
+      "rule": "Trem Públicos 10/11: Luna como modelo único dos agentes (#1167), públicos em árvore com herança do agente, grupo do agente (Venda, Suporte, Pós-venda), escolhedor private.eva_agent_resolve, passo \"EVA escolhe\" no Flow, conteúdo dos passos no Flow, agente do lote pelo público com teto de 1.000, {{cidade}} no texto e campaign_id na conversa do disparo. 4 migrations aditivas e as Edges do import closure. A flag eva.agentes_publicos nasce e segue desligada; chips compartilhados ficam para o trem seguinte. Nenhuma flag, secret, scheduler ou provedor é ligado. Junto com o Trem Chips 11/11 (#1170, decisão do dono em 11/11): chips compartilhados entre os agentes de venda (N agentes de prospecção por chip, receptivo único), sync do grupo de chips com os agentes de venda, escopo de resposta da campanha em todos os chips, teto diário por chip (menor daily_limit dos vínculos de prospecção, combinado com a rampa) e rampa diária por chip (patamares 50 a 200, perChip.coldStepsEnabled nasce false). Inclui Luna como modelo único (#1167) pela base da frente. 4 migrations aditivas e as Edges do import closure. As flags eva.chips_venda_compartilhados e a rampa por chip nascem e seguem desligadas. Nenhuma flag, secret, scheduler ou provedor é ligado. Inclui também o pente fino RLS v2 (#1162: carteira do vendedor e cortesia de colaborador, migrations 20261117400000 e 20261117400100), decisão do dono em 11/11 para um deploy só."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "b4e697878547042f1646778c15c50f174a806838",
+    "rule": "origin/main b4e697878. Toda migration adicionada depois deste baseline e toda Edge Function com import closure alterado deve constar neste escopo.",
+    "renumbered": {},
+    "outOfOrderSince": "20261117400000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) espera revisão do dono"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 depende de #706 e espera revisão do dono"
+      }
+    ],
+    "integratedMigrationRenumbering": {}
+  },
+  "pullRequests": {},
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://app.mobimedical.com.br/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://app.mobimedical.com.br/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_publicos_20261110": {
+      "memberDomains": ["eva_trem_publicos_20261110"],
+      "migrationsPrefix": [
+        "20261117400000",
+        "20261117400100",
+        "20261117500000",
+        "20261118000000",
+        "20261118000100",
+        "20261118100000",
+        "20261118100100",
+        "20261118100200",
+        "20261118200000",
+        "20261118300000"
+      ],
+      "migrations": [
+        "20261117400000_eva_pente_fino_rls_v2_bank_wallet.sql",
+        "20261117400100_eva_pente_fino_rls_v2_collaborator_benefit.sql",
+        "20261117500000_eva_daily_dispatch_ramp_per_chip_steps.sql",
+        "20261118000000_eva_publicos_agentes.sql",
+        "20261118000100_eva_agentes_unificados_publicos.sql",
+        "20261118100000_eva_chips_venda_compartilhados.sql",
+        "20261118100100_eva_chips_venda_sync_e_escopo.sql",
+        "20261118100200_eva_chips_venda_teto_por_chip.sql",
+        "20261118200000_eva_flow_publicos_agente_eva.sql",
+        "20261118300000_eva_lotes_agente_por_publico.sql"
+      ],
+      "edgeFunctions": [
+        "advanced-agent-report",
+        "ai-report-openai",
+        "automind-warmup",
+        "blast-processor",
+        "eden-runtime",
+        "eva-agent-llm-health",
+        "eva-agent-prompt-rewrite",
+        "eva-conversation-insights",
+        "eva-flow-engine",
+        "eva-flow-rewrite",
+        "eva-lead-profile-worker",
+        "eva-supervisor-resumo",
+        "extract-lead-data",
+        "generate-variations",
+        "process-message",
+        "process-message-worker",
+        "public-simulator-chat",
+        "simulate-chat",
+        "transfer-on-pause",
+        "uazapi-webhook"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Prévia reconcilia somente a migration do domínio membro. Aplicação depende de CI verde no SHA exato da main, preview remoto limpo e autorização do dono. Nenhum provedor, runtime env, secret, scheduler, billing ou efeito externo será alterado."
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-CARDAPIO-CACHE-RELEASE-20261110",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-11-10",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_CARDAPIO_CACHE_20261110",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [],
+      "edgeFunctions": [
+        "pedidos-client-error",
+        "pedidos-logistics",
+        "pedidos-od-ordering",
+        "pedidos-order-core",
+        "yatta-api-cardapio",
+        "yatta-api-core",
+        "yatta-api-mobimedical",
+        "yatta-api-token"
+      ],
+      "application": false,
+      "rule": "Correção B (P-04): cache curto de 30 s com ETag/304 só no GET da vitrine pública do cardápio na Edge pedidos-order-core. Edge-only: sem migration nova, sem Edge nova, sem aplicação, sem provedor, runtime env, secret, scheduler, billing ou efeito externo. Front em ederson-junior/pedidosfreemobi#51. Deploy só pelo workflow após merge e certificação exata da main. O import closure de pedidos-order-core/core.ts também alcança as demais Edges do escopo, que são republicadas junto."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "32a88786a0995426ff4905af7cfa251f691294b9",
+    "rule": "origin/main 32a88786a. Toda migration adicionada depois deste baseline e toda Edge Function com import closure alterado deve constar neste escopo.",
+    "renumbered": {},
+    "outOfOrderSince": "20261016000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) waits for owner review"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 is built on #706 and waits with it"
+      }
+    ]
+  },
+  "pullRequests": {},
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://paciente.yattatecnologia.com/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://paciente.yattatecnologia.com/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_cardapio_cache_20261110": {
+      "memberDomains": [],
+      "migrationsPrefix": [],
+      "migrations": [],
+      "edgeFunctions": [
+        "pedidos-client-error",
+        "pedidos-logistics",
+        "pedidos-od-ordering",
+        "pedidos-order-core",
+        "yatta-api-cardapio",
+        "yatta-api-core",
+        "yatta-api-mobimedical",
+        "yatta-api-token"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": false,
+      "rule": "Edge-only: nenhuma migration para prévia ou aplicação. A execução publica pedidos-order-core do SHA exato da main após CI verde. Nenhum provedor, runtime env, secret, scheduler, billing ou efeito externo é alterado."
+    }
+  }
+}

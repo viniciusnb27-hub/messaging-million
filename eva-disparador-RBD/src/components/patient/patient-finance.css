@@ -1,0 +1,565 @@
+/* Patient portal, Financeiro (Propostas, Meu plano, Faturas, Pagamentos) and the
+   PIX card. Loaded after patient-portal.css. Tokens only (--mm-*), light and dark. */
+
+/* ---------- PIX card (QR code + copia e cola) ---------- */
+.patient-pix {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  max-width: 560px;
+  margin-top: 12px;
+  padding: 18px;
+  border: 1px solid var(--mm-line);
+  border-radius: var(--mm-radius-card);
+  background: var(--mm-surface-2);
+}
+.patient-pix-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+.patient-pix-amount {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--mm-text);
+}
+.patient-pix-due {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--mm-muted);
+}
+.patient-pix-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+}
+.patient-pix-qrcode {
+  width: 184px;
+  height: 184px;
+  max-width: 100%;
+  padding: 8px;
+  border: 1px solid var(--mm-line);
+  border-radius: var(--mm-radius-item);
+  /* The QR code needs a light quiet zone in dark mode too. */
+  background: var(--mm-qr-bg);
+}
+.patient-pix-details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.patient-pix-label {
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mm-muted);
+}
+.patient-pix-code {
+  width: 100%;
+  margin-bottom: 12px;
+  resize: none;
+  padding: 10px 12px;
+  border: 1px solid var(--mm-line);
+  border-radius: var(--mm-radius-control);
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  word-break: break-all;
+  background: var(--mm-surface);
+  color: var(--mm-muted);
+}
+.patient-pix-details .patient-button {
+  width: 100%;
+}
+.patient-pix-note {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--mm-muted);
+}
+.patient-pix-note:empty {
+  margin: 0;
+}
+.patient-pix-alt {
+  justify-self: start;
+  min-height: 48px;
+  background: transparent;
+}
+.patient-list-text .patient-pix {
+  margin-top: 4px;
+}
+
+/* ---------- Status chip (history, open items, invoices) ---------- */
+.patient-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--mm-line);
+  background: var(--mm-surface-2);
+  color: var(--mm-muted);
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.3;
+}
+.patient-chip[data-tone="success"] {
+  background: var(--mm-success-bg);
+  border-color: transparent;
+  color: var(--mm-success);
+}
+.patient-chip[data-tone="warning"] {
+  background: var(--mm-warning-bg);
+  border-color: transparent;
+  color: var(--mm-warning);
+}
+.patient-chip[data-tone="danger"] {
+  background: var(--mm-danger-bg);
+  border-color: var(--mm-danger-line);
+  color: var(--mm-danger);
+}
+
+/* ---------- Finance layout ---------- */
+.patient-finance {
+  display: grid;
+  gap: 18px;
+}
+.patient-finance-heading {
+  margin: 10px 0 -6px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mm-subtle);
+}
+.patient-finance .patient-card {
+  display: grid;
+  gap: 10px;
+}
+.patient-finance .patient-card > :is(button, a) {
+  justify-self: start;
+}
+.patient-finance .patient-card > * {
+  max-width: 100%;
+}
+.patient-finance .patient-card h2 {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.patient-finance .patient-card h3 {
+  font-size: 18px;
+  line-height: 1.3;
+}
+.patient-finance .patient-card .patient-plan-price,
+.patient-finance-price {
+  color: var(--mm-text);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.patient-plan-label {
+  color: var(--mm-muted);
+  font-weight: 650;
+}
+.patient-finance-group {
+  display: grid;
+  gap: 14px;
+}
+.patient-finance-facts {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0;
+  padding-left: 18px;
+  list-style: disc;
+  color: var(--mm-muted);
+}
+.patient-finance-actions {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  margin-top: 6px;
+}
+.patient-finance-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.patient-finance-consent input,
+.patient-plan-option input {
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  flex: none;
+  accent-color: var(--mm-teal-strong);
+}
+.patient-finance-consent a {
+  color: var(--mm-teal-ink);
+  text-decoration: underline;
+}
+.patient-cancel-preview {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--mm-line);
+}
+.patient-cancel-preview h4 {
+  font-size: 17px;
+  font-weight: 750;
+  color: var(--mm-text);
+}
+
+/* ---------- Faturas ---------- */
+.patient-invoice-list {
+  display: grid;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.patient-invoice-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--mm-line);
+}
+.patient-invoice-list li:last-child {
+  border-bottom: 0;
+}
+.patient-invoice-list li > span:first-child {
+  display: grid;
+}
+.patient-invoice-list small {
+  color: var(--mm-subtle);
+}
+.patient-invoice-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.patient-invoice-meta strong {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+/* ---------- Meu plano: summary card ---------- */
+.patient-plan-summary {
+  gap: 12px;
+}
+.patient-finance .patient-plan-summary > h2 {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  min-height: 30px;
+  padding: 2px 14px 2px 12px;
+  border-radius: 999px;
+  background: var(--mm-success-bg);
+  color: var(--mm-success);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+}
+.patient-plan-summary > h2::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentcolor;
+}
+.patient-finance .patient-plan-summary[data-status="ATRASADO"] > h2 {
+  background: var(--mm-danger-bg);
+  color: var(--mm-danger);
+}
+.patient-finance .patient-plan-summary[data-status="CANCELADO"] > h2 {
+  background: var(--mm-surface-2);
+  color: var(--mm-muted);
+  box-shadow: inset 0 0 0 1px var(--mm-line);
+}
+.patient-plan-summary .patient-plan-label {
+  font-size: 16px;
+  margin-top: 2px;
+}
+.patient-finance .patient-plan-summary .patient-plan-price {
+  margin-top: -6px;
+  font-size: 34px;
+  line-height: 1.15;
+}
+.patient-plan-fact {
+  padding-top: 12px;
+  border-top: 1px solid var(--mm-line);
+  color: var(--mm-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.patient-plan-summary > .patient-button,
+.patient-plan-summary > .patient-button-secondary {
+  margin-top: 4px;
+}
+/* Trocar / adicionar dependente: quiet separated blocks, not nested boxes. */
+.patient-plan-summary > div[aria-label] {
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+  padding-top: 18px;
+  border-top: 1px solid var(--mm-line);
+}
+.patient-plan-summary > div[aria-label] > p {
+  color: var(--mm-muted);
+  font-size: 15px;
+}
+.patient-plan-summary .patient-plan-subsection {
+  margin-top: 6px;
+  padding: 18px 0 0;
+  border: 0;
+  border-top: 1px solid var(--mm-line);
+  border-radius: 0;
+  background: transparent;
+}
+/* One teal primary per card: the extra plan actions are outlined. */
+.patient-plan-summary .patient-plan-subsection .patient-button {
+  background: var(--mm-surface);
+  border-color: var(--mm-line-strong);
+  color: var(--mm-text);
+}
+.patient-plan-summary .patient-plan-subsection .patient-button:hover:not(:disabled) {
+  background: var(--mm-tint);
+  border-color: var(--mm-teal-strong);
+}
+.patient-plan-summary .patient-plan-subsection .patient-button:disabled {
+  background: var(--mm-line);
+  border-color: transparent;
+  color: var(--mm-subtle);
+}
+
+/* ---------- Pagamentos ---------- */
+.patient-finance .patient-payments {
+  gap: 22px;
+}
+.patient-payments-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+}
+.patient-payments-intro {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.patient-payments-intro .patient-eyebrow {
+  margin: 0;
+}
+.patient-payments-intro p:last-child {
+  font-size: 15px;
+  line-height: 1.5;
+}
+.patient-payments-refresh {
+  grid-column: 1 / -1;
+  min-height: 48px;
+  font-size: 15px;
+}
+.patient-payments-error {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.patient-next-payment {
+  display: grid;
+  gap: 6px;
+  padding: 18px 20px;
+  border: 1px solid transparent;
+  border-radius: var(--mm-radius-item);
+  background: var(--mm-tint);
+}
+.patient-finance .patient-next-payment h3 {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mm-teal-ink);
+}
+.patient-next-payment-main {
+  display: grid;
+  gap: 2px;
+}
+.patient-next-payment-amount {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--mm-text);
+}
+.patient-next-payment-when {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--mm-muted);
+}
+.patient-next-payment[data-overdue="true"] {
+  border-color: var(--mm-danger-line);
+  background: var(--mm-danger-bg);
+}
+.patient-finance .patient-next-payment[data-overdue="true"] h3,
+.patient-next-payment[data-overdue="true"] .patient-next-payment-when {
+  color: var(--mm-danger);
+}
+.patient-payments-hint {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.patient-payments-block {
+  display: grid;
+  gap: 8px;
+}
+.patient-finance .patient-payments-block > h3 {
+  font-size: 17px;
+}
+.patient-history-month {
+  display: grid;
+  gap: 2px;
+  margin-top: 10px;
+}
+.patient-history-month h4 {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mm-subtle);
+}
+.patient-pay-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.patient-pay-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--mm-line);
+}
+.patient-pay-list > .patient-pay-row:last-child {
+  border-bottom: 0;
+}
+.patient-pay-row-main {
+  display: grid;
+  min-width: 0;
+}
+.patient-pay-row-main strong {
+  font-size: 16px;
+  font-weight: 750;
+  color: var(--mm-text);
+}
+.patient-pay-row-main small {
+  font-size: 14px;
+  color: var(--mm-subtle);
+}
+.patient-pay-amount {
+  justify-self: end;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--mm-text);
+}
+.patient-pay-row > .patient-chip {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+}
+.patient-pay-row-action {
+  grid-column: 1 / -1;
+  display: grid;
+  margin-top: 8px;
+}
+.patient-pay-row-action > .patient-button,
+.patient-pay-row-action > .patient-button-secondary {
+  width: 100%;
+}
+.patient-pay-row-action .patient-pix {
+  max-width: none;
+  margin-top: 0;
+}
+
+/* ---------- Wider screens ---------- */
+@media (min-width: 640px) {
+  .patient-payments-head {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .patient-payments-refresh {
+    grid-column: auto;
+    align-self: center;
+  }
+  .patient-pay-row {
+    grid-template-columns: minmax(0, 1fr) 110px 178px auto;
+    gap: 8px 16px;
+  }
+  .patient-pay-row > .patient-chip {
+    grid-column: auto;
+    margin-top: 0;
+  }
+  .patient-pay-row-action {
+    grid-column: auto;
+    margin-top: 0;
+  }
+  .patient-pay-row-action:has(.patient-pix) {
+    grid-column: 1 / -1;
+    margin-top: 8px;
+  }
+  .patient-pay-row-action > .patient-button,
+  .patient-pay-row-action > .patient-button-secondary {
+    width: auto;
+  }
+}
+@media (max-width: 520px) {
+  .patient-pix {
+    padding: 16px;
+  }
+  .patient-pix-body {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+    gap: 16px;
+  }
+  .patient-pix-qrcode {
+    justify-self: center;
+    width: 200px;
+    height: 200px;
+  }
+  .patient-pix-alt {
+    justify-self: stretch;
+  }
+  .patient-finance .patient-plan-summary .patient-plan-price {
+    font-size: 30px;
+  }
+  .patient-plan-summary > .patient-button,
+  .patient-plan-summary > .patient-button-secondary {
+    justify-self: stretch;
+  }
+}
+@media (min-width: 1024px) {
+  .patient-finance {
+    gap: 22px;
+  }
+  .patient-finance .patient-card {
+    padding: 28px 30px;
+  }
+  .patient-finance .patient-plan-summary .patient-plan-price {
+    font-size: 40px;
+  }
+}

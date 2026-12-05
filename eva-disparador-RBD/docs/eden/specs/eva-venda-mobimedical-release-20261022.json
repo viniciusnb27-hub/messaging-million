@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-VENDA-MOBIMEDICAL-RELEASE-20261022",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-22",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "MOBIMEDICAL_SALES_RELEASE_20261022",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261023110000_eva_sales_proposal_accept_link_lead.sql",
+        "20261023110100_eva_first_access_campaign_agent.sql",
+        "20261023110200_eva_seller_proposal_company_name.sql",
+        "20261023110300_eva_patient_plan_dependents_after_payment.sql",
+        "20261023110400_eva_patient_plan_withdrawal_flag.sql",
+        "20261023110500_eva_contract_fine_collection.sql",
+        "20261023110600_eva_whatsapp_reply_scope_admin.sql",
+        "20261023110700_eva_whatsapp_inbound_sem_atendente.sql",
+        "20261023110800_eva_patient_public_plan_catalog.sql"
+      ],
+      "edgeFunctions": [
+        "asaas-payment-inbox-worker",
+        "evolution-webhook",
+        "process-message",
+        "uazapi-webhook"
+      ],
+      "application": true,
+      "rule": "MobiMedical sales release of 2026-10-22, one scope for the reviewed forward migrations of PRs #610 (seller proposal: newly registered patient accepts), #622 (Agente 4 signed portal link), #628 (seller proposal company name), #609 (dependent only after payment), #604 (7-day withdrawal flag, on), #632 (unpaid cancellation fine retries, flag off), #619 (C-Level WhatsApp reply scopes and allowlist), #627 (unrouted inbound to the Sem atendente inbox) and #623 (public plans catalog RPC, service_role only), applied in timestamp order. Edge Functions whose import closure those PRs change: process-message (#622), asaas-payment-inbox-worker (#632), evolution-webhook and uazapi-webhook (#627). The application ships in the same apply run because #623 and #628 change the portal and the seller screen. Every behaviour that can reach a provider stays behind its existing flag (contract fine retries off, WhatsApp flags with the owner); owner data scripts in scripts/eden-v2/sql run separately. No secret, runtime environment, scheduler or billing mutation. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization from the owner."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "eva_venda_mobimedical_20261022": {
+      "migrationsPrefix": [
+        "20261023110000",
+        "20261023110100",
+        "20261023110200",
+        "20261023110300",
+        "20261023110400",
+        "20261023110500",
+        "20261023110600",
+        "20261023110700",
+        "20261023110800"
+      ],
+      "migrations": [
+        "20261023110000_eva_sales_proposal_accept_link_lead.sql",
+        "20261023110100_eva_first_access_campaign_agent.sql",
+        "20261023110200_eva_seller_proposal_company_name.sql",
+        "20261023110300_eva_patient_plan_dependents_after_payment.sql",
+        "20261023110400_eva_patient_plan_withdrawal_flag.sql",
+        "20261023110500_eva_contract_fine_collection.sql",
+        "20261023110600_eva_whatsapp_reply_scope_admin.sql",
+        "20261023110700_eva_whatsapp_inbound_sem_atendente.sql",
+        "20261023110800_eva_patient_public_plan_catalog.sql"
+      ],
+      "edgeFunctions": [
+        "asaas-payment-inbox-worker",
+        "evolution-webhook",
+        "process-message",
+        "uazapi-webhook"
+      ],
+      "application": true,
+      "rule": "Preview reconciles only the listed forward migrations. Apply only after exact-SHA successful main CI, a clean preview receipt and separate owner production authorization; the apply run applies the migrations, deploys the listed Edge Functions and the application. No provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

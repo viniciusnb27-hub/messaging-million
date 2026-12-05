@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-PATIENT-POSTPAID-LIVES-CLINICAL-ACCESS-RELEASE-20261019",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-17",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "MOBIMEDICAL_POSTPAID_COMPANY_LIVES_CLINICAL_ACCESS",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261019170000_eva_finance_postpaid_lives_clinical_access.sql"],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "This manifest prepares a narrowly scoped release only. Preview reconciles only the listed forward migration, after patient_contract_terms_20261019. Apply requires exact-main successful CI, a clean remote migration preview and separate exact-SHA production authorization, and then applies that migration and publishes the matching immutable application SHA, whose patient BFF allows the three post-paid roster RPCs. The responsible of an accepted post-paid company contract lists each life's CPF (hash and two digits kept) up to the contract's lives; each life links itself on portal sign-in through the existing dependent claim; EVA's finance state makes a linked life PAGANTE (LSX Individual 203, coverage to the end of the Sao Paulo month) only while the contract is accepted and active and no post-paid invoice is past due unpaid or missing, ATRASADO on an overdue invoice or suspension, and CANCELADO on removal, identity mismatch or after the cancelled contract's access_until. LSX is reached only through the existing patient PA consent and financial reconciliation paths. It deploys no Edge Function, calls no provider, creates no token, secret, charge or message, and backfills nothing."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "edgeFunctionMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true,
+    "requiresAppliedReleases": ["patient_contract_terms_20261019"]
+  },
+  "domains": {
+    "patient_postpaid_lives_20261019": {
+      "migrationsPrefix": ["20261019170000"],
+      "migrations": ["20261019170000_eva_finance_postpaid_lives_clinical_access.sql"],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "Preview reconciles only the single listed forward migration, after patient_contract_terms_20261019. Apply only after exact-SHA successful main CI, clean preview receipt and separate production authorization; apply that migration and publish the matching immutable application SHA. No Edge Function, provider, scheduler, runtime environment, secret, billing or external-effect mutation; no backfill."
+    }
+  }
+}

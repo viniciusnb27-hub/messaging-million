@@ -1,0 +1,4 @@
+codigo_vendedor;nome;cpf;telefone;email;equipe;situacao
+VEN-001;Vendedora Exemplo Um;481.069.725-85;(41) 90000-0101;vendedora1@example.com;EQUIPE-A;ATIVO
+VEN-002;Vendedor Exemplo Dois;573.248.106-08;(41) 90000-0102;;EQUIPE-A;ATIVO
+VEN-003;Vendedor Exemplo Tres;;;;EQUIPE-B;INATIVO

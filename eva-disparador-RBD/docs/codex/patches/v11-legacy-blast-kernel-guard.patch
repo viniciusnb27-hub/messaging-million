@@ -1,0 +1,15 @@
+diff --git a/supabase/functions/blast-processor/index.ts b/supabase/functions/blast-processor/index.ts
+--- a/supabase/functions/blast-processor/index.ts
++++ b/supabase/functions/blast-processor/index.ts
+@@
+     let query = client
+       .from("blast_campaigns")
+       .select(
+         "id, empresa_id, user_id, agent_id, status, interval_seconds, sent_count, error_count, agents(id, user_id, agent_config(first_prospecting_message, prospecting_messages, agent_persona_name, company_name))",
+       )
+       .eq("status", "running")
++      // DB2 adds queue_kernel_enabled. A campaign is consumed by exactly one runtime:
++      // legacy Edge processor OR V11 PGMQ workers, never both.
++      .eq("queue_kernel_enabled", false)
+       .order("started_at", { ascending: true })
+       .limit(input.campaign_id ? 1 : 10);

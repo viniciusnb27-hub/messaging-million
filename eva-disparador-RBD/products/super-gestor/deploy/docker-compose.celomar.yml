@@ -1,0 +1,54 @@
+# OBSOLETO: o cliente passa a rodar na imagem única (deploy/web-gestor.Dockerfile). Mantido até a migração.
+# EVA Flow — Celomar. Baseado em deploy/docker-compose.flow.yml.
+#
+# Uso (testes):
+#   cp deploy/.env.celomar-test.example deploy/.env.celomar-test   # e preencha
+#   docker compose --env-file deploy/.env.celomar-test \
+#     -f deploy/docker-compose.celomar.yml up -d --build
+#
+# Produção: mesmo arquivo com outro env file (deploy/.env.celomar-prod), outro
+# CELOMAR_HOST, CELOMAR_ROUTER_NAME e COMPOSE_PROJECT_NAME. Ver docs/29_FLOW_AMBIENTES.md.
+name: ${COMPOSE_PROJECT_NAME:-eva-flow-celomar-test}
+
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/web-celomar.Dockerfile
+      args:
+        TENANT_CONFIG_PATH: ${TENANT_CONFIG_PATH:-tenants/celomar-patrimonio.json}
+        VITE_APP_NAME: ${VITE_APP_NAME:-EVA Flow — Celomar}
+        VITE_USE_MOCKS: "false"
+        VITE_API_URL: ${VITE_API_URL:-/api}
+        VITE_PRODUCT_CODE: ${VITE_PRODUCT_CODE:-EVA_FLOW}
+        VITE_TENANT_PROFILE: ${VITE_TENANT_PROFILE:-cruzeiro}
+        VITE_TENANT_SLUG: ${VITE_TENANT_SLUG:-celomar-patrimonio}
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:?Defina VITE_SUPABASE_URL com a URL do projeto Supabase}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:?Defina VITE_SUPABASE_ANON_KEY com a chave pública anon}
+        VITE_TENANT_RUNTIME_URL: ${VITE_TENANT_RUNTIME_URL:-}
+    expose:
+      - "80"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    # Lista (e não mapa) para o compose interpolar o nome do roteador.
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=easypanel"
+      - "traefik.http.routers.${CELOMAR_ROUTER_NAME:-eva-flow-celomar-test}.rule=Host(`${CELOMAR_HOST:?Defina CELOMAR_HOST com o domínio público}`)"
+      - "traefik.http.routers.${CELOMAR_ROUTER_NAME:-eva-flow-celomar-test}.entrypoints=https"
+      - "traefik.http.routers.${CELOMAR_ROUTER_NAME:-eva-flow-celomar-test}.priority=${CELOMAR_ROUTER_PRIORITY:-1100}"
+      - "traefik.http.routers.${CELOMAR_ROUTER_NAME:-eva-flow-celomar-test}.tls=true"
+      - "traefik.http.routers.${CELOMAR_ROUTER_NAME:-eva-flow-celomar-test}.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.${CELOMAR_ROUTER_NAME:-eva-flow-celomar-test}.service=${CELOMAR_ROUTER_NAME:-eva-flow-celomar-test}"
+      - "traefik.http.services.${CELOMAR_ROUTER_NAME:-eva-flow-celomar-test}.loadbalancer.server.port=80"
+    networks:
+      - easypanel
+
+networks:
+  easypanel:
+    external: true

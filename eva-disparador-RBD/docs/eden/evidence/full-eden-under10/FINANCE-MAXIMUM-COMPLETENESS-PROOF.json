@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-FINANCE-MAXIMUM-COMPLETENESS-PROOF-PR156-20260820",
+  "status": "PASS",
+  "contract": "docs/eden/specs/full-eden-under10/financial-maximum-completeness-20260820.json",
+  "sealedHeadSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+  "observed": {
+    "FINANCE_V11_SINGLE_ACTUALS_AUTHORITY": "PASS",
+    "FINANCE_NO_SECOND_LEDGER": "PASS",
+    "FINANCE_AP_AR_CONTROL_READY": "PASS",
+    "FINANCE_TREASURY_READY": "PASS",
+    "FINANCE_MONTH_CLOSE_READY": "PASS",
+    "FINANCE_INTERCOMPANY_READY": "PASS",
+    "FINANCE_BUDGET_FORECAST_VARIANCE_READY": "PASS",
+    "FINANCE_UNIT_ECONOMICS_READY": "PASS",
+    "FINANCE_PROJECTED_STATEMENTS_READY": "PASS",
+    "FINANCE_CAPITAL_ALLOCATION_DRY_RUN_READY": "PASS",
+    "FINANCE_ASSETS_CAPEX_READY": "PASS",
+    "FINANCE_SUPPLIER_COMMITMENT_READY": "PASS",
+    "FINANCE_COMMISSION_CALCULATION_NO_PAYOUT_READY": "PASS",
+    "FINANCE_FISCAL_ACCOUNTING_BRIDGE_READY": "PASS",
+    "FINANCE_MULTI_COMPANY_SCOPE_READY": "PASS",
+    "FINANCE_CLEVEL_APPROVAL_BOUNDARY_READY": "PASS",
+    "FINANCE_BROWSER_SENSITIVE_WRITES_DENIED": "PASS",
+    "FINANCE_EXTERNAL_MONEY_SETTLEMENT_BLOCKED": "PASS",
+    "FINANCE_AGENT_MIGUEL_IDENTITY_CANONICAL": "PASS"
+  },
+  "directProofMap": {
+    "FINANCE_V11_SINGLE_ACTUALS_AUTHORITY": {
+      "kind": "DATABASE_RUNTIME",
+      "tests": [
+        "supabase/tests/database/eva_finance_maximum_completeness.test.sql",
+        "supabase/tests/database/eva_corporate_operating_domains.test.sql"
+      ]
+    },
+    "FINANCE_NO_SECOND_LEDGER": {
+      "kind": "DATABASE_RUNTIME",
+      "tests": [
+        "supabase/tests/database/eva_finance_maximum_completeness.test.sql",
+        "supabase/tests/database/eva_corporate_operating_domains.test.sql"
+      ]
+    },
+    "FINANCE_AP_AR_CONTROL_READY": {
+      "kind": "DATABASE_RUNTIME",
+      "tests": [
+        "supabase/tests/database/finance_payables_client_dml_authorization.test.sql",
+        "supabase/tests/database/eva_finance_receipt_confirmation_gate.test.sql"
+      ]
+    },
+    "FINANCE_TREASURY_READY": {
+      "kind": "DATABASE_RUNTIME",
+      "tests": ["supabase/tests/database/eva_finance_maximum_runtime.test.sql"]
+    },
+    "FINANCE_MONTH_CLOSE_READY": {
+      "kind": "DATABASE_RUNTIME",
+      "tests": ["supabase/tests/database/eva_finance_maximum_runtime.test.sql"]
+    },
+    "FINANCE_INTERCOMPANY_READY": {
+      "kind": "DATABASE_RUNTIME",
+      "tests": ["supabase/tests/database/eva_finance_maximum_runtime.test.sql"]
+    },
+    "FINANCE_BUDGET_FORECAST_VARIANCE_READY": {
+      "kind": "DATABASE_RUNTIME",
+      "tests": ["supabase/tests/database/eva_financial_intelligence.test.sql"]
+    },
+    "FINANCE_UNIT_ECONOMICS_READY": {
+      "kind": "DATABASE_RUNTIME",
+      "tests": ["supabase/tests/database/eva_financial_intelligence.test.sql"]
+    },
+    "FINANCE_PROJECTED_STATEMENTS_READY": {
+      "kind": "DATABASE_RUNTIME",
+      "tests": ["supabase/tests/database/eva_financial_intelligence_advanced.test.sql"]
+    },
+    "FINANCE_CAPITAL_ALLOCATION_DRY_RUN_READY": {
+      "kind": "DATABASE_RUNTIME",
+      "tests": [
+        "supabase/tests/database/eva_financial_intelligence_advanced.test.sql",
+        "supabase/tests/database/eva_financial_capital_allocation_guard.test.sql"
+      ]
+    },
+    "FINANCE_ASSETS_CAPEX_READY": {
+      "kind": "DATABASE_RUNTIME",
+      "tests": ["supabase/tests/database/eva_finance_maximum_runtime.test.sql"]
+    },
+    "FINANCE_SUPPLIER_COMMITMENT_READY": {
+      "kind": "DATABASE_RUNTIME",
+      "tests": [
+        "supabase/tests/database/eva_finance_maximum_runtime.test.sql",
+        "supabase/tests/database/finance_payables_client_dml_authorization.test.sql"
+      ]
+    },
+    "FINANCE_COMMISSION_CALCULATION_NO_PAYOUT_READY": {
+      "kind": "DATABASE_RUNTIME",
+      "tests": [
+        "supabase/tests/database/eva_v11_db7_sales_commission.test.sql",
+        "supabase/tests/database/eva_finance_governed_semantics.test.sql"
+      ]
+    },
+    "FINANCE_FISCAL_ACCOUNTING_BRIDGE_READY": {
+      "kind": "DATABASE_RUNTIME",
+      "tests": ["supabase/tests/database/eva_finance_maximum_completeness.test.sql"]
+    },
+    "FINANCE_MULTI_COMPANY_SCOPE_READY": {
+      "kind": "DATABASE_RUNTIME",
+      "tests": [
+        "supabase/tests/database/eva_finance_maximum_completeness.test.sql",
+        "supabase/tests/database/eva_finance_maximum_runtime.test.sql"
+      ]
+    },
+    "FINANCE_CLEVEL_APPROVAL_BOUNDARY_READY": {
+      "kind": "DATABASE_RUNTIME",
+      "tests": [
+        "supabase/tests/database/eva_finance_approvals_access_gate.test.sql",
+        "supabase/tests/database/eva_finance_governed_semantics.test.sql"
+      ]
+    },
+    "FINANCE_BROWSER_SENSITIVE_WRITES_DENIED": {
+      "kind": "DATABASE_RUNTIME",
+      "tests": [
+        "supabase/tests/database/eva_financial_intelligence.test.sql",
+        "supabase/tests/database/finance_payables_client_dml_authorization.test.sql",
+        "supabase/tests/database/eva_finance_maximum_runtime.test.sql"
+      ]
+    },
+    "FINANCE_EXTERNAL_MONEY_SETTLEMENT_BLOCKED": {
+      "kind": "DATABASE_RUNTIME",
+      "tests": [
+        "supabase/tests/database/eva_finance_receipt_confirmation_gate.test.sql",
+        "supabase/tests/database/eva_finance_governed_semantics.test.sql",
+        "supabase/tests/database/eva_finance_maximum_runtime.test.sql"
+      ]
+    },
+    "FINANCE_AGENT_MIGUEL_IDENTITY_CANONICAL": {
+      "kind": "DATABASE_RUNTIME",
+      "tests": ["supabase/tests/database/eva_finance_miguel_agent_identity.test.sql"]
+    }
+  },
+  "requiredDatabaseSuites": [
+    "supabase/tests/database/eva_finance_maximum_completeness.test.sql",
+    "supabase/tests/database/eva_corporate_operating_domains.test.sql",
+    "supabase/tests/database/finance_payables_client_dml_authorization.test.sql",
+    "supabase/tests/database/eva_finance_receipt_confirmation_gate.test.sql",
+    "supabase/tests/database/eva_finance_maximum_runtime.test.sql",
+    "supabase/tests/database/eva_financial_intelligence.test.sql",
+    "supabase/tests/database/eva_financial_intelligence_advanced.test.sql",
+    "supabase/tests/database/eva_financial_capital_allocation_guard.test.sql",
+    "supabase/tests/database/eva_v11_db7_sales_commission.test.sql",
+    "supabase/tests/database/eva_finance_governed_semantics.test.sql",
+    "supabase/tests/database/eva_finance_approvals_access_gate.test.sql",
+    "supabase/tests/database/eva_finance_miguel_agent_identity.test.sql"
+  ],
+  "evidence": {
+    "headSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+    "database": ".artifacts/pr156-validate/full-96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2/database.log",
+    "directedRunner": ".artifacts/pr156-validate/full-96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2/finance-maximum.log",
+    "fullReceipt": ".artifacts/pr156-validate/full-96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2/PASS.json",
+    "requiredDatabaseSuites": [
+      "supabase/tests/database/eva_finance_maximum_completeness.test.sql",
+      "supabase/tests/database/eva_corporate_operating_domains.test.sql",
+      "supabase/tests/database/finance_payables_client_dml_authorization.test.sql",
+      "supabase/tests/database/eva_finance_receipt_confirmation_gate.test.sql",
+      "supabase/tests/database/eva_finance_maximum_runtime.test.sql",
+      "supabase/tests/database/eva_financial_intelligence.test.sql",
+      "supabase/tests/database/eva_financial_intelligence_advanced.test.sql",
+      "supabase/tests/database/eva_financial_capital_allocation_guard.test.sql",
+      "supabase/tests/database/eva_v11_db7_sales_commission.test.sql",
+      "supabase/tests/database/eva_finance_governed_semantics.test.sql",
+      "supabase/tests/database/eva_finance_approvals_access_gate.test.sql",
+      "supabase/tests/database/eva_finance_miguel_agent_identity.test.sql"
+    ],
+    "proofStandard": "DATABASE_RUNTIME_EXECUTED_SAME_SHA"
+  },
+  "externalMoneyEffects": false,
+  "productionMutation": false,
+  "goLive": false,
+  "completion": "All 19 Finance Maximum Completeness proofs map to named runtime pgTAP suites executed in the same local content-addressed certification. The directed runner only supplies focused application-runtime evidence; it never substitutes for database execution."
+}

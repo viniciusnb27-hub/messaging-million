@@ -1,0 +1,14 @@
+{
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "pruningRemoteFunctionsForbidden": true
+  },
+  "domains": {
+    "patient_account_lookup_20260921": {
+      "edgeFunctions": ["eva-patient-account-lookup"],
+      "rule": "Deploys only the neutral patient identifier lookup endpoint. It returns an indistinguishable accepted response, creates no Auth user, sends no message, and does not change clinical, financial, or provider state."
+    }
+  }
+}

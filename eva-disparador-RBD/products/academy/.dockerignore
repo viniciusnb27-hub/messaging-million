@@ -1,0 +1,16 @@
+.git
+.next
+.omx
+node_modules
+test-results
+coverage
+playwright-report
+.env
+.env*
+*.pem
+*.log
+*.tsbuildinfo
+~$*
+Dockerfile
+docker-compose*.yml
+compose*.yml

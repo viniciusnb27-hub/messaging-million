@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-VENDEDOR-PROPOSTA-RELEASE-20261019",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-16",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_SELLER_SCREEN_AND_PROPOSAL_PRE_ASSEMBLY",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261019130000_eva_sales_proposals.sql",
+        "20261019130100_eva_sales_proposal_company_prepaid_guard.sql"
+      ],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "This manifest prepares a narrowly scoped release only. Preview reconciles only the listed forward migrations. Apply requires exact-main successful CI, a clean remote migration preview and separate exact-SHA production authorization, and then applies those migrations and publishes the matching immutable application SHA. The seller screen assembles proposals on own leads (PF plan or Empresa + lives, NR-1 only as interest, PREPAID or POSTPAID for companies) that the customer accepts and pays in the patient portal; the seller never issues a charge or sends a payment link. It deploys no Edge Function and changes no provider, secret, runtime environment, scheduler, billing or Asaas activation."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "edgeFunctionMutationForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "eva_vendedor_proposta_20261019": {
+      "migrationsPrefix": ["20261019130000", "20261019130100"],
+      "migrations": [
+        "20261019130000_eva_sales_proposals.sql",
+        "20261019130100_eva_sales_proposal_company_prepaid_guard.sql"
+      ],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "Preview reconciles only the single listed forward migration. Apply only after exact-SHA successful main CI, clean preview receipt and separate production authorization; apply that migration and publish the matching immutable application SHA. No Edge Function, provider, scheduler, runtime environment, secret, billing or external-effect mutation."
+    }
+  }
+}

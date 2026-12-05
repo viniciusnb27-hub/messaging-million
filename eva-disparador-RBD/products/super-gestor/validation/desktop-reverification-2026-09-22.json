@@ -1,0 +1,25 @@
+{
+  "date": "2026-09-22",
+  "scope": "local-only",
+  "runtime": "desktop bundled Node runtime",
+  "pnpmVerify": {
+    "status": "passed",
+    "summary": "format, lint, typecheck, unit tests and workspace builds passed; apps/web unit tests: 8 files, 21 tests"
+  },
+  "playwright": {
+    "status": "failed",
+    "summary": "10 passed, 2 failed, 12 total",
+    "failures": [
+      {
+        "tests": [
+          "apps/web/tests/e2e/second-copy.spec.ts:3",
+          "apps/web/tests/e2e/productization.spec.ts:23"
+        ],
+        "cause": "Both tests expect a button named 'Plano Cruzeiro Vida Familiar', but the current public second-copy page renders selectable receivables using the synthetic asset names from apps/web/src/data/assets-mock-data.ts (currently Chevrolet Onix 2022 and Apartamento Centro). The page reaches 'Escolha uma parcela'; failure is a stale E2E fixture/selector mismatch, not a runtime crash."
+      }
+    ]
+  },
+  "productionTouched": false,
+  "productFilesChanged": false,
+  "result": "requires-test-fixture-alignment"
+}

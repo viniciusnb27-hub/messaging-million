@@ -1,0 +1,11 @@
+[Unit]
+Description=EVA production disk usage monitor
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/eva-disk-monitor
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/eva-monitor

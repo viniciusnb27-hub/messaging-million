@@ -1,0 +1,89 @@
+{
+  "proposal_id": "EVA_REAL_SALE_CLINICAL_CANARY_20260909",
+  "proposal_version": 1,
+  "proposal_hash": "04c8fc868dc3b5ad199adeb8b0223b9282126ecb0da7aa99a9dccc3f029c92a1",
+  "source": "CHATGPT",
+  "created_at": "2026-09-09T00:00:00-03:00",
+  "conversation_ref": "user-authorized-real-sale-and-consultation-20260909",
+  "product_id": "EVA_MOBIMEDICAL_LSX_AIQFOME",
+  "human_request": "A plataforma deve estar pronta para uma pessoa chamar o número; o teste será uma venda real ponta a ponta e uma consulta.",
+  "business_title": "Canário real de venda MobiMedical e consulta LSX",
+  "business_why": "Validar a jornada comercial e clínica com uma pessoa consentida antes de escalar vendas, sem transformar uma integração em campanha automática.",
+  "expected_outcome": "Um candidato certificado e um roteiro de execução com escopo único, capaz de receber um inbound, concluir uma venda real, reconciliar o pagamento e liberar uma consulta sob recibos auditáveis.",
+  "assumptions": [
+    "O C-Level confirmou que Aiqfome e LSX são fornecedores contratados e autorizados para o escopo aplicável.",
+    "O documento contratual e sua referência no cofre serão fornecidos antes da primeira leitura ou chamada de provider.",
+    "O cliente-teste, número, consentimento, oferta e autorização de cobrança serão confirmados no momento da execução."
+  ],
+  "open_questions": [
+    "Qual cliente-teste, número consentido e oferta aprovada serão usados?",
+    "Qual referência do cofre comprova a autorização operacional de cada fornecedor?",
+    "Qual modalidade de consulta LSX e qual limite financeiro estão autorizados para o canário?"
+  ],
+  "recommended_scope_in": [
+    "Auditar a cadeia real inbound, venda, pagamento, entitlement, onboarding e consulta contra o SHA publicado.",
+    "Corrigir apenas lacunas comprovadas em comandos canônicos, recibos, controles de acesso e UI de status.",
+    "Registrar contrato/proveniência de integração sem armazenar documento, segredo ou dado clínico no Git.",
+    "Preparar evidências de canário e rota de recuperação forward-only."
+  ],
+  "recommended_scope_out": [
+    "Campanha, disparo em massa, enriquecimento automático de CRM ou contato automático.",
+    "Novo ledger, webhook financeiro paralelo ou gateway clínico genérico.",
+    "Exposição de token, magic link, prontuário ou dados pessoais em logs e documentação.",
+    "Cobrança, paciente ou consulta reais sem identidade e consentimento definidos no ato."
+  ],
+  "acceptance_criteria": [
+    "Inbound autorizado é roteado para o produto e conversa corretos sem iniciar campanha.",
+    "Aceite e checkout são idempotentes e o benefício só é liberado após recibo RECEIVED correspondente.",
+    "Onboarding e consulta exigem identidade, benefício, consentimento e recibo de provider; UNKNOWN bloqueia repetição cega.",
+    "Aiqfome permanece sem escrita CRM/outreach e só aceita leitura contratualmente autorizada, com proveniência e limite.",
+    "O canário produz recibos redigidos de venda, pagamento, benefício e consulta, com prova de SHA e rota autenticada."
+  ],
+  "risk_hypothesis": "CRITICAL",
+  "change_classification": [
+    "FRONTEND",
+    "BACKEND",
+    "DATABASE",
+    "EDGE_FUNCTION",
+    "AUTH",
+    "SECURITY",
+    "FINANCIAL",
+    "INFRA",
+    "FULL"
+  ],
+  "likely_components": [
+    "Finance V11 checkout and Asaas inbox",
+    "MobiMedical/LSX native clinic commands",
+    "inbound device/product routing",
+    "Aiqfome private observation overlay",
+    "production release and canary evidence"
+  ],
+  "relevant_eden_authorities": [
+    "AGENTS.md",
+    "docs/eden/EDEN-EVA-FINAL-BUSINESS-OPERATING-SYSTEM-20260818.md",
+    "docs/eden/juridico/EDEN-JURIDICO-LSX-TELEMEDICINA-20260819.md",
+    "docs/eden/specs/lsx-telemedicina-commercial-legal-financial-20260819.yaml"
+  ],
+  "required_context_resources": [],
+  "recommended_tests": [
+    "Focused unit and database tests for every affected command and negative gate.",
+    "Synthetic end-to-end inbound-to-clinic journey without provider effects.",
+    "Same-SHA release, health, scheduler and authenticated route verification before canary."
+  ],
+  "negative_tests": [
+    "Wrong product/device, duplicate payment, payment amount divergence, unauthorized patient, expired consent, provider UNKNOWN, unapproved Aiqfome source and campaign bypass."
+  ],
+  "agent_plan": {
+    "coordinator": "root",
+    "lanes": [
+      "Terra: read-only journey inventory",
+      "Luna: focused mechanical review when capacity is available",
+      "root: integration and release control"
+    ]
+  },
+  "estimate_minutes": { "best_case": 90, "probable": 180, "small_drift": 300 },
+  "next_action": "Validate the proposal, create a no-effect implementation capsule, and audit exact missing canary gates.",
+  "confidence": 0.82,
+  "approval_required": true,
+  "notes": "The user expressly authorized a real sale and consultation, but the customer/test-subject identity and contractual-vault references remain action-time inputs."
+}

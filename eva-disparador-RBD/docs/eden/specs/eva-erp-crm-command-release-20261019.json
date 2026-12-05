@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-ERP-CRM-COMMAND-RELEASE-20261019",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-19",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_ERP_CRM_COMMAND_INPUT_HARDENING",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [],
+      "edgeFunctions": ["erp-crm-command"],
+      "application": false,
+      "rule": "This manifest prepares one Edge-only release of erp-crm-command (2026-10-19). PR #499 makes the amount input require a finite number (Infinity passed the non-negative check). The Function keeps its hard stop: it returns 423 unless private.eva_external_effect_allowed('erp', empresa) is true, so publishing it sends no ERP command. Until now erp-crm-command appeared in no release manifest, so a change to it had no path to production through deploy-production.yml; this manifest is that path. Apply requires exact-main successful CI and separate exact-SHA production authorization. No migration, application, provider, secret, runtime environment, scheduler, campaign, billing or external-effect change."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "migrationsNotIncluded": true,
+    "applicationNotIncluded": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "eva_erp_crm_command_20261019": {
+      "migrationsPrefix": [],
+      "edgeFunctions": ["erp-crm-command"],
+      "application": false,
+      "rule": "Edge-only. Deploy only erp-crm-command without pruning, after exact-SHA successful main CI and separate production authorization. No migration preview/apply and no application publish. No provider activation, runtime environment, secret, scheduler, campaign, billing or external-effect mutation; the Function's own ERP external-effect gate stays closed."
+    }
+  }
+}

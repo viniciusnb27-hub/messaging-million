@@ -1,0 +1,16 @@
+{
+  "cases": [
+    "new_beneficiary",
+    "existing_beneficiary",
+    "duplicate_cpf",
+    "incomplete_data",
+    "provider_timeout",
+    "payment_confirmed_provisioning_failed",
+    "partial_suspension",
+    "reactivation",
+    "dependent_cancellation",
+    "first_access_resend",
+    "webhook_duplicate",
+    "reconciliation"
+  ]
+}

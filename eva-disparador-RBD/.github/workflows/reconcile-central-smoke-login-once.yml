@@ -1,0 +1,112 @@
+name: Reconcile central smoke login once
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eva-production
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Require current main and protected inputs
+        env:
+          CENTRAL_SMOKE_CPF: ${{ secrets.CENTRAL_SMOKE_CPF }}
+          CENTRAL_SMOKE_PASSWORD: ${{ secrets.CENTRAL_SMOKE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+          test -n "$CENTRAL_SMOKE_CPF"
+          test -n "$CENTRAL_SMOKE_PASSWORD"
+          node --check scripts/central-auth-source/reconcile-smoke-login.js
+          node --check scripts/central-auth-source/verify-smoke-login.cjs
+
+      - name: Configure pinned SSH access
+        env:
+          VPS_DEPLOY_KEY: ${{ secrets.VPS_DEPLOY_KEY }}
+          VPS_DEPLOY_KEY_PASSPHRASE: ${{ secrets.VPS_DEPLOY_KEY_PASSPHRASE }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_DEPLOY_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+          SSH_AUTH_SOCK="$RUNNER_TEMP/ssh-agent.sock"
+          rm -f "$SSH_AUTH_SOCK"
+          eval "$(ssh-agent -a "$SSH_AUTH_SOCK" -s)"
+          echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+          if [[ -n "$VPS_DEPLOY_KEY_PASSPHRASE" ]]; then
+            askpass="$RUNNER_TEMP/ssh-askpass"
+            printf '%s\n' '#!/usr/bin/env sh' 'printf "%s\n" "$VPS_DEPLOY_KEY_PASSPHRASE"' > "$askpass"
+            chmod 700 "$askpass"
+            DISPLAY=none SSH_ASKPASS="$askpass" SSH_ASKPASS_REQUIRE=force ssh-add ~/.ssh/id_ed25519 </dev/null
+            rm -f "$askpass"
+          else
+            ssh-add ~/.ssh/id_ed25519
+          fi
+          rm -f ~/.ssh/id_ed25519
+
+      - name: Resolve authorized SSH user
+        id: ssh_user
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          CONFIGURED_USER: ${{ secrets.VPS_SSH_USER }}
+        run: |
+          set -euo pipefail
+          port="${VPS_PORT:-22}"
+          for user in "$CONFIGURED_USER" deploy ederson.junior root; do
+            [[ -n "$user" ]] || continue
+            if ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=8 -p "$port" "$user@$VPS_HOST" 'true' 2>/dev/null; then
+              echo "user=$user" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          exit 1
+
+      - name: Reconcile active central account
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_SSH_USER: ${{ steps.ssh_user.outputs.user }}
+          CENTRAL_SMOKE_CPF: ${{ secrets.CENTRAL_SMOKE_CPF }}
+          CENTRAL_SMOKE_PASSWORD: ${{ secrets.CENTRAL_SMOKE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          port="${VPS_PORT:-22}"
+          remote_script="/tmp/reconcile-smoke-login-$GITHUB_SHA.js"
+          remote_verify="/tmp/verify-smoke-login-$GITHUB_SHA.cjs"
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes -P "$port" scripts/central-auth-source/reconcile-smoke-login.js "$VPS_SSH_USER@$VPS_HOST:$remote_script"
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes -P "$port" scripts/central-auth-source/verify-smoke-login.cjs "$VPS_SSH_USER@$VPS_HOST:$remote_verify"
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -p "$port" "$VPS_SSH_USER@$VPS_HOST" "docker cp '$remote_script' gestorusuarios:/app/reconcile-smoke-login.cjs && docker cp '$remote_verify' gestorusuarios:/app/verify-smoke-login.cjs && rm -f '$remote_script' '$remote_verify'"
+          printf '%s\n%s\n' "$CENTRAL_SMOKE_CPF" "$CENTRAL_SMOKE_PASSWORD" |
+            ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -p "$port" "$VPS_SSH_USER@$VPS_HOST" "docker exec -i gestorusuarios /bin/sh -lc 'set -a; . /run/secrets/gestor.env; set +a; exec node /app/reconcile-smoke-login.cjs'"
+          printf '%s\n%s\n' "$CENTRAL_SMOKE_CPF" "$CENTRAL_SMOKE_PASSWORD" |
+            ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -p "$port" "$VPS_SSH_USER@$VPS_HOST" "docker exec -i gestorusuarios /bin/sh -lc 'set -a; . /run/secrets/gestor.env; set +a; exec node /app/verify-smoke-login.cjs'"
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -p "$port" "$VPS_SSH_USER@$VPS_HOST" "docker exec gestorusuarios rm -f /app/reconcile-smoke-login.cjs /app/verify-smoke-login.cjs"
+
+      - name: Verify protected public login
+        env:
+          CENTRAL_SMOKE_CPF: ${{ secrets.CENTRAL_SMOKE_CPF }}
+          CENTRAL_SMOKE_PASSWORD: ${{ secrets.CENTRAL_SMOKE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          payload="$(jq -cn --arg identifier "$CENTRAL_SMOKE_CPF" --arg password "$CENTRAL_SMOKE_PASSWORD" '{identifier:$identifier,password:$password}')"
+          status="$(curl -sS -o "$RUNNER_TEMP/login.json" -w '%{http_code}' -H 'content-type: application/json' --data "$payload" https://www.yattatecnologia.com/gestor-usuarios/api/auth/login)"
+          echo "public_login_status=$status"
+          test "$status" = 200
+          jq -e '.user.id and (.products | type == "array")' "$RUNNER_TEMP/login.json" >/dev/null

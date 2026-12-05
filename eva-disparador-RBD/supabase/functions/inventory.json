@@ -1,0 +1,773 @@
+{
+  "version": 1,
+  "functions": {
+    "eva-finance-sale-preparation": {
+      "caller": "authenticated native CRM sale preparation",
+      "auth_mode": "handler_verified_user_jwt",
+      "verify_jwt": false,
+      "secret": "service role; never returned",
+      "callback": "none",
+      "test": "finance-sale-preparation-command and native-sale-preparation-ui"
+    },
+    "admin-create-user": {
+      "caller": "admin UI",
+      "auth_mode": "user_jwt",
+      "secret": "service role",
+      "callback": "none",
+      "test": "credential-boundaries"
+    },
+    "advanced-agent-report": {
+      "caller": "agent UI",
+      "auth_mode": "user_jwt",
+      "secret": "OPENAI_API_KEY",
+      "callback": "none",
+      "test": "authenticated contract"
+    },
+    "agent-runtime-diagnostics": {
+      "caller": "retired",
+      "auth_mode": "retired",
+      "secret": "none",
+      "callback": "none",
+      "test": "edge-function-security-contract"
+    },
+    "integration-readiness": {
+      "caller": "C-Level integration center",
+      "auth_mode": "handler_verified_user_jwt",
+      "verify_jwt": false,
+      "secret": "ElevenLabs presence only; value is never returned",
+      "callback": "none",
+      "test": "integration readiness redaction contract"
+    },
+    "agent-credentials": {
+      "caller": "agent wizard",
+      "auth_mode": "user_jwt",
+      "secret": "credential vault",
+      "callback": "none",
+      "test": "credential-boundaries"
+    },
+    "ai-report-openai": {
+      "caller": "reports UI",
+      "auth_mode": "user_jwt",
+      "secret": "OpenAI",
+      "callback": "none",
+      "test": "authenticated contract"
+    },
+    "apify-google-maps": {
+      "caller": "prospecting UI",
+      "auth_mode": "user_jwt",
+      "secret": "Apify",
+      "callback": "none",
+      "test": "edge-function-security-contract"
+    },
+    "appointment-reminders-cron": {
+      "caller": "scheduler",
+      "auth_mode": "internal_secret",
+      "secret": "service role",
+      "callback": "none",
+      "test": "scheduled job contract"
+    },
+    "blast-cron": {
+      "caller": "legacy scheduler",
+      "auth_mode": "internal_secret",
+      "secret": "service role",
+      "callback": "none",
+      "test": "scheduled job contract"
+    },
+    "blast-processor": {
+      "caller": "scheduler",
+      "auth_mode": "internal_secret",
+      "secret": "provider credentials",
+      "callback": "none",
+      "test": "blast-queue-contract"
+    },
+    "blast-start": {
+      "caller": "legacy UI",
+      "auth_mode": "user_jwt",
+      "secret": "none",
+      "callback": "none",
+      "test": "blast-queue-contract"
+    },
+    "eva-auth-login": {
+      "caller": "EVA login UI",
+      "auth_mode": "cpf_password",
+      "verify_jwt": false,
+      "secret": "Supabase service role held only by Edge Function",
+      "callback": "Supabase Auth session",
+      "test": "generic credential failure and CPF identity mapping"
+    },
+    "eva-patient-account-lookup": {
+      "caller": "public patient access screen",
+      "auth_mode": "neutral_identifier_lookup",
+      "verify_jwt": false,
+      "secret": "Supabase service role held only by Edge Function",
+      "callback": "generic accepted result only; password-recovery purpose returns an opaque challenge without identity disclosure",
+      "test": "patient access lookup and WhatsApp recovery security contract"
+    },
+    "eva-patient-first-access-request": {
+      "caller": "patient first-access page reached from verified WhatsApp link",
+      "auth_mode": "server_signed_challenge",
+      "verify_jwt": false,
+      "secret": "Supabase service role held only by Edge Function",
+      "callback": "generic accepted response; Auth user and patient binding only after signed handoff, OTP, CPF and password checks",
+      "test": "patient transactional OTP completion contract"
+    },
+    "eva-patient-first-access-otp-worker": {
+      "caller": "private scheduler",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "Supabase service role and UAZAPI device credentials held only by Edge Function",
+      "callback": "none",
+      "test": "patient transactional OTP delivery and recovery-purpose contract"
+    },
+    "eva-patient-self-registration-start": {
+      "caller": "patient portal signup form",
+      "auth_mode": "strict_origin_signed_challenge",
+      "verify_jwt": false,
+      "secret": "service role and dedicated challenge/identity HMAC secrets held only by Edge Function",
+      "callback": "generic opaque challenge only; no identity fields or account-existence result",
+      "test": "patient self-registration neutral start, CPF/phone validation and HMAC boundary"
+    },
+    "eva-patient-self-registration-complete": {
+      "caller": "patient portal signup form after phone OTP",
+      "auth_mode": "signed_challenge_purpose_bound_otp",
+      "verify_jwt": false,
+      "secret": "service role and dedicated challenge/identity HMAC secrets held only by Edge Function",
+      "callback": "account-created boolean only; Auth creation reconciled by same-challenge app_metadata marker",
+      "test": "patient self-registration no-enumeration, duplicate-user denial and bind idempotency"
+    },
+    "eva-patient-password-recovery": {
+      "caller": "public patient recovery screen",
+      "auth_mode": "purpose_bound_otp",
+      "verify_jwt": false,
+      "secret": "Supabase service role held only by Edge Function",
+      "callback": "generic accepted response; password changes only after atomic WhatsApp OTP claim and consume",
+      "test": "patient WhatsApp password recovery contract"
+    },
+    "eva-patient-clinic-handoff": {
+      "caller": "patient clinic entry page reached from verified WhatsApp link",
+      "auth_mode": "server_signed_challenge",
+      "verify_jwt": false,
+      "secret": "Supabase service role held only by Edge Function",
+      "callback": "generic accepted response; opaque short-lived handoff token only after one atomic server-side redemption",
+      "test": "patient-whatsapp-clinic-handoff-contract"
+    },
+    "academy-sso-handoff": {
+      "caller": "Academy module UI",
+      "auth_mode": "user_jwt",
+      "secret": "EVA_SSO_SIGNING_SECRET held only by Edge Function and the Academy app; off until ACADEMY_SSO_ENABLED=true",
+      "callback": "60-second HS256 assertion posted by the browser to the fixed Academy /auth/sso",
+      "test": "academy SSO handoff contract"
+    },
+    "product-sso-handoff": {
+      "caller": "authenticated EVA product UI",
+      "auth_mode": "user_jwt",
+      "secret": "service role held only by Edge Function",
+      "callback": "fixed Cardapio single-use SSO URL",
+      "test": "product SSO handoff Deno contract"
+    },
+    "product-control-plane": {
+      "caller": "MobiPedidos trusted backend only",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "internal secret or service role held only by backend",
+      "callback": "none",
+      "test": "product-control-plane Deno contract"
+    },
+    "check-webhook": {
+      "caller": "device UI",
+      "auth_mode": "user_jwt",
+      "secret": "device credentials",
+      "callback": "none",
+      "test": "authenticated contract"
+    },
+    "chip-warmup": {
+      "caller": "retired read-model compatibility endpoint",
+      "auth_mode": "user_jwt",
+      "secret": "none",
+      "callback": "none",
+      "test": "credential-boundaries"
+    },
+    "clinic-test-connection": {
+      "caller": "retired",
+      "auth_mode": "retired",
+      "secret": "none",
+      "callback": "none",
+      "test": "edge-function-security-contract"
+    },
+    "data-retention-worker": {
+      "caller": "scheduler",
+      "auth_mode": "internal_secret",
+      "secret": "service role",
+      "callback": "none",
+      "test": "privacy_retention SQL"
+    },
+    "eva-meta-ads": {
+      "caller": "Comercial > Aquisicao screen (connect/execute: Diretoria; sync: company manager) and scheduler daily sync (EVA_META_ADS_SYNC_ENABLED, default off); flag eva.meta_ads, default off",
+      "auth_mode": "user_jwt_or_internal_secret",
+      "secret": "service role; META_ADS_ACCESS_TOKEN (System User), optional META_ADS_APP_SECRET and META_GRAPH_VERSION from Function secrets (names only)",
+      "callback": "none",
+      "test": "meta-ads unit and eva_meta_ads pgTAP"
+    },
+    "eva-system-health-alert": {
+      "caller": "scheduler (EVA_SYSTEM_HEALTH_ALERT_ENABLED, default off)",
+      "auth_mode": "internal_secret",
+      "secret": "service role; owner WhatsApp device/number and e-mail from Function secrets",
+      "callback": "none",
+      "test": "system-health-alert and eva_edge_failure_health pgTAP"
+    },
+    "eva-google-ads-sync": {
+      "caller": "scheduler daily sync (EVA_GOOGLE_ADS_SYNC_ENABLED, default off; flags eva.google_ads_sync and eva.google_ads_controls, default off)",
+      "auth_mode": "internal_secret",
+      "secret": "service role; GOOGLE_ADS_DEVELOPER_TOKEN, GOOGLE_ADS_CLIENT_ID, GOOGLE_ADS_CLIENT_SECRET, GOOGLE_ADS_REFRESH_TOKEN (optional GOOGLE_ADS_LOGIN_CUSTOMER_ID, GOOGLE_ADS_API_VERSION) from Function secrets",
+      "callback": "none",
+      "test": "google-ads unit + eva_google_ads pgTAP"
+    },
+    "infra-billing-sync": {
+      "caller": "scheduler daily sync (EVA_INFRA_BILLING_SYNC_ENABLED, default off; flag eva.infra_billing_sync, default off)",
+      "auth_mode": "scheduler_secret_or_service_role",
+      "secret": "service role; GITHUB_BILLING_TOKEN, SUPABASE_MANAGEMENT_TOKEN, CONTABO_CLIENT_ID, CONTABO_CLIENT_SECRET, CONTABO_API_USER, CONTABO_API_PASSWORD from Function secrets",
+      "callback": "none",
+      "test": "infra-billing unit + eva_infra_billing_sync pgTAP"
+    },
+    "eva-conversation-insights": {
+      "caller": "scheduler",
+      "auth_mode": "internal_secret",
+      "secret": "service role",
+      "callback": "none",
+      "test": "conversation-insights unit + eva_frente9_analise_semanal SQL"
+    },
+    "email-campaigns": {
+      "caller": "email campaigns UI",
+      "auth_mode": "user_jwt",
+      "secret": "service role",
+      "callback": "none",
+      "test": "email-campaign contract"
+    },
+    "email-delivery-worker": {
+      "caller": "scheduler",
+      "auth_mode": "internal_secret",
+      "secret": "Resend API key",
+      "callback": "none",
+      "test": "email-delivery contract"
+    },
+    "email-unsubscribe": {
+      "caller": "email recipient",
+      "auth_mode": "unsubscribe_token",
+      "verify_jwt": false,
+      "secret": "opaque unsubscribe token hash",
+      "callback": "public preference callback",
+      "test": "email-delivery contract"
+    },
+    "report-delivery-worker": {
+      "caller": "scheduler",
+      "auth_mode": "internal_secret",
+      "secret": "service role",
+      "callback": "none",
+      "test": "report-delivery contract"
+    },
+    "report-presets": {
+      "caller": "reports UI",
+      "auth_mode": "user_jwt",
+      "secret": "service role",
+      "callback": "none",
+      "test": "report-delivery contract"
+    },
+    "report-share": {
+      "caller": "shared report recipient",
+      "auth_mode": "share_token",
+      "verify_jwt": false,
+      "secret": "opaque share token hash",
+      "callback": "public share callback",
+      "test": "report-delivery contract"
+    },
+    "device-connect": {
+      "caller": "device UI",
+      "auth_mode": "user_jwt",
+      "secret": "device credentials",
+      "callback": "none",
+      "test": "authenticated contract"
+    },
+    "chip-pipeline": {
+      "caller": "C-Level owner (Plano de chips)",
+      "auth_mode": "user_jwt_with_server_side_service_role_for_steps",
+      "verify_jwt": true,
+      "secret": "UAZAPI admin token held only by the Edge Function; Salvy purchase stays in salvy-provisioning",
+      "callback": "UAZAPI instance create/connect/status for provider steps only when CHIP_PIPELINE_PROVIDER_ENABLED=true",
+      "test": "chip pipeline budget, kill switch, step order and waiting states contract"
+    },
+    "device-create-instance": {
+      "caller": "device UI",
+      "auth_mode": "user_jwt",
+      "secret": "device credentials",
+      "callback": "none",
+      "test": "authenticated contract"
+    },
+    "device-diagnostics": {
+      "caller": "device UI",
+      "auth_mode": "user_jwt",
+      "secret": "device credentials",
+      "callback": "none",
+      "test": "providerResult"
+    },
+    "device-disconnect": {
+      "caller": "device UI",
+      "auth_mode": "user_jwt",
+      "secret": "device credentials",
+      "callback": "none",
+      "test": "authenticated contract"
+    },
+    "device-register": {
+      "caller": "device UI",
+      "auth_mode": "user_jwt",
+      "secret": "credential vault",
+      "callback": "none",
+      "test": "credential-boundaries"
+    },
+    "device-status": {
+      "caller": "device UI",
+      "auth_mode": "user_jwt",
+      "secret": "device credentials",
+      "callback": "none",
+      "test": "providerWhatsapp"
+    },
+    "evolution-list-instances": {
+      "caller": "warmup UI",
+      "auth_mode": "user_jwt",
+      "secret": "Evolution API",
+      "callback": "none",
+      "test": "providerWhatsapp"
+    },
+    "evolution-webhook": {
+      "caller": "Evolution API",
+      "auth_mode": "provider_device_token",
+      "verify_jwt": false,
+      "secret": "per-device provider webhook token hash",
+      "callback": "provider callback",
+      "test": "inboundWebhookContract"
+    },
+    "crm-inbound-lead": {
+      "caller": "external lead source",
+      "auth_mode": "hmac_timestamp",
+      "verify_jwt": false,
+      "secret": "per-company inbound API key",
+      "callback": "lead intake API",
+      "test": "inbound lead API contract"
+    },
+    "cofre-cnpj-lookup": {
+      "caller": "CRM campaign UI",
+      "auth_mode": "user_jwt",
+      "secret": "Cofre API token held only by Edge Function",
+      "callback": "Cofre exact CNPJ lookup",
+      "test": "tenant grant and Cofre lookup contract"
+    },
+    "commission-financial": {
+      "caller": "Financeiro CRM UI",
+      "auth_mode": "user_jwt",
+      "secret": "tenant-scoped ERP API key",
+      "callback": "ERP REST API",
+      "test": "crm-erp-integration-contract"
+    },
+    "erp-crm-command": {
+      "caller": "CRM lead UI",
+      "auth_mode": "user_jwt",
+      "secret": "tenant-scoped ERP API key",
+      "callback": "ERP REST API",
+      "test": "crm-erp-integration-contract"
+    },
+    "erp-crm-outbox-worker": {
+      "caller": "private scheduler",
+      "auth_mode": "internal_secret",
+      "secret": "EVA internal request secret",
+      "callback": "ERP REST API",
+      "test": "crm-erp-integration-contract"
+    },
+    "erp-crm-webhook": {
+      "caller": "ERP",
+      "auth_mode": "hmac_timestamp",
+      "verify_jwt": false,
+      "secret": "ERP webhook HMAC secret",
+      "callback": "provider callback",
+      "test": "crm-erp-integration-contract"
+    },
+    "extract-lead-data": {
+      "caller": "simulator UI",
+      "auth_mode": "user_jwt",
+      "secret": "LLM credential",
+      "callback": "none",
+      "test": "authenticated contract"
+    },
+    "followup-cron": {
+      "caller": "legacy scheduler",
+      "auth_mode": "internal_secret",
+      "secret": "service role",
+      "callback": "none",
+      "test": "scheduled job contract"
+    },
+    "generate-variations": {
+      "caller": "campaign wizard",
+      "auth_mode": "user_jwt",
+      "secret": "OPENAI_API_KEY",
+      "callback": "none",
+      "test": "edge-function-security-contract"
+    },
+    "mobmedical-probe": {
+      "caller": "retired",
+      "auth_mode": "retired",
+      "secret": "none",
+      "callback": "none",
+      "test": "edge-function-security-contract"
+    },
+    "process-message": {
+      "caller": "message worker",
+      "auth_mode": "internal_secret",
+      "secret": "provider and LLM credentials",
+      "callback": "none",
+      "test": "inboundWebhookContract"
+    },
+    "process-message-worker": {
+      "caller": "scheduler",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "service role",
+      "callback": "none",
+      "test": "inboundWebhookContract"
+    },
+    "public-simulator-agent": {
+      "caller": "shared simulator",
+      "auth_mode": "share_token",
+      "verify_jwt": false,
+      "secret": "share capability",
+      "callback": "none",
+      "test": "credential-boundaries"
+    },
+    "public-simulator-chat": {
+      "caller": "shared simulator",
+      "auth_mode": "share_token",
+      "verify_jwt": false,
+      "secret": "share capability",
+      "callback": "none",
+      "test": "credential-boundaries"
+    },
+    "resolve-blast-contact": {
+      "caller": "campaign UI",
+      "auth_mode": "user_jwt",
+      "secret": "none",
+      "callback": "none",
+      "test": "blast-queue-contract"
+    },
+    "resend-webhook": {
+      "caller": "Resend",
+      "auth_mode": "resend_svix_signature",
+      "verify_jwt": false,
+      "secret": "Resend webhook signing secret",
+      "callback": "provider callback",
+      "test": "email-delivery contract"
+    },
+    "send-media": {
+      "caller": "inbox UI",
+      "auth_mode": "user_jwt",
+      "secret": "device credentials",
+      "callback": "none",
+      "test": "providerWhatsapp"
+    },
+    "send-message": {
+      "caller": "inbox UI",
+      "auth_mode": "user_jwt",
+      "secret": "device credentials",
+      "callback": "none",
+      "test": "providerWhatsapp"
+    },
+    "simulate-chat": {
+      "caller": "simulator UI",
+      "auth_mode": "user_jwt",
+      "secret": "LLM credential",
+      "callback": "none",
+      "test": "authenticated contract"
+    },
+    "simulator-clinic-create": {
+      "caller": "simulator UI",
+      "auth_mode": "user_jwt",
+      "secret": "clinic credential",
+      "callback": "none",
+      "test": "authenticated contract"
+    },
+    "simulator-mobmedical": {
+      "caller": "simulator UI",
+      "auth_mode": "user_jwt",
+      "secret": "clinic credential",
+      "callback": "none",
+      "test": "authenticated contract"
+    },
+    "start-blast": {
+      "caller": "campaign UI",
+      "auth_mode": "user_jwt",
+      "secret": "none",
+      "callback": "none",
+      "test": "blast-queue-contract"
+    },
+    "transfer-on-pause": {
+      "caller": "agent workflow",
+      "auth_mode": "user_jwt",
+      "secret": "device credentials",
+      "callback": "none",
+      "test": "authenticated contract"
+    },
+    "uazapi-get-instance-token": {
+      "caller": "legacy UI",
+      "auth_mode": "user_jwt",
+      "secret": "UazAPI",
+      "callback": "none",
+      "test": "credential-boundaries"
+    },
+    "uazapi-list-instances": {
+      "caller": "warmup UI",
+      "auth_mode": "user_jwt",
+      "secret": "UazAPI",
+      "callback": "none",
+      "test": "providerWhatsapp"
+    },
+    "uazapi-webhook": {
+      "caller": "UazAPI",
+      "auth_mode": "provider_device_token",
+      "verify_jwt": false,
+      "secret": "per-device provider webhook token hash",
+      "callback": "provider callback",
+      "test": "inboundWebhookContract"
+    },
+    "agent-handoff-worker": {
+      "caller": "private scheduler",
+      "auth_mode": "internal_secret",
+      "secret": "Supabase service role held only by Edge Function",
+      "callback": "none",
+      "test": "agent handoff pipeline contract"
+    },
+    "salvy-reconcile": {
+      "caller": "private scheduler",
+      "auth_mode": "internal_secret",
+      "secret": "EVA internal request secret and Salvy API token",
+      "callback": "Salvy REST API",
+      "test": "external effect guard contract"
+    },
+    "salvy-inventory-sync": {
+      "caller": "private scheduler or C-Level operator",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "EVA internal request secret and Salvy API token",
+      "callback": "Salvy REST API (read-only inventory)",
+      "test": "central inventory idempotency and redaction contract"
+    },
+    "salvy-provisioning": {
+      "caller": "authorized EVA integration operator and C-Level owner",
+      "auth_mode": "user_jwt_with_server_side_service_role_for_dispatch",
+      "verify_jwt": true,
+      "secret": "SALVY_API_TOKEN held only by Edge Function",
+      "callback": "Salvy v2 available area codes, virtual phone account create and inventory reconciliation",
+      "test": "idempotent request, C-Level approval, one-shot dispatch, timeout unknown and no automatic retry contract"
+    },
+    "salvy-reconnect": {
+      "caller": "private scheduler",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "server-only provider credential references and Salvy effect guard",
+      "callback": "WhatsApp provider connection endpoint",
+      "test": "reconnect lease, circuit breaker and provider-confirmation contract"
+    },
+    "salvy-webhook": {
+      "caller": "Salvy Svix",
+      "auth_mode": "svix_signature",
+      "verify_jwt": false,
+      "secret": "SALVY_WEBHOOK_SECRET",
+      "callback": "EVA activation session inbox",
+      "test": "signature, replay, idempotency and OTP redaction contract"
+    },
+    "salvy-whatsapp-activation-start": {
+      "caller": "authorized EVA operator",
+      "auth_mode": "user_jwt",
+      "secret": "none; user JWT only",
+      "callback": "none",
+      "test": "activation command fail-closed, no OTP and no provider network contract"
+    },
+    "warmup-engine": {
+      "caller": "retired internal warm-up engine; answers 410 to every signed-in caller",
+      "auth_mode": "handler_verified_user_jwt",
+      "verify_jwt": false,
+      "secret": "none; reads no credential",
+      "callback": "none; sends nothing (replaced by automind-warmup)",
+      "test": "retired engine answers 410 and has no provider or database call"
+    },
+    "automind-warmup": {
+      "caller": "C-Level owner (Yatta Aquecimento dashboard) and private scheduler sweep",
+      "auth_mode": "handler_verified_user_jwt",
+      "verify_jwt": false,
+      "secret": "service role, the chip UAZAPI instance token and AUTOMIND_* held only by the Edge Function; scheduler secret for sweep",
+      "callback": "Automind connect/disconnect webhooks only with AUTOMIND_WARMUP_ENABLED=true and the fixed tenant AUTOMIND_WARMUP_EMPRESA_ID; enrolling also needs the owner chip budget enabled",
+      "test": "enroll/remove idempotency, unknown never retried, kill switch removal, owner-only and no-network unit tests"
+    },
+    "warmup-processor": {
+      "caller": "private scheduler",
+      "auth_mode": "internal_secret",
+      "secret": "Supabase service role held only by Edge Function",
+      "callback": "none",
+      "test": "warmup simulation contract"
+    },
+    "pedidos-order-core": {
+      "caller": "MobiPedidos public storefront (anonymous customers)",
+      "auth_mode": "public_storefront_rate_limited",
+      "verify_jwt": false,
+      "secret": "service role held only by Edge Function; calls only the pedidos checkout, tracking and consumer Pix RPCs",
+      "callback": "none",
+      "test": "pedidos-order-core Deno contract"
+    },
+    "eva-product-sale": {
+      "caller": "Public MobiPedidos sale link page (/contratar), by opaque sale token (disabled)",
+      "auth_mode": "share_token",
+      "verify_jwt": false,
+      "secret": "opaque sale token checked in SQL; closed until EVA_MOBIPEDIDOS_SALE_ENABLED=true",
+      "callback": "Inbound-only: reads the offer, records the acceptance and starts the subscription checkout",
+      "test": "supabase/tests/database eva_mobipedidos sale link suite"
+    },
+    "pedidos-channels": {
+      "caller": "External channel event delivery and private scheduler (MobiPedidos channels, disabled)",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "webhook signature checked by the channel adapter; tick uses x-channels-secret (PEDIDOS_CHANNELS_CRON_SECRET)",
+      "callback": "Inbound-only while disabled; the iFood adapter is not registered yet",
+      "test": "pedidos-channels core.test.ts and supabase/tests/database/eva_pedidos_channels.test.sql"
+    },
+    "pedidos-google-business": {
+      "caller": "Portal user (JWT; connect_url and callback, state bound to the user who started it) and private scheduler tick (EVA_PEDIDOS_GOOGLE_BUSINESS_SYNC_ENABLED, default off; flag mobipedidos.google_business, default off)",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "connect_url and callback require the JWT of the store owner/admin; tick uses x-eva-scheduler-secret or service role; OAuth client from Function secrets GOOGLE_BUSINESS_CLIENT_ID and GOOGLE_BUSINESS_CLIENT_SECRET (not set until the owner configures them); refresh token lives in Vault per store",
+      "callback": "none (the OAuth redirect lands on the portal page, which posts code and state with the user JWT); outbound calls to Google Business Profile APIs only after the owner enables the flag",
+      "test": "google-business unit and eva_mobipedidos_google_business pgTAP"
+    },
+    "pedidos-client-error": {
+      "caller": "MobiPedidos SPA error report, anonymous with IP rate limit (disabled)",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "no caller secret: public report route, closed until EVA_PEDIDOS_CLIENT_ERROR_ENABLED=true; payload carries no personal data",
+      "callback": "Inbound-only: stores the report through a service role RPC, no external call",
+      "test": "pedidos-client-error core.test.ts"
+    },
+    "pedidos-logistics": {
+      "caller": "Storefront quote, merchant dispatch, Freemobi Open Delivery events and private scheduler (disabled)",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "webhook X-App-Signature HMAC with the store secret from Vault; sweep uses x-sweep-secret (PEDIDOS_LOGISTICS_SWEEP_SECRET)",
+      "callback": "Inbound and outbound to Freemobi only after EVA_PEDIDOS_LOGISTICS_ENABLED and od_logistics_enabled are on",
+      "test": "pedidos-logistics.test.ts and supabase/tests/database/pedidos_od_logistics.test.sql"
+    },
+    "yatta-api-token": {
+      "caller": "Partner API clients through OAuth client_credentials",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "client_secret from the API manager, compared only as SHA-256 in the database; off until EVA_API_TOKEN_ENABLED",
+      "callback": "none",
+      "test": "yatta-api-token.test.ts"
+    },
+    "yatta-api-mobimedical": {
+      "caller": "Partner API clients with a Bearer token from yatta-api-token",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "access token compared only as SHA-256 by eva_api_token_introspect, with scope and company checks; off until EVA_API_MOBIMEDICAL_ENABLED",
+      "callback": "none",
+      "test": "yatta-api-mobimedical.test.ts"
+    },
+    "yatta-api-cardapio": {
+      "caller": "Partner API clients with a Bearer token from yatta-api-token; logistics operator webhooks with X-App-Signature",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "access token compared only as SHA-256 by eva_api_token_introspect, with scope and store checks; operator webhooks verified by pedidos-logistics with the store HMAC secret; off until EVA_API_CARDAPIO_ENABLED",
+      "callback": "Calls the logistics operator only through the pedidos-logistics handler, after EVA_PEDIDOS_LOGISTICS_ENABLED and od_logistics_enabled are on",
+      "test": "yatta-api-cardapio.test.ts and supabase/tests/database/eva_api_cardapio.test.sql"
+    },
+    "pedidos-payments": {
+      "caller": "Payment gateway event delivery and private scheduler (MobiPedidos consumer Pix, disabled)",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "webhook token per store account compared in SQL (sha256); worker uses x-eva-internal-secret; gateway keys read from the Vault per charge; nothing is logged or returned",
+      "callback": "Inbound-only: webhook and worker stay on so open charges finish; EVA_MOBIPEDIDOS_PIX_ENABLED only blocks new charges; status and amount are confirmed through the gateway API of the event account",
+      "test": "mobipedidos-pix-edge.test.ts and supabase/tests/database/pedidos_pix_consumidor.test.sql"
+    },
+    "whatsapp-cloud-webhook": {
+      "caller": "Meta WhatsApp Cloud API",
+      "auth_mode": "meta_hub_signature",
+      "verify_jwt": false,
+      "secret": "WHATSAPP_CLOUD_APP_SECRET and WHATSAPP_CLOUD_VERIFY_TOKEN",
+      "callback": "provider callback",
+      "test": "whatsapp-meta-cloud signature, subscription and payload contract"
+    },
+    "whatsapp-cloud-templates": {
+      "caller": "C-Level owner UI",
+      "auth_mode": "user_jwt",
+      "secret": "WHATSAPP_CLOUD_ACCESS_TOKEN; never returned",
+      "callback": "none",
+      "test": "whatsapp-meta-cloud templates contract"
+    },
+    "lead-intake": {
+      "caller": "public site and landing page form, WhatsApp link (anonymous visitors)",
+      "auth_mode": "public_lead_form_rate_limited",
+      "verify_jwt": false,
+      "secret": "service role held only by Edge Function; calls only eva_lead_intake_source_config, eva_lead_intake_submit and eva_lead_intake_whatsapp_ref_create",
+      "callback": "none; the opening is registered through eva_ad_lead_opening_register (approach front) behind eva.ad_lead_approach",
+      "test": "tests/unit/lead-intake.test.ts and pgTAP eva_captacao_leads"
+    },
+    "meta-leads-webhook": {
+      "caller": "Meta Lead Ads webhook (page leadgen)",
+      "auth_mode": "meta_hub_signature",
+      "verify_jwt": false,
+      "secret": "META_LEADS_VERIFY_TOKEN, META_APP_SECRET, META_PAGE_ACCESS_TOKEN (names only; never returned); service role held only by Edge Function",
+      "callback": "GET graph.facebook.com/{leadgen_id} (read the lead fields) only after a valid signature and an enabled source",
+      "test": "tests/unit/lead-intake.test.ts and pgTAP eva_captacao_leads"
+    },
+    "meta-social-webhook": {
+      "caller": "Meta webhook of the Facebook page and Instagram account (leadgen and messages)",
+      "auth_mode": "meta_hub_signature",
+      "verify_jwt": false,
+      "secret": "META_SOCIAL_VERIFY_TOKEN, META_SOCIAL_APP_SECRET or META_APP_SECRET, META_PAGE_ACCESS_TOKEN, META_SOCIAL_INBOUND_KEY_ID, META_SOCIAL_INBOUND_KEY_SECRET (names only; never returned); service role held only by Edge Function",
+      "callback": "404 while flag eva.meta_social_inbound is off; with it on and a valid signature: GET graph.facebook.com/{leadgen_id} and POST to crm-inbound-lead (HMAC key), only for an enabled source",
+      "test": "tests/unit/meta-social.test.ts"
+    },
+    "eva-product-checkout": {
+      "caller": "Authenticated MobiPedidos store owner (EVA single login)",
+      "auth_mode": "user_jwt_plus_backend_store_owner_authorization",
+      "verify_jwt": true,
+      "secret": "Key of the routed account (default Asaas account, eva_billing_account_runtime_secret or, for an already dispatched route, eva_product_subscription_frozen_secret) and service role remain server-only",
+      "callback": "Existing Asaas inbox; paid plan applied by eva_product_subscription_inbox_process after PAYMENT_RECEIVED; effects require the existing company/product checkout permit; receiver and account decided by the routing layer and recorded on the subscription",
+      "test": "product-subscription-checkout.test.ts, product-checkout-no-charge-gates.test.ts, charge-routing.test.ts, eva_product_checkout_mobipedidos.test.sql and eva_payment_routing.test.sql: owner scope, single dispatch, receipt, activation only after payment, no provider call without every gate, route recorded before dispatch and frozen after it"
+    },
+    "yatta-api-core": {
+      "caller": "Partner API clients with a Bearer token from yatta-api-token; internal webhook dispatch route with its own secret",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "access token compared only as SHA-256 by eva_api_token_introspect, with scope and partner checks; dispatch route needs EVA_API_WEBHOOK_DISPATCH_SECRET; webhook signing secrets live in Supabase Vault; off until EVA_API_CORE_ENABLED",
+      "callback": "Outbound HTTPS POST to partner webhook URLs only after EVA_API_WEBHOOK_DELIVERY_ENABLED is on and the dispatch route is called (no schedule); SSRF guard blocks private, local and reserved addresses and redirects",
+      "test": "yatta-api-core.test.ts and supabase/tests/database/eva_api_core.test.sql"
+    },
+    "pedidos-whatsapp": {
+      "caller": "MobiPedidos SPA, store owner/admin/manager connecting the store WhatsApp by QR (disabled)",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "member JWT validated in the handler (auth.getUser) plus owner/admin/manager check in SQL; UAZAPI admin token from env and device token from the vault, never returned",
+      "callback": "Outbound to UAZAPI only after EVA_PEDIDOS_WHATSAPP_ENABLED=true and the store capability mobipedidos.whatsapp_notify",
+      "test": "pedidos-whatsapp.test.ts and supabase/tests/database/pedidos_whatsapp_notify.test.sql"
+    },
+    "pedidos-whatsapp-notify-worker": {
+      "caller": "Private scheduler (MobiPedidos WhatsApp order notices, disabled)",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "requireInternalOrServiceRoleRequest (x-eva-internal-secret or service role); device token read from the vault; phone never logged",
+      "callback": "Outbound WhatsApp text through messageDelivery barriers only after EVA_PEDIDOS_WHATSAPP_ENABLED=true",
+      "test": "pedidos-whatsapp-notify-worker.test.ts and supabase/tests/database/pedidos_whatsapp_notify.test.sql"
+    },
+    "pedidos-ai-billing": {
+      "caller": "Authenticated MobiPedidos store member (owner, admin or manager for status/trial; owner for subscribe/cancel)",
+      "auth_mode": "user_jwt_plus_backend_store_role_authorization",
+      "verify_jwt": true,
+      "secret": "Service role and the routed Asaas account key remain server-only (same checkout wiring as eva-product-checkout)",
+      "callback": "Existing Asaas inbox; AI module capabilities applied by eva_product_subscription_inbox_process after PAYMENT_RECEIVED; off unless EVA_PEDIDOS_AI_BILLING_ENABLED and runtime flag eva_mobipedidos_ai_billing; charging also requires eva_paid_checkout and the company/product checkout permit",
+      "test": "pedidos-ai-billing.test.ts and eva_mobipedidos_ai_modules_billing.test.sql: flag off, module codes, trial once per module and store, audio requires IA, price from catalog, capabilities on trial/payment/overdue/cancel"
+    }
+  }
+}

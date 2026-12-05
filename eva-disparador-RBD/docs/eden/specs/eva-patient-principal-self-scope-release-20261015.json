@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-PATIENT-PRINCIPAL-SELF-SCOPE-RESOLUTION-RELEASE-20261015",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-15",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "MOBIMEDICAL_PATIENT_PRINCIPAL_SELF_SCOPE_RESOLUTION",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261015060000_eva_patient_principal_self_scope_resolution.sql"],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "This manifest prepares a narrowly scoped release only. Preview reconciles only the listed forward migration. Apply requires exact-main successful CI, a clean remote migration preview, and separate exact-SHA production authorization. The migration resolves the self-binding tenant from the signed-in C-Level's unique active MobiMedical membership and capability; it does not modify identities, CRM records, bindings, OTP settings, providers, or secrets."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "edgeFunctionMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true,
+    "patientBindingActivationNotIncluded": true,
+    "patientOtpDeliveryNotIncluded": true
+  },
+  "domains": {
+    "patient_principal_self_scope_20261015": {
+      "migrationsPrefix": ["20261015060000"],
+      "migrations": ["20261015060000_eva_patient_principal_self_scope_resolution.sql"],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "Preview reconciles only the single listed forward migration. Apply only after exact-SHA successful main CI, clean preview receipt, and separate production authorization; publish the matching immutable application/scheduler SHA. No Edge Functions, identity changes, patient binding, OTP, provider, clinical eligibility, scheduler configuration, runtime environment, secret, financial, or external-effect mutation."
+    }
+  }
+}

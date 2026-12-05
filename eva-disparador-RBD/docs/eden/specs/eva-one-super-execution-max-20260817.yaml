@@ -1,0 +1,575 @@
+schema_version: 4
+id: EVA-ONE-SUPER-EXECUTION-MAX-20260817
+status: SOLE_CANONICAL_EXECUTION_MANIFEST
+authority: docs/eden/EDEN-EVA-ONE-SUPER-EXECUTION-MAX-20260817.md
+canonical_scope_amendments:
+  - docs/eden/EDEN-EVA-NOTION-MCP-GOVERNED-IN-SCOPE-20260817.md
+coordinator: terra
+report_time_unit: minutes
+scope_priority: completeness_over_sub10
+
+invariants:
+  preserve_supabase_auth: true
+  alter_sso: false
+  destructive_migration: false
+  second_ledger: false
+  second_crm: false
+  second_policy_engine: false
+  second_dispatch_authority: false
+  second_eden_truth: false
+  cross_tenant_widening: false
+  secret_in_frontend_or_logs: false
+  finance_posting: false
+  sales_commission_effect: false
+  real_send: false
+  real_pix: false
+  real_payout: false
+  real_anticipation: false
+  salvy_real: false
+  generic_mcp_live: false
+  notion_mcp_governed_live_target: true
+  notion_can_overwrite_eden_silently: false
+  telephony_live: false
+  email_real: false
+  external_erp_real: false
+  queue_kernel_real: false
+  product_default_deny: true
+  forward_fix_only: true
+
+sources:
+  runtime_main: main
+  harvest_branch: batch/rehearsal-eva-full-20260817
+  harvest_pr: 146
+  multiproduct_prebuild: docs/eden/prebuild/multiproduct/
+  future_runtime_prebuild: docs/eden/prebuild/future-runtime/
+  business_rules_prebuild: docs/eden/prebuild/future-runtime/yatta-business-rules-prebuild.yaml
+  mcp_control_plane_manifest: docs/eden/prebuild/mcp/MCP-CONTROL-PLANE-MANIFEST.yaml
+  mcp_control_plane_prebuild: docs/eden/prebuild/mcp/full-control-plane-prebuild.ts
+  mcp_control_plane_tests: docs/eden/prebuild/mcp/full-control-plane-prebuild.test.ts
+  mcp_ui_fastpath: docs/eden/prebuild/mcp/apply/apply-mcp-ui-prebuild.sh
+  notion_scope: docs/eden/EDEN-EVA-NOTION-MCP-GOVERNED-IN-SCOPE-20260817.md
+  coverage_audit: docs/eden/EDEN-SUB10-COVERAGE-AUDIT-20260817.md
+  canonical_runner: scripts/eden/eva-one-super-execution-max.sh
+
+hotspots:
+  H1: { name: auth_membership_capability_rls, merge: serial }
+  H2: { name: migrations_schema_authority, merge: serial }
+  H3: { name: orchestra_dispatch_effect_ledger_mcp, merge: serial }
+  H4: { name: finance_v11_wallet_treasury, merge: serial }
+  H5: { name: routes_sidebar_product_context, merge: serial }
+
+barriers:
+  - id: A
+    requires:
+      [current_main_sha_frozen, auth_sso_diff_zero, membership_capability_authority_resolved]
+  - id: B
+    requires: [migration_timestamps_reserved, target_paths_reserved, no_destructive_migration]
+  - id: C
+    requires:
+      [
+        dispatch_single_authority_resolved,
+        effect_unknown_semantics_resolved,
+        mcp_control_plane_authority_resolved,
+      ]
+  - id: D
+    requires: [finance_v11_confirmed_single_ledger, wallet_treasury_writer_authority_resolved]
+  - id: E
+    requires: [route_product_context_reconciled]
+  - id: F
+    requires:
+      [
+        directed_tests_green,
+        negative_tests_green,
+        notion_negative_tests_green_or_external_auth_pending,
+        final_diff_reviewed,
+        final_ci_sha_identified,
+      ]
+
+waves:
+  - id: W0
+    title: preflight_production_git_supabase_ci
+    owner: terra
+    tasks:
+      - freeze_current_main
+      - compare_main_pr146_once
+      - classify_already_done_harvest_tiny_adapt_blocker
+      - prove_readyz_release_identity
+      - reconcile_vps_routes
+      - reconcile_supabase_migration_history
+      - reconcile_edge_function_inventory_and_jwt
+      - record_final_ci_requirements
+      - confirm_no_historical_release_is_deploy_target
+
+  - id: W1
+    title: identity_capability_product_authority
+    lane: luna_a
+    hotspots: [H1, H2, H5]
+    tasks:
+      - supabase_identity_single_authority
+      - tenant_scoped_admin_create_user
+      - role_capability_product_company_matrix
+      - product_authorization
+      - rls_rpc_fail_closed
+      - portal_central_residual_forward_fix
+      - products_page
+      - product_launch_broker
+      - multiproduct_registry
+      - legal_entity_history
+      - fake_payment_intent
+      - academy_product_scope
+      - mfa_readiness_default_off_without_sso_change
+
+  - id: W2
+    title: crm_seller_academy_clinic_patient
+    lane: luna_a
+    tasks:
+      - seller_profile_readiness
+      - seller_self_registration
+      - juliana_team_default_configurable
+      - seller_transfer_workflow
+      - seller_discount_maker_checker
+      - seller_product_authorization
+      - lead_opportunity_separation
+      - crm_scoring_versioned
+      - crm_loss_reasons
+      - seller_utm_attribution
+      - customer_lifecycle
+      - privacy_safe_handoff
+      - media_payload_allowlist
+      - academy_internal_supabase_only
+      - academy_quiz_simulation_training_certification
+      - academy_access_gate_after_approval_when_applicable
+      - clinic_patient_single_identity
+      - consent_optout_dedupe_handoff
+      - portal_patient_journey
+      - trial_single_pa_consultation_rule
+      - standalone_consult_prepaid_rule
+
+  - id: W3
+    title: policy_knowledge_brand_agents_orchestra_mcp_notion
+    lane: luna_b
+    hotspots: [H3, H5]
+    tasks:
+      - policy_arbiter
+      - policy_decision_persistence
+      - knowledge_offer_registry
+      - brand_registry
+      - knowledge_gap
+      - agent_registry
+      - orchestrator_m0
+      - orchestrator_shadow_m1
+      - conversation_auditor_shadow_agent
+      - decision_lineage
+      - allowed_tools_capabilities
+      - max_hops
+      - retry_budgets
+      - deadline
+      - cycle_detection
+      - circuit_breaker
+      - fallback_agent_human
+      - t01_t30
+      - eva_mcp_gateway_runtime_ready
+      - mcp_client_registry
+      - mcp_server_registry
+      - mcp_tool_registry
+      - mcp_tool_packs
+      - mcp_agent_registry_binding
+      - mcp_temporary_grants
+      - mcp_dry_run_write_effect
+      - mcp_explain_why_reason_codes
+      - mcp_cost_rate_execution_budgets
+      - mcp_tenant_product_capability_enforcement
+      - mcp_policy_arbiter_binding
+      - mcp_privacy_data_minimization
+      - mcp_timeout_retry_deadline_circuit_cycle
+      - mcp_audit_trace_correlation
+      - mcp_kill_switches
+      - eden_control_plane_read_adapters
+      - mcp_resources_prompts_foundation
+      - mcp_clevel_control_surface
+      - mcp_clevel_tool_registry_surface
+      - mcp_clevel_governance_surface
+      - notion_mcp_real_adapter
+      - notion_oauth_server_side
+      - notion_connection_workspace_registry
+      - notion_tool_discovery_allowlist
+      - notion_agent_tenant_product_capability_binding
+      - notion_policy_arbiter_binding
+      - notion_knowledge_registry_binding
+      - notion_governed_read
+      - notion_governed_write
+      - notion_content_hash_version_lineage
+      - notion_candidate_change_for_canonical_rules
+      - notion_conflict_eden_wins
+      - notion_webhook_endpoint
+      - notion_webhook_signature_replay_dedupe
+      - notion_fetch_after_event
+      - notion_sync_reconciliation
+      - notion_circuit_breaker_kill_switch
+      - notion_admin_clevel_observability
+      - notion_external_auth_smoke_when_credentials_available
+      - t_mcp_01_t_mcp_30
+      - t_notion_01_t_notion_25
+
+  - id: W4
+    title: dispatch_voice_elevenlabs_salvy_boundary
+    lane: luna_c
+    hotspots: [H3]
+    tasks:
+      - dispatch_single_authority
+      - effect_lock_receipt_reconciliation
+      - delivery_unknown_no_blind_retry
+      - voice_job
+      - evolution_media_adapter
+      - elevenlabs_stt_real_code
+      - elevenlabs_tts_real_code
+      - elevenlabs_voice_reply_real_code
+      - elevenlabs_post_call_hmac
+      - zero_raw_audio_persistence
+      - transcript_retention_5_years
+      - zero_retention_gate
+      - voice_provider_allowlist_killswitch
+      - legacy_transcription_fail_closed
+      - salvy_code_ready_gated
+      - whatsapp_real_stays_off
+      - email_real_stays_off
+
+  - id: W5
+    title: finance_treasury_wallet_semantics
+    lane: luna_d
+    hotspots: [H2, H4]
+    tasks:
+      - finance_base_advanced
+      - financial_trace
+      - finance_reconciliation
+      - internal_wallet
+      - treasury_subaccounts
+      - pending_available_reserved_net_position
+      - internal_payout_fake_safe
+      - corporate_debt_contribution_remuneration_semantics
+      - yatta_shareholder_75_25_semantics
+      - yatta_profit_50_reserve_50_shareholder_pool
+      - mobipedidos_yatta_two_thirds_michael_one_third
+      - mobipedidos_debt_to_yatta_10000_priority
+      - michael_mobimedical_10pct_net_profit_role_comp_pending_accounting_base
+      - business_financing_40000_pending_details
+      - obligation_waterfall
+      - finance_maker_checker
+      - franchise_finance_view
+      - external_finance_fake_first_boundary
+
+  - id: W6
+    title: rh_franchise_bi_bids_notifications_metrics
+    lane: luna_d
+    tasks:
+      - rh_ux
+      - pj_clt_closing_rules
+      - pj_cycle_mon_sun_close_mon_pay_wed
+      - clt_monthly_pay_fifth_business_day
+      - franchise_own_scope
+      - unit_bi
+      - bids_pipeline
+      - c_level_notification_center
+      - c_level_sensitive_approval_policy
+      - c_level_future_dedicated_channel_default_off
+      - north_star
+      - anomaly_rules
+      - data_quality_gap
+      - capacity_gate
+      - stop_required_blocks_scale
+
+  - id: W7
+    title: incident_restore_purge_race_load_final_qa
+    lane: luna_d
+    tasks:
+      - incident_registry_sev0_sev3
+      - containment_killswitch_recovery_postmortem
+      - rpo_rto
+      - restore_synthetic_harness
+      - purge_audit_harness
+      - lead_create_concurrency_100
+      - dispatch_retry_concurrency_100
+      - fake_withdrawal_concurrency_100
+      - cross_tenant_concurrency_negative
+      - invalid_lifecycle_transition_negative
+      - agent_cycle_negative
+      - mcp_negative_pack_t_mcp_01_t_mcp_30
+      - notion_negative_pack_notion_01_notion_25
+      - final_readyz_sha_proof
+      - final_git_edge_parity
+      - final_effect_registry_off_proof_except_explicit_governed_notion_mcp
+
+mcp_runtime:
+  control_plane_runtime_ready: true
+  generic_external_mcp_activate_now: false
+  generic_sql_access: false
+  generic_provider_access: false
+  default_policy: deny
+  clients:
+    EVA_INTERNAL: runtime_ready
+    NOTION: governed_live_target
+    CODEX: default_off
+    CHATGPT: default_off
+    ELEVENLABS: default_off
+    PARTNER_FUTURE: default_off
+  requirements:
+    - server_registry
+    - client_registry
+    - tool_registry
+    - tool_packs
+    - agent_binding
+    - tool_allowlist
+    - capability_check
+    - tenant_product_agent_scope
+    - temporary_grants
+    - dry_run
+    - explain_why
+    - cost_rate_execution_budgets
+    - secret_isolation
+    - timeout_retry_deadline_circuit_cycle
+    - correlation_receipt_trace
+    - data_minimization
+    - injection_defense_boundary
+    - cross_tenant_privilege_negatives
+    - zrm_hipaa_gate
+    - eden_control_plane_read_adapters
+    - resources_prompts_foundation
+    - c_level_control_surfaces
+
+notion:
+  part_of_eva: true
+  in_super_execution: true
+  activation_target: governed_live
+  generic_workspace_access: false
+  eden_canonical_authority: true
+  silent_canonical_overwrite: false
+  raw_clinical_sync: false
+  credentials_server_only: true
+  fail_closed: true
+  connection_states: [CONNECTED, DEGRADED, DISABLED, REAUTH_REQUIRED, EXTERNAL_AUTH_PENDING]
+  content_classes:
+    operational_read: governed_allowed
+    operational_write: governed_allowlist_audited
+    canonical_rule_change: candidate_change_requires_policy_and_review
+  requirements:
+    - real_mcp_adapter
+    - oauth_or_supported_secure_auth
+    - connection_workspace_registry
+    - server_tool_registration
+    - tool_discovery_allowlist
+    - agent_registry_binding
+    - tenant_company_product_capability_scope
+    - policy_arbiter_binding
+    - knowledge_offer_brand_registry_binding
+    - decision_lineage
+    - content_hash_versioning
+    - governed_read
+    - governed_write
+    - candidate_change_flow
+    - conflict_detection_eden_wins
+    - webhook_endpoint
+    - webhook_signature_verification
+    - webhook_replay_dedupe
+    - fetch_after_event
+    - reconciliation
+    - timeout_retry_deadline_circuit
+    - kill_switch
+    - pii_clinical_minimization
+    - injection_defense
+    - admin_clevel_observability
+  external_dependencies:
+    - notion_user_or_workspace_authorization
+    - notion_credentials_or_oauth_grant
+    - webhook_registration_if_dashboard_action_required
+  allowed_completion_without_external_credentials:
+    - NOTION_MCP_RUNTIME_READY
+    - NOTION_CONNECTION_EXTERNAL_AUTH_PENDING
+
+future_default_off:
+  mfa:
+    code_ready: readiness_only
+    activate_now: false
+  generic_mcp:
+    code_ready: true
+    activate_now: false
+  elevenlabs_agents: { code_ready: true, activate_now: false }
+  telephony:
+    providers: [elevenlabs, sip, twilio]
+    code_ready: true
+    activate_now: false
+  salvy_real: { code_ready: true, activate_now: false }
+  whatsapp_real: { code_ready: gated, activate_now: false }
+  email_real: { code_ready: gated, activate_now: false }
+  queue_kernel_real: { code_ready: gated, activate_now: false }
+  external_finance:
+    providers: [fake, asaas, bank_pix]
+    code_ready: true
+    activate_now: false
+  mobipedidos_external_runtime: { code_ready: contract_only, activate_now: false }
+
+business_rules:
+  seller_default_team: juliana_configurable_id
+  seller_current_regime: pj_home_office
+  seller_discount_requires_supervision: true
+  seller_self_approval_forbidden: true
+  pj_closing_cycle: monday_to_sunday
+  pj_close_day: monday
+  pj_pay_day: wednesday
+  clt_closing_cycle: monthly
+  clt_pay_deadline: fifth_business_day
+  mobimedical_commercial_active: true
+  freemobi_commercial_active: false
+  mobipedidos_commercial_active: false
+  trial_pa_consultation_limit: 1
+  standalone_consult_requires_prepaid: true
+  portal_patient_required: true
+  c_level_sensitive_decision_approval: true
+  audio_raw_persisted_by_eva: false
+  transcript_retention_years: 5
+  product_is_not_tenant: true
+  partner_channel_grants_tenant_access: false
+  prices_coverage_from_approved_registry_only: true
+  notion_is_operational_surface_not_canonical_truth: true
+  eden_is_canonical_business_engineering_truth: true
+
+required_negative_tests:
+  - auth_sso_diff_zero
+  - cross_tenant_denied
+  - product_does_not_grant_tenant
+  - seller_cannot_approve_self
+  - discount_without_approval_denied
+  - clinical_data_not_used_for_commercial_scoring_or_media
+  - unknown_media_payload_field_denied
+  - higher_policy_tier_wins
+  - disabled_agent_not_routable
+  - agent_cycle_blocked
+  - tool_outside_allowlist_denied
+  - conversation_auditor_has_no_customer_effect
+  - dispatch_retry_single_effect
+  - unknown_effect_not_blind_retried
+  - voice_raw_audio_not_persisted
+  - mcp_generic_sql_denied
+  - mcp_generic_provider_denied
+  - mcp_unknown_client_denied
+  - mcp_agent_disabled_denied
+  - mcp_tool_outside_allowlist_denied
+  - mcp_pack_without_capability_denied
+  - mcp_cross_tenant_denied
+  - mcp_cross_product_denied
+  - mcp_temporary_grant_expired_denied
+  - mcp_temporary_grant_exhausted_denied
+  - mcp_dry_run_write_zero_external_effect
+  - mcp_dry_run_effect_zero_provider_effect
+  - mcp_explain_why_no_pii_or_secret
+  - mcp_prompt_tool_injection_denied_or_sanitized
+  - mcp_replay_write_effect_deduped
+  - mcp_retry_budget_enforced
+  - mcp_cycle_blocked
+  - mcp_deadline_enforced
+  - mcp_circuit_open_blocks
+  - mcp_half_open_probe_only
+  - mcp_rate_limit_enforced
+  - mcp_cost_budget_enforced
+  - mcp_stop_required_blocks_scale
+  - mcp_client_agent_disagreement_denied
+  - mcp_read_respects_privacy_tenant
+  - mcp_finance_no_second_ledger
+  - mcp_dispatch_no_second_authority
+  - mcp_eden_no_second_truth
+  - mcp_secrets_never_output_or_trace
+  - mcp_external_effects_fail_closed_except_explicit_governed_connection
+  - mcp_privilege_escalation_denied
+  - notion_unauthorized_connection_denied
+  - notion_disabled_connection_denied
+  - notion_tool_outside_allowlist_denied
+  - notion_agent_without_capability_denied
+  - notion_cross_tenant_read_denied
+  - notion_cross_product_widening_denied
+  - notion_secret_never_returned_or_logged
+  - notion_clinical_pii_boundary_denied_or_redacted
+  - notion_prompt_tool_injection_cannot_expand_privilege
+  - notion_write_replay_deduped
+  - notion_retry_budget_enforced
+  - notion_circuit_open_blocks_half_open_probe_only
+  - notion_stop_required_blocks_scale
+  - notion_webhook_invalid_signature_denied
+  - notion_webhook_replay_deduped
+  - notion_event_lineage_persisted
+  - notion_operational_write_audited
+  - notion_canonical_rule_edit_becomes_candidate
+  - notion_eden_wins_conflict
+  - notion_kill_switch_blocks_writes
+  - notion_knowledge_source_hash_version_preserved
+  - notion_agent_lifecycle_enforced
+  - notion_disabled_retired_agent_denied
+  - notion_unknown_write_not_blind_retried
+  - notion_reauth_fail_closed
+  - telephony_disabled_by_default
+  - finance_real_provider_denied
+  - fake_withdrawal_no_double_spend
+  - customer_active_not_inferred_from_payment_only
+  - partner_channel_does_not_grant_tenant
+  - stop_required_blocks_automatic_scale
+  - mfa_readiness_does_not_change_current_sso
+
+final_ci:
+  - quality
+  - frontend_typecheck
+  - worker_typecheck
+  - lint
+  - build
+  - db_reset
+  - migrations_full_history
+  - pgtap
+  - deno_edge_checks
+  - edge_inventory
+  - fake_queue
+  - concurrency
+  - secret_scan
+  - dependency_audit
+  - directed_e2e
+  - mcp_directed_e2e
+  - notion_mcp_directed_e2e_or_external_auth_pending_proof
+
+fast_path:
+  canonical_runner: scripts/eden/eva-one-super-execution-max.sh
+  target_direct_minutes: 9.5
+  target_is_optimization_not_scope_limit: true
+  completeness_over_time_target: true
+  best_case_minutes: [6, 8]
+  probable_minutes: [8, 9.5]
+  condition: runner_check_pass_plus_single_delta_without_structural_drift
+  excludes:
+    [
+      remote_ci_wait,
+      cold_downloads,
+      provider_setup,
+      credentials,
+      deploy_wait,
+      g5_human,
+      production_canary,
+      real_restore_proof,
+      notion_external_oauth_user_action,
+    ]
+  structural_drift_state: NO_GO_SUB10_STRUCTURAL_DRIFT
+
+completion:
+  success_state: EVA_UNIFIED_MAX_RC_READY
+  external_effects_state: EXTERNAL_EFFECTS_STILL_GATED_EXCEPT_EXPLICIT_GOVERNED_NOTION_MCP
+  environment_pending_state: ENVIRONMENT_PROOF_PENDING
+  mcp_states:
+    - EVA_MCP_GATEWAY_RUNTIME_READY
+    - EVA_MCP_CLIENT_REGISTRY_READY
+    - EVA_MCP_SERVER_REGISTRY_READY
+    - EVA_MCP_TOOL_REGISTRY_READY
+    - EVA_MCP_TOOL_PACKS_READY
+    - EVA_MCP_TEMPORARY_GRANTS_READY
+    - EVA_MCP_DRY_RUN_READY
+    - EVA_MCP_EXPLAIN_WHY_READY
+    - EVA_MCP_COST_GOVERNANCE_READY
+    - EVA_MCP_CLEVEL_CONTROL_SURFACES_READY
+    - EVA_INTELLIGENCE_CONTROL_PLANE_READY_IN_CODE
+    - NOTION_MCP_RUNTIME_READY
+    - NOTION_GOVERNED_SYNC_READY
+    - NOTION_CANONICAL_CHANGE_CANDIDATE_FLOW_READY
+    - NOTION_EXTERNAL_AUTH_CONNECTED_OR_EXPLICITLY_PENDING

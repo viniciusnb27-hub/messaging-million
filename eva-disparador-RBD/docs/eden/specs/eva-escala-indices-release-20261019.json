@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-ESCALA-INDICES-60MIL-RELEASE-20261019",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-18",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "SCALE_READINESS_INDEXES_60K_CUSTOMERS",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261020010000_eva_escala_indices_60mil.sql"],
+      "edgeFunctions": [],
+      "application": false,
+      "rule": "This manifest prepares the scale readiness indexes measured on a local Postgres 17 seeded for 60k customers (280k crm_leads, 100k conversations, 500k messages, 250k agent jobs, ~1.4M finance rows). 20261020010000 only runs CREATE INDEX IF NOT EXISTS, each guarded by a table/column existence check because prod and the repository diverged; it changes no function, policy, grant or data. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization. No Edge Function, application, provider, secret, runtime environment, scheduler or billing change."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "edgeFunctionMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true,
+    "applicationDeployForbidden": true
+  },
+  "domains": {
+    "eva_escala_indices_20261019": {
+      "migrationsPrefix": ["20261020010000"],
+      "migrations": ["20261020010000_eva_escala_indices_60mil.sql"],
+      "edgeFunctions": [],
+      "application": false,
+      "rule": "Preview reconciles only 20261020010000. Apply only after exact-SHA successful main CI, a clean preview receipt and separate production authorization. Indexes only: no Edge Function, application, provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

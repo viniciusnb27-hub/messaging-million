@@ -1,0 +1,15 @@
+{
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "pruningRemoteFunctionsForbidden": true,
+    "providerActivationForbidden": true
+  },
+  "domains": {
+    "aiqfome_catalog_status_20261003": {
+      "edgeFunctions": ["aiqfome-integration-status"],
+      "rule": "Deploy only the status Function's UTF-8 secret-bound validation. This manifest does not deploy migrations, enable catalog ingest, start the collector, or prune remote Functions. Catalog activation remains a separate explicitly confirmed workflow input."
+    }
+  }
+}

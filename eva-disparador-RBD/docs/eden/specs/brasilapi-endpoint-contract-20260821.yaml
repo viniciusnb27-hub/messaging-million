@@ -1,0 +1,181 @@
+schema_version: 1
+id: BRASILAPI-ENDPOINT-CONTRACT-20260821
+status: PINNED_EXTERNAL_PROVIDER_CONTRACT
+provider: brasilapi
+provider_class: public_data_aggregator
+verified_at: 2026-08-21
+official_docs: https://brasilapi.com.br/docs
+base_url_runtime: https://brasilapi.com.br/api
+
+terms:
+  project_status: beta_experimental
+  crawling_or_full_scan: forbidden
+  automated_bulk_enumeration: forbidden
+  expected_usage_shape: user_or_business_event_driven_lookup
+  rate_limit_contract_published: false
+  eva_policy:
+    - no_background_full_sync
+    - no_sequential_enumeration
+    - cache_repeated_reference_data
+    - throttle_and_backoff_on_429
+    - circuit_breaker_on_repeated_transient_failure
+
+p0_endpoints:
+  company.cnpj.lookup:
+    method: GET
+    path: /cnpj/v1/{cnpj}
+    input:
+      cnpj: 14_character_cnpj_accepting_current_alphanumeric_format
+    success: [200]
+    expected_errors: [400, 404]
+    notes:
+      - provider_description_references_Minha_Receita
+      - response_contains_company_registration_status_partners_and_activities
+      - never_treat_as_kyc
+
+  postal.cep.lookup_v2:
+    method: GET
+    path: /cep/v2/{cep}
+    input:
+      cep: 8_digits_with_optional_hyphen
+    success: [200]
+    expected_errors: [400, 404, 500]
+    notes:
+      - multiple_providers_with_fallback
+      - includes_geolocation_when_available
+      - coordinates_may_be_inaccurate_and_are_based_on_OpenStreetMap
+      - timezone_is_not_promised_by_brasilapi_contract
+
+  calendar.holidays:
+    method: GET
+    path: /feriados/v1/{ano}
+    query:
+      uf: optional_two_letter_state
+    input:
+      ano: integer_1900_to_2199
+    success: [200]
+    expected_errors: [400, 404, 500]
+    notes:
+      - national_holidays
+      - movable_holidays_calculated
+      - state_holidays_when_uf_is_supported
+      - not_the_complete_eva_business_calendar_authority
+
+  banking.banks.list:
+    method: GET
+    path: /banks/v1
+    success: [200]
+    notes: [cache_reference_catalog]
+
+  banking.banks.lookup:
+    method: GET
+    path: /banks/v1/{code}
+    success: [200]
+    expected_errors: [404]
+
+  banking.pix_participants:
+    method: GET
+    path: /pix/v1/participants
+    success: [200]
+    expected_errors: [500]
+    notes:
+      - data_described_as_obtained_from_Banco_Central_do_Brasil
+      - current_day_or_last_business_day
+      - inicio_operacao_may_be_empty_since_Bacen_change_in_2025
+      - does_not_validate_pix_key_or_owner
+      - cache_reference_catalog_and_do_not_poll_aggressively
+
+  geo.ddd.lookup:
+    method: GET
+    path: /ddd/v1/{ddd}
+    success: [200]
+    expected_errors: [404, 500]
+
+  geo.ddd.lookup_v2:
+    method: GET
+    path: /ddd/v2/{ddd}
+    success: [200]
+    expected_errors: [404, 500]
+    notes: [prefer_v2_when_normalizer_contract_is_proven]
+
+  geo.ddd.by_uf:
+    method: GET
+    path: /ddd/uf/v1/{uf}
+    success: [200]
+    expected_errors: [404, 500]
+
+  economic.rates.list:
+    method: GET
+    path: /taxas/v1
+    success: [200]
+    notes:
+      - official_interest_rates_and_indices_according_to_provider_docs
+      - values_are_time_sensitive
+
+  economic.rates.lookup:
+    method: GET
+    path: /taxas/v1/{sigla}
+    success: [200]
+    expected_errors: [404]
+
+  economic.fx.currencies:
+    method: GET
+    path: /cambio/v1/moedas
+    success: [200]
+    expected_errors: [500]
+
+  economic.fx.quote:
+    method: GET
+    path: /cambio/v1/cotacao/{moeda}/{data}
+    input:
+      data: YYYY-MM-DD
+      moeda: provider_supported_currency
+    success: [200]
+    expected_errors: [404]
+    notes:
+      - for_weekends_and_holidays_provider_returns_last_available_business_day
+      - data_available_from_1984_11_28_according_to_provider_docs
+      - response_can_contain_multiple_bulletins_including_PTAX_close
+      - normalizer_must_make_quote_selection_semantics_explicit
+
+contract_ready_not_p0:
+  - /cvm/corretoras/v1
+  - /cvm/corretoras/v1/{cnpj}
+  - /fipe/tabelas/v1
+  - /fipe/marcas/v1
+  - /fipe/detalhes/v1/{vehicleType}/{makerCode}/{modelCode}/{yearCode}
+  - /tickers/b3/acoes/v1
+  - /tickers/b3/fundos/v1/{typeFund}
+  - /ibge/regioes/v1
+  - /ibge/uf/v1/regiao/{regionCode}
+
+normalization_decisions:
+  cnpj:
+    store_input_canonical: uppercase_unformatted
+    preserve_provider_raw: no_by_default
+  cep:
+    canonical: eight_digits
+    coordinates_confidence: derived_external_non_authoritative
+  holidays:
+    eva_output: date_name_scope_source
+  banks:
+    eva_output: code_ispb_name_full_name
+  pix_participants:
+    eva_output: ispb_name_short_name_participation_mode_participation_type_start_when_present
+  ddd:
+    eva_output: ddd_state_cities
+  rates:
+    eva_output: name_value_retrieved_at
+  fx:
+    eva_output: currency_requested_date_provider_effective_date_bulletins_retrieved_at
+    quote_selection: explicit_consumer_policy_required
+
+implementation_guardrails:
+  browser_direct_base_url_reference: forbidden
+  raw_endpoint_selection_by_user: forbidden
+  adapter_paths_fixed_in_code: true
+  endpoint_allowlist_tests: required
+  terms_of_use_test_or_static_guard_against_crawling: required
+  bulk_job_default: denied
+  event_driven_lookup: allowed
+  cache_first_for_reference_catalogs: true

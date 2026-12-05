@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "code": "funeral-telemedicine",
+  "version": 1,
+  "name": "Planos Funerários + Telemedicina",
+  "description": "Gestão de famílias, planos funerários, telemedicina, contratos, cobrança, split e comissão.",
+  "extends": "generic-business@1",
+  "modules": [
+    "vertical.funeral",
+    "vertical.telemedicine",
+    "vertical.assistance",
+    "integration.eva",
+    "integration.paglog",
+    "integration.signature",
+    "integration.mobimedical",
+    "portal.seller",
+    "core.commissions"
+  ],
+  "roles": ["FUNERAL_OPERATOR", "TELEMEDICINE_OPERATOR"],
+  "defaultFeatureFlags": {
+    "funeral.legacy_import": true,
+    "funeral.assistance_requests": true,
+    "telemedicine.first_access": true,
+    "billing.split": true,
+    "billing.reconciliation": true,
+    "commission.approval_batches": true,
+    "eva.recovery_flows": true
+  },
+  "seedFiles": ["supabase/seed.sql"],
+  "requiredApprovals": [
+    "legal_contracts",
+    "production_pricing",
+    "split_rules",
+    "commission_rules",
+    "paglog_sandbox",
+    "mobimedical_sandbox",
+    "signature_sandbox"
+  ]
+}

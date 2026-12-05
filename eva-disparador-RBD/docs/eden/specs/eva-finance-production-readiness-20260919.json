@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "eva-finance-production-readiness-20260919",
+  "authority": "Finance V11 commands/events",
+  "kind": "readiness_check",
+  "command": "node scripts/finance-production-readiness.mjs <redacted-fact-pack.json>",
+  "defaultOff": {
+    "salesActivation": "OFF",
+    "externalEffects": false,
+    "providerCalls": false,
+    "chargeCreation": false
+  },
+  "requiredGates": [
+    "production_webhook_singleton",
+    "gateway_live_configuration",
+    "legal_account_association",
+    "inbox_worker_secret",
+    "approved_active_offer",
+    "acknowledged_live_sales"
+  ],
+  "inputPolicy": "redacted facts only; never include Asaas tokens, service-role keys, worker secret values or customer payment data",
+  "integrityPolicy": {
+    "rawJson": "assessment_only",
+    "readyRequires": "server-read-only-integrity adapter with verified signature, candidate SHA, captured timestamp and source ID",
+    "forgedFactPackSignature": "never trusted"
+  },
+  "scope": [
+    "scripts/finance-production-readiness.mjs",
+    "scripts/lib/finance-production-readiness.mjs",
+    "tests/unit/finance-production-readiness-command.test.ts"
+  ],
+  "productionMutationAuthorized": false,
+  "externalEffects": false
+}

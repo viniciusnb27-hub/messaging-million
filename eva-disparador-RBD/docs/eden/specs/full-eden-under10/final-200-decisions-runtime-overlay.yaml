@@ -1,0 +1,155 @@
+schema_version: 1
+id: EVA-FINAL-200-DECISIONS-RUNTIME-OVERLAY-20260818
+status: CANONICAL_BUSINESS_DECISION_OVERLAY
+authority: docs/eden/specs/full-eden-under10/final-200-decisions-answer-ledger.json
+applies_to_pr: 156
+rule: all questionnaire decisions are closed; default follows questionnaire recommendation, with explicit exceptions below
+safety_rule: business intent never disables mandatory legal, privacy, security, idempotency, audit, tenant/product isolation, finance-ledger integrity, or external-effect kill switches
+
+defaults:
+  all_unlisted_questions: FOLLOW_RECOMMENDATION
+  question_71: D
+
+explicit_exceptions:
+  q38:
+    option: B
+    rule: nutrition_price_brl_49_90
+    note: user explicitly chose same numeric price as psychology; bind through approved Offer Registry before commercial effect
+  q49:
+    option: B
+    rule: phone_presence_is_commercially_sufficient_to_initiate_checkout_delivery
+    guardrails:
+      [applicable_legal_basis, suppression_optout, context_scope, dispatch_gate, audit_receipt]
+  q71:
+    option: D
+    rule: one_person_one_client_identity_patient_is_clinical_context_only
+  q85:
+    option: C
+    rule: approved_new_agent_version_switches_100_percent_of_approved_scope_at_once
+    guardrails: [required_tests_pass, formal_approval, immediate_rollback]
+  q91:
+    option: C
+    rule: clevel_may_edit_published_workflow_in_ux
+    implementation: create_new_immutable_version_preserve_history
+  q99:
+    option: C
+    rule: real_provider_use_desired_when_authorized
+    invariant: provider_off_remains_absolute_real_effect_kill_switch
+  q103:
+    option: C
+    rule: "first_real_campaign_canary_percent: 50"
+    guardrails: [readiness_pass, explicit_go, p0_zero, known_p1_zero]
+  q120:
+    option: B
+    rule: recording_consent_may_be_presumed_only_where_legally_valid
+    guardrails: [transparency, legal_basis, jurisdiction_channel_policy, audit]
+  q178:
+    option: B
+    rule: clevel_can_manage_rotate_and_verify_secrets
+    invariant: plaintext_secret_display_forbidden
+  q191:
+    option: B
+    rule: first_full_test_may_run_in_production
+    guardrails:
+      [
+        controlled_test_accounts,
+        controlled_scope,
+        external_effects_gated_unless_separately_authorized,
+      ]
+  q194:
+    option: D
+    rule: known_p1_must_be_corrected_before_advancing
+  q195:
+    option: B
+    rule: first_real_use_may_target_all_approved_users
+    guardrails:
+      [ready_for_real_tests, required_human_smoke, p0_zero, known_p1_zero, effect_specific_go]
+
+fail_closed_pending_business_definitions:
+  q146:
+    rule: michael_10pct_accounting_tax_base_pending
+    behavior: projection_allowed_definitive_posting_and_payment_blocked
+  q147:
+    rule: financing_40000_terms_pending
+    behavior: pending_definition_recorded_no_invented_terms_no_definitive_posting
+
+runtime_business_outcomes:
+  identity:
+    last_company_context_default: true
+    one_product_auto_select: true
+    multi_product_global_context_selector: true
+    clevel_operates_in_explicit_company_context: true
+  crm:
+    customer360_full_relationship_timeline: true
+    identity_graph_and_aliases: true
+    strong_identity_conflict_never_auto_merge: true
+    lost_reason_required: true
+    next_action_required_or_action_center_exception: true
+  sales:
+    b2c_autonomous_to_paid_and_activated: true
+    b2b_standard_autonomous_to_acceptance_and_onboarding: true
+    non_catalog_condition_requires_human: true
+    discount_requires_supervision: true
+  products:
+    offer_registry_is_price_authority: true
+    future_products_may_be_code_ready_but_commercially_blocked: true
+    standalone_consultation_prepaid: true
+    free_return_30d_only_if_clinically_recommended: true
+  seller:
+    default_team_juliana_configurable: true
+    seller_profile_approval_required_before_leads: true
+    round_robin_uses_presence_capacity_sla_product: true
+  academy_people:
+    academy_internal_eva_module: true
+    course_may_gate_capability: true
+    employment_regime_versioned: true
+  clinic:
+    one_client_identity: true
+    clinical_data_segregated: true
+    emergency_overrides_sales_priority: true
+    appointment_revalidate_before_commit: true
+    clinical_documents_never_promised: true
+  agents:
+    one_customer_facing_agent_per_turn: true
+    auditor_has_zero_customer_effect: true
+    referenced_versions_never_hard_deleted: true
+    approved_switch_to_new_version_percent: 100
+  workflows:
+    published_edits_create_new_immutable_version: true
+    retry_budget_finite: true
+    loop_breaker_required: true
+  dispatch:
+    one_dispatch_authority: true
+    campaign_without_required_approval_blocked: true
+    first_real_canary_percent: 50
+  voice:
+    eva_raw_audio_persistence: false
+    transcript_retention_years: 5
+  mcp:
+    generic_sql_forbidden: true
+    unknown_tool_default_deny: true
+    state_mutation_uses_commands_policy: true
+  finance:
+    ledger: finance_v11
+    historical_finance_mutation: compensating_entries_only
+    close_lock_required: true
+    intercompany_balanced: true
+    forecast_never_mutates_actual_ledger: true
+  strategy_contracts_security:
+    objectives_require_owner_kpi_target_deadline_source: true
+    signed_contract_changes_use_amendment: true
+    legal_hold_blocks_purge: true
+    privileged_functions_are_capability_scoped: true
+  ux:
+    role_product_company_contextual_home: true
+    sensitive_bulk_preview_and_confirm: true
+    generic_automodule_not_final: true
+    critical_flows_mobile_accessible: true
+  release:
+    first_full_test_can_be_production_controlled: true
+    p0_blocks_progress: true
+    known_p1_blocks_progress_until_corrected: true
+    first_real_use_all_approved_users: true
+    effect_go_is_granular: true
+    migrations_are_reconciled_and_directed: true
+    edge_deploy_is_directed_by_delta: true

@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-ORCHESTRATOR-UNDER10-CAPSULE-20260818",
+  "status": "SEALED_PREBUILD",
+  "owner": "Eden / Terra",
+  "createdAt": "2026-08-18",
+  "goal": "EVA_ORCHESTRATOR_FINAL_DIRECT_EXECUTION_UNDER_10_MINUTES",
+  "base": {
+    "branch": "main",
+    "sha": "4bcf47d84f5764914dba3d8732d50f4482972db1"
+  },
+  "sources": {
+    "orchestratorM0": {
+      "sha": "00985eba6e2d726bb4e4ce44474b956bb8036ef6",
+      "pr": 125,
+      "role": "M0 fake-only core, policies, routing, traces and tests"
+    },
+    "orchestratorM1AndSeller": {
+      "sha": "056a1f39a0c577c2a337a52e59588c85bb2d0245",
+      "pr": 146,
+      "role": "M1 shadow bridge, readiness and seller workflow harvest"
+    },
+    "salesAutonomyAuthority": {
+      "sha": "f0ff4642f3eb60ba6f47087313f22728d81a96de",
+      "branch": "agent/eva-sales-autonomy-ready",
+      "role": "canonical sales agents, prompts, state machine and evals"
+    }
+  },
+  "legacyAgent": {
+    "id": "6bffe308-48d7-45d6-84ab-883035fe3231",
+    "name": "Agente IA 2 - Vendas SPIN",
+    "promptChars": 28371,
+    "promptMd5": "aa500f93f0a92232bad00a53ada8ff2e",
+    "mustRemainSovereignUntilExplicitRollout": true
+  },
+  "budget": {
+    "finalDirectExecutionTargetMinutes": 8,
+    "hardCeilingMinutes": 10,
+    "hardCeilingSeconds": 600,
+    "fullSuiteRunsBeforeFinalExecution": true,
+    "finalExecutionRunsDirectedDeltaChecksOnly": true
+  },
+  "modes": {
+    "default": "off",
+    "prepared": ["off", "shadow", "fake", "canary", "active"],
+    "allowedWithoutSeparateGo": ["off", "shadow", "fake"],
+    "forbiddenWithoutSeparateGo": ["canary", "active", "real_send", "real_payment"]
+  },
+  "invariants": [
+    "CUSTOMER_FACING_AGENT_LIMIT_ONE",
+    "AUDITOR_ZERO_CUSTOMER_EFFECT",
+    "LEGACY_AGENT_UNCHANGED",
+    "NO_AUTH_SSO_MUTATION",
+    "NO_REAL_SEND",
+    "NO_REAL_PAYMENT",
+    "NO_BLIND_RETRY_ON_UNKNOWN",
+    "NO_CLINICAL_DATA_IN_COMMERCIAL_SCORING",
+    "PROMPTS_HAVE_NO_VOLATILE_PRICE_URL_PHONE_SECRET_OR_SLA",
+    "SAFETY_PRIVACY_SECURITY_PRECEDE_REVENUE",
+    "SOURCE_COMMITS_ARE_IMMUTABLE_CONTENT_AUTHORITIES",
+    "MATERIALIZATION_FAILS_CLOSED_ON_DRIFT"
+  ],
+  "canonicalAgents": [
+    "eva_orchestrator",
+    "eva_outbound_acquisition",
+    "eva_sales_b2c",
+    "eva_sales_b2b",
+    "eva_access_scheduling",
+    "eva_compliance_handoff",
+    "eva_sales_auditor_shadow",
+    "legacy_sales_monolith_v1"
+  ],
+  "copySets": [
+    {
+      "source": "orchestratorM1AndSeller",
+      "name": "runtime_core",
+      "files": [
+        "src/config/orchestrator/agents.ts",
+        "src/config/orchestrator/knowledge.ts",
+        "src/lib/orchestrator/classifier.ts",
+        "src/lib/orchestrator/context-builder.ts",
+        "src/lib/orchestrator/engine.ts",
+        "src/lib/orchestrator/index.ts",
+        "src/lib/orchestrator/m1-shadow-bridge.ts",
+        "src/lib/orchestrator/policy-engine.ts",
+        "src/lib/orchestrator/replay.ts",
+        "src/lib/orchestrator/router.ts",
+        "src/lib/orchestrator/shadow-hook.ts",
+        "src/lib/orchestrator/specialists.ts",
+        "src/lib/orchestrator/state-machine.ts",
+        "src/lib/orchestrator/tool-broker.ts",
+        "src/lib/orchestrator/trace.ts",
+        "src/lib/orchestrator/types.ts",
+        "supabase/functions/_shared/orchestratorReadiness.ts",
+        "tests/integration/orchestrator-fake-runtime.test.ts",
+        "tests/integration/orchestrator-m1-shadow-bridge.test.ts",
+        "tests/integration/orchestrator-replay.test.ts",
+        "tests/integration/orchestrator-shadow-hook.test.ts",
+        "tests/unit/orchestrator-negative.test.ts",
+        "tests/unit/orchestrator-readiness.test.ts",
+        "tests/unit/orchestrator-t01-t15.test.ts",
+        "tests/unit/orchestrator-t16-t30.test.ts",
+        "tests/unit/orchestrator-test-helpers.ts"
+      ]
+    },
+    {
+      "source": "orchestratorM0",
+      "name": "historical_evidence",
+      "files": [
+        "docs/eden/EDEN-ORCHESTRATOR-M0-100-EXECUTION-LEDGER-20260816.md",
+        "docs/eden/EDEN-ORCHESTRATOR-M0-100-MELHORIAS-20260815.md",
+        "docs/eden/EDEN-ORCHESTRATOR-M0-AGENT-REGISTRY-20260815.md",
+        "docs/eden/EDEN-ORCHESTRATOR-M0-CONTRACTS-20260815.md",
+        "docs/eden/EDEN-ORCHESTRATOR-M0-EXECUTION-PLAN-20260815.md",
+        "docs/eden/EDEN-ORCHESTRATOR-M0-IMPLEMENTATION-RUN-20260816.md",
+        "docs/eden/EDEN-ORCHESTRATOR-M0-MASTER-20260815.md",
+        "docs/eden/EDEN-ORCHESTRATOR-M0-MULTIAGENT-PROMPTS-20260815.md",
+        "docs/eden/EDEN-ORCHESTRATOR-M0-ROUTING-POLICY-20260815.md",
+        "docs/eden/EDEN-ORCHESTRATOR-M0-STATUS-20260815.md",
+        "docs/eden/EDEN-ORCHESTRATOR-M0-TEST-CATALOG-20260815.md",
+        "docs/eden/EDEN-P0-CURRENT-STATUS-20260815.md",
+        "docs/eden/specs/orchestrator-m0/agent-links.fixture.json",
+        "docs/eden/specs/orchestrator-m0/agents.json",
+        "docs/eden/specs/orchestrator-m0/implementation-manifest.json",
+        "docs/eden/specs/orchestrator-m0/policies.json",
+        "docs/eden/specs/orchestrator-m0/routing.json",
+        "docs/eden/specs/orchestrator-m0/tests.json"
+      ]
+    },
+    {
+      "source": "salesAutonomyAuthority",
+      "name": "sales_authority_and_prompts",
+      "files": [
+        "docs/eden/EDEN-EVA-SALES-AUTONOMY-CANONICAL-AMENDMENT-20260818.md",
+        "docs/eden/EDEN-EVA-SALES-AUTONOMY-CODEX-EXECUTION-PROMPT-20260818.md",
+        "docs/eden/prebuild/sales-autonomy/README.md",
+        "docs/eden/prebuild/sales-autonomy/constitution.md",
+        "docs/eden/prebuild/sales-autonomy/evals/sales-eval-cases.json",
+        "docs/eden/prebuild/sales-autonomy/prompts/access-scheduling.md",
+        "docs/eden/prebuild/sales-autonomy/prompts/compliance-handoff.md",
+        "docs/eden/prebuild/sales-autonomy/prompts/orchestrator.md",
+        "docs/eden/prebuild/sales-autonomy/prompts/outbound-acquisition.md",
+        "docs/eden/prebuild/sales-autonomy/prompts/sales-auditor-shadow.md",
+        "docs/eden/prebuild/sales-autonomy/prompts/sales-b2b.md",
+        "docs/eden/prebuild/sales-autonomy/prompts/sales-b2c.md",
+        "docs/eden/prebuild/sales-autonomy/runtime-prebuild.ts",
+        "docs/eden/prebuild/sales-autonomy/runtime-prebuild.test.ts",
+        "docs/eden/specs/eva-sales-autonomy-20260818.yaml",
+        "scripts/eden/eva-sales-autonomy-package.sh",
+        "scripts/eden/validate-sales-autonomy-package.mjs"
+      ]
+    }
+  ],
+  "renames": [
+    {
+      "source": "salesAutonomyAuthority",
+      "from": "docs/eden/prebuild/sales-autonomy/runtime-prebuild.ts",
+      "to": "src/lib/orchestrator/sales-autonomy.ts"
+    },
+    {
+      "source": "salesAutonomyAuthority",
+      "from": "docs/eden/prebuild/sales-autonomy/runtime-prebuild.test.ts",
+      "to": "tests/unit/sales-autonomy-under10.test.ts"
+    }
+  ],
+  "promptSources": {
+    "constitution": "docs/eden/prebuild/sales-autonomy/constitution.md",
+    "eva_orchestrator": "docs/eden/prebuild/sales-autonomy/prompts/orchestrator.md",
+    "eva_outbound_acquisition": "docs/eden/prebuild/sales-autonomy/prompts/outbound-acquisition.md",
+    "eva_sales_b2c": "docs/eden/prebuild/sales-autonomy/prompts/sales-b2c.md",
+    "eva_sales_b2b": "docs/eden/prebuild/sales-autonomy/prompts/sales-b2b.md",
+    "eva_access_scheduling": "docs/eden/prebuild/sales-autonomy/prompts/access-scheduling.md",
+    "eva_compliance_handoff": "docs/eden/prebuild/sales-autonomy/prompts/compliance-handoff.md",
+    "eva_sales_auditor_shadow": "docs/eden/prebuild/sales-autonomy/prompts/sales-auditor-shadow.md"
+  },
+  "generatedTargets": [
+    "src/config/orchestrator/sales-prompts.ts",
+    "src/lib/orchestrator/sales-orchestrator.ts",
+    "supabase/functions/_shared/sales-orchestrator-shadow.ts",
+    "tests/unit/sales-orchestrator-under10.test.ts",
+    "supabase/migrations/20260818073000_eva_orchestrator_sales_shadow.sql",
+    "supabase/tests/database/eva_orchestrator_sales_shadow.test.sql",
+    "docs/eden/evidence/EDEN-EVA-ORCHESTRATOR-UNDER10-MATERIALIZATION-SEAL.json"
+  ],
+  "patchedTargets": [
+    "package.json",
+    ".env.example",
+    ".env.production.example",
+    "AGENTS.md",
+    "docs/eden/README.md",
+    "docs/eden/specs/eva-final-business-operating-system-20260818.yaml",
+    "scripts/eden/eva-final-business-operating-system.sh",
+    "supabase/functions/process-message-worker/index.ts"
+  ],
+  "directedChecks": [
+    "node scripts/eden/materialize-eva-orchestrator-under10.mjs check",
+    "bun run typecheck",
+    "bun run test:orchestrator",
+    "bunx vitest run tests/unit/sales-autonomy-under10.test.ts tests/unit/sales-orchestrator-under10.test.ts",
+    "bash scripts/eden/eva-sales-autonomy-package.sh check",
+    "bash scripts/eden/eva-final-business-operating-system.sh check",
+    "bun run build"
+  ],
+  "fullPreCertification": [
+    "format:check",
+    "typecheck",
+    "orchestrator tests",
+    "sales evals",
+    "database reset and pgTAP when database runner is available",
+    "build",
+    "secret scan",
+    "superior Eden gate"
+  ],
+  "allowedFinalResults": [
+    "EVA_ORCHESTRATOR_UNDER10_MATERIALIZED",
+    "SALES_AUTONOMY_SHADOW_READY",
+    "NO_GO_CAPSULE_DRIFT",
+    "NO_GO_LEGACY_AGENT_CHANGED",
+    "NO_GO_SOURCE_COMMIT_UNAVAILABLE",
+    "NO_GO_TEST_FAILURE",
+    "NO_GO_TIME_BUDGET_EXCEEDED"
+  ],
+  "externalEffects": {
+    "whatsapp": false,
+    "email": false,
+    "salvy": false,
+    "voice": false,
+    "realPayment": false,
+    "pix": false,
+    "financePosting": false,
+    "salesCommission": false,
+    "productionAgentMutation": false
+  }
+}

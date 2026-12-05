@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 3,
+  "rule": "Open only the paths mapped to the observed failure. Expand search only if these paths do not contain the cause.",
+  "routes": {
+    "PRODUCT_APPLICATION_REGISTRY": [
+      "supabase/migrations/20260818191350_eva_application_registry_separation.sql",
+      "supabase/migrations/20260818191400_eva_operating_core.sql",
+      "src/pages/v11/ProductOperatingSystemV11Page.tsx",
+      "supabase/tests/database/eva_pr156_reconciliation.test.sql"
+    ],
+    "ACTION_CENTER_SEARCH": [
+      "supabase/migrations/20260818191815_eva_action_center_schema_hardening.sql",
+      "supabase/migrations/20260818191820_eva_action_center_universal_search.sql",
+      "src/pages/v11/OperatingDomainPages.tsx",
+      "src/components/eva/OperatingWorkspacePage.tsx"
+    ],
+    "ACADEMY": [
+      "supabase/migrations/20260818191800_eva_academy_native.sql",
+      "supabase/migrations/20260818191810_eva_academy_capability_gate.sql",
+      "supabase/migrations/20260818191830_eva_academy_certification_hardening.sql",
+      "supabase/migrations/20260818191860_eva_academy_learning_snapshot.sql",
+      "src/lib/eva/academy.ts",
+      "src/pages/v11/AcademyNativeV11Page.tsx",
+      "tests/unit/eva-pr156-human-readiness-contract.test.ts"
+    ],
+    "ROUTES_NAV_AUTH": [
+      "src/App.tsx",
+      "src/components/AppSidebar.tsx",
+      "src/components/eva/nav.ts",
+      "src/components/eva/PreservedToolsPanel.tsx",
+      "src/components/eva/CrmWorkspaceShell.tsx",
+      "src/components/eva/FinanceWorkspaceShell.tsx",
+      "src/lib/eva/navigation-migration.ts",
+      "src/lib/eva/v11/planned-routes.tsx",
+      "src/lib/eva/v11/workspace-routing.ts",
+      "scripts/eden/validate-eva-navigation-migration.mjs",
+      "tests/unit/eva-pr156-human-readiness-contract.test.ts",
+      "tests/unit/eva-v11-access-matrix.test.ts"
+    ],
+    "ORCHESTRATOR_MATERIALIZATION": [
+      "docs/eden/specs/eva-orchestrator-under10-capsule-20260818.json",
+      "docs/eden/EDEN-EVA-ORCHESTRATOR-UNDER10-SEALED-20260818.md",
+      "scripts/eden/materialize-eva-orchestrator-under10.mjs",
+      "scripts/eden/materialize-eva-orchestrator-pr156-overlay.mjs",
+      "scripts/eden/validate-eva-orchestrator-materialization.mjs",
+      "supabase/functions/process-message-worker/index.ts"
+    ],
+    "ORCHESTRATOR_RUNTIME": [
+      "src/lib/orchestrator/engine.ts",
+      "src/lib/orchestrator/router.ts",
+      "src/lib/orchestrator/policy-engine.ts",
+      "src/lib/orchestrator/shadow-hook.ts",
+      "src/lib/orchestrator/m1-shadow-bridge.ts",
+      "src/lib/orchestrator/trace.ts",
+      "src/lib/orchestrator/sales-autonomy.ts",
+      "src/lib/orchestrator/sales-orchestrator.ts",
+      "src/config/orchestrator/sales-prompts.ts",
+      "supabase/functions/_shared/sales-orchestrator-shadow.ts",
+      "supabase/migrations/20260818073000_eva_orchestrator_sales_shadow.sql",
+      "supabase/tests/database/eva_orchestrator_sales_shadow.test.sql"
+    ],
+    "DISPATCH": [
+      "supabase/migrations/20260817223000_eva_dispatch_single_authority.sql",
+      "workers/eva-queue/src/config.ts",
+      "workers/eva-queue/src/dispatch-authority-config.ts",
+      "workers/eva-queue/src/dispatch-authority.ts",
+      "workers/eva-queue/src/handlers/fenced-blast-contact.ts",
+      "workers/eva-queue/src/handlers/index.ts",
+      "tests/unit/dispatch-authority-config.test.ts",
+      "tests/unit/dispatch-blast-fence-contract.test.ts",
+      "tests/unit/dispatch-single-authority.test.ts"
+    ],
+    "CLINIC": [
+      "supabase/migrations/20260818191500_eva_client_clinic_operating_model.sql",
+      "supabase/migrations/20260818191510_eva_clinic_provider_config.sql",
+      "supabase/migrations/20260818191520_eva_clinic_provider_reconciliation.sql",
+      "supabase/functions/eva-clinic-appointment/index.ts",
+      "src/lib/eva/clinic-client.ts",
+      "src/lib/eva/clinic-admin.ts",
+      "src/pages/ClientHealthPortalPage.tsx",
+      "src/pages/v11/ClinicAdminWorkspaceV11Page.tsx",
+      "supabase/tests/database/eva_client_clinic_operating_model.test.sql"
+    ],
+    "AGENT_WORKFLOW_MCP": [
+      "supabase/migrations/20260818191600_eva_agent_workflow_governance.sql",
+      "supabase/migrations/20260818191610_eva_workflow_publish_fix.sql",
+      "supabase/migrations/20260818191620_eva_workflow_mcp_runtime_commands.sql",
+      "supabase/migrations/20260818191640_eva_agent_workflow_hardening.sql",
+      "src/lib/eva/automation-governance.ts",
+      "src/pages/v11/AgentFactoryV11Page.tsx",
+      "src/pages/v11/WorkflowStudioV11Page.tsx",
+      "src/pages/v11/McpControlPlaneV11Page.tsx",
+      "supabase/tests/database/eva_agent_workflow_governance.test.sql"
+    ],
+    "FINANCE_INTELLIGENCE": [
+      "docs/eden/specs/full-eden-under10/financial-intelligence.json",
+      "src/lib/eva/financial-intelligence.ts",
+      "src/lib/eva/financial-intelligence-advanced.ts",
+      "src/lib/eva/financial-health.ts",
+      "src/pages/v11/finance-workspace/FinancialIntelligenceOperatingSystemV11Page.tsx",
+      "supabase/migrations/20260818190400_eva_financial_intelligence.sql",
+      "supabase/migrations/20260818190900_eva_financial_three_statement_integration.sql",
+      "supabase/migrations/20260818191000_eva_financial_health_brief.sql",
+      "supabase/migrations/20260818191200_eva_financial_capital_allocation_guard.sql",
+      "supabase/tests/database/eva_financial_intelligence.test.sql",
+      "supabase/tests/database/eva_financial_intelligence_advanced.test.sql"
+    ],
+    "FINANCE_CONTROLS": [
+      "supabase/migrations/20260818191700_eva_corporate_operating_domains.sql",
+      "supabase/migrations/20260818191740_eva_finance_v11_period_lock_enforcement.sql",
+      "supabase/migrations/20260818191840_eva_intercompany_bilateral_commands.sql",
+      "src/pages/v11/FinanceMonthCloseControlV11Page.tsx",
+      "src/pages/v11/IntercompanyControlV11Page.tsx",
+      "src/pages/v11/SecurityControlV11Page.tsx",
+      "src/pages/v11/RolloutGovernanceV11Page.tsx",
+      "supabase/tests/database/eva_corporate_operating_domains.test.sql"
+    ],
+    "EDEN_BRAIN": [
+      "docs/eden/specs/eva-eden-brain-under5-20260818.json",
+      "src/pages/EdenPage.tsx",
+      "src/hooks/useEdenRuntime.ts",
+      "src/lib/eden/types.ts",
+      "supabase/migrations/20260818189900_eden_knowledge_foundation.sql",
+      "supabase/migrations/20260818190000_eden_runtime_brain.sql",
+      "supabase/migrations/20260818190100_eden_runtime_observer.sql",
+      "supabase/migrations/20260818190200_eden_canonical_scope.sql",
+      "supabase/migrations/20260818190300_eden_embedding_queue_api.sql",
+      "supabase/migrations/20260818235900_eden_clevel_read_boundary.sql",
+      "supabase/functions/eden-runtime/index.ts",
+      "supabase/functions/eden-sync/index.ts",
+      "supabase/functions/eden-embedding-worker/index.ts",
+      "tests/unit/eden-brain-contract.test.ts",
+      "tests/unit/eden-brain-auth-boundary.test.ts"
+    ],
+    "EDGE_INVENTORY": [
+      "supabase/config.toml",
+      "supabase/functions/inventory.extensions.json",
+      "scripts/validate-edge-functions.mjs",
+      "scripts/lib/edge-function-inventory.mjs"
+    ],
+    "PORTAL_SECURITY": [
+      "supabase/migrations/20260818191850_eva_portal_data_api_anon_hardening.sql",
+      "supabase/tests/database/eva_pr156_reconciliation.test.sql"
+    ],
+    "CI_STARTUP_FAILURE": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/pr156-direct-validation.yml"
+    ]
+  },
+  "specialRule": {
+    "CI_STARTUP_FAILURE": "If GitHub reports startup_failure with zero jobs, do not assume application code failure. Inspect Actions workflow registration/permissions with gh after local validation is green.",
+    "ORCHESTRATOR_MATERIALIZATION": "Do not run the original PR154 materializer directly on PR156. Run node scripts/eden/materialize-eva-orchestrator-pr156-overlay.mjs apply, then validate the generated overlay and only inspect the listed paths if that directed overlay fails."
+  }
+}

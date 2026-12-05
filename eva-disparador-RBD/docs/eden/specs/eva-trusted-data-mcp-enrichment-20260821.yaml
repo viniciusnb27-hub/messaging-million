@@ -1,0 +1,189 @@
+schema_version: 1
+id: EVA-TRUSTED-DATA-MCP-ENRICHMENT-20260821
+status: PREBUILD_IMPLEMENTATION_AUTHORITY
+authority: docs/eden/EDEN-EVA-TRUSTED-DATA-MCP-ENRICHMENT-20260821.md
+cnpj_authority: docs/eden/EDEN-EVA-CNPJ-YATTA-AUTHORITY-20260821.md
+parent_authority: docs/eden/EDEN-EVA-BRASILAPI-TRUSTED-PUBLIC-DATA-20260821.md
+production_effects: false
+coordinator: terra
+
+source_trust_registry:
+  required: true
+  classes:
+    - YATTA_INTERNAL_AUTHORITATIVE
+    - OFFICIAL_DIRECT
+    - OFFICIAL_AGGREGATOR
+    - TRUSTED_EXTERNAL_REFERENCE
+    - USER_SUPPLIED
+    - DERIVED
+    - UNVERIFIED
+  trust_is_per_capability: true
+  cost_or_latency_may_override_authority: false
+  company_cnpj_lookup:
+    primary_source_id: YATTA_COFRE_CNPJ
+    primary_source_class: YATTA_INTERNAL_AUTHORITATIVE
+    allowed_secondary_sources: [BRASILAPI]
+    external_wins_silently: false
+
+evidence_registry:
+  required: true
+  required_fields:
+    - evidence_id
+    - capability
+    - subject_hash
+    - source_class
+    - source_id
+    - retrieved_at
+    - fresh_until
+    - normalization_version
+    - confidence
+    - trace_id
+  optional_fields:
+    - source_updated_at
+    - warnings
+    - conflicts
+  consumer_preference: reference_evidence_instead_of_copying_raw_payload
+  raw_external_payload_in_event_ledger: forbidden_by_default
+
+conflict_resolver:
+  required: true
+  states: [MATCH, PARTIAL_MATCH, FIELD_CONFLICT, MAJOR_CONFLICT, SOURCE_UNAVAILABLE, STALE_CONFLICT]
+  actions:
+    [
+      KEEP_PRIMARY,
+      USE_SECONDARY_FOR_MISSING_FIELD,
+      SUGGEST_REVIEW,
+      HUMAN_REVIEW,
+      APPROVED_UPDATE,
+      DEGRADE_WITH_WARNING,
+    ]
+  forbidden_actions: [EXTERNAL_WINS_SILENTLY]
+
+mcp_tool_registry:
+  required: true
+  provider_specific_tools_exposed_to_agents: false
+  tools:
+    lookup_company:
+      capability: company.cnpj.lookup
+      primary_authority: YATTA_COFRE_CNPJ
+      side_effect_class: READ_ONLY
+      provenance_required: true
+      full_payload_to_agent: false
+    lookup_postal_code:
+      capability: postal.cep.lookup_v2
+      side_effect_class: READ_ONLY
+      provenance_required: true
+    get_business_calendar:
+      capability: calendar.holidays
+      side_effect_class: READ_ONLY
+      provenance_required: true
+    lookup_bank:
+      capability: banking.banks
+      side_effect_class: READ_ONLY
+      provenance_required: true
+    get_economic_context:
+      capabilities: [economic.rates, economic.fx]
+      side_effect_class: READ_ONLY
+      provenance_required: true
+  mcp_control_plane_responsibilities:
+    - actor_and_tenant_authorization
+    - capability_policy
+    - tool_version
+    - budget
+    - rate_limit
+    - trace
+    - audit
+  trusted_data_gateway_responsibilities:
+    - source_selection
+    - cache
+    - fallback
+    - normalization
+    - provenance
+    - evidence
+    - conflict_resolution
+
+context_enrichment_engine:
+  required: true
+  automatic_when:
+    - sufficient_input
+    - capability_authorized
+    - policy_allows
+    - proportional_and_necessary
+    - no_sensitive_mutation_by_lookup
+  output_to_runtime_brain:
+    - key
+    - value_summary
+    - capability
+    - evidence_id
+    - source_class
+    - freshness
+    - confidence
+  full_provider_payload_to_snapshot: false
+
+explainability:
+  required: true
+  evidence_backed: true
+  must_explain:
+    - what
+    - why
+    - primary_authority
+    - secondary_sources_used
+    - retrieved_at
+    - freshness
+    - confidence
+    - conflicts
+    - what_eva_used_the_fact_for
+    - what_eva_did_not_infer
+
+lab:
+  required: true
+  fixtures:
+    - PRIMARY_MATCH_SECONDARY
+    - PRIMARY_MISSING_SECONDARY_FOUND
+    - PRIMARY_STALE_SECONDARY_NEWER
+    - PRIMARY_CONFLICT_SECONDARY
+    - PRIMARY_UNAVAILABLE_FALLBACK_ALLOWED
+    - PRIMARY_UNAVAILABLE_FALLBACK_FORBIDDEN
+    - YATTA_CNPJ_FOUND
+    - YATTA_CNPJ_NOT_FOUND
+    - YATTA_CNPJ_STALE
+    - YATTA_CNPJ_UNAVAILABLE
+    - YATTA_EXTERNAL_MATCH
+    - YATTA_EXTERNAL_FIELD_CONFLICT
+    - YATTA_EXTERNAL_MAJOR_CONFLICT
+    - EXTERNAL_ONLY_FALLBACK
+    - EXTERNAL_FALLBACK_FORBIDDEN
+    - APPROVED_RECONCILIATION
+    - CACHE_FRESH
+    - CACHE_STALE_ALLOWED
+    - CACHE_STALE_FORBIDDEN
+    - SCHEMA_DRIFT
+    - RATE_LIMIT
+    - CIRCUIT_OPEN
+
+security:
+  browser_selects_provider: false
+  agent_selects_provider_or_url: false
+  provider_payload_is_policy: false
+  raw_external_payload_in_prompt_by_default: false
+  tenant_context_required: true
+  capability_authorization_required: true
+  external_fact_auto_promotes_to_eden_rule: false
+
+completion:
+  required_outcomes:
+    - SOURCE_TRUST_REGISTRY_READY
+    - EVIDENCE_REGISTRY_READY
+    - PUBLIC_DATA_CONFLICT_RESOLVER_READY
+    - MCP_TRUSTED_DATA_TOOL_REGISTRY_READY
+    - CONTEXT_ENRICHMENT_ENGINE_READY
+    - TRUSTED_DATA_EXPLAINABILITY_READY
+    - TRUSTED_DATA_LAB_CONFLICT_FIXTURES_READY
+    - YATTA_CNPJ_AUTHORITY_READY
+    - CNPJ_LOOKUP_MCP_TOOL_READY
+    - CNPJ_EVIDENCE_READY
+    - CNPJ_CONFLICT_RESOLUTION_READY
+    - CNPJ_CONTEXT_ENRICHMENT_READY
+    - BRASILAPI_CNPJ_SECONDARY_ONLY_PROVED
+    - NO_SECOND_CNPJ_AUTHORITY
+  forbidden_aliases: [GO_LIVE, PRODUCTION_READY, PRODUCTION_PROVED]

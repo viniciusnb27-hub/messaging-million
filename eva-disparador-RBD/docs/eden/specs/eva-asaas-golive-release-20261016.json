@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-ASAAS-GOLIVE-LSX-SUSPENSION-20261016",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-16",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_ASAAS_PATIENT_PAYMENT_GOLIVE_LSX_SUSPENSION_GUARD",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [],
+      "edgeFunctions": ["asaas-payment-inbox-worker"],
+      "application": true,
+      "rule": "This manifest prepares one owner-authorized release that makes MobiMedical patient payment activatable. It deploys only asaas-payment-inbox-worker without pruning and publishes the matching immutable application SHA, because activate-patient-finance.yml requires both at the same SHA. The worker records an LSX 403 on toggle-patient-status, or a manual-review suspension, as an OPEN public.eva_data_quality_issues row for C-Level instead of a silent UNKNOWN; EVA_CLINIC_SUSPENSION_MODE unset keeps the provider toggle. The activation runner accepts an explicit owner attestation or an owner-chosen manual-review path, recorded in its receipt and journal. No migration. This release itself changes no provider, secret, runtime environment, scheduler, billing or external effect; activation stays a separate exact-SHA workflow."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "migrationsNotIncluded": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "eva_asaas_golive_20261016": {
+      "migrationsPrefix": [],
+      "edgeFunctions": ["asaas-payment-inbox-worker"],
+      "application": true,
+      "rule": "Deploy only asaas-payment-inbox-worker without pruning and publish the matching immutable application SHA, after exact-SHA successful main CI and separate production authorization. No migration preview/apply. No provider activation, runtime environment, secret, scheduler, billing or external-effect mutation; finance activation remains activate-patient-finance.yml."
+    }
+  }
+}

@@ -1,0 +1,67 @@
+name: Package EVA Aiqfome host release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_sha:
+        description: Full 40-character commit SHA currently at origin/main
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aiqfome-host-package-${{ inputs.release_sha }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      RELEASE_SHA: ${{ inputs.release_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Pin packaging to the exact current production commit
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git fetch --no-tags origin main
+          test "$(git rev-parse origin/main)" = "$RELEASE_SHA"
+          git checkout --detach "$RELEASE_SHA"
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          test -z "$(git status --porcelain --untracked-files=all)"
+      - name: Certify the offline worker and host scripts
+        run: |
+          set -euo pipefail
+          PYTHONDONTWRITEBYTECODE=1 python3 scripts/aiqfome/test-nightly-catalog-worker.py
+          PYTHONDONTWRITEBYTECODE=1 python3 scripts/aiqfome/test-nightly-canary.py
+          bash -n scripts/aiqfome/nightly-host-setup.sh scripts/aiqfome/package-nightly-release.sh
+          test -z "$(git status --porcelain --untracked-files=all)"
+      - name: Build immutable host package
+        run: |
+          set -euo pipefail
+          package_dir="$RUNNER_TEMP/aiqfome-host-release"
+          mkdir -p "$package_dir"
+          archive="$package_dir/eva-aiqfome-worker-$RELEASE_SHA.tar.gz"
+          bash scripts/aiqfome/package-nightly-release.sh \
+            --repo-root "$GITHUB_WORKSPACE" \
+            --sha "$RELEASE_SHA" \
+            --output "$archive"
+          (cd "$package_dir" && sha256sum "$(basename "$archive")" > SHA256SUMS)
+          archive_sha="$(cut -d ' ' -f 1 "$package_dir/SHA256SUMS")"
+          {
+            printf '### Aiqfome host package\n\n'
+            printf -- '- Release commit: `%s`\n' "$RELEASE_SHA"
+            printf -- '- Archive SHA-256: `%s`\n' "$archive_sha"
+            printf -- '- Artifact contains no credentials.\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eva-aiqfome-worker-${{ inputs.release_sha }}
+          path: ${{ runner.temp }}/aiqfome-host-release/
+          if-no-files-found: error
+          retention-days: 30

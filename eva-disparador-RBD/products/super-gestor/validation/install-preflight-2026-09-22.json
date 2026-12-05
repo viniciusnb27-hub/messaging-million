@@ -1,0 +1,22 @@
+{
+  "date": "2026-09-22",
+  "scope": "local-only",
+  "runtime": {
+    "node": "v24.19.0",
+    "pnpm": "11.19.0",
+    "lockfileSha256": "2a12278587cf4b1d84e86ee8b147814a1144f3890c7c486aae16ec63941b6272"
+  },
+  "install": {
+    "command": "pnpm install --frozen-lockfile --ignore-scripts",
+    "status": "passed",
+    "evidence": "Lockfile is up to date, resolution step is skipped; already up to date; supply-chain policies passed"
+  },
+  "preflight": {
+    "command": "pnpm preflight",
+    "status": "blocked",
+    "blocker": "eva-design-source is required but /Users/edersonromualdodacostajunior/Documents/Codex/2026-09-20/referenced-chatgpt-conversation-this-is-an/work/eva-disparador is unavailable and no clone is configured",
+    "otherRequiredChecks": "passed"
+  },
+  "productionTouched": false,
+  "result": "reproducible-install-green-preflight-design-source-blocked"
+}

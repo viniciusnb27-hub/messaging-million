@@ -1,0 +1,15 @@
+{
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "pruningRemoteFunctionsForbidden": true
+  },
+  "domains": {
+    "clinic_provider_completion_webhook_20260919": {
+      "edgeFunctions": ["eva-clinic-provider-completion-webhook"],
+      "migration": "20260919140508_eva_clinic_provider_completion_webhook.sql",
+      "rule": "Inbound-only signed completion evidence. The provider must send application/json with exactly event_id, event_type=appointment.completed, handoff_id, appointment_request_id, provider_reference and completed_at; sign UTF-8 timestamp.rawBody with HMAC-SHA-256 using EVA_CLINIC_COMPLETION_WEBHOOK_SECRET in x-eva-clinic-signature as v1=<hex>, plus x-eva-clinic-timestamp in Unix seconds. Clock skew is at most five minutes. The function returns only {ok:boolean}, never logs or returns request data/secrets, and creates no provider, OTP, message, patient, payment, campaign or scheduler effect. The service-only RPC first proves provider_reference equals the current appointment request provider_reference. A mismatch records neither a completion receipt nor an event-id replay lock, so a corrected callback can retry; otherwise a valid callback atomically marks an already-confirmed appointment completed, records one receipt and deduplicates an exact replay."
+    }
+  }
+}

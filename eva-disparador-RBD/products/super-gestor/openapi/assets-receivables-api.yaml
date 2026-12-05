@@ -1,0 +1,51 @@
+openapi: 3.1.0
+info:
+  title: Yatta Patrimônio e Recebíveis API
+  version: 2.0.0
+  description: Operações autenticadas da vertical Patrimônio e Recebíveis.
+servers:
+  - url: http://127.0.0.1:54321/functions/v1
+paths:
+  /asset-operations:
+    post:
+      summary: Executa comando patrimonial autenticado e idempotente
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssetOperation"
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "401": { description: Sessão inválida }
+        "403": { description: Permissão insuficiente }
+        "422": { description: Regra ou entrada inválida }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    AssetOperation:
+      type: object
+      required: [action, tenantSlug]
+      properties:
+        action:
+          enum:
+            - upsert-counterparty
+            - create-vehicle
+            - create-property
+            - create-vehicle-sale
+            - create-property-lease
+            - create-vehicle-rental
+            - create-charge
+            - activate-agreement
+            - terminate-agreement
+            - update-mileage
+            - add-expense
+        tenantSlug: { type: string }
+        idempotencyKey: { type: string, minLength: 8 }
+      additionalProperties: true

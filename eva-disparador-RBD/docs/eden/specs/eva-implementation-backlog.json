@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.1",
+  "generatedAt": "2026-08-17",
+  "repository": "yattatecnologia-stack/eva-disparador",
+  "baseline": {
+    "branch": "main",
+    "codeSha": "a3081052f27a68998c3cc475b42bf6e3e0a8f093",
+    "meaning": "last executable-code baseline reviewed before Eden-only consolidation commits",
+    "lastConfirmedProductionSha": "edaa3d3e1d85110d9fb3609b78f8c4a74386610c"
+  },
+  "globalGates": {
+    "realSend": "NO_GO",
+    "externalEffects": "OFF",
+    "financePosting": "OFF",
+    "salesCommission": "OFF",
+    "massEdgeFunctionDeploy": "PROHIBITED_WHILE_DRIFT_EXISTS"
+  },
+  "fieldLegend": {
+    "p": "priority",
+    "deps": "dependencies",
+    "lane": "suggested Codex lane",
+    "h": "direct accelerated H-CODEX [min,max]",
+    "done": "acceptance criteria",
+    "gate": "safety gate"
+  },
+  "parts": [
+    "eva-backlog-governance-p0-a.json",
+    "eva-backlog-p0-b.json",
+    "eva-backlog-p1.json",
+    "eva-backlog-p2.json"
+  ]
+}

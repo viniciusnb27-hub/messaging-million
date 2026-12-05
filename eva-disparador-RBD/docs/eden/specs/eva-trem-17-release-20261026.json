@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-17-RELEASE-20261026",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-26",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_17_20261026",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261026340000_eva_google_ads.sql",
+        "20261026350000_eva_whatsapp_oficial_meta_cloud.sql"
+      ],
+      "edgeFunctions": [
+        "eva-google-ads-sync",
+        "whatsapp-cloud-templates",
+        "whatsapp-cloud-webhook"
+      ],
+      "application": true,
+      "rule": "Seventeenth release train (ads and official channel), from main 57539a44 (#834, train 16). Final single train approved by the owner (25/10). PRs merged with --no-ff in migration order: #822 (Google Ads as a data source: daily campaign read, CPL/CAC/ROAS through eva_ads_spend_ingest, Diretoria-confirmed controls; flags eva.google_ads_sync and eva.google_ads_controls OFF; 20261026340000; Edge eva-google-ads-sync) and #827 (official WhatsApp through the Meta Cloud API on the P5 provider base, ready and OFF: number registry, templates, 24 hour window and costs; mass dispatch stays on UAZAPI; flag eva.whatsapp_cloud OFF; 20261026350000; new Edge whatsapp-cloud-webhook and whatsapp-cloud-templates). The _shared/whatsappProvider.ts change reaches 22 send Edge Functions that are deferred with a reason. Standardization rides along with no migration: #829 (design system v11 components and inline-style lock), #815 and #817 (database inventory and Padrão da Eva docs), #783 and #804 (configure-production-runtime gains the LSX import apply, apply with courtesy and Asaas reconciliation observe options; nothing runs until someone dispatches it). #825 and #832 already ship in train 16. Every behaviour that can reach a provider stays behind its default-off flag; no secret, runtime environment, DNS, scheduler or billing mutation. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization from the owner."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "57539a444c5ef295abae1363623c4822cde262e7",
+    "rule": "main 57539a44 after #834 (train 16); production is expected to carry every migration up to 20261026330000 before this train's preview. Every migration added to main after it must be in this scope, and every Edge Function whose static import closure changed after it must be in edgeFunctions or in edgeFunctionsDeferred with a reason.",
+    "renumbered": {},
+    "outOfOrderSince": "20261016000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) waits for owner review"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 is built on #706 and waits with it"
+      }
+    ]
+  },
+  "pullRequests": {
+    "google_ads": [822],
+    "whatsapp_oficial": [827],
+    "design_system": [829],
+    "padrao_banco": [815],
+    "padrao_eva": [817],
+    "runtime_lsx_import": [783],
+    "runtime_courtesy_reconciliation": [804]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://paciente.yattatecnologia.com/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://paciente.yattatecnologia.com/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_17_20261026": {
+      "memberDomains": ["eva_google_ads_20261026", "eva_whatsapp_oficial_20261026"],
+      "migrationsPrefix": ["20261026340000", "20261026350000"],
+      "migrations": [
+        "20261026340000_eva_google_ads.sql",
+        "20261026350000_eva_whatsapp_oficial_meta_cloud.sql"
+      ],
+      "edgeFunctions": [
+        "eva-google-ads-sync",
+        "whatsapp-cloud-templates",
+        "whatsapp-cloud-webhook"
+      ],
+      "edgeFunctionsDeferred": [
+        {
+          "name": "appointment-reminders-cron",
+          "reason": "Reached only through supabase/functions/_shared/whatsappProvider.ts (#827), which adds the meta_cloud provider for a device configured as an official number. No device uses meta_cloud and eva.whatsapp_cloud is OFF, so the UAZAPI send path is unchanged; the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "asaas-payment-inbox-worker",
+          "reason": "Reached only through supabase/functions/_shared/whatsappProvider.ts (#827), which adds the meta_cloud provider for a device configured as an official number. No device uses meta_cloud and eva.whatsapp_cloud is OFF, so the UAZAPI send path is unchanged; the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "blast-processor",
+          "reason": "Reached only through supabase/functions/_shared/whatsappProvider.ts (#827), which adds the meta_cloud provider for a device configured as an official number. No device uses meta_cloud and eva.whatsapp_cloud is OFF, so the UAZAPI send path is unchanged; the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "check-webhook",
+          "reason": "Reached only through supabase/functions/_shared/whatsappProvider.ts (#827), which adds the meta_cloud provider for a device configured as an official number. No device uses meta_cloud and eva.whatsapp_cloud is OFF, so the UAZAPI send path is unchanged; the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "chip-pipeline",
+          "reason": "Reached only through supabase/functions/_shared/whatsappProvider.ts (#827), which adds the meta_cloud provider for a device configured as an official number. No device uses meta_cloud and eva.whatsapp_cloud is OFF, so the UAZAPI send path is unchanged; the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "device-connect",
+          "reason": "Reached only through supabase/functions/_shared/whatsappProvider.ts (#827), which adds the meta_cloud provider for a device configured as an official number. No device uses meta_cloud and eva.whatsapp_cloud is OFF, so the UAZAPI send path is unchanged; the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "device-diagnostics",
+          "reason": "Reached only through supabase/functions/_shared/whatsappProvider.ts (#827), which adds the meta_cloud provider for a device configured as an official number. No device uses meta_cloud and eva.whatsapp_cloud is OFF, so the UAZAPI send path is unchanged; the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "device-disconnect",
+          "reason": "Reached only through supabase/functions/_shared/whatsappProvider.ts (#827), which adds the meta_cloud provider for a device configured as an official number. No device uses meta_cloud and eva.whatsapp_cloud is OFF, so the UAZAPI send path is unchanged; the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "device-status",
+          "reason": "Reached only through supabase/functions/_shared/whatsappProvider.ts (#827), which adds the meta_cloud provider for a device configured as an official number. No device uses meta_cloud and eva.whatsapp_cloud is OFF, so the UAZAPI send path is unchanged; the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-patient-auth-notify",
+          "reason": "Reached only through supabase/functions/_shared/whatsappProvider.ts (#827), which adds the meta_cloud provider for a device configured as an official number. No device uses meta_cloud and eva.whatsapp_cloud is OFF, so the UAZAPI send path is unchanged; the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-patient-auth-send-sms",
+          "reason": "Reached only through supabase/functions/_shared/whatsappProvider.ts (#827), which adds the meta_cloud provider for a device configured as an official number. No device uses meta_cloud and eva.whatsapp_cloud is OFF, so the UAZAPI send path is unchanged; the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-patient-first-access-otp-worker",
+          "reason": "Reached only through supabase/functions/_shared/whatsappProvider.ts (#827), which adds the meta_cloud provider for a device configured as an official number. No device uses meta_cloud and eva.whatsapp_cloud is OFF, so the UAZAPI send path is unchanged; the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-system-health-alert",
+          "reason": "Reached only through supabase/functions/_shared/whatsappProvider.ts (#827), which adds the meta_cloud provider for a device configured as an official number. No device uses meta_cloud and eva.whatsapp_cloud is OFF, so the UAZAPI send path is unchanged; the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "followup-cron",
+          "reason": "Reached only through supabase/functions/_shared/whatsappProvider.ts (#827), which adds the meta_cloud provider for a device configured as an official number. No device uses meta_cloud and eva.whatsapp_cloud is OFF, so the UAZAPI send path is unchanged; the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "followup-engine",
+          "reason": "Reached only through supabase/functions/_shared/whatsappProvider.ts (#827), which adds the meta_cloud provider for a device configured as an official number. No device uses meta_cloud and eva.whatsapp_cloud is OFF, so the UAZAPI send path is unchanged; the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "gestor-notification-worker",
+          "reason": "Reached only through supabase/functions/_shared/whatsappProvider.ts (#827), which adds the meta_cloud provider for a device configured as an official number. No device uses meta_cloud and eva.whatsapp_cloud is OFF, so the UAZAPI send path is unchanged; the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "gestor-outbox-worker",
+          "reason": "Reached only through supabase/functions/_shared/whatsappProvider.ts (#827), which adds the meta_cloud provider for a device configured as an official number. No device uses meta_cloud and eva.whatsapp_cloud is OFF, so the UAZAPI send path is unchanged; the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "process-message",
+          "reason": "Reached only through supabase/functions/_shared/whatsappProvider.ts (#827), which adds the meta_cloud provider for a device configured as an official number. No device uses meta_cloud and eva.whatsapp_cloud is OFF, so the UAZAPI send path is unchanged; the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "salvy-reconnect",
+          "reason": "Reached only through supabase/functions/_shared/whatsappProvider.ts (#827), which adds the meta_cloud provider for a device configured as an official number. No device uses meta_cloud and eva.whatsapp_cloud is OFF, so the UAZAPI send path is unchanged; the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "send-media",
+          "reason": "Reached only through supabase/functions/_shared/whatsappProvider.ts (#827), which adds the meta_cloud provider for a device configured as an official number. No device uses meta_cloud and eva.whatsapp_cloud is OFF, so the UAZAPI send path is unchanged; the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "send-message",
+          "reason": "Reached only through supabase/functions/_shared/whatsappProvider.ts (#827), which adds the meta_cloud provider for a device configured as an official number. No device uses meta_cloud and eva.whatsapp_cloud is OFF, so the UAZAPI send path is unchanged; the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "transfer-on-pause",
+          "reason": "Reached only through supabase/functions/_shared/whatsappProvider.ts (#827), which adds the meta_cloud provider for a device configured as an official number. No device uses meta_cloud and eva.whatsapp_cloud is OFF, so the UAZAPI send path is unchanged; the deployed versions stay until each function ships in its own next train."
+        }
+      ],
+      "application": true,
+      "rule": "Preview reconciles exactly the forward migrations of the member domains of the backend package, which must equal the list above. Apply only after exact-SHA successful main CI, a clean preview receipt and separate owner production authorization; the apply run applies the migrations, deploys the listed Edge Functions and the application, then runs the post-deploy checks. No provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

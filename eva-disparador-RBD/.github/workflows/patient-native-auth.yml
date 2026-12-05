@@ -1,0 +1,155 @@
+name: patient-native-auth-governed-activation
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_sha:
+        description: Exact already-published main SHA with terminal successful CI
+        required: true
+        type: string
+      mode:
+        description: Prepare hooks only or enable the governed cutover and stage runtime flag
+        required: true
+        type: choice
+        options: [prepare, enable]
+        default: prepare
+      confirmation:
+        description: PREPARE_PATIENT_NATIVE_AUTH or ENABLE_PATIENT_NATIVE_AUTH
+        required: true
+        type: string
+      actor_id:
+        description: Canonical C-Level owner UUID
+        required: true
+        type: string
+      authorization_reference:
+        description: Explicit authorization reference for this exact release and operation
+        required: true
+        type: string
+      certification:
+        description: Receipt-backed certification JSON required by the native activation helper
+        required: true
+        type: string
+      deployment_run_id:
+        description: Successful exact-SHA native scoped production deployment run with Edge version receipt
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: eva-production
+  cancel-in-progress: false
+
+jobs:
+  patient-native-auth:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: production
+    env:
+      RELEASE_SHA: ${{ inputs.release_sha }}
+      PATIENT_NATIVE_AUTH_MODE: ${{ inputs.mode }}
+      PATIENT_NATIVE_AUTH_CONFIRMATION: ${{ inputs.confirmation }}
+      PATIENT_NATIVE_AUTH_ACTOR_ID: ${{ inputs.actor_id }}
+      PATIENT_NATIVE_AUTH_AUTHORIZATION_REFERENCE: ${{ inputs.authorization_reference }}
+      PATIENT_NATIVE_AUTH_CERTIFICATION: ${{ inputs.certification }}
+      DEPLOYMENT_RUN_ID: ${{ inputs.deployment_run_id }}
+    steps:
+      - name: Validate immutable release identifier
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$DEPLOYMENT_RUN_ID" =~ ^[0-9]+$ ]]
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_sha }}
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Require exact main, terminal CI and already-published patient runtime
+        id: certified
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main
+          test "$(git rev-parse origin/main)" = "$RELEASE_SHA"
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
+            -f head_sha="$RELEASE_SHA" -f branch=main -f event=push -f per_page=100 \
+            --jq '.workflow_runs | sort_by(.id) | last | {id,head_sha,status,conclusion}' \
+            > "$RUNNER_TEMP/patient-native-main-certification.json"
+          jq -e --arg sha "$RELEASE_SHA" '.head_sha == $sha and .status == "completed" and .conclusion == "success"' "$RUNNER_TEMP/patient-native-main-certification.json"
+          echo "run_id=$(jq -r .id "$RUNNER_TEMP/patient-native-main-certification.json")" >> "$GITHUB_OUTPUT"
+          node --input-type=module -e 'import { nativeAuthActivationSpec } from "./scripts/patient-native-auth-activation.mjs"; nativeAuthActivationSpec(process.env); const r=await fetch("https://app.mobimedical.com.br/releasez",{signal:AbortSignal.timeout(15000),redirect:"error"}); if(!r.ok||r.headers.get("x-eva-release")!==process.env.RELEASE_SHA) process.exit(1);'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$DEPLOYMENT_RUN_ID" --jq '{id,path,head_sha,status,conclusion}' > "$RUNNER_TEMP/patient-native-deployment-run.json"
+          jq -e --arg sha "$RELEASE_SHA" '.head_sha == $sha and .status == "completed" and .conclusion == "success" and .path == ".github/workflows/deploy-production.yml"' "$RUNNER_TEMP/patient-native-deployment-run.json"
+      - uses: actions/download-artifact@v4
+        with:
+          name: patient-native-auth-proof-${{ inputs.release_sha }}
+          path: ${{ runner.temp }}/patient-native-proof
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.certified.outputs.run_id }}
+      - name: Require exact native protocol receipt and source digests
+        env:
+          CERTIFIED_RUN_ID: ${{ steps.certified.outputs.run_id }}
+        run: |
+          node --input-type=module -e 'import fs from "node:fs";import {createHash} from "node:crypto";const p=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+"/patient-native-proof/patient-native-auth-proof.json","utf8"));const hash=f=>createHash("sha256").update(fs.readFileSync(f)).digest("hex");if(p.releaseSha!==process.env.RELEASE_SHA||String(p.runId)!==process.env.CERTIFIED_RUN_ID||p.nativeProtocolVerified!==true||p.realDeliveryProven!==false||p.testSha256!==hash("tests/unit/patient-native-auth-protocol.local.test.ts")||p.migrationSha256!==hash("supabase/migrations/20261004045830_eva_patient_native_auth_bff.sql"))process.exit(1);'
+      - uses: actions/download-artifact@v4
+        with:
+          name: patient-native-edge-proof-${{ inputs.release_sha }}
+          path: ${{ runner.temp }}/patient-native-edge-proof
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.deployment_run_id }}
+      - name: Require exact scoped Edge deployment receipt
+        run: |
+          node --input-type=module -e 'import fs from "node:fs";import {createHash} from "node:crypto";const p=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+"/patient-native-edge-proof/patient-native-edge-proof.json","utf8"));const digest=createHash("sha256").update(fs.readFileSync("docs/eden/specs/eva-patient-native-auth-edge-release-20261004.json")).digest("hex");if(p.releaseSha!==process.env.RELEASE_SHA||String(p.runId)!==process.env.DEPLOYMENT_RUN_ID||p.scope!=="patient_native_auth"||p.manifestSha256!==digest)process.exit(1);'
+      - name: Configure pinned SSH access
+        env:
+          VPS_DEPLOY_KEY: ${{ secrets.VPS_DEPLOY_KEY }}
+          VPS_DEPLOY_KEY_PASSPHRASE: ${{ secrets.VPS_DEPLOY_KEY_PASSPHRASE }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_DEPLOY_KEY"
+          test -n "$VPS_KNOWN_HOSTS"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_DEPLOY_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+          SSH_AUTH_SOCK="$RUNNER_TEMP/ssh-agent.sock"
+          export SSH_AUTH_SOCK
+          ssh-agent -a "$SSH_AUTH_SOCK" >/dev/null
+          printf 'SSH_AUTH_SOCK=%s\n' "$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+          if [[ -n "$VPS_DEPLOY_KEY_PASSPHRASE" ]]; then
+            askpass="$RUNNER_TEMP/ssh-askpass"
+            printf '%s\n' '#!/usr/bin/env sh' 'printf "%s\n" "$VPS_DEPLOY_KEY_PASSPHRASE"' > "$askpass"
+            chmod 700 "$askpass"
+            DISPLAY=none SSH_ASKPASS="$askpass" SSH_ASKPASS_REQUIRE=force ssh-add ~/.ssh/id_ed25519 </dev/null
+            rm -f "$askpass"
+          else
+            ssh-add ~/.ssh/id_ed25519
+          fi
+          rm -f ~/.ssh/id_ed25519
+      - name: Apply only the authorized native patient configuration
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          PATIENT_NATIVE_AUTH_DEPLOYMENT_RECEIPT_FILE: ${{ runner.temp }}/patient-native-edge-proof/patient-native-edge-proof.json
+        run: |
+          set -euo pipefail
+          node scripts/patient-native-auth-remote.mjs > "$RUNNER_TEMP/patient-native-auth-receipt.json"
+          cat "$RUNNER_TEMP/patient-native-auth-receipt.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: patient-native-auth-${{ inputs.mode }}-${{ inputs.release_sha }}
+          path: ${{ runner.temp }}/patient-native-auth-receipt.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: State remaining activation evidence
+        run: |
+          echo 'Runtime reload through the explicit app-only same-SHA runtime_recreate deployment remains required; a normal same-SHA deploy is a no-op.'
+          echo 'This workflow sends no OTP and does not prove real delivery or patient login.'

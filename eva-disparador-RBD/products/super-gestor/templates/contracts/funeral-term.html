@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Termo de Adesão Funerário</title>
+  </head>
+  <body>
+    <header>
+      <strong>RASCUNHO JURÍDICO — NÃO PUBLICAR SEM APROVAÇÃO</strong>
+      <h1>Termo de Adesão ao Plano de Assistência Funerária</h1>
+      <p>Contrato nº {{contract.number}} · versão {{template.version}}</p>
+    </header>
+    <section>
+      <h2>Partes</h2>
+      <p>Contratada: {{organization.legal_name}} — {{organization.tax_id_masked}}</p>
+      <p>Contratante: {{contracting_party.full_name}} — CPF {{contracting_party.cpf_masked}}</p>
+      <p>Segundo titular: {{secondary_holder.full_name}}</p>
+    </section>
+    <section>
+      <h2>Pessoas cobertas</h2>
+      {{#each members}}
+      <p>{{full_name}} — {{relationship}} — carência até {{waiting_period_ends_at}}</p>
+      {{/each}}
+    </section>
+    <section>
+      <h2>Coberturas</h2>
+      {{#each benefits}}
+      <p>{{name}} — limites: {{limits}}</p>
+      {{/each}}
+    </section>
+    <section>
+      <h2>Condições financeiras</h2>
+      {{#each pricing_lines}}
+      <p>{{label}} — quantidade {{quantity}} — {{formatted_amount}}</p>
+      {{/each}}
+      <p>Primeiro ciclo: {{pricing.first_cycle_formatted}}</p>
+      <p>Recorrência: {{pricing.recurring_formatted}}</p>
+    </section>
+    <section>
+      <h2>Condições obrigatórias</h2>
+      <p>{{legal.full_conditions}}</p>
+    </section>
+    <footer>
+      <p>Hash do documento: {{document.sha256}}</p>
+      <p>Gerado em {{document.generated_at}}</p>
+    </footer>
+  </body>
+</html>

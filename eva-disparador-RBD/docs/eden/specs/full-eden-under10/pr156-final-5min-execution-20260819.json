@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 4,
+  "id": "EVA-PR156-FINAL-5MIN-EXECUTION-20260819",
+  "status": "FINAL_EXECUTION_AUTHORITY",
+  "branch": "prep/eva-full-eden-under10-20260818",
+  "pr": 156,
+  "targets": {
+    "idealSeconds": 300,
+    "desiredCeilingSeconds": 1200,
+    "finalAggregateCertificationHardCeilingSeconds": 600,
+    "finalSealAndDriftHardCeilingSeconds": 300,
+    "timeBudgetMayWeakenTests": false,
+    "singleSession": true,
+    "minimizeHumanInterruption": true
+  },
+  "agents": {
+    "coordinator": "SOL",
+    "solIsMandatoryProofLane": false,
+    "solDeepEscalationRequiredForPass": false,
+    "solCoordinationReconciliation": "docs/eden/evidence/PR156-SOL-COORDINATION-RECONCILIATION-20260820.json",
+    "useMaximumAvailableParallelWorkers": true,
+    "heavyExecutionFamily": "TERRA",
+    "testContractFamily": "LUNA",
+    "sharedFileMutationMustBeSerializedByCoordinator": true,
+    "independentLanesMayContinueAfterAnotherLaneFails": true
+  },
+  "cheapPreflight": {
+    "mustRunBeforeHeavyLanes": true,
+    "commands": [
+      "node scripts/eden/eva-pr156-final-static-preflight.mjs",
+      "bash scripts/eden/eva-pr156-node22-runtime-check.sh"
+    ],
+    "failClosed": true,
+    "purpose": "eliminate static/package/toolchain blockers before spending the heavy parallel certification budget"
+  },
+  "supplementalProofGates": {
+    "authority": "docs/eden/specs/full-eden-under10/pr156-final-supplemental-proof-gates-20260820.json",
+    "requiredBeforeLedgerClosure": true,
+    "topLevelPassMayNotBeUsedAsDetailedGateInference": true
+  },
+  "toolchain": {
+    "node": "22.x-real-runtime-required-for-v8-coverage",
+    "nodeToBunShimForCoverageAllowed": false,
+    "bun": "required",
+    "deno": "required",
+    "docker": "required",
+    "supabaseCli": "required",
+    "playwrightChromium": "required"
+  },
+  "lanes": {
+    "APP": [
+      "release_planes_validator",
+      "prebuild_contracts",
+      "edge_inventory_static",
+      "format_check",
+      "typecheck",
+      "typecheck_workers",
+      "lint",
+      "final_business_os_static"
+    ],
+    "TESTS": ["vitest_coverage_node22", "required_unit_tests", "deno_check_all_edge_functions"],
+    "DB": ["supabase_local", "db_reset_no_seed", "full_pgtap"],
+    "E2E": [
+      "build_linux",
+      "playwright_e2e",
+      "login_non_regression",
+      "navigation_hubs",
+      "critical_ui_no_white_screen",
+      "pending_capability_fail_closed"
+    ],
+    "EDEN_SECURITY": [
+      "product_identity",
+      "release_planes",
+      "activation_registry",
+      "clinic_finance_agent_context",
+      "external_effects_false",
+      "no_new_secret_or_pii_exposure",
+      "no_duplicate_authority",
+      "supplemental_proof_gates"
+    ]
+  },
+  "knownHistoricalProofs": {
+    "supabaseDockerLocal": "PASS",
+    "migrationReplay": "PASS",
+    "dbPgTap": "PASS",
+    "dbTestCountObserved": 993,
+    "domainStatic": "PASS",
+    "productIdentity": "PASS",
+    "financeIntelligence": "PASS",
+    "financeHealth": "PASS",
+    "agentContext": "PASS",
+    "playwrightChromiumAvailable": true,
+    "certifyFullParallelReached": true,
+    "sameShaFinalAuthority": false
+  },
+  "knownRootCausesAlreadyAddressed": [
+    "period_lock_plpgsql_identifier_ambiguity",
+    "portal_anon_hardening_clean_replay",
+    "finance_audit_authority_test",
+    "portal_privilege_assertion_absent_function",
+    "application_catalog_historical_assumption",
+    "capital_guard_validator_inversion",
+    "product_identity_prohibited_claims",
+    "silent_preflight_grep_contracts",
+    "pr147_harvest_description_as_path",
+    "playwright_macos_cache_path",
+    "final_200_decisions_yaml_syntax",
+    "calendarlock_lucide_export",
+    "generated_mcp_prettier_format",
+    "v8_coverage_node_to_bun_shim",
+    "ui_only_build_mode_not_forwarded",
+    "backend_include_all_release_scope",
+    "backend_manifest_incomplete_post_w0_delta",
+    "edge_deploy_too_broad",
+    "ui_rollback_missing_public_verification",
+    "seal_github_actions_only_provenance",
+    "sol_coordination_legacy_policy_conflict",
+    "evidence_only_postproof_drift_not_enforced",
+    "detailed_gate_inference_without_explicit_artifact"
+  ],
+  "failurePolicy": {
+    "rediscoveryAllowed": false,
+    "smallestObservedRootCauseOnly": true,
+    "weakenTestsAllowed": false,
+    "weakenSecurityAllowed": false,
+    "rerunAffectedLaneFirst": true,
+    "singleFinalAggregateCertificationAfterAllLanesGreen": true
+  },
+  "sameSha": {
+    "freezeAfterLastFix": true,
+    "receiptRequired": true,
+    "evidencePackRequired": true,
+    "proofLedgersRequired": true,
+    "sealInvalidatedByPostProofCommit": true,
+    "acceptedPrecertificationEvidenceSources": ["GITHUB_ACTIONS", "LOCAL_CONTENT_ADDRESSED"]
+  },
+  "releasePlanes": {
+    "frontend": "independent",
+    "backendSubstrate": "independent_reconciled_dry_run_required",
+    "activation": "explicit_product_owner_go_only"
+  },
+  "externalEffectsDefault": false,
+  "blockedWithoutExplicitGo": [
+    "whatsapp_dispatch",
+    "salvy",
+    "email",
+    "voice_provider_calls",
+    "campaigns",
+    "erp_writes",
+    "finance_posting",
+    "sales_commission",
+    "external_payments",
+    "mutable_external_mcp",
+    "new_scheduler_effects"
+  ],
+  "doneRequires": [
+    "final_same_sha_certification_pass",
+    "supplemental_proof_map_pass",
+    "proof_ledgers_closed",
+    "sealed_full_eden_prebuild_certified",
+    "pr156_merged",
+    "exact_main_sha_captured",
+    "approved_release_completed",
+    "production_smoke_pass",
+    "rollback_ready",
+    "backend_substrate_only_exact_authorized_scope",
+    "activation_registry_reconciled",
+    "eden_canonical_updated"
+  ]
+}

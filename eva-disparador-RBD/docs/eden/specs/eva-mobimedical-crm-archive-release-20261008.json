@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-MOBIMEDICAL-CRM-ARCHIVE-RELEASE-20261008",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-08",
+    "mode": "SCOPED_C_LEVEL_AUTHORIZATION_AFTER_CERTIFICATION",
+    "scope": {
+      "purpose": "MOBIMEDICAL_CRM_RECOVERABLE_ARCHIVE_COMMAND",
+      "codeOnlyUntilMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261008191500_eva_crm_mobimedical_lead_archive_command.sql"],
+      "edgeFunctions": [],
+      "application": false
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "accountReconciliationForbidden": true
+  },
+  "domains": {
+    "mobimedical_crm_archive_20261008": {
+      "edgeFunctions": [],
+      "migrationsPrefix": ["20261008191500"],
+      "migrations": ["20261008191500_eva_crm_mobimedical_lead_archive_command.sql"],
+      "rule": "Adds a C-Level/service-role-gated, one-shot, recoverable MobiMedical CRM archive command. It archives only eligible unlinked MobiMedical leads, preserves patient/clinical/financial identity and history, supports audited restore, and hides archived leads by default while retaining an explicit archived filter. No Edge Functions, application, provider, runtime, secret, scheduler, customer-auth, account reconciliation or external effects are included. Migration preview is non-mutating; production apply and archive execution require their own exact governed gates."
+    }
+  }
+}

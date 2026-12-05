@@ -1,0 +1,150 @@
+@import "./eva/eva-styles.css";
+
+:root {
+  --tenant-primary: #101a2e;
+  --tenant-secondary: #3156d3;
+  --tenant-accent: #b89245;
+  --tenant-background: #f4f6fa;
+}
+
+.yatta-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: 1px solid transparent;
+  border-radius: var(--eva-radius, 0.75rem);
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    opacity 0.16s ease;
+}
+.yatta-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.yatta-button-sm {
+  min-height: 2rem;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.78rem;
+}
+.yatta-button-md {
+  min-height: 2.5rem;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.86rem;
+}
+.yatta-button-lg {
+  min-height: 2.9rem;
+  padding: 0.7rem 1.1rem;
+  font-size: 0.94rem;
+}
+.yatta-button-primary {
+  color: #fff;
+  background: var(--tenant-secondary);
+}
+.yatta-button-secondary {
+  color: var(--tenant-primary);
+  background: #fff;
+  border-color: hsl(var(--eva-border));
+}
+.yatta-button-ghost {
+  color: var(--tenant-secondary);
+  background: transparent;
+}
+.yatta-button-danger {
+  color: #fff;
+  background: #c63f4a;
+}
+
+.yatta-card {
+  overflow: hidden;
+  border: 1px solid hsl(var(--eva-border));
+  border-radius: var(--eva-radius, 0.75rem);
+  background: hsl(var(--eva-background));
+  box-shadow: 0 12px 34px rgba(22, 34, 58, 0.07);
+}
+.yatta-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.35rem 1rem;
+  border-bottom: 1px solid hsl(var(--eva-border));
+}
+.yatta-card-header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.yatta-card-header p {
+  margin: 0.25rem 0 0;
+  color: hsl(var(--eva-muted-foreground));
+  font-size: 0.82rem;
+}
+.yatta-card-content {
+  padding: 1.25rem 1.35rem;
+}
+
+.yatta-badge {
+  display: inline-flex;
+  width: max-content;
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.67rem;
+  font-weight: 800;
+}
+.yatta-badge-neutral {
+  background: #eef1f5;
+  color: #526078;
+}
+.yatta-badge-success {
+  background: #e6f7f0;
+  color: #17845a;
+}
+.yatta-badge-warning {
+  background: #fff5d9;
+  color: #a76600;
+}
+.yatta-badge-danger {
+  background: #fff0f1;
+  color: #c63f4a;
+}
+.yatta-badge-info {
+  background: #e9efff;
+  color: #3156d3;
+}
+
+.yatta-input {
+  min-height: 2.6rem;
+  width: 100%;
+  border: 1px solid hsl(var(--eva-border));
+  border-radius: 0.6rem;
+  background: #fff;
+  padding: 0.55rem 0.7rem;
+  outline: none;
+}
+.yatta-input:focus {
+  border-color: var(--tenant-secondary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tenant-secondary) 13%, transparent);
+}
+.yatta-label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.yatta-table-scroll {
+  overflow-x: auto;
+}
+.yatta-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.yatta-table th,
+.yatta-table td {
+  padding: 0.8rem;
+  border-bottom: 1px solid hsl(var(--eva-border));
+  text-align: left;
+}

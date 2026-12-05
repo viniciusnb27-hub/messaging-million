@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-PATIENT-CONTRACT-ASAAS-PROVIDER-STEPS-RELEASE-20261019",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-16",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "MOBIMEDICAL_CONTRACT_ASAAS_SUBSCRIPTION_CANCEL_FINE_AND_POSTPAID_PIX",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261019160000_eva_finance_contract_provider_steps.sql"],
+      "edgeFunctions": ["asaas-payment-inbox-worker"],
+      "application": true,
+      "rule": "This manifest prepares the provider side of the contract rules (owner, 2026-10-16: Eva controls everything in Asaas), applied after patient_contract_terms_20261019 and after executive_bi_unit_results_20261018 (20261019150000), because production refuses a migration older than its latest one. 20261019160000 adds the provider outcome of the Asaas subscription cancel (the cancellation record stays append-only), one one-off PIX charge per pending contract fine or post-paid invoice with its payment URL, service-role claim/finish RPCs with leases, the reconciliation of their receipts from the Asaas inbox as financial receivables only (no correlation, no clinical entitlement), a once-a-day wrapper of eva_finance_postpaid_invoices_issue, and paymentUrl/providerCancellationStatus in eva_patient_plan_contract_terms. asaas-payment-inbox-worker runs these steps only when the existing checkout effect permit (EVA_ASAAS_CHECKOUT_ENABLED with an exact MobiMedical authorization) is on and the singleton production Asaas connection resolves; an ambiguous provider answer becomes UNKNOWN and is reconciled by GET, never a blind second POST. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization. It does not enable the checkout permit, the inbox worker or any provider, secret, runtime environment, scheduler or billing setting."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true,
+    "checkoutEffectPermitActivationNotIncluded": true,
+    "requiresAppliedReleases": [
+      "patient_contract_terms_20261019",
+      "executive_bi_unit_results_20261018"
+    ]
+  },
+  "domains": {
+    "patient_contract_asaas_20261019": {
+      "migrationsPrefix": ["20261019160000"],
+      "migrations": ["20261019160000_eva_finance_contract_provider_steps.sql"],
+      "edgeFunctions": ["asaas-payment-inbox-worker"],
+      "application": true,
+      "rule": "Preview reconciles only 20261019160000, after patient_contract_terms_20261019 and executive_bi_unit_results_20261018. Apply only after exact-SHA successful main CI, a clean preview receipt and separate production authorization; deploy only asaas-payment-inbox-worker without pruning and publish the matching immutable application SHA. No checkout permit, provider, scheduler, runtime environment, secret, billing or external-effect mutation."
+    }
+  }
+}

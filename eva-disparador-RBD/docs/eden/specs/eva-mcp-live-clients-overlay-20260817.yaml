@@ -1,0 +1,143 @@
+schema_version: 1
+id: EVA-MCP-LIVE-CLIENTS-OVERLAY-20260817
+status: CANONICAL_MACHINE_OVERLAY
+parent_authority: docs/eden/EDEN-EVA-ONE-SUPER-EXECUTION-MAX-20260817.md
+human_scope: docs/eden/EDEN-EVA-NOTION-MCP-GOVERNED-IN-SCOPE-20260817.md
+precedence: this_overlay_overrides_base_manifest_only_for_mcp_client_activation_and_integrations_ui
+
+mcp_control_plane:
+  runtime_required: true
+  start_required: true
+  health_required: true
+  default_unknown_server_policy: deny
+  default_unknown_tool_policy: deny
+  generic_sql_access: false
+  generic_provider_access: false
+
+required_live_clients:
+  EVA_INTERNAL:
+    target: LIVE_HEALTHY
+    auth: internal_service_identity
+    required_for_rc: true
+  NOTION:
+    target: LIVE_GOVERNED_HEALTHY
+    account_target: Yatta Tecnologia
+    account_email_observed_via_connected_notion: yattatecnologia@gmail.com
+    required_for_rc: true
+    external_consent_may_be_required: true
+  CHATGPT:
+    target: LIVE_GOVERNED_HEALTHY
+    account_scope: same_yatta_operational_account
+    required_for_rc: true
+    external_connector_consent_may_be_required: true
+  CODEX:
+    target: LIVE_GOVERNED_HEALTHY
+    account_scope: same_yatta_operational_account
+    required_for_rc: true
+    external_connector_consent_may_be_required: true
+
+notion:
+  part_of_eva: true
+  eden_remains_canonical: true
+  silent_eden_overwrite: false
+  governed_read: true
+  governed_write: true
+  governed_sync: true
+  webhook_sync: true
+  candidate_change_for_canonical_content: true
+
+integrations_ui:
+  canonical_route_target: /integracoes
+  legacy_connect_route: /connect
+  legacy_connect_behavior: redirect_or_embed_into_integrations
+  cards_required:
+    - EVA_MCP
+    - NOTION
+    - CHATGPT
+    - CODEX
+    - ELEVENLABS
+    - SALVY
+    - WHATSAPP
+    - EMAIL
+    - EXTERNAL_FINANCE
+  mcp_status_fields:
+    - liveness
+    - readiness
+    - version_sha
+    - servers_registered
+    - clients_registered
+    - tools_registered
+    - tools_allowed
+    - tools_denied
+    - authorized_agents
+    - p95_latency
+    - error_rate
+    - last_error
+    - circuit_state
+    - last_success
+    - kill_switch
+  notion_status_fields:
+    - connection_state
+    - workspace
+    - oauth_state
+    - webhook_state
+    - last_inbound_sync
+    - last_outbound_sync
+    - queue_depth
+    - dlq_depth
+    - last_error
+    - circuit_state
+    - allowed_pages_databases
+    - discovered_tools
+    - approved_tools
+    - authorized_agents
+    - pending_candidate_changes
+    - conflicts_with_eden
+    - read_enabled
+    - write_enabled
+    - kill_switch
+
+status_truth_rules:
+  FUNCIONANDO:
+    requires:
+      - liveness_pass
+      - readiness_pass
+      - registries_loaded
+      - policy_capability_enforcement_active
+      - directed_smoke_pass
+  DEGRADADO:
+    requires_any:
+      - circuit_half_open
+      - elevated_error_rate
+      - partial_tool_unavailable
+      - webhook_degraded
+  NAO_FUNCIONANDO:
+    requires_any:
+      - liveness_fail
+      - readiness_fail
+      - auth_required
+      - circuit_open
+      - registry_load_fail
+
+required_tests:
+  - eva_internal_mcp_live_smoke
+  - notion_mcp_live_governed_smoke
+  - chatgpt_mcp_live_governed_smoke
+  - codex_mcp_live_governed_smoke
+  - unknown_mcp_client_denied
+  - unknown_mcp_server_denied
+  - unknown_mcp_tool_denied
+  - integrations_ui_never_reports_healthy_from_route_presence_only
+  - notion_conflict_eden_wins
+  - notion_canonical_change_becomes_candidate
+  - secrets_never_rendered_in_integrations_ui
+
+completion_states:
+  - EVA_MCP_INTERNAL_LIVE_HEALTHY
+  - EVA_MCP_NOTION_LIVE_GOVERNED
+  - EVA_MCP_CHATGPT_LIVE_GOVERNED
+  - EVA_MCP_CODEX_LIVE_GOVERNED
+  - EVA_INTEGRATIONS_CONTROL_CENTER_READY
+  - NOTION_GOVERNED_SYNC_READY
+
+external_consent_rule: code/runtime readiness is not allowed to be mislabeled as LIVE_HEALTHY until the external account/connector consent handshake has actually succeeded

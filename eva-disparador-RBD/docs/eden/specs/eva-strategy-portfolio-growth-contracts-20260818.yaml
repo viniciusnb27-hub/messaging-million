@@ -1,0 +1,214 @@
+schema_version: 2
+id: EVA-STRATEGY-PORTFOLIO-GROWTH-CONTRACTS-20260818
+status: MANDATORY_CANONICAL_SCOPE_OVERLAY
+authority: docs/eden/EDEN-EVA-STRATEGY-PORTFOLIO-GROWTH-CONTRACTS-20260818.md
+parent_authority: docs/eden/EDEN-EVA-FINAL-BUSINESS-OPERATING-SYSTEM-20260818.md
+
+strategy_to_execution:
+  required: true
+  cycle:
+    [
+      thesis_objective,
+      kpi_target,
+      initiative_project,
+      owner_team,
+      budget_capacity,
+      milestones_dependencies,
+      risks_decisions,
+      execution_sprints,
+      result_benefit,
+      continue_correct_pause_close,
+    ]
+
+surfaces:
+  strategy:
+    route: /gestao/estrategia
+    mode: functional_versioned
+    commands:
+      [
+        create_draft,
+        edit,
+        submit,
+        approve,
+        define_owner_kpi_target_effective_dates,
+        prioritize,
+        pause,
+        close,
+        record_decision_hypothesis,
+        bind_initiative_budget_capacity,
+        review_benefit,
+      ]
+  portfolio_projects:
+    route: /trabalho/projetos
+    mode: functional
+    lifecycle:
+      [
+        IDEA,
+        PROPOSED,
+        APPROVED,
+        PLANNED,
+        IN_PROGRESS,
+        BLOCKED,
+        AT_RISK,
+        COMPLETED,
+        BENEFIT_REVIEWED,
+        CANCELLED,
+      ]
+    commands:
+      [
+        create_initiative,
+        create_project,
+        create_workstream,
+        create_sprint,
+        create_milestone,
+        create_task,
+        assign_owner_team,
+        link_objective_product_unit_customer_supplier,
+        allocate_budget_capacity,
+        update_progress,
+        raise_risk_dependency_decision,
+        request_scope_change,
+        approve_scope_change,
+        close_cancel,
+        review_benefit,
+      ]
+  acquisition_content:
+    route: /crm/aquisicao
+    mode: functional_versioned
+    lifecycle:
+      [DRAFT, REVIEW, APPROVED, SCHEDULED, CANARY, ACTIVE, PAUSED, COMPLETED, ANALYZED, ARCHIVED]
+    commands:
+      [
+        create_brief_campaign_experiment,
+        bind_product_offer_audience,
+        configure_budget_channel_cta,
+        attach_approved_asset,
+        request_brand_technical_legal_review,
+        approve_reject,
+        create_tracking_utm,
+        preflight,
+        canary,
+        pause_stop,
+        analyze_record_learning,
+      ]
+  contracts_obligations:
+    route: /governanca/contratos
+    mode: functional_versioned
+    lifecycle:
+      [
+        DRAFT,
+        REVIEW,
+        APPROVED,
+        SIGNATURE_PENDING,
+        ACTIVE,
+        RENEWAL_DUE,
+        RENEWED,
+        EXPIRED,
+        TERMINATED,
+        SUPERSEDED,
+      ]
+    commands:
+      [
+        create_from_template,
+        request_review,
+        request_approval,
+        request_signature,
+        activate_after_evidence,
+        register_amendment,
+        create_obligation,
+        assign_owner,
+        complete_obligation,
+        renew,
+        terminate,
+        supersede,
+        open_risk_incident,
+        reconcile_billing_delivery,
+      ]
+  obligations:
+    canonical_parent: /governanca/contratos
+    lifecycle: [OPEN, DUE_SOON, DUE, COMPLETED, WAIVED_BY_APPROVAL, BREACHED]
+
+implementation_ownership:
+  terra:
+    tasks:
+      [
+        strategy_authority_and_decision_lineage,
+        route_and_schema_ownership,
+        cross_domain_integration,
+        aggregate_qa,
+      ]
+  luna_a:
+    tasks: [acquisition_content_experiments, campaign_crm_attribution, partner_customer_links]
+    hotspots: [H5, H6]
+  luna_b:
+    tasks:
+      [
+        strategy_policy_link,
+        notion_governed_sync,
+        contract_templates_versions_workflows,
+        obligation_notifications,
+      ]
+    hotspots: [H3, H6]
+  luna_d:
+    tasks:
+      [
+        strategy_portfolio_projects,
+        budget_capacity_benefit,
+        contract_finance_obligations,
+        project_financial_tracking,
+      ]
+    hotspots: [H4, H5, H6]
+  sol:
+    review_only:
+      [
+        contract_access_privacy,
+        scope_change_authority,
+        campaign_claim_compliance,
+        budget_capacity_gate,
+      ]
+
+integration_rules:
+  eden_is_canonical_strategy_scope_decision: true
+  eva_is_runtime_execution_state_budget_capacity_metrics: true
+  notion_is_governed_documentation_collaboration: true
+  notion_silent_strategy_project_contract_change: false
+  project_links_finance_product_people_security: true
+  campaign_links_crm_offer_brand_compliance_finance: true
+  contract_links_finance_crm_partner_hr_security: true
+
+approval_gates:
+  project_requires: [objective, owner, target, timeline, dependencies, risk]
+  scale_requires: [budget, capacity, provider_capacity, compliance, cash_impact, effect_go]
+  campaign_requires:
+    [
+      brief,
+      audience,
+      consent_or_legal_basis,
+      approved_offer,
+      approved_asset_claim,
+      utm,
+      budget,
+      preflight,
+    ]
+  contract_activation_requires:
+    [approved_version, parties_legal_entities, evidence_or_signature_status, owner, effective_dates]
+
+mandatory_negative_tests:
+  - project_without_objective_owner_target_denied
+  - sensitive_scope_change_without_approval_denied
+  - budget_capacity_exceeded_requires_policy_decision
+  - campaign_without_approved_claim_asset_consent_denied
+  - campaign_tracking_preserves_attribution
+  - contract_activation_without_approval_evidence_denied
+  - obligation_overdue_notifies_and_escalates
+  - renewal_creates_workflow
+  - finance_terms_tie_to_contract_version
+  - partner_contract_does_not_grant_tenant
+  - notion_change_does_not_silently_change_strategy_project_contract
+  - unavailable_signature_provider_preserves_consistent_internal_state
+
+completion:
+  required_for: EVA_FINAL_BUSINESS_OPERATING_SYSTEM_READY_FOR_REAL_TESTS
+  remaining_strategy_execution_gap_target: 0
+  remaining_acquisition_governance_gap_target: 0
+  remaining_contract_obligation_gap_target: 0

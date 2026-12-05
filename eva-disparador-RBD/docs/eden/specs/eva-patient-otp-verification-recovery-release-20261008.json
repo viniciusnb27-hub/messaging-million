@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-PATIENT-OTP-VERIFICATION-RECOVERY-RELEASE-20261008",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-08",
+    "mode": "CODE_FIX_REQUESTED_PRODUCTION_APPLY_NOT_AUTHORIZED",
+    "scope": {
+      "purpose": "ALLOW_AUTH_OTP_VERIFICATION_AFTER_EXACT_AMBIGUOUS_DELIVERY_RECEIPT",
+      "codeOnlyUntilMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261008170533_eva_patient_registration_ambiguous_delivery_verify.sql"],
+      "edgeFunctions": [],
+      "application": false
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "accountReconciliationForbidden": true
+  },
+  "domains": {
+    "patient_otp_verification_recovery_20261008": {
+      "edgeFunctions": [],
+      "migrationsPrefix": ["20261008170533"],
+      "migrations": ["20261008170533_eva_patient_registration_ambiguous_delivery_verify.sql"],
+      "rule": "Permit a bounded Supabase Auth OTP verification attempt only for the exact unconfirmed native patient registration, matching browser, tenant, current send generation, active sender route, consent, expiry and delivery_unknown receipt. Supabase Auth remains the only OTP verifier; no session or patient record is created by this migration. Migration-only scope: no Edge Functions, application, billing, clinical entitlement, provider, runtime, secrets, scheduler, or account changes. Production apply requires exact main certification, remote dry-run, and separate explicit operational authorization."
+    }
+  }
+}

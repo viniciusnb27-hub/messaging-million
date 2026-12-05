@@ -1,0 +1,121 @@
+openapi: 3.1.0
+info:
+  title: EVA ↔ Luto Cruzeiro Connector
+  version: 1.0.0
+  description: Contrato service-to-service; sem acesso direto aos bancos.
+paths:
+  /luto-cruzeiro/sales-intents:
+    post:
+      summary: EVA envia uma intenção comercial
+      parameters:
+        - in: header
+          name: X-EVA-Signature
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Event-Id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SalesIntent"
+      responses:
+        "202": { description: Persistido }
+        "200": { description: Duplicado }
+  /eva/events:
+    post:
+      summary: Plataforma devolve eventos comerciais à EVA
+      parameters:
+        - in: header
+          name: X-Platform-Signature
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Event-Id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventEnvelope"
+      responses:
+        "202": { description: Aceito }
+        "200": { description: Duplicado }
+components:
+  schemas:
+    SalesIntent:
+      type: object
+      required:
+        [
+          externalEventId,
+          externalLeadId,
+          externalSellerId,
+          organizationId,
+          customer,
+          interestedProducts,
+        ]
+      properties:
+        externalEventId: { type: string }
+        externalLeadId: { type: string }
+        externalSellerId: { type: string }
+        externalCampaignId: { type: string }
+        organizationId: { type: string, format: uuid }
+        customer:
+          type: object
+          required: [name, phone]
+          properties:
+            name: { type: string }
+            phone: { type: string }
+            email: { type: string, format: email }
+        interestedProducts:
+          type: array
+          items:
+            type: string
+            enum: [FUNERAL, TELEMEDICINE]
+        metadata:
+          type: object
+          additionalProperties: true
+    EventEnvelope:
+      type: object
+      required:
+        [
+          eventId,
+          eventType,
+          version,
+          occurredAt,
+          organizationId,
+          aggregateType,
+          aggregateId,
+          correlationId,
+          source,
+          payload,
+        ]
+      properties:
+        eventId: { type: string, format: uuid }
+        eventType:
+          type: string
+          examples:
+            - contract.signed.v1
+            - billing.payment.confirmed.v1
+            - funeral.subscription.activated.v1
+            - telemedicine.beneficiary.provisioned.v1
+            - subscription.overdue.v1
+            - commission.eligible.v1
+        version: { type: integer, const: 1 }
+        occurredAt: { type: string, format: date-time }
+        organizationId: { type: string, format: uuid }
+        aggregateType: { type: string }
+        aggregateId: { type: string, format: uuid }
+        correlationId: { type: string, format: uuid }
+        causationId: { type: string, format: uuid }
+        source:
+          type: string
+          enum: [PLATFORM, EVA, PAGLOG, MOBIMEDICAL, SIGNATURE]
+        payload:
+          type: object
+          additionalProperties: true

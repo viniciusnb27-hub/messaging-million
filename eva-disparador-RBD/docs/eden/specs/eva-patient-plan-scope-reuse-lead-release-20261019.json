@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-PATIENT-PLAN-SCOPE-REUSE-LEAD-RELEASE-20261019",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-18",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "MOBIMEDICAL_PATIENT_PLAN_SCOPE_REUSE_WHATSAPP_LEAD",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261019230050_eva_patient_plan_scope_reuse_lead.sql"],
+      "edgeFunctions": [],
+      "application": false,
+      "rule": "Prepares a narrowly scoped, migration-only release that fixes a confirmed production bug: a patient registered on the portal (CPF validated, phone confirmed by OTP) was refused the free first consultation with patient_plan_client_reconciliation_required whenever any CRM lead of the tenant carried the same phone, which is the case for almost every real patient reached by the WhatsApp campaigns. Preview reconciles only the listed forward migration. Apply requires exact-main successful CI, a clean remote migration preview and separate exact-SHA production authorization from the owner. The migration only replaces private.eva_patient_plan_scope: exactly one unbound lead with the confirmed phone is reused (keeping its seller and conversation attribution), while two or more leads, a lead bound to another account or another holder's dependent remain refused. It deletes nothing, copies no PII anywhere else, calls no provider and does not modify identities, sessions, clinical or financial data, campaigns, providers, secrets, the Cofre or external effects."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "edgeFunctionMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "eva_patient_plan_scope_reuse_lead_20261019": {
+      "migrationsPrefix": ["20261019230050"],
+      "migrations": ["20261019230050_eva_patient_plan_scope_reuse_lead.sql"],
+      "edgeFunctions": [],
+      "application": false,
+      "rule": "Preview reconciles only the single listed forward migration. Apply only after exact-SHA successful main CI, clean preview receipt and separate owner production authorization. The migration only redefines private.eva_patient_plan_scope so that a verified patient (CPF validated, phone confirmed by OTP) is bound to the single unbound CRM lead that already carries that phone, instead of being refused with patient_plan_client_reconciliation_required; two or more leads, a lead bound to another account or another holder's dependent remain refused. It deletes nothing, copies no PII anywhere else, keeps pipeline, stage, seller and lifecycle of the lead, and performs no application, Edge Function, provider, scheduler, runtime environment, secret, Cofre or external-effect mutation."
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "currency": "BRL",
+  "cases": [
+    {
+      "code": "VEHICLE_CASH",
+      "description": "Venda à vista de veículo",
+      "principalCents": 5000000,
+      "installments": 1,
+      "expectedScheduleCount": 1
+    },
+    {
+      "code": "VEHICLE_24_INSTALLMENTS",
+      "description": "Venda parcelada com entrada e 24 parcelas",
+      "salePriceCents": 6000000,
+      "downPaymentCents": 1200000,
+      "financedPrincipalCents": 4800000,
+      "installments": 24,
+      "expectedBaseInstallmentCents": 200000,
+      "interestRule": "PENDING_DEFINITION"
+    },
+    {
+      "code": "PROPERTY_MONTHLY_RENT",
+      "description": "Aluguel mensal de imóvel",
+      "recurringCents": null,
+      "dueDay": null,
+      "adjustmentRule": "PENDING_DEFINITION"
+    },
+    {
+      "code": "RIDE_HAILING_WEEKLY_RENT",
+      "description": "Locação semanal de veículo para motorista",
+      "recurringCents": null,
+      "frequency": "WEEKLY",
+      "depositCents": null
+    },
+    {
+      "code": "OVERDUE_SECOND_COPY",
+      "description": "Segunda via atualizada de parcela vencida",
+      "originalCents": 100000,
+      "daysLate": 10,
+      "lateFeeBasisPoints": null,
+      "dailyInterestBasisPoints": null,
+      "expectedUpdatedCents": null
+    }
+  ]
+}

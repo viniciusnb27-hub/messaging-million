@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "slug": "luto-cruzeiro",
+  "product": {
+    "code": "YATTA_GESTOR_NEGOCIOS",
+    "planCode": "BUSINESS_VERTICAL",
+    "verticalTemplateCode": "FUNERAL_TELEMEDICINE_V1",
+    "releaseChannel": "pilot",
+    "commercialProductCode": "CRUZEIRO_LIFE",
+    "commercialProductName": "Cruzeiro Life"
+  },
+  "organization": {
+    "legalName": "CRUZ DO SUL LTDA-ME",
+    "tradeName": "Luto Cruzeiro do Sul",
+    "taxId": "16.902.650/0001-62",
+    "timezone": "America/Sao_Paulo",
+    "locale": "pt-BR",
+    "currency": "BRL"
+  },
+  "units": [
+    {
+      "code": "MATRIZ",
+      "name": "Unidade Principal",
+      "timezone": "America/Sao_Paulo"
+    }
+  ],
+  "branding": {
+    "productName": "Cruzeiro Life — Gestão de Benefícios",
+    "shortName": "Cruzeiro Life",
+    "primaryColor": "#101A2E",
+    "secondaryColor": "#3156D3",
+    "accentColor": "#B89245",
+    "backgroundColor": "#F4F6FA",
+    "supportEmail": "lutocruzeirodosul@gmail.com",
+    "supportPhone": "4130231338"
+  },
+  "domains": [
+    {
+      "hostname": "gestao.lutocruzeirodosul.com.br",
+      "kind": "APP",
+      "primary": true
+    },
+    {
+      "hostname": "cliente.lutocruzeirodosul.com.br",
+      "kind": "PORTAL",
+      "primary": true
+    },
+    {
+      "hostname": "cadastro.lutocruzeirodosul.com.br",
+      "kind": "ONBOARDING",
+      "primary": true
+    }
+  ],
+  "modules": [
+    "dashboard",
+    "customers",
+    "sales",
+    "sellers",
+    "catalog",
+    "contracts",
+    "billing",
+    "split",
+    "commissions",
+    "telemedicine",
+    "funeral_assistance",
+    "property_leases",
+    "client_portal",
+    "public_onboarding",
+    "integrations",
+    "imports",
+    "reports",
+    "audit",
+    "settings",
+    "customer_360",
+    "custom_fields",
+    "workflow_engine",
+    "notifications",
+    "document_builder",
+    "universal_importer",
+    "universal_billing",
+    "public_payment_portal"
+  ],
+  "payments": {
+    "gateway": "ASAAS"
+  },
+  "integrations": {
+    "asaas": {
+      "mode": "SANDBOX",
+      "enabled": true
+    },
+    "eva": {
+      "mode": "FAKE",
+      "enabled": true
+    },
+    "paglog": {
+      "mode": "FAKE",
+      "enabled": true
+    },
+    "mobimedical": {
+      "mode": "FAKE",
+      "enabled": true
+    },
+    "signature": {
+      "mode": "FAKE",
+      "enabled": true
+    }
+  },
+  "businessConfig": {
+    "productionSalesBlocked": true,
+    "pricingApproved": false,
+    "splitApproved": false,
+    "commissionApproved": false,
+    "legalDocumentsApproved": false,
+    "migrationApproved": false,
+    "notes": [
+      "Valores do seed são exclusivamente sintéticos.",
+      "Cobrança pela conta Asaas da própria Luto (SANDBOX nos testes; chave só no Vault da empresa). Sem Asaas configurado, cobrança MANUAL.",
+      "MobiMedical real depende da API de provisioning.",
+      "Contrato definitivo depende do verso, regulamento e aprovação jurídica."
+    ]
+  },
+  "initialAdmin": {
+    "email": "admin@lutocruzeirodosul.com.br",
+    "fullName": "Administrador Luto Cruzeiro"
+  },
+  "metadata": {
+    "firstCustomer": true,
+    "employeesApprox": 30,
+    "sellersApprox": 15,
+    "sourceContract": "reference/termo-adesao-atual.jpg"
+  },
+  "publicPaymentPortal": {
+    "enabled": true,
+    "requireOtp": true,
+    "lookupIdentifiers": ["CPF"],
+    "allowedMethods": ["PIX", "BOLETO"],
+    "tokenMinutes": 15,
+    "maxAttempts": 5
+  }
+}

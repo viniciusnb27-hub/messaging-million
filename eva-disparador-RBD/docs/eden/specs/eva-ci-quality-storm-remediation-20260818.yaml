@@ -1,0 +1,135 @@
+schema_version: 4
+id: EVA-CI-QUALITY-STORM-REMEDIATION-20260818
+status: MANDATORY_CROSS_CUTTING_CONTROL
+authority: docs/eden/EDEN-CI-QUALITY-STORM-REMEDIATION-20260818.md
+owner: terra
+priority: P0_CI_GOVERNANCE
+goal: EVA_CI_FORMATTING_GREEN_AND_NOTIFICATION_STORM_CONTAINED
+
+incident:
+  workflow: quality-and-staging
+  confirmed_run_id: 32099263272
+  confirmed_head_sha: e7f383460e75fb28a1c39c4961aa6ab9aa7e69d8
+  failing_step: bun run format:check
+  observed_unformatted_files: 39
+  root_cause: deterministic_prettier_drift_retriggered_by_repeated_main_pushes
+  staging_job_status: EXPECTED_SKIPPED_ON_NORMAL_PUSH
+
+repair_noop_incident:
+  workflow: eden-ci-format-repair
+  confirmed_run_id: 32104843257
+  confirmed_head_sha: 911bffc55db8310b7f0bdcb808e58f831a98ed9c
+  failing_step: Apply and push one forward-fix formatting commit
+  failure_code: NO_GO_CI_REMEDIATION_DIFF_OUTSIDE_SCOPE
+  root_cause: global_worktree_diff_misclassified_preexisting_checkout_line_ending_noise_as_repair_output
+  approved_scope_was_already_formatted: true
+  unrelated_baseline_paths:
+    - scripts/portal-source/16ac8b082d21371547baa921b7e74fbd785f3ad6/app/page.tsx
+    - supabase/migrations/20260722061555_cofre_campaign_control.sql
+  repair_command_modified_unrelated_paths: false
+
+remediation_evidence:
+  implementation_merge_sha: 0347126a6d8f951844c341d465ef732cabf9c40f
+  continuous_guard_merge_sha: 5736da0b37b74d52a547069b4dc238957ba79bfd
+  security_reconciliation_merge_sha: 911bffc55db8310b7f0bdcb808e58f831a98ed9c
+  first_automatic_repair_sha: 223ed94f8c3ab8e82df83ff329a66e9eb6db5658
+  first_automatic_repair_message: "style(eden): normalize canonical formatting [eden-ci-repair]"
+
+implementation:
+  quality_workflow: .github/workflows/ci.yml
+  repair_workflow: .github/workflows/eden-ci-format-repair.yml
+  runner: scripts/eden/eva-ci-quality-storm-remediation.sh
+  integrity_workflow: .github/workflows/eden-final-business-os-check.yml
+  governed_files:
+    - AGENTS.md
+    - .github/workflows/ci.yml
+    - .github/workflows/eden-ci-format-repair.yml
+    - .github/workflows/eden-final-business-os-check.yml
+    - scripts/eden/eva-ci-quality-storm-remediation.sh
+    - scripts/eden/eva-final-business-operating-system.sh
+    - docs/eden
+    - docs/eva-production-source-of-truth.md
+  artifact_only_repair_scope:
+    - docs/eden
+    - docs/eva-production-source-of-truth.md
+  no_change_detection_scope:
+    - docs/eden
+    - docs/eva-production-source-of-truth.md
+  outside_scope_baseline_strategy: hash_binary_diff_before_and_after_prettier
+  scoped_noop_safe: true
+  full_validation_command: bun run format:check
+  forward_fix_only: true
+  one_artifact_when_diff_exists: true
+
+automatic_trigger:
+  manual_only: true
+  manual_confirmation: REPAIR_FORMATTING
+
+concurrency_control:
+  required: true
+  group_by: workflow_and_branch_or_pull_request
+  cancel_in_progress: true
+  authoritative_run: latest_non_obsolete_run
+
+invariants:
+  - DO_NOT_DISABLE_FORMAT_CHECK
+  - DO_NOT_SKIP_POST_FORMAT_QUALITY_CHECKS
+  - DO_NOT_TREAT_NOTIFICATION_SILENCING_AS_REMEDIATION
+  - DO_NOT_ROLL_BACK
+  - DO_NOT_DEPLOY_STAGING_FROM_REPAIR
+  - NO_EXTERNAL_EFFECTS
+  - FORMAT_REPAIR_MUST_BE_SEMANTICS_PRESERVING
+  - REPAIR_MUST_EMIT_ARTIFACT_INSTEAD_OF_WRITING_REPOSITORY
+  - FULL_REPOSITORY_FORMAT_CHECK_MUST_PASS_AFTER_APPLY
+  - EVERY_REPAIR_REQUIRES_EXPLICIT_MANUAL_CONFIRMATION
+  - PREEXISTING_UNRELATED_WORKTREE_NOISE_MUST_NOT_BE_ATTRIBUTED_TO_REPAIR
+  - SCOPED_NOOP_MUST_EXIT_SUCCESS_WITHOUT_COMMIT
+  - NEW_OUTSIDE_SCOPE_DIFF_CREATED_DURING_REPAIR_MUST_FAIL_CLOSED
+
+external_effects:
+  whatsapp: OFF
+  operational_email: OFF
+  erp: OFF
+  salvy: OFF
+  eva_queue_kernel: OFF
+  finance_posting: OFF
+  sales_commission: OFF
+  staging_deploy: OFF
+  production_deploy: OFF
+
+super_implementation:
+  mandatory_component: true
+  canonical_manifest: docs/eden/specs/eva-final-business-operating-system-20260818.yaml
+  canonical_runner: scripts/eden/eva-final-business-operating-system.sh
+  preflight_before_check: true
+  preflight_before_launch: true
+  blocks_launch_when_red: true
+
+required_outcomes:
+  - QUALITY_AND_STAGING_STORM_CONTAINED
+  - FORMAT_CHECK_GREEN
+  - STALE_RUNS_CANCELLED
+  - FULL_QUALITY_PIPELINE_UNBLOCKED
+  - CI_REMEDIATION_CONTRACT_GOVERNED
+  - CONTINUOUS_EDEN_FORMAT_GUARD_ACTIVE
+  - EDEN_FORMAT_REPAIR_SCOPED_NOOP_SAFE
+
+acceptance:
+  remaining_format_failures_target: 0
+  remaining_redundant_active_runs_per_ref_target: 0
+  remaining_false_outside_scope_repair_failures_target: 0
+  latest_quality_run_reaches_post_format_steps: true
+  every_future_eden_docs_push_is_repaired_or_noop: true
+  clean_approved_scope_with_unrelated_baseline_noise_exits_success: true
+  recursive_repair_commits_target: 0
+  no_external_effects: true
+  no_staging_deploy: true
+
+stop_conditions:
+  - REPAIR_CREATES_NEW_DIFF_OUTSIDE_APPROVED_SCOPE
+  - OUTSIDE_SCOPE_BASELINE_CHANGES_DURING_PRETTIER
+  - FORMAT_CHECK_REMAINS_RED_AFTER_APPLY
+  - GITHUB_TOKEN_CANNOT_PUSH_FORWARD_FIX
+  - POST_FORMAT_CHECK_EXPOSES_NEW_BLOCKER
+  - CANONICAL_EDEN_DOC_PUSH_DOES_NOT_TRIGGER_REPAIR
+  - REPAIR_BOT_ENTERS_RECURSIVE_COMMIT_LOOP

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-MOBIMEDICAL-CRM-ARCHIVE-UI-RELEASE-20261008",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-08",
+    "mode": "SCOPED_C_LEVEL_AUTHORIZATION_AFTER_CERTIFICATION",
+    "scope": {
+      "purpose": "MOBIMEDICAL_CRM_RECOVERABLE_ARCHIVE_UI_ONLY",
+      "codeOnlyUntilMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [],
+      "edgeFunctions": [],
+      "application": true
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "migrationMutationForbidden": true,
+    "edgeFunctionMutationForbidden": true,
+    "schedulerMutationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true,
+    "archiveCommandExecutionNotIncluded": true
+  },
+  "domains": {
+    "mobimedical_crm_archive_ui_20261008": {
+      "migrationsPrefix": [],
+      "migrations": [],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "Publish only the authenticated C-Level MobiMedical CRM archive preview and exact-cohort confirmation UI. The archive database functions were already delivered separately. This release neither invokes the archive command nor changes migrations, Edge Functions, scheduler configuration, runtime values, secrets, providers, billing, clinical or financial records, or external systems. A human C-Level operator must review the fresh eligible-count and fingerprint preview and complete the explicit exact-cohort confirmation in the UI before any reversible archive command can execute."
+    }
+  }
+}

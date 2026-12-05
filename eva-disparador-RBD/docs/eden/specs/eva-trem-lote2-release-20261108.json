@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-LOTE2-RELEASE-20261108",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-11-08",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_LOTE2_20261108",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261110301000_eva_pedidos_track_logo.sql",
+        "20261110310000_eva_api_manager.sql",
+        "20261110311000_eva_api_tokens.sql",
+        "20261110312000_eva_api_mobimedical_lives.sql",
+        "20261110320000_eva_api_core_schema.sql",
+        "20261110321000_eva_api_core_rpcs.sql",
+        "20261110330000_eva_api_mobimedical_resto.sql",
+        "20261110340000_eva_api_cardapio.sql",
+        "20261110350000_eva_lsx_fatura_minima_dia25.sql",
+        "20261110370000_eva_infra_billing_sync.sql",
+        "20261110380000_eva_finance_centros_custo.sql",
+        "20261110390000_eva_finance_alertas_contas_pagar.sql"
+      ],
+      "edgeFunctions": [
+        "infra-billing-sync",
+        "pedidos-logistics",
+        "yatta-api-cardapio",
+        "yatta-api-core",
+        "yatta-api-mobimedical",
+        "yatta-api-token"
+      ],
+      "application": true,
+      "rule": "Lote2 (dono aprovou o lote único em 07/11 e liberou #1090 e #1097 em 08/11): Open Delivery (#1086), Gestor de API (#1090) e contas a pagar (#1097). O #1094 ficou fora (pgTAP falhando) e vai no trem 3. Flags desligadas; sem secret, runtime env ou scheduler."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "51565291dec04f4b2ce1d4d2d3d15c7cf5aeb8cf",
+    "rule": "origin/main 51565291d (release torre + Cofre, em produção). Toda migration adicionada depois deste baseline e toda Edge Function com import closure alterado deve constar neste escopo.",
+    "renumbered": {},
+    "outOfOrderSince": "20261110301000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) espera revisão do dono"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 depende de #706 e espera revisão do dono"
+      }
+    ],
+    "integratedMigrationRenumbering": {}
+  },
+  "pullRequests": {
+    "1086": "Open Delivery: simulador Freemobi, loja sem zona, logo no rastreio",
+    "1090": "Gestor de API, token e API de vidas da MobiMedical",
+    "1097": "Contas a pagar: fatura LSX, infra diária, centros de custo"
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://app.mobimedical.com.br/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://app.mobimedical.com.br/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_lote2_20261108": {
+      "memberDomains": [
+        "eva_pedidos_track_logo_20261108",
+        "gestor_api_20261110",
+        "eva_trem_contas_pagar_20261107"
+      ],
+      "migrationsPrefix": [
+        "20261110301000",
+        "20261110310000",
+        "20261110311000",
+        "20261110312000",
+        "20261110320000",
+        "20261110321000",
+        "20261110330000",
+        "20261110340000",
+        "20261110350000",
+        "20261110370000",
+        "20261110380000",
+        "20261110390000"
+      ],
+      "migrations": [
+        "20261110301000_eva_pedidos_track_logo.sql",
+        "20261110310000_eva_api_manager.sql",
+        "20261110311000_eva_api_tokens.sql",
+        "20261110312000_eva_api_mobimedical_lives.sql",
+        "20261110320000_eva_api_core_schema.sql",
+        "20261110321000_eva_api_core_rpcs.sql",
+        "20261110330000_eva_api_mobimedical_resto.sql",
+        "20261110340000_eva_api_cardapio.sql",
+        "20261110350000_eva_lsx_fatura_minima_dia25.sql",
+        "20261110370000_eva_infra_billing_sync.sql",
+        "20261110380000_eva_finance_centros_custo.sql",
+        "20261110390000_eva_finance_alertas_contas_pagar.sql"
+      ],
+      "edgeFunctions": [
+        "infra-billing-sync",
+        "pedidos-logistics",
+        "yatta-api-cardapio",
+        "yatta-api-core",
+        "yatta-api-mobimedical",
+        "yatta-api-token"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Prévia reconcilia somente as migrations dos domínios membros. Aplicação depende de CI verde no SHA exato da main e preview remoto limpo. Nenhum provedor, runtime env, secret, scheduler, billing ou efeito externo será alterado."
+    }
+  }
+}

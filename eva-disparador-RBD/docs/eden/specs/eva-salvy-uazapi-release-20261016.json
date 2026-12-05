@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-SALVY-UAZAPI-ACTIVATION-READINESS-20261016",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-16",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_SALVY_NUMBER_TO_UAZAPI_ACTIVATION_AND_DISPATCH_READINESS",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261018000000_eva_salvy_activation_connected_confirmation.sql"],
+      "edgeFunctions": [
+        "blast-processor",
+        "device-connect",
+        "device-create-instance",
+        "salvy-reconnect",
+        "appointment-reminders-cron",
+        "followup-cron",
+        "process-message",
+        "send-media",
+        "send-message",
+        "transfer-on-pause"
+      ],
+      "application": true,
+      "rule": "This manifest prepares one owner-authorized, narrowly scoped release that lets a Salvy virtual number become a working UAZAPI chip. 20261018000000 adds the service-role readiness RPC every send path consults, completes a Salvy WhatsApp activation only on provider evidence (UAZAPI connected with an owner phone equal to the allocated Salvy number), expires a stale open activation so the number can be retried, and repairs the eva_salvy_allocate_number ledger insert. blast-processor skips a Salvy-backed device that is not dispatch-ready; the six messageDelivery senders (appointment-reminders-cron, followup-cron, process-message, send-media, send-message, transfer-on-pause) refuse it; device-connect and salvy-reconnect record the confirmation; device-create-instance assigns the new instance to the selected operation and falls back to UAZAPI /instance/create. Devices without a Salvy link behave as before. The application passes the selected operation when creating an instance. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization. It does not enable the salvy external effect, Salvy provisioning, automatic reconnect, inventory sync, warm-up or any provider, secret, runtime environment, scheduler or billing change."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true,
+    "salvyEffectActivationNotIncluded": true,
+    "salvyProvisioningActivationNotIncluded": true,
+    "warmupActivationNotIncluded": true
+  },
+  "domains": {
+    "eva_salvy_uazapi_20261016": {
+      "migrationsPrefix": ["20261018000000"],
+      "edgeFunctions": [
+        "blast-processor",
+        "device-connect",
+        "device-create-instance",
+        "salvy-reconnect",
+        "appointment-reminders-cron",
+        "followup-cron",
+        "process-message",
+        "send-media",
+        "send-message",
+        "transfer-on-pause"
+      ],
+      "application": true,
+      "rule": "Preview reconciles only 20261018000000. Apply only after exact-SHA successful main CI, a clean preview receipt and separate production authorization; deploy only the ten listed Edge Functions without pruning and publish the matching immutable application SHA. No salvy effect, provisioning, reconnect, inventory sync, warm-up, provider, runtime environment, secret, scheduler, billing or external-effect mutation."
+    }
+  }
+}

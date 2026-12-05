@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-FUNIS-RELEASE-20261107",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-11-07",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_FUNIS_20261107",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261110260000_eva_campanhas_is_test.sql",
+        "20261110270000_eva_tres_funis_venda_cruzada.sql"
+      ],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "Trem funis (pedido do dono, 07/11): flag is_test tira campanhas de teste das telas e dos números; três funis (MobiMedical, FreeMobi, Cardápio Digital) com venda cruzada por produto e público por cidade e tipo (MEI ou empresa). Duas migrations; sem Edge Functions; não envia mensagem, não liga flag nem a fila."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "620a7f59564c9304336f9ee2232a093ca4c77a04",
+    "rule": "origin/main 620a7f595 (com o #1088). Toda migration adicionada depois deste baseline e toda Edge Function com import closure alterado deve constar neste escopo.",
+    "renumbered": {},
+    "outOfOrderSince": "20261110260000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) espera revisão do dono"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 depende de #706 e espera revisão do dono"
+      }
+    ],
+    "integratedMigrationRenumbering": {}
+  },
+  "pullRequests": {
+    "1087": "Trem funis: três funis por produto e campanhas de teste fora das telas"
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://app.mobimedical.com.br/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://app.mobimedical.com.br/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_funis_20261107": {
+      "memberDomains": ["eva_trem_funis_20261107"],
+      "migrationsPrefix": ["20261110260000", "20261110270000"],
+      "migrations": [
+        "20261110260000_eva_campanhas_is_test.sql",
+        "20261110270000_eva_tres_funis_venda_cruzada.sql"
+      ],
+      "edgeFunctions": [],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Prévia reconcilia somente as migrations do domínio membro. Aplicação depende de CI verde no SHA exato da main, preview remoto limpo e autorização do dono. Nenhum provedor, runtime env, secret, scheduler, billing ou efeito externo será alterado."
+    }
+  }
+}

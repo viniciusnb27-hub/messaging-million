@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Contrato de locação de imóvel</title>
+  </head>
+  <body>
+    <header>
+      <h1>Contrato de Locação de Imóvel</h1>
+      <p>Nº {{contract.number}} · versão {{contract.version}}</p>
+    </header>
+    <section>
+      <h2>Partes</h2>
+      <p><strong>Locador:</strong> {{organization.legalName}}</p>
+      <p>
+        <strong>Locatário:</strong> {{counterparty.displayName}} — {{counterparty.identifierMasked}}
+      </p>
+    </section>
+    <section>
+      <h2>Imóvel</h2>
+      <p>{{property.fullAddress}}</p>
+      <p>Tipo: {{property.type}} · identificação: {{asset.code}}</p>
+    </section>
+    <section>
+      <h2>Condições</h2>
+      <p>Vigência: {{agreement.startsAtFormatted}} a {{agreement.endsAtFormatted}}</p>
+      <p>Aluguel mensal: {{lease.monthlyRentFormatted}} · vencimento: dia {{agreement.dueDay}}</p>
+      <p>Garantia: {{lease.guaranteeType}} · caução: {{lease.securityDepositFormatted}}</p>
+      <p>Reajuste: {{lease.adjustmentDescription}}</p>
+    </section>
+    <section>
+      <h2>Responsabilidades e vistoria</h2>
+      {{{inspectionSummary}}}{{{legalTerms}}}
+    </section>
+    <footer><p>Hash: {{document.sha256}}</p></footer>
+  </body>
+</html>

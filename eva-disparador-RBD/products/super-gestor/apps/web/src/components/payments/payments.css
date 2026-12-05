@@ -1,0 +1,230 @@
+/* Card "Recebimentos" (frente 5). Usa os tokens de apps/web/src/styles.css. */
+
+.payments-card {
+  scroll-margin-top: 90px;
+}
+
+.payments-stack {
+  display: grid;
+  gap: 22px;
+}
+
+.payments-status {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.payments-status > div {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 12px 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #f8f9fc;
+}
+
+.payments-status dt {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.payments-status dd {
+  margin: 0;
+}
+
+.payments-fieldset {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.payments-fieldset legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: #38445a;
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.payments-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.payments-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.payments-option:has(input:checked) {
+  border-color: #86a0ee;
+  background: var(--blue-soft);
+}
+
+.payments-option:has(input:focus-visible) {
+  box-shadow: 0 0 0 3px rgba(49, 86, 211, 0.18);
+}
+
+.payments-option input {
+  margin-top: 3px;
+  accent-color: var(--blue);
+}
+
+.payments-option strong {
+  display: block;
+  color: var(--navy);
+  font-size: 0.86rem;
+}
+
+.payments-option span {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.payments-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-size: 0.78rem;
+}
+
+.payments-note-warning {
+  border: 1px solid #f1d9a0;
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.payments-note-info {
+  border: 1px solid #cfd8f5;
+  background: #f5f7ff;
+  color: #38445a;
+}
+
+.payments-note-danger {
+  border: 1px solid #f3c4c8;
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.payments-section-title {
+  margin: 0;
+  color: var(--navy);
+  font-size: 0.95rem;
+}
+
+.payments-steps {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: payments-step;
+}
+
+.payments-steps > li {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding-left: 38px;
+  counter-increment: payments-step;
+}
+
+.payments-steps > li::before {
+  content: counter(payments-step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.payments-steps h4 {
+  margin: 3px 0 0;
+  color: var(--navy);
+  font-size: 0.86rem;
+}
+
+.payments-steps p,
+.payments-steps ul {
+  margin: 0;
+  color: #455066;
+  font-size: 0.8rem;
+}
+
+.payments-steps ul {
+  display: grid;
+  gap: 4px;
+  padding-left: 18px;
+}
+
+.payments-copy-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+
+.payments-copy-row input {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+}
+
+.payments-copy-row .yatta-button {
+  white-space: nowrap;
+}
+
+.payments-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .payments-status,
+  .payments-options {
+    grid-template-columns: 1fr;
+  }
+
+  .payments-steps > li {
+    padding-left: 0;
+    padding-top: 34px;
+  }
+
+  .payments-copy-row {
+    flex-direction: column;
+  }
+
+  .payments-card .card-actions .yatta-button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+.payments-status.payments-status-compact {
+  grid-template-columns: 1fr;
+}

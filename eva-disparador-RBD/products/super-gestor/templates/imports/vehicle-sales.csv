@@ -1,0 +1,2 @@
+agreement_number,asset_code,counterparty_external_id,seller_external_id,sale_mode,sale_price_cents,down_payment_cents,financed_principal_cents,installment_count,first_due_date,frequency,late_fee_basis_points,daily_interest_basis_points,grace_days,status
+VDA-000001,VEI-001,CLI-001,,INSTALLMENT,7200000,1200000,6000000,24,2026-10-10,MONTHLY,200,33,0,ACTIVE

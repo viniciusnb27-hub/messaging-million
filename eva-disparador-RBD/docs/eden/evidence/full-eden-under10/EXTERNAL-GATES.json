@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "status": "EMPTY_UNTIL_PROVEN",
+  "allowedClasses": [
+    "credential",
+    "oauth",
+    "phone_sip",
+    "bank_money",
+    "dns_deploy",
+    "real_canary",
+    "provider_go",
+    "mfa_live",
+    "real_restore",
+    "explicit_product_security_decision"
+  ],
+  "entries": [],
+  "rule": "an external gate may remain only after internalReadiness=PASS; it may not hide missing code, UI, tests, observability or fail-closed behavior"
+}

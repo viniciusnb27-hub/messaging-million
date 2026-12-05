@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-POSTPAID-BILLING-FIXES-RELEASE-20261020",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-18",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "POSTPAID_OVERDUE_ONLY_ON_SENT_PIX_INVOICES_STOP_AND_COMMISSION",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261019230200_eva_finance_postpaid_billing_fixes.sql"],
+      "edgeFunctions": ["asaas-payment-inbox-worker"],
+      "application": true,
+      "rule": "This manifest prepares the post-paid billing fixes found by the full finance test (2026-10-18). 20261019230200 makes a post-paid company overdue only for an issued invoice whose Asaas PIX was created and is past the later of the invoice and charge due dates (before, a month Eva never invoiced, or an invoice without a PIX, cut every life after the 5th business day); stops issuing invoices for contracts that are not active unless a cancellation keeps them billable; isolates a failing contract in the daily issue and records it as an open data quality issue; and patches the reseller seller commission so a POSTPAID contract counts as a sale on its first paid (pro rata) invoice for the full monthly value. asaas-payment-inbox-worker now runs the database-only daily invoice issue every cycle, before the Asaas checkout permit check; every provider step stays behind the permit. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization. It does not enable the checkout permit, the inbox worker or any provider, secret, runtime environment, scheduler or billing setting."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "eva_pospago_cobranca_20261020": {
+      "migrationsPrefix": ["20261019230200"],
+      "migrations": ["20261019230200_eva_finance_postpaid_billing_fixes.sql"],
+      "edgeFunctions": ["asaas-payment-inbox-worker"],
+      "application": true,
+      "rule": "Preview reconciles only 20261019230200. Apply only after exact-SHA successful main CI, a clean preview receipt and separate production authorization; deploy only asaas-payment-inbox-worker without pruning and publish the matching immutable application SHA. No checkout permit, provider, scheduler, runtime environment, secret, billing or external-effect mutation."
+    }
+  }
+}

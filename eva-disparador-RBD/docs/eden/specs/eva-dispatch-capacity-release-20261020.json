@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-DISPATCH-CAPACITY-RELEASE-20261020",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-18",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "CAMPAIGN_DISPATCH_PACED_BY_CONNECTED_CHIPS_WITH_CAPACITY_READ_MODEL",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261020000300_eva_dispatch_capacity.sql"],
+      "edgeFunctions": ["blast-processor"],
+      "application": true,
+      "rule": "Prepares dispatch by capacity. Before, a campaign sent one message per interval_seconds whatever the number of chips. 20261020000300 makes start_blast_campaign stagger contacts by the owner's per-chip interval divided by the connected chips of the agent (never under 5 s; every start guard unchanged), adds private.eva_campaign_connected_chips and the read-only eva_dispatch_capacity_overview (integrations.read). blast-processor paces the next contact by the connected chips after each send. The application adds the 'Capacidade de hoje' card to Campanhas and lets the scheduler poll dispatch every 15 s when the owner sets EVA_BLAST_INTERVAL_MS (default stays 60 s). Daily caps per chip are unchanged. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization. No secret, runtime environment, scheduler flag, provider activation or billing change."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true,
+    "dailyChipCapsUnchanged": true,
+    "requiresAppliedReleases": ["eva_chip_health_20261020"]
+  },
+  "domains": {
+    "eva_dispatch_capacity_20261020": {
+      "migrationsPrefix": ["20261020000300"],
+      "migrations": ["20261020000300_eva_dispatch_capacity.sql"],
+      "edgeFunctions": ["blast-processor"],
+      "application": true,
+      "rule": "Preview reconciles only 20261020000300, after eva_chip_health_20261020. Apply only after exact-SHA successful main CI, a clean preview receipt and separate production authorization; deploy blast-processor and the application. No provider, runtime environment, secret, scheduler flag or billing mutation."
+    }
+  }
+}

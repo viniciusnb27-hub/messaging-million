@@ -1,0 +1,19 @@
+{
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "pruningRemoteFunctionsForbidden": true,
+    "providerActivationForbidden": true
+  },
+  "domains": {
+    "patient_self_registration_20260928": {
+      "edgeFunctions": [
+        "eva-patient-self-registration-start",
+        "eva-patient-self-registration-complete",
+        "eva-patient-first-access-otp-worker"
+      ],
+      "rule": "Deploy only the patient self-registration start/complete endpoints and the updated existing transactional OTP worker. This manifest never prunes remote Functions, sends OTPs, creates accounts, or enables the public flow; those effects remain separately gated by secrets and explicit activation."
+    }
+  }
+}

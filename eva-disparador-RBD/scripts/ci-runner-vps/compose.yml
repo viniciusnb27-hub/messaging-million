@@ -1,0 +1,123 @@
+# Isolated CI runners for the production VPS (compose project `eva-ci`).
+# Each runner N is a pair: `dind-N` (its own CI-only Docker daemon, network
+# and volumes, so concurrent `supabase start` stacks never share ports) and
+# `supervisor-N`. Runner and job containers live inside dind-N.
+# Nothing here mounts the host Docker socket or production volumes/networks.
+name: eva-ci
+
+x-dind: &dind
+  image: docker:29-dind
+  # dind requires privileged; it only sees its own volumes and network.
+  privileged: true
+  restart: unless-stopped
+  environment:
+    DOCKER_TLS_CERTDIR: ""
+  # Unix socket only (no TCP); gid 123 = docker group of the runner image.
+  command: ["--host=unix:///var/run/dind/docker.sock", "--group=123"]
+  cpus: ${EVA_CI_CPUS:-4}
+  mem_limit: ${EVA_CI_MEM:-12g}
+  memswap_limit: ${EVA_CI_MEM:-12g}
+  pids_limit: 8192
+  cpu_shares: 256
+  oom_score_adj: 800
+  logging: &logging
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+x-supervisor: &supervisor
+  image: docker:29-cli
+  restart: unless-stopped
+  init: true
+  entrypoint: ["/bin/sh", "/ctx/supervisor.sh"]
+  command: ["loop"]
+  network_mode: none
+  cpus: 0.5
+  mem_limit: 256m
+  logging: *logging
+
+x-env: &env
+  EVA_CI_RUNNER_VERSION: ${EVA_CI_RUNNER_VERSION:-2.338.1}
+  EVA_CI_DISK_MAX_PCT: ${EVA_CI_DISK_MAX_PCT:-80}
+
+services:
+  dind-1:
+    <<: *dind
+    networks: [ci-1]
+    volumes:
+      - dind-data-1:/var/lib/docker
+      - dind-sock-1:/var/run/dind
+      - work-1:/home/runner/_work
+      - state-1:/srv/eva-ci/state
+  supervisor-1:
+    <<: *supervisor
+    depends_on: [dind-1]
+    environment:
+      <<: *env
+      RUNNER_NAME: eva-ci-vps-1
+    volumes:
+      - ./supervisor.sh:/ctx/supervisor.sh:ro
+      - ./runner:/ctx/runner:ro
+      - dind-sock-1:/var/run/dind
+      - work-1:/home/runner/_work
+      - state-1:/srv/eva-ci/state
+
+  dind-2:
+    <<: *dind
+    networks: [ci-2]
+    volumes:
+      - dind-data-2:/var/lib/docker
+      - dind-sock-2:/var/run/dind
+      - work-2:/home/runner/_work
+      - state-2:/srv/eva-ci/state
+  supervisor-2:
+    <<: *supervisor
+    depends_on: [dind-2]
+    environment:
+      <<: *env
+      RUNNER_NAME: eva-ci-vps-2
+    volumes:
+      - ./supervisor.sh:/ctx/supervisor.sh:ro
+      - ./runner:/ctx/runner:ro
+      - dind-sock-2:/var/run/dind
+      - work-2:/home/runner/_work
+      - state-2:/srv/eva-ci/state
+
+  dind-3:
+    <<: *dind
+    networks: [ci-3]
+    volumes:
+      - dind-data-3:/var/lib/docker
+      - dind-sock-3:/var/run/dind
+      - work-3:/home/runner/_work
+      - state-3:/srv/eva-ci/state
+  supervisor-3:
+    <<: *supervisor
+    depends_on: [dind-3]
+    environment:
+      <<: *env
+      RUNNER_NAME: eva-ci-vps-3
+    volumes:
+      - ./supervisor.sh:/ctx/supervisor.sh:ro
+      - ./runner:/ctx/runner:ro
+      - dind-sock-3:/var/run/dind
+      - work-3:/home/runner/_work
+      - state-3:/srv/eva-ci/state
+
+volumes:
+  dind-data-1:
+  dind-sock-1:
+  work-1:
+  state-1:
+  dind-data-2:
+  dind-sock-2:
+  work-2:
+  state-2:
+  dind-data-3:
+  dind-sock-3:
+  work-3:
+  state-3:
+
+networks:
+  ci-1:
+  ci-2:
+  ci-3:

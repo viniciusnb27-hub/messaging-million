@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-PATIENT-PRIVACY-POLICY-ACCEPTANCE-RELEASE-20261017",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-16",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "MOBIMEDICAL_PATIENT_PORTAL_PRIVACY_POLICY_ACCEPTANCE",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261017130000_eva_patient_privacy_policy_acceptance.sql"],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "This manifest prepares a narrowly scoped release only. Preview reconciles only the listed forward migration. Apply requires exact-main successful CI, a clean remote migration preview, and separate exact-SHA production authorization, and then applies that migration and publishes the matching immutable application SHA, whose patient portal blocks signed-in patients until they accept the current Privacy Policy version. The policy text is a draft pending the owner's legal review. It does not modify identities, sessions, clinical or financial data, providers, secrets or external effects."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "edgeFunctionMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true,
+    "ownerLegalReviewOfPolicyTextRequired": true
+  },
+  "domains": {
+    "patient_privacy_policy_20261017": {
+      "migrationsPrefix": ["20261017130000"],
+      "migrations": ["20261017130000_eva_patient_privacy_policy_acceptance.sql"],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "Preview reconciles only the single listed forward migration. Apply only after exact-SHA successful main CI, clean preview receipt, and separate production authorization; publish the matching immutable application SHA. No Edge Functions, identity, session, clinical, financial, provider, scheduler, runtime environment, secret or external-effect mutation."
+    }
+  }
+}

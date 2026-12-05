@@ -1,0 +1,345 @@
+{
+  "schemaVersion": 6,
+  "status": "IMPLEMENTATION_MATERIALIZED_PENDING_SAME_SHA_PROOF",
+  "updatedAt": "2026-08-19T13:12:00Z",
+  "rule": "Materialized does not mean certified. No functional entry may be called PASS until the exact final SHA has executed the required validators, database reset/pgTAP, Edge/Deno, unit/integration/E2E, build and security negatives. Production application remains separate and gated.",
+  "executionAuthority": "docs/eden/EDEN-EVA-PR156-CODEX-START-HERE-20260819.md",
+  "machineExecutionAuthority": "docs/eden/specs/full-eden-under10/codex-validate-only-20260819.json",
+  "failureRouter": "docs/eden/specs/full-eden-under10/codex-failure-router-20260819.json",
+  "singleRunner": "scripts/eden/eva-pr156-codex-validate-only.sh",
+  "clinicContract": "docs/eden/specs/full-eden-under10/clinic-native.json",
+  "financialIntelligenceContract": "docs/eden/specs/full-eden-under10/financial-intelligence.json",
+  "currentImplementationHeadAtReconciliationStart": "77264f391dac23d3ed2b5b7794d8f710cdb623df",
+  "validationMayMutateProductionEffects": false,
+  "livePostureAuthority": "docs/eden/evidence/full-eden-under10/W0-LIVE-READONLY-20260819.json",
+  "codexRequiredNow": true,
+  "codexReason": "Chat/GitHub connector can materialize and inspect code but cannot execute the complete local/cloud validation runner; GitHub PR event is startup_failure with zero jobs.",
+  "nextRequiredAction": "CODEX_RUN_VALIDATE_ONLY_AND_FIX_ONLY_OBSERVED_FAILURES",
+  "remainingDirectEstimateMinutes": {
+    "cleanValidationPath": [15, 30],
+    "validationPlusSmallFixes": [30, 90],
+    "note": "Accelerated direct execution minutes, excluding human waiting/review time. Do not resurrect old implementation estimates unless a new structural failure is actually observed."
+  },
+  "implementedAuthorities": {
+    "identity": "SUPABASE_AUTH",
+    "context": "EVA_CONTEXT_ENGINE",
+    "customerLead": "EXISTING_CRM",
+    "commands": "EVA_COMMAND_BUS",
+    "events": "EVA_EVENT_LEDGER",
+    "policy": "EVA_POLICY_CAPABILITY_BOUNDARY",
+    "dispatch": "SINGLE_CONSUMER_GENERATION_FENCE_PLUS_QUEUE_KERNEL_MUTUAL_EXCLUSION",
+    "financeActuals": "FINANCE_V11",
+    "product": "EVA_BUSINESS_PRODUCT_REGISTRY_SEPARATED_FROM_LEGACY_APPLICATION_REGISTRY",
+    "academy": "EVA_NATIVE_ACADEMY_WITH_MANAGER_APPROVAL_FOR_CAPABILITY_GRANT",
+    "clinicPersonIdentity": "CLIENT",
+    "eden": "GIT_CANONICAL_EDEN_RUNTIME_PROJECTION"
+  },
+  "reconciledFixes": [
+    "legacy application registry separated before EVA business Product Registry creation",
+    "Action Center schema hardening aligned with universal search",
+    "Academy certification cannot self-elevate a capability without manager approval",
+    "intercompany bilateral command path materialized",
+    "C-Level cockpit, Customers cockpit and Product cockpit materialized",
+    "specialized Month Close, Security, Rollout and Intercompany control surfaces materialized",
+    "native Academy is the canonical /academy route",
+    "role-based post-login routing and single compact sidebar navigation materialized",
+    "queue-kernel campaigns excluded from legacy claimant",
+    "new blast worker fenced by empresa + consumer + generation before handler execution",
+    "additive migration 20260818191850 revokes anon EXECUTE from portal SECURITY DEFINER function and pgTAP proves it",
+    "Codex handoff collapsed to one start file, one machine contract, one runner and failure router"
+  ],
+  "lanes": {
+    "LUNA_A": [
+      {
+        "id": "A1",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "Context Engine runtime and authorization envelope"
+      },
+      {
+        "id": "A2",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "Customer360 page/read model/commands/timeline/identity aliases"
+      },
+      {
+        "id": "A3",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "proposal, partner and acquisition workspaces bound to CRM/Command/Event"
+      },
+      {
+        "id": "A4",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "Product Registry/Product Context access/readiness with legacy application-registry separation"
+      },
+      {
+        "id": "A5",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "People hub plus native Academy internal flow and certification capability gate"
+      },
+      {
+        "id": "A6",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "Clinic admin/Product authority and compatibility boundary"
+      },
+      {
+        "id": "A6.1",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "single CLIENT identity for clinic beneficiaries"
+      },
+      {
+        "id": "A6.2",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "payer/dependent/beneficiary relationship and authorization model"
+      },
+      {
+        "id": "A6.3",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "mobile-first /cliente/saude portal"
+      },
+      {
+        "id": "A6.4",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "appointments/clinic admin reuse without clinical CRM leakage"
+      },
+      {
+        "id": "A7",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "post-sale/support/renewal/expansion/reactivation workspaces"
+      }
+    ],
+    "LUNA_B": [
+      {
+        "id": "B1",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "server-side Command Bus and domain adapters"
+      },
+      {
+        "id": "B2",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "Event Ledger plus Reason Code Registry"
+      },
+      {
+        "id": "B3",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "Agent Factory persistence/lifecycle/evals UI"
+      },
+      {
+        "id": "B4",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "Workflow Studio versions/diff/approve/publish/run console"
+      },
+      {
+        "id": "B5",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "MCP control plane and governed integration surfaces"
+      },
+      {
+        "id": "B6",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "Universal Search + Action Center/Notifications"
+      },
+      {
+        "id": "B7",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "Data Quality/Entity Resolution"
+      },
+      {
+        "id": "B8",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "Contracts/Obligations/Renewals"
+      },
+      {
+        "id": "B9",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "Feature/Effect Rollout Switchboard"
+      },
+      {
+        "id": "B10",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "server-side ClinicProvider boundary"
+      },
+      {
+        "id": "B11",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "provider/client mapping and ephemeral scoped access boundary"
+      }
+    ],
+    "LUNA_C": [
+      {
+        "id": "C1",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "Operations Control Tower"
+      },
+      {
+        "id": "C2",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "single dispatch authority across new worker path with legacy/new mutual exclusion"
+      },
+      {
+        "id": "C3",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "post-sale/support/billing operational workspaces and safe worker paths"
+      },
+      {
+        "id": "C4",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "provider readiness/reconciliation"
+      },
+      {
+        "id": "C5",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "handoff SLA/ownership/recovery controls"
+      },
+      {
+        "id": "C6",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "Clinic appointment request/recheck/commit/idempotency/reconciliation path"
+      },
+      {
+        "id": "C7",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "appointment reminder boundary remains behind dispatch/effect gates"
+      }
+    ],
+    "LUNA_D": [
+      {
+        "id": "D1",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "Strategy/Portfolio/Projects/Workstreams/Sprints/Milestones"
+      },
+      {
+        "id": "D2",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "Finance P2P suppliers/documents/expenses/reimbursements/cards/advances"
+      },
+      {
+        "id": "D3",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "Finance assets/prepaids/depreciation proposals/allocations"
+      },
+      {
+        "id": "D4",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "Month Close/period lock control"
+      },
+      {
+        "id": "D5",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "bilateral Intercompany reconciliation"
+      },
+      {
+        "id": "D6",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "Financial Intelligence, statements, capital allocation, health and agent context"
+      },
+      {
+        "id": "D7",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "Accounting/fiscal bridge"
+      },
+      {
+        "id": "D8",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "operational HR and remuneration/read models"
+      },
+      {
+        "id": "D9",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "Franchise management/BI/Tenders workspaces"
+      },
+      {
+        "id": "D10",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "Security Center, incidents, retention and legal hold controls"
+      },
+      {
+        "id": "D11",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "Clinic RLS/capability negatives and payer-beneficiary authorization"
+      },
+      {
+        "id": "D12",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "Clinic PII/PHI minimization, credential isolation and data separation"
+      },
+      {
+        "id": "D13",
+        "status": "MATERIALIZED_PENDING_SAME_SHA_PROOF",
+        "work": "Clinic finance boundary with real money effects governed by live posture and separate approval"
+      }
+    ],
+    "TERRA": [
+      {
+        "id": "T1",
+        "status": "CAPTURED_READ_ONLY_NEEDS_FINAL_SHA_REFRESH",
+        "work": "production/main/migration/Edge/readiness fact pack"
+      },
+      {
+        "id": "T2",
+        "status": "MATERIALIZED_PENDING_PROOF",
+        "work": "H1-H7 integration and migration reconciliation"
+      },
+      {
+        "id": "T2.1",
+        "status": "MATERIALIZED_PENDING_PROOF",
+        "work": "Clinic product/config/caller reconciliation"
+      },
+      {
+        "id": "T2.2",
+        "status": "MATERIALIZED_PENDING_PROOF",
+        "work": "appointments/provider adapter reuse reconciliation"
+      },
+      {
+        "id": "T3",
+        "status": "MATERIALIZED_PENDING_PROOF",
+        "work": "final routes/sidebar/hubs and client/backoffice route classification"
+      },
+      {
+        "id": "T4",
+        "status": "MATERIALIZED_PENDING_PROOF",
+        "work": "sensitive browser-write inventory and effect boundaries"
+      },
+      {
+        "id": "T5",
+        "status": "MATERIALIZED_PENDING_PROOF",
+        "work": "hardening/privacy/retention/UX/runbooks"
+      },
+      {
+        "id": "T6",
+        "status": "RUN_REQUIRED",
+        "work": "integrated business cycles/negatives/concurrency/readiness"
+      },
+      {
+        "id": "T7",
+        "status": "RUN_REQUIRED",
+        "work": "full-suite precertification on exact final SHA"
+      },
+      {
+        "id": "T8",
+        "status": "RUN_REQUIRED",
+        "work": "content-addressed final seal and directed final proof"
+      }
+    ]
+  },
+  "productionReadOnlyFact": {
+    "capturedAt": "2026-08-19T12:29:53Z",
+    "projectRef": "cuzhggjtfamlhdvbzafj",
+    "postgres": "17.6",
+    "latestObservedMigrationVersion": "20260817144519",
+    "pr156MigrationsApplied": false,
+    "legacyApplicationRows": 11,
+    "livePosture": {
+      "whatsapp": "enabled/global_allowed",
+      "whatsappAgentReply": "allowlist/one_company",
+      "email": "disabled",
+      "salvy": "disabled",
+      "erp": "disabled",
+      "financePostingRuntimeGate": true,
+      "salesCommissionRuntimeGate": true,
+      "activeOrPendingBlastCampaigns": 0,
+      "queueKernelEnabledCampaigns": 0
+    },
+    "advisorReviewCaptured": true,
+    "advisorNote": "Current production advisor includes legacy informational RLS-no-policy findings and SECURITY DEFINER exposure warnings. PR156 adds an explicit new migration for the anon-executable portal enforcer; authenticated RPCs are not blindly revoked. Final post-DDL advisor review remains mandatory."
+  },
+  "completionRule": "Certification requires every LUNA entry to become PASS on the exact final SHA, T6/T7/T8 to PASS, proof ledgers to match that SHA, validation to preserve the captured production posture and enable no new effect, and production deployment to use the governed deploy pipeline only."
+}

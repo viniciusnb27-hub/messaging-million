@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-52-RELEASE-20261029",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-29",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_52_20261029",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261031260000_eva_patient_plan_company_price_bands.sql",
+        "20261031260100_eva_banco_indices_redundantes.sql",
+        "20261031260200_eva_f52_seguranca_convite_documento.sql"
+      ],
+      "edgeFunctions": [
+        "admin-create-user",
+        "eva-finance-mobimedical-plan-offers",
+        "eva-flow-test"
+      ],
+      "application": true,
+      "rule": "Trem 52 = delta sobre a main da36182e (Trem 50+51 em produção): preço Empresa do catálogo do portal atrás de flag desligada, índices redundantes/FKs do banco (B1-B3) e correções de segurança do convite e documento da franquia. Migrations só aditivas na faixa 20261031260000-269999. Sem secrets, provedores, scheduler, billing ou efeito externo novos."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "da36182e2fb13214a0dad90c526d0dc5c8febf75",
+    "rule": "origin/main com o Trem 50+51 mesclado (da36182e). Toda migration adicionada depois do baseline e toda Edge Function com import closure alterado deve constar neste escopo.",
+    "renumbered": {},
+    "outOfOrderSince": "20261031260000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) espera revisão do dono"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 depende de #706 e espera revisão do dono"
+      }
+    ],
+    "integratedMigrationRenumbering": {}
+  },
+  "pullRequests": {},
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://app.mobimedical.com.br/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://app.mobimedical.com.br/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_52_20261029": {
+      "memberDomains": [
+        "eva_portal_catalogo_empresa_preco_20261029",
+        "eva_banco_indices_redundantes_20261029",
+        "eva_f52_seguranca_convite_documento_20261031"
+      ],
+      "migrationsPrefix": ["20261031260000", "20261031260100", "20261031260200"],
+      "migrations": [
+        "20261031260000_eva_patient_plan_company_price_bands.sql",
+        "20261031260100_eva_banco_indices_redundantes.sql",
+        "20261031260200_eva_f52_seguranca_convite_documento.sql"
+      ],
+      "edgeFunctions": [
+        "admin-create-user",
+        "eva-finance-mobimedical-plan-offers",
+        "eva-flow-test"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Prévia reconcilia somente as migrations dos domínios membros do Trem 52, na faixa 20261031260000-269999. Aplicação depende de CI verde no SHA exato da main, preview remoto limpo e autorização separada do dono. Nenhum provedor, runtime env, secret, scheduler, billing ou efeito externo será alterado."
+    }
+  }
+}

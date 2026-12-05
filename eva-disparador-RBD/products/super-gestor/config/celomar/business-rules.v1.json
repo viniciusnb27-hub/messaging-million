@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "tenantSlug": "celomar-patrimonio",
+  "status": "DRAFT",
+  "paymentGateway": {
+    "default": "ASAAS",
+    "allowed": ["ASAAS", "PAGLOG"],
+    "asaasEnvironment": "SANDBOX"
+  },
+  "vehicleSales": {
+    "supportsCash": true,
+    "supportsInstallments": true,
+    "downPaymentAllowed": true,
+    "frequency": "MONTHLY",
+    "financingMonthlyRateBasisPoints": "PER_CHARGE",
+    "lateFeeBasisPoints": "PER_CHARGE",
+    "lateInterestMonthlyBasisPoints": "PER_CHARGE",
+    "graceDays": "PER_CHARGE",
+    "renegotiationAllowed": true,
+    "transferResponsibility": "PENDING_DEFINITION"
+  },
+  "propertyLeases": {
+    "moduleEnabled": false,
+    "billingFrequency": "MONTHLY",
+    "securityDepositAllowed": true,
+    "adjustmentRule": "PENDING_DEFINITION",
+    "utilitiesResponsibility": "PENDING_DEFINITION",
+    "guaranteeTypes": ["NONE", "DEPOSIT", "GUARANTOR", "INSURANCE"]
+  },
+  "vehicleRentals": {
+    "targetUse": "RIDE_HAILING",
+    "billingFrequencies": ["WEEKLY", "MONTHLY"],
+    "securityDepositAllowed": true,
+    "mileageControl": true,
+    "maintenanceResponsibility": "PENDING_DEFINITION",
+    "insuranceResponsibility": "PENDING_DEFINITION",
+    "trafficFineResponsibility": "DRIVER",
+    "financingMonthlyRateBasisPoints": 0,
+    "lateFeeBasisPoints": "PER_CHARGE",
+    "lateInterestMonthlyBasisPoints": "PER_CHARGE",
+    "graceDays": "PER_CHARGE"
+  },
+  "publicPaymentPortal": {
+    "identifierLookup": ["CPF", "CNPJ"],
+    "otpRequired": true,
+    "methods": ["PIX", "BOLETO"],
+    "showOnlyOpenReceivables": true,
+    "maskPersonalData": true,
+    "sessionMinutes": 15
+  },
+  "chargeTerms": {
+    "definedPer": "CHARGE",
+    "contract": "docs/28_FLOW_CELOMAR_CONTRATOS.md#2-juros-e-taxas-definidos-no-cadastro-da-cobrança",
+    "domainType": "packages/domain/src/financing.ts#ChargeTerms",
+    "snapshotOnCreate": true,
+    "renegotiationCreatesNewPlan": true,
+    "units": "basis points inteiros (100 = 1%); graceDays em dias",
+    "suggestedDefaultsStatus": "SUGGESTION_PENDING_CLIENT_APPROVAL",
+    "suggestedDefaults": {
+      "vehicleSale": {
+        "financingMonthlyRateBasisPoints": 199,
+        "amortizationMethod": "PRICE",
+        "lateFeeBasisPoints": 200,
+        "lateInterestMonthlyBasisPoints": 100,
+        "graceDays": 0,
+        "earlyPaymentDiscountBasisPoints": 0
+      },
+      "vehicleRental": {
+        "financingMonthlyRateBasisPoints": 0,
+        "amortizationMethod": "LINEAR",
+        "lateFeeBasisPoints": 200,
+        "lateInterestMonthlyBasisPoints": 100,
+        "graceDays": 0,
+        "earlyPaymentDiscountBasisPoints": 0
+      },
+      "propertyLease": {
+        "financingMonthlyRateBasisPoints": 0,
+        "amortizationMethod": "LINEAR",
+        "lateFeeBasisPoints": 200,
+        "lateInterestMonthlyBasisPoints": 100,
+        "graceDays": 0,
+        "earlyPaymentDiscountBasisPoints": 0
+      },
+      "manualCharge": {
+        "financingMonthlyRateBasisPoints": 0,
+        "amortizationMethod": "LINEAR",
+        "lateFeeBasisPoints": 200,
+        "lateInterestMonthlyBasisPoints": 100,
+        "graceDays": 0,
+        "earlyPaymentDiscountBasisPoints": 0
+      }
+    },
+    "limits": {
+      "financingMonthlyRateBasisPoints": {
+        "min": 0,
+        "max": 2000
+      },
+      "lateFeeBasisPoints": {
+        "min": 0,
+        "max": 10000
+      },
+      "lateInterestMonthlyBasisPoints": {
+        "min": 0,
+        "max": 2000
+      },
+      "earlyPaymentDiscountBasisPoints": {
+        "min": 0,
+        "max": 10000
+      },
+      "graceDays": {
+        "min": 0,
+        "max": 90
+      }
+    },
+    "rules": [
+      "Os valores acima são só sugestões que a tela preenche; o operador pode alterar em cada venda, locação ou cobrança.",
+      "Os termos escolhidos são gravados como snapshot no plano de recebíveis e não mudam depois.",
+      "Locação usa juros de parcelamento 0; multa, mora e carência valem para todos os tipos.",
+      "No Asaas, multa vai em fine e mora em interest (campos nativos)."
+    ]
+  },
+  "productionBlockers": [
+    "legal_entity_data",
+    "contracts",
+    "charge_terms_defaults_approval",
+    "asaas_production_key",
+    "migration_sample"
+  ]
+}

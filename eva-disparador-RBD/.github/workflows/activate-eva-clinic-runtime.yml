@@ -1,0 +1,79 @@
+name: Activate approved EVA MobiMedical clinic runtime
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Type ENABLE_EVA_MOBIMEDICAL_CLINIC after reviewing the authenticated clinic configuration
+        type: string
+        required: true
+      reason:
+        description: Auditable owner reason for enabling real clinical requests
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eva-production
+  cancel-in-progress: false
+
+jobs:
+  activate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: production
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: cuzhggjtfamlhdvbzafj
+      ACTIVATION_CONFIRMATION: ${{ inputs.confirmation }}
+      ACTIVATION_REASON: ${{ inputs.reason }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.111.0
+      - name: Require the deployed mainline and exact unused clinic scope
+        run: |
+          set -euo pipefail
+          test "$ACTIVATION_CONFIRMATION" = ENABLE_EVA_MOBIMEDICAL_CLINIC
+          test "${#ACTIVATION_REASON}" -ge 8
+          test "${#ACTIVATION_REASON}" -le 300
+          test -n "$SUPABASE_ACCESS_TOKEN"
+          test "$GITHUB_REF" = refs/heads/main
+          git fetch --no-tags origin main
+          test "$GITHUB_SHA" = "$(git rev-parse origin/main)"
+          curl --fail --silent --show-error --max-time 30 \
+            -D "$RUNNER_TEMP/clinic-ready.headers" -o "$RUNNER_TEMP/clinic-ready.json" \
+            https://crm.yattatecnologia.com/readyz
+          grep -Eqi "^x-eva-release:[[:space:]]*$GITHUB_SHA([[:space:]]|$)" "$RUNNER_TEMP/clinic-ready.headers"
+          jq -e '.status == "ok" and .checks.config.status == "ok" and .checks.supabase.status == "ok"' "$RUNNER_TEMP/clinic-ready.json" >/dev/null
+          query="select (select count(*) from public.eva_clinic_product_config c join public.agents a on a.id=c.default_agent_id and a.empresa_id=c.empresa_id and a.status='active' join public.eva_products p on p.id=c.product_id and p.status='active' where c.empresa_id='8669ed16-61bf-41e1-a95a-35d27ea2972e'::uuid and c.product_id='60b8234a-cc43-4976-81ed-2919b3fde541'::uuid and c.default_agent_id='f900c756-f2ae-4b4c-9afc-d0cf10339364'::uuid and c.provider_key='MOBIMEDICAL' and c.base_url='https://portal.mobimedical.com.br' and c.enabled and c.effect_mode='ACTIVE' and exists(select 1 from private.agent_clinic_credentials k where k.agent_id=a.id and nullif(k.api_token,'') is not null)) as exact_config, (select count(*) from public.eva_clinic_product_config where enabled and effect_mode='ACTIVE') as active_configs, (select count(*) from private.eva_clinic_emergency_sessions where status in ('COMMIT_PENDING','ACTIVE','UNKNOWN')) as open_sessions, (select count(*) from public.eva_clinic_appointment_requests) as appointment_requests;"
+          jq -n --arg query "$query" '{query:$query,read_only:true}' > "$RUNNER_TEMP/clinic-preflight-request.json"
+          http_code="$(curl --silent --show-error --max-time 30 --request POST \
+            --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" --header 'Content-Type: application/json' \
+            --data-binary "@$RUNNER_TEMP/clinic-preflight-request.json" --output "$RUNNER_TEMP/clinic-preflight.json" \
+            --write-out '%{http_code}' "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/database/query/read-only")"
+          case "$http_code" in 200|201) ;; *) exit 1 ;; esac
+          jq -e 'length == 1 and .[0].exact_config == 1 and .[0].active_configs == 1 and .[0].open_sessions == 0 and .[0].appointment_requests == 0' "$RUNNER_TEMP/clinic-preflight.json" >/dev/null
+      - name: Enable only the reviewed clinic runtime settings
+        run: |
+          set -euo pipefail
+          supabase secrets set --yes --project-ref "$SUPABASE_PROJECT_REF" \
+            EVA_CLINIC_REAL_EFFECTS=1 \
+            EVA_CLINIC_EMERGENCY_RETURN_URL=https://app.mobimedical.com.br/cliente/saude \
+            EVA_CLINIC_PATIENT_ORIGIN=https://app.mobimedical.com.br \
+            EVA_PUBLIC_ORIGIN=https://crm.yattatecnologia.com >/dev/null
+          jq -n --arg sha "$GITHUB_SHA" --arg reason "$ACTIVATION_REASON" \
+            '{releaseSha:$sha,reason:$reason,runtimeSettingsApplied:true,providerInvoked:false,patientCreated:false,paymentCreated:false,authenticatedReadinessStillRequired:true}' \
+            > "$RUNNER_TEMP/eva-clinic-activation-receipt.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eva-clinic-activation-receipt
+          path: ${{ runner.temp }}/eva-clinic-activation-receipt.json
+          if-no-files-found: warn
+          retention-days: 30

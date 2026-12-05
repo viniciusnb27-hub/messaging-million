@@ -1,0 +1,740 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Montserrat is self-hosted (OFL; the latin variable woff2 that Google Fonts
+ * serves, covering weights 100-900 in one 37 KB file) so the font renders on
+ * every machine without loosening the CSP: font-src 'self' already covers
+ * files served by the app itself from /fonts/montserrat/.
+ */
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/montserrat/montserrat-latin-wght.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/*
+ * Design system definition.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-success: var(--success);
+  --color-eva-v-surface: var(--eva-v-surface);
+  --color-eva-v-surface-raised: var(--eva-v-surface-raised);
+  --color-eva-v-surface-sunken: var(--eva-v-surface-sunken);
+  --color-eva-v-border: var(--eva-v-border);
+  --color-eva-v-action: var(--eva-v-action);
+  --color-eva-v-action-foreground: var(--eva-v-action-foreground);
+  --color-eva-v-action-soft: var(--eva-v-action-soft);
+  --color-eva-v-product-mobimedical: var(--eva-v-product-mobimedical);
+  --color-eva-v-product-mobipedidos: var(--eva-v-product-mobipedidos);
+  --color-eva-v-product-freemobi: var(--eva-v-product-freemobi);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-foreground: var(--whatsapp-foreground);
+  --font-sans: "Montserrat", "Avenir Next", Avenir, "Segoe UI", sans-serif;
+}
+
+:root {
+  --radius: 1.35rem;
+  --background: oklch(0.15 0.038 251);
+  --foreground: oklch(0.975 0.006 240);
+  --card: oklch(0.2 0.037 248);
+  --card-foreground: oklch(0.975 0.006 240);
+  --popover: oklch(0.19 0.038 249);
+  --popover-foreground: oklch(0.975 0.006 240);
+  --primary: oklch(0.76 0.125 198);
+  --primary-foreground: oklch(0.16 0.04 247);
+  --secondary: oklch(0.24 0.035 247);
+  --secondary-foreground: oklch(0.965 0.006 240);
+  --muted: oklch(0.225 0.03 248);
+  --muted-foreground: oklch(0.72 0.025 242);
+  --accent: oklch(0.28 0.044 242);
+  --accent-foreground: oklch(0.985 0.004 240);
+  --destructive: oklch(0.69 0.18 20);
+  --destructive-foreground: oklch(0.99 0.002 230);
+  --border: oklch(0.86 0.03 210 / 13%);
+  --input: oklch(0.86 0.03 210 / 17%);
+  --ring: oklch(0.76 0.125 198);
+  --chart-1: oklch(0.76 0.125 198);
+  --chart-2: oklch(0.74 0.13 158);
+  --chart-3: oklch(0.79 0.14 82);
+  --chart-4: oklch(0.71 0.15 245);
+  --chart-5: oklch(0.69 0.17 22);
+  --sidebar: oklch(0.13 0.036 252);
+  --sidebar-foreground: oklch(0.965 0.008 240);
+  --sidebar-primary: oklch(0.76 0.125 198);
+  --sidebar-primary-foreground: oklch(0.15 0.04 247);
+  --sidebar-accent: oklch(0.25 0.05 227);
+  --sidebar-accent-foreground: oklch(0.96 0.02 200);
+  --sidebar-border: oklch(0.86 0.03 210 / 15%);
+  --sidebar-ring: oklch(0.76 0.125 198);
+  --success: oklch(0.74 0.15 156);
+  --warning: oklch(0.81 0.15 83);
+  --info: oklch(0.76 0.125 198);
+  /* WhatsApp brand green (floating button of the patient host): the same in every theme. */
+  --whatsapp: #25d366;
+  --whatsapp-foreground: #ffffff;
+  --eva-page-background:
+    radial-gradient(circle at 72% -8%, rgba(22, 184, 204, 0.11), transparent 28rem),
+    radial-gradient(circle at 8% 84%, rgba(13, 110, 146, 0.1), transparent 26rem),
+    linear-gradient(145deg, #03101f 0%, #06172c 44%, #071b2c 100%);
+  --eva-grid-line: rgba(180, 235, 245, 0.018);
+  --eva-aurora:
+    radial-gradient(circle at 80% 2%, rgba(0, 165, 189, 0.12), transparent 25rem),
+    radial-gradient(circle at 4% 76%, rgba(10, 87, 126, 0.1), transparent 24rem);
+  --eva-surface-border: oklch(0.86 0.03 210 / 14%);
+  --eva-surface-border-strong: oklch(0.89 0.03 210 / 18%);
+  --eva-surface-highlight: rgba(255, 255, 255, 0.035);
+  --eva-surface-shadow: rgba(0, 0, 0, 0.22);
+  --eva-surface-shadow-soft: rgba(0, 0, 0, 0.16);
+  --eva-surface-shadow-strong: rgba(0, 0, 0, 0.34);
+  --eva-surface-strong-bg: linear-gradient(
+    145deg,
+    color-mix(in oklab, var(--card) 96%, transparent),
+    color-mix(in oklab, var(--popover) 92%, black 8%)
+  );
+  --eva-surface-soft-bg: color-mix(in oklab, var(--card) 88%, transparent);
+  --eva-surface-muted-bg: color-mix(in oklab, var(--muted) 72%, transparent);
+  --eva-surface-contrast-bg: color-mix(in oklab, var(--background) 82%, black 18%);
+  --eva-surface-icon-bg: color-mix(in oklab, var(--card) 80%, white 6%);
+  /* QR Code precisa de fundo branco nos dois temas para o celular ler. */
+  --eva-qr-surface: oklch(1 0 0);
+  --eva-tone-neutral-border: color-mix(in oklab, var(--border) 100%, transparent);
+  --eva-tone-neutral-bg: color-mix(in oklab, var(--card) 82%, transparent);
+  --eva-tone-neutral-fg: var(--foreground);
+  --eva-tone-info-border: color-mix(in oklab, var(--info) 28%, transparent);
+  --eva-tone-info-bg: color-mix(in oklab, var(--info) 14%, transparent);
+  --eva-tone-info-fg: color-mix(in oklab, var(--info) 52%, white 48%);
+  --eva-tone-success-border: color-mix(in oklab, var(--success) 28%, transparent);
+  --eva-tone-success-bg: color-mix(in oklab, var(--success) 14%, transparent);
+  --eva-tone-success-fg: color-mix(in oklab, var(--success) 55%, white 45%);
+  --eva-tone-warning-border: color-mix(in oklab, var(--warning) 28%, transparent);
+  --eva-tone-warning-bg: color-mix(in oklab, var(--warning) 14%, transparent);
+  --eva-tone-warning-fg: color-mix(in oklab, var(--warning) 62%, white 38%);
+  --eva-tone-danger-border: color-mix(in oklab, var(--destructive) 28%, transparent);
+  --eva-tone-danger-bg: color-mix(in oklab, var(--destructive) 14%, transparent);
+  --eva-tone-danger-fg: color-mix(in oklab, var(--destructive) 56%, white 44%);
+  /* Design system v11: status do cliente (7), espaçamento, tipografia, raios e sombras. */
+  --eva-status-degustacao: oklch(0.76 0.12 230);
+  --eva-status-cortesia: oklch(0.72 0.15 305);
+  --eva-status-pagante: oklch(0.74 0.15 156);
+  --eva-status-dependente: oklch(0.76 0.115 188);
+  --eva-status-inadimplente: oklch(0.8 0.15 85);
+  --eva-status-suspenso: oklch(0.72 0.17 50);
+  --eva-status-cancelado: oklch(0.66 0.16 22);
+  --eva-status-oportunidade: oklch(0.7 0.03 250);
+  /* Modo vendedor (Trem V1): superficie plana, sem blur; uma cor de acao; cor de produto so como marcador. */
+  --eva-v-surface: var(--background);
+  --eva-v-surface-raised: var(--card);
+  --eva-v-surface-sunken: var(--muted);
+  --eva-v-border: var(--eva-surface-border);
+  --eva-v-action: var(--primary);
+  --eva-v-action-foreground: var(--primary-foreground);
+  --eva-v-action-soft: color-mix(in oklab, var(--primary) 14%, transparent);
+  --eva-v-product-mobimedical: oklch(0.76 0.13 190);
+  --eva-v-product-mobipedidos: oklch(0.79 0.15 70);
+  --eva-v-product-freemobi: oklch(0.74 0.15 305);
+  --eva-space-page-x: 1rem;
+  --eva-space-section: 1.5rem;
+  --eva-space-card: 1.25rem;
+  --eva-text-kpi: 1.875rem;
+  --eva-text-eyebrow: 0.75rem;
+  --eva-radius-card: 1.75rem;
+  --eva-radius-control: 0.9rem;
+  --eva-shadow-card: 0 22px 64px var(--eva-surface-shadow);
+  --eva-shadow-raised: 0 16px 48px var(--eva-surface-shadow-soft);
+}
+
+.light {
+  --background: oklch(0.97 0.009 230);
+  --foreground: oklch(0.21 0.03 250);
+  --card: oklch(0.995 0.002 230);
+  --card-foreground: oklch(0.21 0.03 250);
+  --popover: oklch(0.995 0.002 230);
+  --popover-foreground: oklch(0.21 0.03 250);
+  /* L 0.52: white text on primary buttons reaches WCAG AA (4.86:1). */
+  --primary: oklch(0.52 0.12 206);
+  --primary-foreground: oklch(0.99 0.002 230);
+  --secondary: oklch(0.93 0.018 220);
+  --secondary-foreground: oklch(0.27 0.03 250);
+  --muted: oklch(0.94 0.012 225);
+  --muted-foreground: oklch(0.42 0.024 245);
+  --accent: oklch(0.91 0.055 195);
+  --accent-foreground: oklch(0.28 0.045 225);
+  --destructive: oklch(0.6 0.2 20);
+  --destructive-foreground: oklch(0.99 0.002 230);
+  --border: oklch(0.84 0.02 225);
+  --input: oklch(0.82 0.022 225);
+  --ring: oklch(0.52 0.12 206);
+  --chart-1: oklch(0.62 0.12 206);
+  --chart-2: oklch(0.65 0.12 160);
+  --chart-3: oklch(0.7 0.13 75);
+  --chart-4: oklch(0.62 0.15 240);
+  --chart-5: oklch(0.6 0.18 20);
+  --sidebar: oklch(0.16 0.035 250);
+  --sidebar-foreground: oklch(0.975 0.004 230);
+  --sidebar-primary: oklch(0.79 0.12 188);
+  --sidebar-primary-foreground: oklch(0.15 0.03 250);
+  --sidebar-accent: oklch(0.25 0.055 220);
+  --sidebar-accent-foreground: oklch(0.95 0.035 188);
+  --sidebar-border: oklch(0.34 0.04 235 / 55%);
+  --sidebar-ring: oklch(0.79 0.12 188);
+  --success: oklch(0.62 0.15 150);
+  --warning: oklch(0.72 0.15 84);
+  --info: oklch(0.62 0.12 210);
+  --eva-page-background:
+    radial-gradient(circle at 82% -4%, rgba(49, 200, 206, 0.16), transparent 25rem),
+    radial-gradient(circle at 5% 20%, rgba(14, 165, 233, 0.09), transparent 24rem),
+    linear-gradient(145deg, #f8fbfd 0%, #edf5f8 48%, #e5f0f5 100%);
+  --eva-grid-line: rgba(14, 56, 79, 0.045);
+  --eva-aurora:
+    radial-gradient(circle at 82% 7%, rgba(49, 200, 206, 0.2), transparent 22rem),
+    radial-gradient(circle at 14% 82%, rgba(14, 165, 233, 0.1), transparent 20rem);
+  --eva-surface-border: oklch(0.8 0.018 225 / 70%);
+  --eva-surface-border-strong: oklch(0.75 0.02 225 / 78%);
+  --eva-surface-highlight: rgba(255, 255, 255, 0.72);
+  --eva-surface-shadow: rgba(22, 61, 84, 0.12);
+  --eva-surface-shadow-soft: rgba(22, 61, 84, 0.08);
+  --eva-surface-shadow-strong: rgba(22, 61, 84, 0.16);
+  --eva-surface-strong-bg: linear-gradient(
+    155deg,
+    color-mix(in oklab, var(--card) 96%, white 4%),
+    color-mix(in oklab, var(--secondary) 52%, white 48%)
+  );
+  --eva-surface-soft-bg: color-mix(in oklab, var(--card) 97%, white 3%);
+  --eva-surface-muted-bg: color-mix(in oklab, var(--muted) 92%, white 8%);
+  --eva-surface-contrast-bg: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--card) 94%, white 6%),
+    var(--secondary)
+  );
+  --eva-surface-icon-bg: color-mix(in oklab, var(--secondary) 72%, white 28%);
+  --eva-tone-info-fg: color-mix(in oklab, var(--info) 74%, black 26%);
+  --eva-tone-success-fg: color-mix(in oklab, var(--success) 72%, black 28%);
+  --eva-tone-warning-fg: color-mix(in oklab, var(--warning) 76%, black 24%);
+  --eva-tone-danger-fg: color-mix(in oklab, var(--destructive) 72%, black 28%);
+  /* Status do cliente no tema claro: tons mais escuros para manter o contraste AA. */
+  --eva-status-degustacao: oklch(0.52 0.13 232);
+  --eva-status-cortesia: oklch(0.5 0.17 305);
+  --eva-status-pagante: oklch(0.5 0.15 152);
+  --eva-status-dependente: oklch(0.5 0.12 190);
+  --eva-status-inadimplente: oklch(0.56 0.14 78);
+  --eva-status-suspenso: oklch(0.55 0.18 48);
+  --eva-status-cancelado: oklch(0.5 0.19 22);
+  --eva-status-oportunidade: oklch(0.5 0.04 250);
+  --eva-v-surface: var(--background);
+  --eva-v-surface-raised: var(--card);
+  --eva-v-surface-sunken: var(--muted);
+  --eva-v-border: var(--eva-surface-border);
+  --eva-v-action: var(--primary);
+  --eva-v-action-foreground: var(--primary-foreground);
+  --eva-v-action-soft: color-mix(in oklab, var(--primary) 14%, transparent);
+  --eva-v-product-mobimedical: oklch(0.52 0.11 190);
+  --eva-v-product-mobipedidos: oklch(0.58 0.15 55);
+  --eva-v-product-freemobi: oklch(0.5 0.17 305);
+}
+
+/* A dark panel inside the light theme (e.g. the reset-password aside) keeps
+   the dark-theme text and surface tokens, so muted text, hint cards and tone
+   badges stay legible. Mixed tokens are resolved where they are declared, so
+   they are restated here rather than inherited from .light. */
+.eva-dark-panel {
+  --card: oklch(0.2 0.037 248);
+  --popover: oklch(0.19 0.038 249);
+  --muted: oklch(0.225 0.03 248);
+  --border: oklch(0.86 0.03 210 / 13%);
+  --eva-surface-border: oklch(0.86 0.03 210 / 14%);
+  --eva-surface-border-strong: oklch(0.89 0.03 210 / 18%);
+  --eva-surface-highlight: rgba(255, 255, 255, 0.035);
+  --eva-surface-soft-bg: color-mix(in oklab, oklch(0.2 0.037 248) 88%, transparent);
+  --eva-surface-muted-bg: color-mix(in oklab, oklch(0.225 0.03 248) 72%, transparent);
+  --eva-surface-icon-bg: color-mix(in oklab, oklch(0.2 0.037 248) 80%, white 6%);
+  --foreground: oklch(0.975 0.006 240);
+  --muted-foreground: oklch(0.72 0.025 242);
+  --primary: oklch(0.76 0.125 198);
+  --eva-tone-info-fg: color-mix(in oklab, oklch(0.76 0.125 198) 52%, white 48%);
+  --eva-tone-success-fg: color-mix(in oklab, oklch(0.74 0.15 156) 55%, white 45%);
+  --eva-tone-warning-fg: color-mix(in oklab, oklch(0.81 0.15 83) 62%, white 38%);
+  --eva-tone-danger-fg: color-mix(in oklab, oklch(0.69 0.18 20) 56%, white 44%);
+  /* Status do cliente: o painel escuro mantém os valores do tema escuro. */
+  --eva-status-degustacao: oklch(0.76 0.12 230);
+  --eva-status-cortesia: oklch(0.72 0.15 305);
+  --eva-status-pagante: oklch(0.74 0.15 156);
+  --eva-status-dependente: oklch(0.76 0.115 188);
+  --eva-status-inadimplente: oklch(0.8 0.15 85);
+  --eva-status-suspenso: oklch(0.72 0.17 50);
+  --eva-status-cancelado: oklch(0.66 0.16 22);
+  --eva-status-oportunidade: oklch(0.7 0.03 250);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    color-scheme: dark;
+    background: var(--color-background);
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  html.light {
+    color-scheme: light;
+  }
+
+  body {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+    overflow-x: hidden;
+    background: var(--eva-page-background);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .eva-surface {
+    border: 1px solid var(--border);
+    background: color-mix(in oklab, var(--card) 92%, transparent);
+    backdrop-filter: blur(24px);
+    box-shadow: 0 24px 88px rgba(0, 0, 0, 0.28);
+  }
+
+  .eva-panel-strong {
+    border: 1px solid var(--eva-surface-border);
+    background: var(--eva-surface-strong-bg);
+    backdrop-filter: blur(24px);
+    box-shadow:
+      inset 0 1px 0 var(--eva-surface-highlight),
+      0 22px 64px var(--eva-surface-shadow);
+  }
+
+  .eva-panel-soft {
+    border: 1px solid var(--eva-surface-border);
+    background: var(--eva-surface-soft-bg);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 16px 48px var(--eva-surface-shadow-soft);
+  }
+
+  .eva-panel-contrast {
+    border: 1px solid var(--eva-surface-border-strong);
+    background: var(--eva-surface-contrast-bg);
+    box-shadow: 0 24px 80px var(--eva-surface-shadow-strong);
+  }
+
+  .eva-chip-surface {
+    border: 1px solid var(--eva-surface-border);
+    background: var(--eva-surface-muted-bg);
+  }
+
+  .eva-icon-surface {
+    border: 1px solid var(--eva-surface-border);
+    background: var(--eva-surface-icon-bg);
+  }
+
+  .eva-tone-neutral {
+    border-color: var(--eva-tone-neutral-border);
+    background: var(--eva-tone-neutral-bg);
+    color: var(--eva-tone-neutral-fg);
+  }
+
+  .eva-tone-info {
+    border-color: var(--eva-tone-info-border);
+    background: var(--eva-tone-info-bg);
+    color: var(--eva-tone-info-fg);
+  }
+
+  .eva-tone-success {
+    border-color: var(--eva-tone-success-border);
+    background: var(--eva-tone-success-bg);
+    color: var(--eva-tone-success-fg);
+  }
+
+  .eva-tone-warning {
+    border-color: var(--eva-tone-warning-border);
+    background: var(--eva-tone-warning-bg);
+    color: var(--eva-tone-warning-fg);
+  }
+
+  .eva-tone-danger {
+    border-color: var(--eva-tone-danger-border);
+    background: var(--eva-tone-danger-bg);
+    color: var(--eva-tone-danger-fg);
+  }
+
+  /* Selo do status do cliente: .eva-status-<status em minúsculas>. */
+  .eva-status-degustacao {
+    border-color: color-mix(in oklab, var(--eva-status-degustacao) 32%, transparent);
+    background: color-mix(in oklab, var(--eva-status-degustacao) 14%, transparent);
+    color: var(--eva-status-degustacao);
+  }
+
+  .eva-status-cortesia {
+    border-color: color-mix(in oklab, var(--eva-status-cortesia) 32%, transparent);
+    background: color-mix(in oklab, var(--eva-status-cortesia) 14%, transparent);
+    color: var(--eva-status-cortesia);
+  }
+
+  .eva-status-pagante {
+    border-color: color-mix(in oklab, var(--eva-status-pagante) 32%, transparent);
+    background: color-mix(in oklab, var(--eva-status-pagante) 14%, transparent);
+    color: var(--eva-status-pagante);
+  }
+
+  .eva-status-dependente {
+    border-color: color-mix(in oklab, var(--eva-status-dependente) 32%, transparent);
+    background: color-mix(in oklab, var(--eva-status-dependente) 14%, transparent);
+    color: var(--eva-status-dependente);
+  }
+
+  .eva-status-inadimplente {
+    border-color: color-mix(in oklab, var(--eva-status-inadimplente) 32%, transparent);
+    background: color-mix(in oklab, var(--eva-status-inadimplente) 14%, transparent);
+    color: var(--eva-status-inadimplente);
+  }
+
+  .eva-status-suspenso {
+    border-color: color-mix(in oklab, var(--eva-status-suspenso) 32%, transparent);
+    background: color-mix(in oklab, var(--eva-status-suspenso) 14%, transparent);
+    color: var(--eva-status-suspenso);
+  }
+
+  .eva-status-cancelado {
+    border-color: color-mix(in oklab, var(--eva-status-cancelado) 32%, transparent);
+    background: color-mix(in oklab, var(--eva-status-cancelado) 14%, transparent);
+    color: var(--eva-status-cancelado);
+  }
+
+  .eva-status-oportunidade {
+    border-color: color-mix(in oklab, var(--eva-status-oportunidade) 32%, transparent);
+    background: color-mix(in oklab, var(--eva-status-oportunidade) 14%, transparent);
+    color: var(--eva-status-oportunidade);
+  }
+
+  .eva-noise {
+    position: relative;
+  }
+
+  .eva-noise::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, var(--eva-grid-line), transparent 16rem);
+  }
+
+  .eva-aurora {
+    position: relative;
+  }
+
+  .eva-aurora::after {
+    content: "";
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--eva-aurora);
+    opacity: 0.95;
+  }
+}
+
+/*
+ * Manual da EVA, print/PDF mode. The page mounts the whole manual in a portal
+ * (.eva-manual-print) straight under <body> and marks <html> while printing,
+ * so the app shell disappears and the manual prints on light paper even
+ * though the app itself is dark.
+ */
+.eva-manual-print {
+  display: none;
+}
+
+@media print {
+  html[data-manual-print] body > *:not(.eva-manual-print) {
+    display: none !important;
+  }
+
+  html[data-manual-print],
+  html[data-manual-print] body {
+    background: #fff !important;
+  }
+
+  .eva-manual-print {
+    display: block;
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.22 0.03 250);
+    --card: oklch(1 0 0);
+    --muted: oklch(0.965 0.006 240);
+    --muted-foreground: oklch(0.45 0.02 245);
+    --border: oklch(0.86 0.01 240);
+    --primary: oklch(0.52 0.12 210);
+    --success: oklch(0.55 0.14 156);
+    --warning: oklch(0.62 0.15 70);
+    --destructive: oklch(0.55 0.2 25);
+    color: var(--foreground);
+    background: var(--background);
+    font-size: 11pt;
+  }
+
+  .eva-manual-print-cover {
+    min-height: 90vh;
+    padding-top: 20vh;
+  }
+
+  .eva-manual-print-chapter {
+    break-before: page;
+  }
+
+  .eva-manual-print figure,
+  .eva-manual-print table,
+  .eva-manual-print .eva-manual-card,
+  .eva-manual-print [role="note"] {
+    break-inside: avoid;
+  }
+
+  @page {
+    margin: 16mm 14mm;
+  }
+}
+
+/* ---------- Patient surfaces (MobiMedical) ----------
+   Design tokens of the patient portal, access screens and public plans page
+   (docs/portal-redesign/DESIGN.md). Scoped to .patient-portal, .patient-auth
+   and .patient-public only: staff, CRM and admin themes above are untouched.
+   The shadcn tokens are redefined inside the scope so the shared Button/Input
+   take the brand without changing them. Fonts and shared controls:
+   src/components/patient/patient-tokens.css. */
+.patient-portal,
+.patient-auth,
+.patient-public {
+  /* Brand */
+  --mm-teal: #00c4c7;
+  --mm-teal-strong: #00a8b5;
+  --mm-teal-ink: #007c85;
+  --mm-tint: #e6f7f8;
+  --mm-navy: #0b1626;
+  --mm-navy-2: #152238;
+  /* Surfaces and text */
+  --mm-bg: #f4f7f9;
+  --mm-surface: #ffffff;
+  --mm-surface-2: #f8fafb;
+  --mm-line: #e3e9ee;
+  --mm-line-strong: #cbd5de;
+  --mm-text: #0b1626;
+  --mm-muted: #46566a;
+  --mm-subtle: #5b6b7e;
+  --mm-on-accent: #0b1626;
+  /* Status */
+  --mm-success: #0e7a55;
+  --mm-success-bg: #e7f6ef;
+  --mm-warning: #8a5300;
+  --mm-warning-bg: #fff6e0;
+  --mm-danger: #b42318;
+  --mm-danger-bg: #fdedec;
+  --mm-danger-line: #f3c4bf;
+  /* PIX QR code: a bank app needs a light quiet zone in both themes. */
+  --mm-qr-bg: #ffffff;
+  /* Shape and depth */
+  --mm-radius-control: 14px;
+  --mm-radius-item: 16px;
+  --mm-radius-card: 22px;
+  --mm-radius-hero: 28px;
+  --mm-shadow-sm: 0 1px 2px rgb(11 22 38 / 5%);
+  --mm-shadow-md: 0 8px 24px -12px rgb(11 22 38 / 16%);
+  --mm-shadow-lg: 0 24px 48px -20px rgb(11 22 38 / 34%);
+  --mm-focus: #00a8b5;
+  --mm-focus-ring: rgb(0 196 199 / 20%);
+  --mm-teal-hover: #2fd3d5;
+  --mm-auth-glow: rgb(0 196 199 / 14%);
+  --mm-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --mm-font: "Manrope", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  /* Hero (always dark, in both themes) */
+  --mm-hero-bg:
+    radial-gradient(120% 90% at 100% 0%, rgb(0 196 199 / 26%), transparent 55%),
+    radial-gradient(80% 60% at 0% 100%, rgb(0 168 181 / 12%), transparent 60%), #0b1626;
+  --mm-hero-text: #ffffff;
+  --mm-hero-muted: #c5d1dd;
+  --mm-hero-accent: #9be9ea;
+  --mm-hero-line: rgb(255 255 255 / 13%);
+  --mm-hero-fill: rgb(255 255 255 / 7%);
+  --mm-hero-line-strong: rgb(255 255 255 / 40%);
+  --mm-hero-on-dark: #ffffff;
+  /* shadcn tokens inside the patient scope */
+  --background: var(--mm-surface);
+  --foreground: var(--mm-text);
+  --card: var(--mm-surface);
+  --card-foreground: var(--mm-text);
+  --popover: var(--mm-surface);
+  --popover-foreground: var(--mm-text);
+  --primary: var(--mm-teal);
+  --primary-foreground: var(--mm-on-accent);
+  --secondary: var(--mm-surface-2);
+  --secondary-foreground: var(--mm-text);
+  --muted: var(--mm-surface-2);
+  --muted-foreground: var(--mm-muted);
+  --accent: var(--mm-tint);
+  --accent-foreground: var(--mm-text);
+  --destructive: var(--mm-danger);
+  --border: var(--mm-line);
+  --input: var(--mm-line-strong);
+  --ring: var(--mm-focus);
+  --radius: 0.875rem;
+  color-scheme: light;
+  color: var(--mm-text);
+  font-family: var(--mm-font);
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.patient-portal.patient-dark,
+.patient-auth.patient-dark,
+.patient-public.patient-dark {
+  --mm-tint: rgb(0 196 199 / 13%);
+  --mm-teal-ink: #5fdcde;
+  --mm-bg: #0b1626;
+  --mm-surface: #111c2e;
+  --mm-surface-2: #152238;
+  --mm-line: #22324a;
+  --mm-line-strong: #34465f;
+  --mm-text: #eef3f8;
+  --mm-muted: #b6c3d1;
+  --mm-subtle: #a9b8c8;
+  --mm-success: #6fdcae;
+  --mm-success-bg: rgb(14 122 85 / 22%);
+  --mm-warning: #ffcf7a;
+  --mm-warning-bg: rgb(138 83 0 / 26%);
+  --mm-danger: #ffaca5;
+  --mm-danger-bg: rgb(180 35 24 / 20%);
+  --mm-danger-line: rgb(255 172 165 / 35%);
+  --mm-qr-bg: #ffffff;
+  --mm-shadow-sm: 0 1px 2px rgb(0 0 0 / 30%);
+  --mm-shadow-md: 0 10px 28px -14px rgb(0 0 0 / 60%);
+  --mm-hero-bg:
+    radial-gradient(120% 90% at 100% 0%, rgb(0 196 199 / 22%), transparent 55%), #0e1a2c;
+  color-scheme: dark;
+}
+
+/* Flow e Agentes (/fluxos, frente W2). O editor de Flow tem visual próprio, claro, no estilo
+   dos editores de fluxo modernos (decisão do dono, 26/10): nós brancos com ícone e cor por tipo
+   sobre um canvas claro. Os valores vivem aqui (único lugar com cor crua) e
+   src/components/eva/fluxos/fluxo-canvas.css só usa estes tokens. */
+:root {
+  --fx-canvas-bg: #f4f6fa;
+  --fx-canvas-dot: #c7d0de;
+  --fx-node-bg: #ffffff;
+  --fx-node-fg: #0f172a;
+  --fx-node-muted: #64748b;
+  --fx-node-border: #d9e0ec;
+  --fx-node-shadow: rgb(15 23 42 / 8%);
+  --fx-node-shadow-hover: rgb(15 23 42 / 16%);
+  --fx-edge: #94a3b8;
+  --fx-sim: #16a34a;
+  --fx-nao: #d97706;
+  --fx-alerta: #f59e0b;
+  --fx-alerta-bg: #fff7e6;
+  --fx-regra: #15803d;
+  --fx-regra-bg: #ecfdf3;
+  --fx-pill-bg: #eef2f8;
+  --fx-destaque: #0ea5a4;
+  --fx-trilho-bg: rgb(14 165 164 / 5%);
+  --fx-trilho-border: rgb(14 165 164 / 30%);
+  --fx-gatilho: #0d9488;
+  --fx-agente: #7c3aed;
+  --fx-mensagem: #0284c7;
+  --fx-espera: #d97706;
+  --fx-condicao: #ea580c;
+  --fx-etapa_crm: #4f46e5;
+  --fx-financeiro: #059669;
+  --fx-humano: #e11d48;
+  --fx-vendedor: #c026d3;
+  --fx-fim: #475569;
+}
+:root {
+  --fx-erro: #dc2626;
+  --fx-erro-bg: #fef2f2;
+  --fx-calor-1: #fff4e5;
+  --fx-calor-2: #ffe4e1;
+  --fx-wa-bg: #e5ddd5;
+  --fx-wa-bolha: #ffffff;
+  --fx-wa-fg: #111b21;
+  --fx-dark-canvas-bg: #0f172a;
+  --fx-dark-canvas-dot: #334155;
+  --fx-dark-node-bg: #1e293b;
+  --fx-dark-node-fg: #f1f5f9;
+  --fx-dark-node-muted: #94a3b8;
+  --fx-dark-node-border: #334155;
+  --fx-dark-pill-bg: #0f172a;
+  --fx-dark-edge: #64748b;
+  --fx-dark-alerta-bg: #3b2a0a;
+  --fx-dark-regra-bg: #0b2e1a;
+  --fx-dark-erro-bg: #3b0f0f;
+  --fx-dark-calor-1: #3a2a12;
+  --fx-dark-calor-2: #3f1a1a;
+}

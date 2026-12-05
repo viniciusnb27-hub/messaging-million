@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-3-RELEASE-20261108",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-11-08",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_3_20261108",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261110391000_eva_gestor_saas_rpc_publico.sql",
+        "20261110395000_eva_pedidos_whatsapp_schema.sql",
+        "20261110395100_eva_pedidos_whatsapp_functions.sql",
+        "20261110500000_eva_pedidos_ai_schema.sql",
+        "20261110500100_eva_pedidos_ai_functions.sql",
+        "20261110500500_eva_mobipedidos_ai_modules_billing.sql",
+        "20261110501000_eva_pedidos_whatsapp_courier_tracking.sql",
+        "20261110501500_eva_pedidos_partners.sql"
+      ],
+      "edgeFunctions": [
+        "asaas-payment-inbox-worker",
+        "asaas-webhook",
+        "blast-cron",
+        "blast-start",
+        "eva-meta-ads",
+        "eva-product-checkout",
+        "eva-product-sale",
+        "integration-connection-check",
+        "pedidos-ai-billing",
+        "pedidos-whatsapp",
+        "pedidos-whatsapp-notify-worker",
+        "uazapi-webhook"
+      ],
+      "application": true,
+      "rule": "Trem 3 (dono aprovou em 08/11 os trens 3, 4 e 5 com CI verde, ensaio limpo e flags desligadas): auditoria das Edges Asaas SaaS e blast (#1094), WhatsApp T1 (#1092), WhatsApp T2 (#1096) e Gestor de API como aba em /integracoes (#1103). Revisão de segurança feita antes. Sem secret, runtime env ou scheduler."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "15c123bb847d2eefb27c85ef3bd97cdc47188c45",
+    "rule": "origin/main 15c123bb8 (release do lote2, em produção). Toda migration adicionada depois deste baseline e toda Edge Function com import closure alterado deve constar neste escopo.",
+    "renumbered": {},
+    "outOfOrderSince": "20261110391000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) espera revisão do dono"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 depende de #706 e espera revisão do dono"
+      }
+    ],
+    "integratedMigrationRenumbering": {}
+  },
+  "pullRequests": {
+    "1092": "WhatsApp T1: robô básico do MobiPedidos por QR",
+    "1094": "Correções da auditoria das Edge Functions (Asaas SaaS + blast)",
+    "1096": "WhatsApp T2: IA de cardápio, cobrança por módulo, rastreio",
+    "1103": "Gestor de API como aba em /integracoes"
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://app.mobimedical.com.br/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://app.mobimedical.com.br/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_3_20261108": {
+      "memberDomains": [
+        "eva_trem_auditoria_20261107",
+        "eva_pedidos_whatsapp_t1_20261110",
+        "eva_pedidos_whatsapp_t2_20261110"
+      ],
+      "migrationsPrefix": [
+        "20261110391000",
+        "20261110395000",
+        "20261110395100",
+        "20261110500000",
+        "20261110500100",
+        "20261110500500",
+        "20261110501000",
+        "20261110501500"
+      ],
+      "migrations": [
+        "20261110391000_eva_gestor_saas_rpc_publico.sql",
+        "20261110395000_eva_pedidos_whatsapp_schema.sql",
+        "20261110395100_eva_pedidos_whatsapp_functions.sql",
+        "20261110500000_eva_pedidos_ai_schema.sql",
+        "20261110500100_eva_pedidos_ai_functions.sql",
+        "20261110500500_eva_mobipedidos_ai_modules_billing.sql",
+        "20261110501000_eva_pedidos_whatsapp_courier_tracking.sql",
+        "20261110501500_eva_pedidos_partners.sql"
+      ],
+      "edgeFunctions": [
+        "asaas-payment-inbox-worker",
+        "asaas-webhook",
+        "blast-cron",
+        "blast-start",
+        "eva-meta-ads",
+        "eva-product-checkout",
+        "eva-product-sale",
+        "integration-connection-check",
+        "pedidos-ai-billing",
+        "pedidos-whatsapp",
+        "pedidos-whatsapp-notify-worker",
+        "uazapi-webhook"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Prévia reconcilia somente as migrations dos domínios membros. Aplicação depende de CI verde no SHA exato da main e preview remoto limpo. Nenhum provedor, runtime env, secret, scheduler, billing ou efeito externo será alterado."
+    }
+  }
+}

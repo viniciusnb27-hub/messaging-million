@@ -1,0 +1,754 @@
+schema_version: 1
+id: EVA-CLEVEL-UNIFIED-OPERATING-EXPERIENCE-20260821
+status: CANONICAL_PRODUCT_EXPERIENCE_OVERLAY_PENDING_CODEX_EXECUTION
+authority: docs/eden/EDEN-EVA-CLEVEL-UNIFIED-OPERATING-EXPERIENCE-20260821.md
+execution_handoff: docs/eden/EDEN-EVA-CLEVEL-UNIFIED-UX-CODEX-EXECUTION-PROMPT-20260821.md
+parent_authority: docs/eden/EDEN-EVA-FINAL-BUSINESS-OPERATING-SYSTEM-20260818.md
+created_at: 2026-08-21
+owner: EDEN_CLEVEL_PRODUCT_UX_TERRA
+scope: C_LEVEL_INFORMATION_ARCHITECTURE_AND_OPERATING_EXPERIENCE
+external_effects: false
+production_mutation_authorized: false
+preserve_existing_functions: true
+preserve_domain_authorities: true
+
+amends_for_clevel_experience:
+  - docs/eden/EDEN-EVA-FUNCTIONAL-CLEVEL-CONTROL-SURFACES-20260818.md
+  - docs/eden/specs/eva-functional-control-surfaces-20260818.yaml
+  - docs/eden/EDEN-EVA-FINAL-NAVIGATION-MATRIX-20260818.md
+  - docs/eden/specs/eva-final-navigation-matrix-20260818.yaml
+  - docs/eden/EDEN-EVA-CODE-EXECUTION-MAP-20260818.md
+  - docs/eden/specs/eva-final-code-execution-map-20260818.yaml
+
+conflict_rules:
+  - parent_business_operating_system_remains_supreme
+  - this_overlay_wins_for_clevel_navigation_grouping_and_interaction_model
+  - domain_authority_and_security_invariants_cannot_be_weakened
+  - conflict_requires_fail_closed_and_exact_report
+
+problem_statement:
+  - legacy_and_v11_visual_authorities_coexist
+  - global_domain_and_page_navigation_stack_creates_excess_depth
+  - multiple_taxonomies_describe_the_same_business
+  - generic_operating_workspace_is_used_as_final_surface_for_distinct_domains
+  - passive_data_surfaces_do_not_consistently_offer_explanation_and_adjustment
+  - settings_and_integration_controls_are_fragmented
+  - eden_is_deep_workspace_but_not_consistently_contextual
+  - mobile_navigation_still_exposes_legacy_priority_paths
+
+non_negotiable_authorities:
+  identity: SUPABASE_AUTH
+  context: EVA_CONTEXT_ENGINE
+  customer: EXISTING_CRM_EXTENDED_TO_CUSTOMER360
+  finance_actuals: FINANCE_V11
+  commands: EVA_COMMAND_BUS
+  events: EVA_EVENT_LEDGER
+  policy: EVA_POLICY_ARBITER
+  products: EVA_PRODUCT_REGISTRY_AND_PRODUCT_CONTEXT
+  integrations: EVA_INTEGRATION_REGISTRY
+  mcp: EVA_MCP_CONTROL_PLANE
+  rules_engineering_scope: GITHUB_EDEN
+  runtime_projection: SUPABASE
+
+navigation_model:
+  audience: C_LEVEL_AND_BROAD_ADMIN
+  max_primary_spaces: 6
+  max_required_navigation_levels: 2
+  universal_search_required: true
+  command_palette_required: true
+  role_scoped_shortcuts_allowed: true
+  second_global_sitemap_forbidden: true
+  legacy_v11_parallel_menu_forbidden: true
+  domain_deep_links_preserved: true
+  c_level_spaces:
+    - id: command
+      label: Comando
+      route: /gestao
+      purpose: priorities_decisions_exceptions_and_company_pulse
+      absorbs:
+        - /dashboard
+        - /cockpit
+        - /trabalho
+        - /notificacoes
+        - /gestao/aprovacoes
+      primary_views:
+        - today
+        - decisions
+        - company_pulse
+        - portfolio
+        - history
+    - id: growth
+      label: Crescimento
+      route: /crm
+      purpose: acquisition_sales_activation_retention_and_expansion
+      preserves_authority: EXISTING_CRM
+      primary_views:
+        - customers
+        - pipeline
+        - acquisition
+        - offers_and_proposals
+        - lifecycle
+      absorbs_or_embeds:
+        - /crm/clientes
+        - /crm/meu-dia
+        - /crm/propostas
+        - /crm/parceiros
+        - /crm/aquisicao
+        - /crm/configuracoes
+        - /campaigns
+        - /blasts
+        - /emails
+        - /prospecting
+        - /canais-venda
+    - id: operations
+      label: Operação
+      route: /operacao
+      purpose: delivery_capacity_queues_sla_recovery_and_incidents
+      primary_views:
+        - control_tower
+        - conversations_and_queues
+        - delivery
+        - exceptions
+        - controls
+      absorbs_or_embeds:
+        - /inbox
+        - /transfers
+        - /devices
+        - /warmup
+        - /appointments
+        - /operacao/pos-venda
+        - /operacao/suporte
+        - /operacao/cobranca
+        - /reports
+        - /logs
+    - id: product
+      label: Produto
+      route: /produtos
+      purpose: portfolio_offers_readiness_adoption_quality_and_product_operations
+      preserves_authority: PRODUCT_REGISTRY_AND_PRODUCT_CONTEXT
+      primary_views:
+        - portfolio
+        - offers_and_pricing
+        - launch_and_readiness
+        - adoption_and_quality
+        - product_operations
+      absorbs_or_embeds:
+        - /produtos/mobimedical
+        - /produtos/cardapio
+        - /produtos/freemobi
+        - /clinica
+    - id: company
+      label: Empresa
+      route: /empresa
+      purpose: strategy_capital_people_contracts_capacity_and_structure
+      primary_views:
+        - strategy_and_projects
+        - finance
+        - people_and_capacity
+        - contracts_and_obligations
+        - corporate_structure
+      embeds_existing_domains:
+        - /gestao/estrategia
+        - /trabalho/projetos
+        - /financeiro/gestao
+        - /financeiro/operacao
+        - /financeiro/fluxo-caixa
+        - /financeiro/orcamento
+        - /financeiro/planejamento
+        - /financeiro/dre
+        - /pessoas
+        - /gestao/equipe
+        - /gestao/rh
+        - /gestao/metas
+        - /academy
+        - /admin/users
+        - /gestao/franquias
+        - /franquia
+        - /governanca/contratos
+        - /juridico/licitacoes
+    - id: eva_system
+      label: Sistema EVA
+      route: /sistema
+      purpose: eden_automation_integrations_governance_security_and_release
+      primary_views:
+        - eden
+        - automation
+        - integrations
+        - governance
+        - security_and_release
+      absorbs_or_embeds:
+        - /eden
+        - /agents
+        - /agentes/orquestra
+        - /agentes/workflows
+        - /integracoes
+        - /integracoes/mcp
+        - /integracoes/notion
+        - /admin/integracoes
+        - /connect
+        - /governanca
+        - /governanca/dados
+        - /governanca/seguranca
+        - /governanca/rollout
+        - /marketplace
+
+role_navigation:
+  c_level:
+    primary_spaces: [command, growth, operations, product, company, eva_system]
+  admin:
+    primary_spaces_by_capability: true
+  finance:
+    direct_domain_root: /financeiro/gestao
+    c_level_company_embedding_does_not_remove_direct_access: true
+  seller:
+    direct_domain_root: /crm/meu-dia
+  sales_manager:
+    direct_domain_root: /crm
+  franchise_manager:
+    direct_domain_root: /franquia
+  patient:
+    separate_portal: true
+    backoffice_shell_access: false
+
+shell_contract:
+  compact_global_rail:
+    required: true
+    approximate_width_px: 72_to_88
+    only_primary_spaces: true
+  context_scope_bar:
+    fields:
+      - company
+      - product
+      - unit_or_franchise
+      - period
+      - scenario_when_applicable
+    explain_current_scope: true
+  global_controls:
+    - universal_search
+    - command_palette
+    - action_center
+    - eden_context
+    - personal_profile
+  contextual_drawer:
+    required: true
+    modes:
+      - details
+      - decide_or_adjust
+      - configure
+      - eden_or_explain
+      - evidence_or_history
+  permanent_third_navigation_layer: forbidden
+  mobile_role_parity: required
+  legacy_hardcoded_mobile_routes: forbidden
+
+workspace_grammar:
+  lifecycle: [SEE, UNDERSTAND, DECIDE, EXECUTE, CONFIRM]
+  modes:
+    overview:
+      required_elements:
+        - outcome
+        - relevant_change
+        - risk_or_opportunity
+        - recommendation
+        - next_decisions
+    work:
+      required_elements:
+        - approvals
+        - tasks
+        - cases
+        - exceptions
+        - owners
+        - due_dates
+    performance:
+      required_elements:
+        - trend
+        - target_or_baseline
+        - drivers
+        - forecast_when_supported
+        - source_quality
+    controls:
+      required_elements:
+        - policies
+        - thresholds
+        - budgets
+        - slas
+        - capabilities
+        - effect_modes
+        - maker_checker
+    configuration:
+      ownership_rule: belongs_to_domain_or_entity
+      generic_settings_dump_forbidden: true
+
+information_to_decision_contract:
+  passive_data_only_surface_forbidden: true
+  every_relevant_surface_must_expose_when_applicable:
+    - current_state
+    - change_vs_target_period_or_baseline
+    - explanation_and_drivers
+    - business_impact
+    - eva_recommendation_with_confidence
+    - available_adjustments
+    - effect_preview
+    - approval_requirement
+    - owner_and_deadline
+    - source_and_freshness
+    - event_receipt_trace_or_document_evidence
+  no_source_behavior: N_D
+  zero_inference_without_source: forbidden
+  mandatory_states:
+    - loading
+    - legitimate_empty
+    - unauthorized
+    - unconfigured
+    - partial
+    - stale
+    - divergent
+    - unavailable
+    - unknown
+    - policy_blocked
+    - approval_pending
+    - proven_success
+
+entity_360_contract:
+  priority_entities:
+    - customer
+    - opportunity
+    - product
+    - offer
+    - integration
+    - agent
+    - workflow
+    - project
+    - contract
+    - supplier
+    - person
+    - team
+    - unit_or_franchise
+    - incident
+    - release
+  required_modes:
+    - overview
+    - lifecycle_or_state
+    - relationships
+    - work_and_actions
+    - controls_and_configuration
+    - metrics
+    - timeline_and_evidence
+    - eden_context
+  preserve_list_filters_and_position: true
+
+settings_ownership:
+  personal:
+    route: /settings
+    allowed:
+      - personal_profile
+      - preferences
+      - appearance
+      - language
+      - personal_notifications
+      - allowed_personal_session_security
+  domain:
+    location: owning_workspace
+  entity:
+    location: entity_360
+  system_transversal:
+    location: eva_system
+    explicit_owner_required: true
+  catch_all_business_settings_page: forbidden
+
+integration_360:
+  required: true
+  replaces_fragmented_surfaces:
+    - admin_integrations_readiness_only
+    - connect_page
+    - separate_provider_health_without_context
+  sections:
+    overview:
+      fields:
+        - purpose
+        - owner
+        - linked_companies_and_products
+        - real_state
+        - last_communication
+        - health
+        - authorized_effects
+        - dependencies_and_gaps
+    connection_and_auth:
+      actions: [connect, reauth]
+      states: [configured, missing, expired, revoked]
+      plaintext_secret_forbidden: true
+    scopes_and_capabilities:
+      controls:
+        - read
+        - write
+        - effect
+        - tool_allowlist
+        - allowed_data
+        - product_tenant_company_scope
+        - human_agent_capabilities
+        - temporary_grants
+    data_and_mappings:
+      controls:
+        - entities
+        - sync_direction
+        - field_mapping
+        - schema_version
+        - source_of_truth
+        - conflict_handling
+        - dedupe
+        - freshness
+        - privacy_minimization
+    bindings:
+      targets:
+        - workflows
+        - agents
+        - mcp_tools
+        - products
+        - channels
+        - trigger_events
+        - fallbacks
+    webhooks_and_events:
+      controls:
+        - endpoint
+        - signature
+        - replay_protection
+        - schema
+        - dedupe
+        - latest_events
+        - unknown_events
+        - receipts
+    queues_and_recovery:
+      controls:
+        - queued
+        - in_flight
+        - accepted
+        - confirmed
+        - retries
+        - dlq
+        - reconciliation
+        - unknown
+        - safe_replay
+        - circuit_breaker
+    limits_cost_capacity:
+      controls:
+        - rate_limit
+        - quota
+        - budget
+        - cost_per_operation
+        - concurrency
+        - windows
+        - alerts
+        - hard_stops
+    laboratory:
+      modes:
+        - health_check
+        - read_only_test
+        - dry_run
+        - shadow
+        - safe_replay
+        - canary
+        - synthetic_payload
+      implicit_activation: forbidden
+    security_compliance:
+      controls:
+        - data_classification
+        - retention
+        - consent
+        - secrets
+        - vulnerabilities
+        - dpa_contract
+        - incidents
+        - audit
+    rollout_effects:
+      lifecycle:
+        - CODE_READY
+        - CONFIG_READY
+        - HEALTHY
+        - CANARY_READY
+        - GO_APPROVED
+        - LIVE
+        - DEGRADED
+        - DISABLED
+      controls:
+        - company_product_allowlist
+        - read_write_effect_mode
+        - feature_flag
+        - canary
+        - pause
+        - kill_switch
+        - rollback
+        - request_go
+        - go_evidence
+    history:
+      fields:
+        - configuration_diff
+        - actor
+        - approval
+        - event
+        - receipt
+        - incident
+        - version
+        - reversal
+    completeness_checklist:
+      required: true
+      dimensions:
+        - connection
+        - scopes
+        - mappings
+        - webhook
+        - tests
+        - security
+        - rollout
+
+eden_context:
+  deep_workspace_preserved: true
+  contextual_panel_required: true
+  contextual_output:
+    - applicable_rule_summary
+    - approved_or_effective_status
+    - source_and_sha
+    - validity
+    - owners
+    - related_policies
+    - prior_decisions
+    - dependencies
+    - risks
+    - knowledge_gaps
+    - dry_run_simulation
+    - deep_links
+  grants_capability: false
+  bypasses_policy_or_command_bus: false
+
+route_migration:
+  delete_function_classification_allowed: false
+  allowed_classes:
+    - KEEP_SPECIALIZED
+    - EMBED_AS_VIEW
+    - OPEN_IN_CONTEXT_DRAWER
+    - REDIRECT_ALIAS
+    - ROLE_SHORTCUT
+    - ARCHIVE_VISUAL_AUTHORITY
+  required_machine_ledger: docs/eden/evidence/clevel-unified-experience/ROUTE-FUNCTION-PARITY-LEDGER.json
+  ledger_columns:
+    - current_route
+    - current_function
+    - current_authority
+    - current_commands
+    - current_filters_and_state
+    - target_space
+    - target_view_or_entity
+    - migration_class
+    - preserved_deep_link
+    - capability_guard
+    - tests
+    - evidence
+  removal_without_mapped_destination: forbidden
+
+frontend_architecture:
+  reconcile_before_create: true
+  suggested_components:
+    - CLevelOperatingShell
+    - CLevelSpaceRegistry
+    - ContextScopeBar
+    - UniversalSearchAndCommand
+    - ActionCenterDrawer
+    - EdenContextDrawer
+    - ExecutiveDecisionCard
+    - DecisionPreview
+    - Entity360Shell
+    - WorkspaceViewSwitcher
+    - DomainConfigurationPanel
+    - Integration360Workspace
+    - EvidenceTimeline
+    - LegacyRouteAdapter
+    - RoleScopedNavigation
+  reuse_required:
+    - command_bus
+    - event_ledger
+    - reason_codes
+    - action_center
+    - universal_search
+    - context_engine
+    - capability_and_feature_flags
+    - finance_v11
+    - customer360
+    - agent_workflow_lifecycle
+    - eden_runtime
+    - eva_design_tokens
+  generic_operating_workspace:
+    allowed_as_temporary_foundation: true
+    allowed_as_final_clevel_domain_surface: false
+    domain_specific_adapters_required: true
+
+feature_rollout:
+  feature_flag: eva.clevel_unified_shell
+  initial_allowlist: INTERNAL_CLEVEL_ONLY
+  legacy_routes_preserved_during_canary: true
+  rollback_by_flag: required
+  big_bang_cutover: forbidden
+  external_effect_enablement: forbidden
+
+implementation_waves:
+  - id: W0
+    name: inventory_and_parity_contract
+    outputs:
+      - exact_main_sha
+      - route_function_parity_ledger
+      - visual_authority_inventory
+      - command_access_inventory
+  - id: W1
+    name: unified_shell_and_navigation
+    outputs:
+      - six_space_registry
+      - global_rail
+      - context_bar
+      - universal_search_command
+      - action_and_eden_drawers
+      - role_scoped_navigation
+  - id: W2
+    name: command_growth_operations
+    outputs:
+      - command_space
+      - growth_space
+      - operations_space
+  - id: W3
+    name: product_and_company
+    outputs:
+      - product_space
+      - company_space
+  - id: W4
+    name: eva_system
+    outputs:
+      - eva_system_space
+      - integration_360
+      - contextual_eden
+  - id: W5
+    name: domain_depth
+    outputs:
+      - domain_specific_surfaces
+      - information_to_decision_contract
+      - entity_360_patterns
+  - id: W6
+    name: migration_and_qa
+    outputs:
+      - redirects
+      - deep_link_parity
+      - mobile_accessibility
+      - visual_regression
+      - performance
+      - same_sha_evidence
+
+agent_plan:
+  terra:
+    - coordination
+    - route_function_ledger
+    - architecture_decisions
+    - hotspot_merge
+    - final_acceptance
+  luna_a:
+    - shell
+    - navigation_registry
+    - context_bar
+    - global_drawers
+  luna_b:
+    - command_space
+    - growth_space
+  luna_c:
+    - operations_space
+    - product_space
+  luna_d:
+    - company_space
+    - finance_people_contracts
+  luna_e:
+    - eva_system
+    - integration_360
+    - contextual_eden
+  luna_f:
+    - route_adapters
+    - mobile
+    - accessibility
+    - visual_regression
+  sol:
+    - design_system_review
+    - security_review
+    - accessibility_review
+    - critical_ux_review
+
+hotspot_paths_merge_serial:
+  - src/App.tsx
+  - src/components/AppLayout.tsx
+  - src/components/AppSidebar.tsx
+  - src/components/eva/nav.ts
+  - shared_workspace_shells
+  - route_and_capability_registries
+
+estimated_direct_execution_minutes:
+  cumulative_work:
+    minimum: 495
+    maximum: 940
+  accelerated_elapsed_with_useful_parallelism:
+    minimum: 250
+    maximum: 470
+  excludes:
+    - human_wait
+    - external_homologation
+    - real_canary
+    - external_provider_go
+
+acceptance_gates:
+  functional_parity:
+    all_routes_classified: true
+    all_relevant_commands_reachable: true
+    critical_deep_links_preserved_or_redirected: true
+    all_settings_have_owner_and_destination: true
+    function_removed_by_omission: false
+  navigation:
+    c_level_primary_spaces: 6
+    max_required_levels: 2
+    global_search_finds_authorized_function: true
+    legacy_competing_menu: false
+    excessive_permanent_domain_menu: false
+  experience:
+    generic_json_or_card_only_final_surface: false
+    critical_metric_without_meaning_source_action: false
+    action_effect_preview_required: true
+    settings_owned_by_domain_or_entity: true
+    integration_360_complete: true
+    eden_contextual: true
+  security_runtime:
+    auth_sso_unchanged: true
+    negative_capability_and_rls_tests: true
+    service_role_in_browser: false
+    plaintext_secret_in_ui: false
+    sensitive_direct_browser_write: false
+    external_effect_requires_separate_go: true
+    rollback_by_flag: true
+  quality:
+    desktop_mobile_parity: true
+    keyboard_screen_reader: true
+    loading_empty_error_stale_partial_nd: true
+    url_filter_state_preserved: true
+    performance_measured: true
+    visual_regression: true
+    role_smoke_tests: true
+    same_sha_evidence: true
+
+forbidden:
+  - delete_existing_function_without_parity_evidence
+  - create_second_crm
+  - create_second_finance_ledger
+  - create_second_policy_engine
+  - create_second_integration_registry
+  - create_second_eden_truth
+  - bypass_capability_policy_command_bus
+  - expose_secret_in_browser
+  - enable_external_effect_due_to_ui_reorganization
+  - break_supabase_auth_or_current_sso
+  - replace_specialized_domain_with_generic_json_renderer
+  - claim_go_live_from_documentation_or_ui_only
+
+allowed_final_state_for_this_document_package:
+  - EVA_CLEVEL_UNIFIED_OPERATING_EXPERIENCE_PLANNED_AND_SEALED_FOR_CODEX
+
+future_implementation_success_state:
+  - EVA_CLEVEL_UNIFIED_OPERATING_EXPERIENCE_READY_FOR_INTERNAL_CLEVEL_CANARY

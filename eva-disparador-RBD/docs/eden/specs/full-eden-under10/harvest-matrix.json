@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-FULL-EDEN-UNDER10-HARVEST-MATRIX-20260818",
+  "status": "CANONICAL_PREBUILD_HARVEST_MAP",
+  "rule": "reuse exact current code first; harvest immutable superior sources second; tiny adapt third; create only when no equivalent exists",
+  "sources": {
+    "main": "current canonical source",
+    "PR154": {
+      "pr": 154,
+      "mergeSha": "88c006e861fb7a2576e48c1c95d822765a91976a",
+      "use": "ALREADY_IN_MAIN"
+    },
+    "PR146": {
+      "pr": 146,
+      "headSha": "056a1f39a0c577c2a337a52e59588c85bb2d0245",
+      "use": "SELECTIVE_HARVEST_ONLY"
+    },
+    "PR147": {
+      "pr": 147,
+      "headSha": "06c22e7ee1fb95779a03ea22b7c2519c6c93aa1e",
+      "use": "SELECTIVE_HARVEST_ONLY"
+    }
+  },
+  "laneA": {
+    "ALREADY_IN_MAIN": [
+      "src/pages/CrmPage.tsx",
+      "src/components/crm/LeadSheet.tsx",
+      "src/lib/eva/v11/modules.ts",
+      "src/lib/eva/v11/planned-routes.tsx"
+    ],
+    "HARVEST_EXACT_OR_TINY_ADAPT_PR146": [
+      "src/components/academy/AcademyCertificationPanel.tsx",
+      "src/components/academy/AcademyQuizPanel.tsx",
+      "src/components/academy/AcademySimulationPanel.tsx",
+      "src/components/academy/AcademyTrainingPanel.tsx",
+      "src/lib/academy/ai-contract.ts",
+      "src/lib/academy/api.ts",
+      "src/lib/academy/bootstrap-adapter.ts",
+      "src/lib/academy/import-contract.ts",
+      "src/lib/academy/native-contract.ts",
+      "src/lib/academy/scoring.ts",
+      "src/pages/academy/AcademyGamingPage.tsx",
+      "src/pages/academy/AcademyModulePage.tsx",
+      "docs/eva-unification/candidates/eva_academy_domain_expansion.sql",
+      "docs/eva-unification/candidates/eva_academy_domain_expansion.pgtap.sql",
+      "docs/eva-unification/candidates/eva_academy_domain_hydration.sql",
+      "docs/eva-unification/candidates/eva_academy_domain_schema_fixups.sql",
+      "docs/eva-unification/candidates/eva_academy_quiz_rpc_addendum.sql",
+      "docs/eva-unification/candidates/eva_academy_quiz_rpc_addendum.pgtap.sql",
+      "src/lib/eva/v11/batch/seller-domain.ts",
+      "src/components/eva/batch/SellerApprovalQueue.tsx",
+      "src/components/eva/batch/SellerOnboardingSettingsCard.tsx",
+      "src/components/eva/batch/SellerProfileReadinessCard.tsx",
+      "src/components/eva/batch/SellerSelfRegistrationCard.tsx",
+      "src/components/eva/batch/SellerTransferRequestCard.tsx",
+      "src/pages/v11/SellerWorkspaceV11Page.tsx",
+      "src/pages/v11/TeamManagementV11Page.tsx",
+      "supabase/migrations/20260817201800_seller_approval_workflows.sql",
+      "supabase/migrations/20260817201850_seller_profile_readiness.sql",
+      "supabase/migrations/20260817201860_seller_self_registration.sql",
+      "supabase/migrations/20260817201865_seller_onboarding_default_bootstrap.sql",
+      "supabase/tests/database/seller_approval_workflows.test.sql",
+      "supabase/tests/database/seller_profile_readiness.test.sql",
+      "supabase/tests/database/seller_self_registration.test.sql",
+      "supabase/tests/database/seller_onboarding_default_bootstrap.test.sql",
+      "tests/unit/seller-batch-domain.test.ts"
+    ],
+    "HARVEST_PR147": ["src/lib/eva/v11/maturity/crm.ts"],
+    "TRUE_NEW_OR_ELEVATE": [
+      "Context Engine common runtime",
+      "Customer360 page and server-side mutation migration",
+      "customer identity aliases/timeline",
+      "proposal/partner/acquisition workspaces",
+      "Product Registry runtime elevation where current equivalent is insufficient",
+      "People hub integration",
+      "Clinic administration/patient identity reconciliation",
+      "CS/support/renewal/expansion/reactivation workflows and views"
+    ]
+  },
+  "laneB": {
+    "ALREADY_IN_MAIN_PR154": [
+      "Orchestrator core",
+      "routing/policy baseline",
+      "agent aliases/prompts/shadow integration",
+      "66 orchestrator tests",
+      "45 sales evals"
+    ],
+    "HARVEST_PR147": [
+      "src/lib/eva/v11/maturity/agent-registry.ts",
+      "src/lib/eva/v11/maturity/policy.ts",
+      "src/lib/eva/v11/maturity/source-lifecycle.ts",
+      "src/lib/eva/v11/maturity/operations.ts",
+      "tests/unit/eva-v11-maturity-precompiled.test.ts"
+    ],
+    "REUSE_MAIN": [
+      "existing policy/knowledge/offer/brand sources",
+      "docs/eden/prebuild/mcp surfaces when present",
+      "src/pages/Agents.tsx",
+      "src/pages/AgentWizard.tsx",
+      "src/pages/v11/OrchestraV11Page.tsx",
+      "src/pages/v11/AdminIntegrationsV11Page.tsx",
+      "src/pages/ConnectPage.tsx"
+    ],
+    "TRUE_NEW_OR_ELEVATE": [
+      "common Command Bus and domain adapters",
+      "append-only Event Ledger and Reason Registry",
+      "Workflow Studio functional runtime/UI",
+      "MCP universal functional control plane where prebuild is not runtime",
+      "Notion governed candidate-change runtime",
+      "Universal Search/Command Palette",
+      "Action Center/Notifications",
+      "Data Quality/Entity Resolution",
+      "Contracts/Obligations/Renewals runtime",
+      "Feature/Effect Rollout Switchboard"
+    ]
+  },
+  "laneC": {
+    "HARVEST_EXACT_OR_TINY_ADAPT_PR146": [
+      "supabase/migrations/20260817223000_eva_dispatch_single_authority.sql",
+      "supabase/tests/eva_dispatch_single_authority.test.sql",
+      "workers/eva-queue/src/dispatch-authority-config.ts",
+      "workers/eva-queue/src/dispatch-authority.ts",
+      "workers/eva-queue/src/distribution-kernel.ts",
+      "tests/unit/dispatch-authority-config.test.ts",
+      "tests/unit/dispatch-single-authority.test.ts",
+      "tests/unit/distribution-fenced-kernel.test.ts",
+      "supabase/functions/_shared/salvy.ts",
+      "supabase/functions/_shared/salvyActivation.ts",
+      "supabase/functions/_shared/salvyProvider.ts",
+      "supabase/functions/_shared/salvyReadiness.ts",
+      "supabase/functions/salvy-area-codes/index.ts",
+      "supabase/functions/salvy-cancel-number/index.ts",
+      "supabase/functions/salvy-link-whatsapp-instance/index.ts",
+      "supabase/functions/salvy-provision-number/index.ts",
+      "supabase/functions/salvy-reconcile/index.ts",
+      "supabase/functions/salvy-webhook/index.ts",
+      "supabase/migrations/20260817201400_salvy_channel_foundation.sql",
+      "supabase/migrations/20260817201450_salvy_wallet_entry_amount_fix.sql",
+      "supabase/migrations/20260817201460_salvy_billing_policy.sql",
+      "supabase/migrations/20260817201500_salvy_runtime_readiness.sql",
+      "supabase/migrations/20260817201600_salvy_activation_code_ephemeral.sql",
+      "supabase/functions/_shared/voice/**",
+      "supabase/functions/elevenlabs-post-call-webhook/index.ts",
+      "supabase/functions/evolution-webhook/index.ts",
+      "supabase/migrations/20260817201700_voice_m2_runtime.sql",
+      "supabase/migrations/20260817224000_elevenlabs_full_voice_platform.sql",
+      "supabase/migrations/20260817224050_elevenlabs_voice_effect_semantics.sql",
+      "supabase/migrations/20260817224100_elevenlabs_ephemeral_voice_reply_storage.sql",
+      "supabase/tests/database/elevenlabs_full_voice_platform.test.sql",
+      "supabase/tests/database/voice_m2_runtime.test.sql",
+      "tests/unit/elevenlabs-full-platform.test.ts",
+      "tests/unit/voice-m2-rehearsal.test.ts",
+      "tests/unit/voice-readiness-rehearsal.test.ts",
+      "src/components/eva/batch/SalvyOperationsPanel.tsx"
+    ],
+    "REUSE_MAIN": [
+      "Inbox/Transfers/Campaigns/Blasts/Channels/Devices/Prospecting pages",
+      "current process-message/inbound/queue runtime",
+      "current effect/idempotency patterns"
+    ],
+    "TRUE_NEW_OR_ELEVATE": [
+      "Operations Control Tower",
+      "post-sale/support/billing operational workspaces",
+      "single dispatch integration of all current send surfaces",
+      "provider status/readiness/reconciliation UX",
+      "handoff SLA/recovery control surfaces"
+    ]
+  },
+  "laneD": {
+    "HARVEST_EXACT_OR_TINY_ADAPT_PR146": [
+      "src/lib/eva/v11/treasury.ts",
+      "src/components/eva/TreasuryBalanceSummary.tsx",
+      "src/components/eva/TreasuryStatementList.tsx",
+      "src/pages/v11/TreasuryAccountsV11Page.tsx",
+      "src/pages/v11/MyFinanceAccountV11Page.tsx",
+      "supabase/migrations/20260817213000_eva_treasury_subaccounts_foundation.sql",
+      "docs/eden/candidates/EDEN-B17-TREASURY-PGTAP-CANDIDATE.sql",
+      "src/lib/eva/v11/batch/financial-trace.ts",
+      "src/lib/eva/v11/batch/finance-domain.ts",
+      "src/components/eva/batch/FinanceFinancialTraceWorkspace.tsx",
+      "src/components/eva/batch/FinanceReconciliationPanel.tsx",
+      "src/components/eva/batch/FinanceReconciliationWorkspace.tsx",
+      "src/components/eva/batch/FinancialTraceConnected.tsx",
+      "supabase/migrations/20260817201900_financial_trace_read_model.sql",
+      "supabase/migrations/20260817201910_finance_reconciliation_read_model.sql",
+      "supabase/tests/database/financial_trace_read_model.test.sql",
+      "supabase/tests/database/finance_reconciliation_read_model.test.sql",
+      "tests/unit/finance-batch-domain.test.ts",
+      "tests/unit/financial-trace-batch.test.ts"
+    ],
+    "HARVEST_PR147": ["src/lib/eva/v11/maturity/operations.ts"],
+    "HARVEST_SEMANTIC_NOTES": [
+      "incident/capacity/media privacy guard logic from src/lib/eva/v11/maturity/operations.ts"
+    ],
+    "REUSE_MAIN": [
+      "Finance V11 ledger/read models/current finance operation commands",
+      "current security/privacy evidence and CI gates",
+      "existing RH/franchise/BI/tenders routes/registries"
+    ],
+    "TRUE_NEW_OR_ELEVATE": [
+      "Strategy/Portfolio/Projects/Sprints workspaces",
+      "Finance P2P suppliers/documents/expenses/cards/advances/assets/prepaids/allocations",
+      "Month Close/lock",
+      "Intercompany",
+      "Planning/forecast/scenarios",
+      "Accounting/fiscal bridge and distribution gate views",
+      "dedicated operational HR workspace",
+      "Franchise management and BI workspaces",
+      "Tenders workspace",
+      "Security Center",
+      "Incident Registry/retention/purge/legal hold UI and command flows"
+    ]
+  },
+  "terra": {
+    "ALREADY_IN_MAIN_REPROVE": [
+      "CI quality storm remediation",
+      "continuous Eden format guard",
+      "scoped no-op format repair",
+      "historical Gitleaks reconciliation",
+      "chat archive handoff",
+      "Orchestrator Under-10 merged capsule"
+    ],
+    "MUST_INTEGRATE": [
+      "H1 auth/context/capability/RLS",
+      "H2 migrations/schema",
+      "H3 orchestrator/dispatch/effects/MCP/workflows",
+      "H4 finance/treasury/close/intercompany",
+      "H5 routes/sidebar/product/hubs",
+      "H6 command/event/customer lifecycle",
+      "H7 security/privacy/retention",
+      "all business cycles",
+      "all canonical required outcomes",
+      "all business rule suites",
+      "all functional workspaces",
+      "full-suite precertification and final content-addressed seal"
+    ]
+  },
+  "prohibited": [
+    "global merge of PR146 or PR147",
+    "copy historical Auth/SSO architecture",
+    "second finance/customer/dispatch/MCP/policy/product authority",
+    "calling a prebuild document a runtime implementation",
+    "deferring known internal functional scope to a later phase"
+  ]
+}

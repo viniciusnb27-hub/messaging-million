@@ -1,0 +1,76 @@
+{
+  "description": "Casos de quitação antecipada compartilhados entre apps/web/src/lib/early-payoff.ts e supabase/tests/database/011_receivable_operations.test.sql. Mudou um número aqui, mude no pgTAP também.",
+  "presentValue": [
+    { "balanceCents": 100000, "rateBasisPoints": 199, "daysAhead": 30, "expectedCents": 98049 },
+    { "balanceCents": 100000, "rateBasisPoints": 199, "daysAhead": 0, "expectedCents": 100000 },
+    { "balanceCents": 100000, "rateBasisPoints": 0, "daysAhead": 90, "expectedCents": 100000 },
+    { "balanceCents": 250000, "rateBasisPoints": 250, "daysAhead": 45, "expectedCents": 240910 },
+    { "balanceCents": 123457, "rateBasisPoints": 199, "daysAhead": 365, "expectedCents": 97140 },
+    { "balanceCents": 1, "rateBasisPoints": 199, "daysAhead": 31, "expectedCents": 1 },
+    { "balanceCents": 999999, "rateBasisPoints": 1500, "daysAhead": 720, "expectedCents": 34934 },
+    { "balanceCents": 4500000, "rateBasisPoints": 350, "daysAhead": 1, "expectedCents": 4494843 }
+  ],
+  "schedule": {
+    "comment": "Venda de R$ 10.000,00 em 6x pela Tabela Price a 1,99% a.m. (buildInstallmentSchedule).",
+    "monthlyRateBasisPoints": 199,
+    "installments": [
+      { "sequence": 1, "dueDate": "2026-11-10", "amountCents": 178466 },
+      { "sequence": 2, "dueDate": "2026-12-10", "amountCents": 178466 },
+      { "sequence": 3, "dueDate": "2027-01-10", "amountCents": 178466 },
+      { "sequence": 4, "dueDate": "2027-02-10", "amountCents": 178466 },
+      { "sequence": 5, "dueDate": "2027-03-10", "amountCents": 178466 },
+      { "sequence": 6, "dueDate": "2027-04-10", "amountCents": 178463 }
+    ]
+  },
+  "quotes": [
+    {
+      "code": "TOTAL_BEFORE_FIRST_DUE",
+      "asOfDate": "2026-10-17",
+      "mode": "TOTAL",
+      "paid": {},
+      "status": {},
+      "expected": {
+        "sequences": [1, 2, 3, 4, 5, 6],
+        "presentValues": [175675, 172247, 168775, 165374, 162360, 159085],
+        "nominalCents": 1070793,
+        "presentValueCents": 1003516,
+        "discountCents": 67277,
+        "overdueSequences": [],
+        "remainingFutureInstallments": 0
+      }
+    },
+    {
+      "code": "LAST_2_WITH_OVERDUE_AND_PARTIAL",
+      "asOfDate": "2027-01-25",
+      "mode": "LAST_N",
+      "installmentCount": 2,
+      "paid": { "1": 178466, "2": 178466, "4": 50000 },
+      "status": { "1": "PAID", "2": "PAID", "3": "OVERDUE", "4": "PARTIALLY_PAID" },
+      "expected": {
+        "sequences": [5, 6],
+        "presentValues": [173382, 169885],
+        "nominalCents": 356929,
+        "presentValueCents": 343267,
+        "discountCents": 13662,
+        "overdueSequences": [3],
+        "remainingFutureInstallments": 1
+      }
+    },
+    {
+      "code": "TOTAL_ON_DUE_DATE_OF_THIRD",
+      "asOfDate": "2027-01-10",
+      "mode": "TOTAL",
+      "paid": { "1": 178466, "2": 178466 },
+      "status": { "1": "PAID", "2": "PAID" },
+      "expected": {
+        "sequences": [4, 5, 6],
+        "presentValues": [174869, 171682, 168219],
+        "nominalCents": 535395,
+        "presentValueCents": 514770,
+        "discountCents": 20625,
+        "overdueSequences": [3],
+        "remainingFutureInstallments": 0
+      }
+    }
+  ]
+}

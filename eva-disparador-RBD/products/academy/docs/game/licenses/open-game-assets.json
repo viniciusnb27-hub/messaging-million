@@ -1,0 +1,37 @@
+{
+  "generatedAt": "2026-07-11T14:30:00-03:00",
+  "purpose": "Runtime 3D restaurant environment and animated placeholder characters",
+  "packages": [
+    {
+      "name": "Sushi Restaurant Kit",
+      "vendor": "Quaternius",
+      "source": "https://quaternius.com/packs/sushirestaurantkit.html",
+      "acquisition": "https://drive.google.com/drive/folders/1srOaThdSqYBtmrqq9couZShM5r0cw_bH",
+      "license": "CC0 1.0 Universal",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "commercialUse": true,
+      "webDistribution": true,
+      "formats": ["glTF", "FBX", "OBJ", "Blend"],
+      "includedDerivative": "public/game/environments/restaurant/quaternius/*.glb",
+      "notes": "Eighteen selected glTF modules were converted to self-contained GLB files. Original source files are not distributed."
+    },
+    {
+      "name": "Blocky Characters",
+      "vendor": "Kenney",
+      "source": "https://kenney.nl/assets/blocky-characters",
+      "acquisition": "https://kenney.nl/media/pages/assets/blocky-characters/8369c0cf30-1749547469/kenney_blocky-characters_20.zip",
+      "license": "CC0 1.0 Universal",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "commercialUse": true,
+      "webDistribution": true,
+      "formats": ["GLB", "FBX", "OBJ"],
+      "animations": ["idle", "walk", "sprint", "interact-right", "interact-left", "emote-yes", "emote-no"],
+      "includedDerivative": "public/game/characters/kenney-blocky/*.glb",
+      "sha256": {
+        "consultant.glb": "8C5B1FC6244C2F6B4AEF2759E94265C7AFC0EDEFEA2A7A96AB4A48D3DF98F119",
+        "marina.glb": "E2C7AC79EF86BBED6F4BDE756C6252581704C4E2F68E26B829830D6D081B8219"
+      }
+    }
+  ],
+  "artDirectionNotice": "The CC0 characters are production-safe functional assets, but remain visual placeholders for future custom MobiMedical hero characters."
+}

@@ -1,0 +1,10 @@
+{
+  "attempted": true,
+  "passed": false,
+  "reason": "Network/DNS package registry unavailable in artifact-generation environment",
+  "fullTypecheckExecuted": false,
+  "unitTestsExecuted": false,
+  "buildExecuted": false,
+  "e2eExecuted": false,
+  "databaseMigrationsExecuted": false
+}

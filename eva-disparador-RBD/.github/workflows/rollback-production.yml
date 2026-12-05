@@ -1,0 +1,17 @@
+name: Production rollback disabled - forward fix only
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  forward_fix_policy:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Enforce forward-fix-only production policy
+        run: |
+          echo "::notice title=Forward-fix only::Production rollback is disabled by repository policy."
+          echo "Create a new corrective commit, validate it, and deploy the newer SHA."
+          echo "No production state was changed."

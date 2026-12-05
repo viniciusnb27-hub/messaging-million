@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-SINGLE-ORG-DISPATCH-EDGE-RELEASE-20260907",
+  "status": "PACKAGED_NOT_ACTIVATED",
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactShaRequired": true,
+    "providerActivationForbidden": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true
+  },
+  "domains": {
+    "single_org_dispatch_and_clinic_readiness": {
+      "state": "PACKAGED_NOT_ACTIVATED",
+      "edgeFunctions": [
+        "blast-processor",
+        "eva-clinic-readiness",
+        "eva-clinic-emergency-session",
+        "eva-clinic-patient-import-preview"
+      ],
+      "externalEffects": false,
+      "rule": "Publish the device-scoped dispatch adapter, read-only clinic readiness and shared return-origin validation. Publication alone does not start a campaign, activate a clinic configuration, create a patient or change any provider effect gate. The persistent worker ships with the separately selected application release."
+    }
+  }
+}

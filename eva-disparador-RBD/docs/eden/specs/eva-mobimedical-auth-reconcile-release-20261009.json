@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-MOBIMEDICAL-AUTH-RECONCILE-RELEASE-20261009",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-09",
+    "mode": "SCOPED_PRODUCTION_RELEASE_REQUESTED_AFTER_EXACT_MAIN_CERTIFICATION",
+    "scope": {
+      "purpose": "MOBIMEDICAL_GUARDED_AUTH_RECONCILIATION_AND_READ_ONLY_PATIENT_FINANCE_UI",
+      "codeOnlyUntilMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261009032153_eva_clinic_auth_reconcile.sql",
+        "20261012000100_eva_clinic_auth_reconcile_private_wrapper_fix.sql"
+      ],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "The human requested a bounded production code and migration release including the read-only patient Financeiro tab after mandatory certification. This records intent, not an exact-SHA dispatch approval. Patient-link command execution, payments, billing changes, clinical eligibility and provider effects are not included."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "edgeFunctionMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true,
+    "accountReconciliationForbidden": true,
+    "patientLinkCommandExecutionNotIncluded": true
+  },
+  "domains": {
+    "mobimedical_auth_reconcile_20261009": {
+      "migrationsPrefix": ["20261009032153", "20261012000100"],
+      "migrations": [
+        "20261009032153_eva_clinic_auth_reconcile.sql",
+        "20261012000100_eva_clinic_auth_reconcile_private_wrapper_fix.sql"
+      ],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "Publish the guarded C-Level Auth-to-existing-CRM-client reconciliation RPC and UI, plus the patient Financeiro tab reading the existing eva_client_payment_snapshot authority: existing scoped PIX checkout links, next due payment and confirmed payment history. The finance UI introduces no finance writes or backend changes. The forward wrapper fix uses owner-executed public RPC wrappers with an empty search_path while keeping private schema usage and direct private-function execution revoked; the existing auth.uid(), scoped C-Level, verified-identity, fingerprint and idempotency guards remain authoritative. Preview is migration dry-run only, without application deployment. Apply includes only the two listed forward migrations and immutable application publication. No patient link is executed by release; the UI requires separate explicit same-person confirmation and justification. Conflicting, archived or suspended links are not overwritten or reactivated. No Edge Functions, financial or clinical mutation, provider activation, scheduler configuration, runtime environment or secrets changes are included. Exact main SHA, terminal successful certification, remote migration reconciliation and preview, and operational approval remain required."
+    }
+  }
+}

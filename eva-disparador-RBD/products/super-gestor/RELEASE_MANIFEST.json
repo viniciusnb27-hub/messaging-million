@@ -1,0 +1,57 @@
+{
+  "name": "yatta-super-gestor-codex-ready",
+  "version": "3.0.0",
+  "generatedAt": "2026-09-20T18:45:03.113Z",
+  "inventory": {
+    "files": 512,
+    "bytes": 1875762,
+    "typescriptFiles": 174,
+    "sqlMigrations": 52,
+    "edgeFunctions": 14,
+    "workflows": 5,
+    "dynamicForms": 5,
+    "platformModules": 30,
+    "goldenScenarios": 5,
+    "tenants": 2
+  },
+  "commercialProducts": ["YATTA_PLANOS_BENEFICIOS", "YATTA_PATRIMONIO_RECEBIVEIS"],
+  "tenants": ["luto-cruzeiro", "celomar-patrimonio"],
+  "staticGates": "passed",
+  "runtimeCertification": "required",
+  "pilotReadiness": {
+    "luto": true,
+    "celomar": true
+  },
+  "productionReadiness": "blocked_as_designed",
+  "evaDesign": {
+    "exact_snapshot": false,
+    "source": "fallback",
+    "files": []
+  },
+  "launchCommand": "EVA_REPO_PATH=../eva-disparador bash scripts/codex-go.sh",
+  "criticalFiles": {
+    "package.json": "5bca39f027e84c53b09d824af1751323ee84e9324d59b32d777d94342e457804",
+    "README.md": "bf4a608c69f53fcf34d9af1eaa0407f7fa8fa05a777810175a66142c62ea0b5c",
+    "AGENTS.md": "75dcb43b644c1032643f7cd7c84f090995365d2a3c46ed337a457b4aa4df4c81",
+    "CODEX_START_HERE.md": "36b3c2cf3d5248c5b59b229fd9f7f820c70f47797a223edb8f8c484c19c16ffc",
+    "codex/taskboard.yaml": "07240306381942cff389bdfd98b56f38b77f738121d377f7f6dea1d73e0a04e9",
+    "PRODUCT_MAP.json": "ff67f50223d840954dc4298dc0c66abba78af5b9059dcd45b4e19c146a1ba820",
+    "tenants/luto-cruzeiro.json": "71861610533a36052955f5511f3bf87358c7e80eba874d87668f9ba6c7103381",
+    "tenants/celomar-patrimonio.json": "8f1e38aa9c46ae801be1e13d36045452577ff683b84d74f65754827a28abd751",
+    "config/product-factory/catalog.json": "9fcd7d6bdb5d10eb5d04f3078d1e82c6ce5287c359948e00e67978ee0f783a6f",
+    "config/workflows/catalog.json": "09c100cd11c809dd14acbd44ff15eb64c3088086113ed66e76ef4a0a09d581c8",
+    "config/forms/catalog.json": "1e910eee92c9686dbe8e7b84b6646eb3cd1a3a65099f921e23ef4630e804acc6",
+    "packages/domain/src/billing-engine.ts": "f41294a610870625569a2e998b051862d0f520c070c4013cbecc9dd9f466050e",
+    "packages/domain/src/customer-360.ts": "c9f4ad92dc75904dbcbd6076a92ccdd0a4c3f97474bc793b8641722e7ecf8670",
+    "packages/product-factory/src/workflow.ts": "6bfb84bc55c0bd72fadfcaa833aa905c74f3dba002ef1a373bc4cc32c5887033",
+    "supabase/migrations/202609200039_universal_payment_portal.sql": "d9e8746d10198f5463e36c6401a863e7ba052545de1213afe71aa4cfbc9a5c33",
+    "supabase/migrations/202609200041_universal_charge_commands.sql": "7a6940637530d13aedf93895497461da28bea1c504db124dd38b0e09c4f0ab10",
+    "supabase/functions/public-payment-portal/index.ts": "f3693dc19e6de239afff83d6126bb3bc6e0a580b970b37c7972541cd6cb7308f",
+    "supabase/functions/outbox-worker/index.ts": "05830f5992868aef328bba0a4f7d2cfea13c43751f15c4a1984f64de3a5e1e10",
+    "supabase/functions/integration-worker/index.ts": "99d74fd812d8d720ae67ad0c2bbb3dfc73fad48cd7c33c10ff3aa3a9bf828b57",
+    "scripts/codex-go.sh": "174cafbde08f6766f190d1cbd08743db6bfc0f699da860ee28c96df238eb3149",
+    "scripts/codex-preflight.mjs": "ca49ff8c2ffc9a15acef4e86eec8c3ddf2675120081eea5691f3a53b4f1f6fcb",
+    "scripts/sync-eva-design-system.mjs": "178729494b1bec825c4ea6105313b0a2a9aa89e8eca2025657d12e3d18c424d9",
+    "scripts/release-readiness.mjs": "ddab2e4dfe63e1d3069287b536b35525adc8bd4ab9df0f6d54cdf9d717b0d22b"
+  }
+}

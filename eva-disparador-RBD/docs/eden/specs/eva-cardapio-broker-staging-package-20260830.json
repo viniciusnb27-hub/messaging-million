@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-CARDAPIO-BROKER-STAGING-PACKAGE-20260830",
+  "status": "CANDIDATE_NOT_APPLIED",
+  "branch": "codex/mobipedidos-eva-broker-20260830",
+  "targetEnvironment": "staging",
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactShaRequired": true,
+    "pullRequestAndSameShaCiRequired": true,
+    "localDbResetRequired": true,
+    "pgTapRequired": true,
+    "stagingAuthorizationRequired": true,
+    "migrationBeforeFunctionsRequired": true,
+    "flagsMustRemainDisabledUntilSmokeApproval": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "productionDeployForbidden": true,
+    "providerActivationForbidden": true,
+    "schedulerMutationForbidden": true
+  },
+  "domains": {
+    "cardapio_digital_broker": {
+      "state": "PACKAGED_NOT_ACTIVATED",
+      "migrations": [
+        "20260830160000_eva_cardapio_digital_private_broker.sql",
+        "20260831003512_restrict_cardapio_sso_redirect_host.sql"
+      ],
+      "edgeFunctions": ["product-control-plane", "product-sso-handoff"],
+      "activation": "FORBIDDEN_UNTIL_STAGING_HOST_AND_SMOKE_GO",
+      "externalEffects": false,
+      "rule": "EVA_PRODUCT_CONTROL_PLANE_MODE and EVA_CARDAPIO_DIGITAL_ENABLED remain absent or disabled until an authorized staging smoke proves the fixed handoff consumer, capability, entitlement, single-use consumption and audit trail."
+    }
+  },
+  "explicitlyNotBundledForBlindApply": [
+    "production migration apply",
+    "production Edge Function deploy",
+    "DNS or host creation",
+    "secrets or service-role material",
+    "billing, split, payment custody or Asaas Live",
+    "campaign, iFood or provider activation",
+    "scheduler or cron mutation",
+    "remote reset",
+    "rollback to an older production SHA"
+  ],
+  "recovery": {
+    "firstResponse": "Keep both Cardapio flags disabled and preserve the immutable handoff/event evidence.",
+    "database": "Forward-fix only through a new additive migration; never reset or replay an applied migration.",
+    "functions": "Publish a new reviewed candidate only after the failing scope is isolated; do not prune remote functions."
+  }
+}

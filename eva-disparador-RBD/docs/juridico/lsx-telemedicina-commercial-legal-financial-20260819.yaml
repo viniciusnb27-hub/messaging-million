@@ -1,0 +1,556 @@
+schema_version: 1
+id: LSX-TELEMEDICINA-COMMERCIAL-LEGAL-FINANCIAL-20260819
+status: CANONICAL_SCOPE_AMENDMENT_PENDING_LSX_WRITTEN_ALIGNMENT
+authority: docs/eden/juridico/EDEN-JURIDICO-LSX-TELEMEDICINA-20260819.md
+parent_authority: docs/eden/EDEN-EVA-FINAL-BUSINESS-OPERATING-SYSTEM-20260818.md
+amends:
+  - docs/eden/specs/eva-final-business-rules-20260818.yaml
+  - docs/eden/EDEN-EVA-FINANCE-CONTROL-MODEL-FINAL-20260818.md
+  - docs/eden/EDEN-EVA-STRATEGY-PORTFOLIO-GROWTH-CONTRACTS-20260818.md
+  - docs/eden/EDEN-EVA-SECURITY-AND-TRUST-FINAL-20260818.md
+owner: Eden / Jurídico / Financeiro / Produto MobiMedical
+created_at: 2026-08-19
+runtime_eligible: false
+external_effects: false
+finance_posting: false
+
+truth_classes:
+  source_contract: literal_from_received_pdf
+  business_owner_confirmed: approved_business_direction_pending_formalization_when_not_in_contract
+  pending_lsx_written_alignment: cannot_drive_runtime_or_legal_claim
+  open_business_decision: fail_closed
+
+source_contract:
+  supplier_id: lsx_medical
+  supplier_name: LSX MEDICAL LTDA
+  supplier_cnpj: 53.210.447/0001-51
+  document_title: CONTRATO DE PRESTACAO DE SERVICOS DE TELEMEDICINA WHITE LABEL
+  document_date: 2026-05-06
+  source_sha256: ea2edcb13a0d5424bc4c7a9881230ab0601e911ed8bd4d96e4db4358c40e2316
+  source_pages: 14
+  original_in_git: false
+  secure_vault_reference_required: true
+  contracting_legal_entity: PENDING_SIGNED_COPY
+  execution_status: UNVERIFIED_SIGNED_COPY
+
+negotiated_business_terms:
+  trial:
+    first_consultation_supplier_sponsored: true
+    sponsor: LSX
+    cost_to_mobimedical_brl: 0.00
+    max_consultations: 1
+    supplier_flag: usuario_teste
+    business_owner_confirmed: true
+    contractual_status: PENDING_LSX_WRITTEN_ALIGNMENT
+  membership_statuses:
+    test: usuario_teste
+    paying: usuario_pagante
+    suspended_delinquency: usuario_suspenso
+    revoked_candidate: usuario_revogado
+    revoked_candidate_status: OPEN_BUSINESS_DECISION
+  minimum_monthly_commitment:
+    amount_brl: 3500.00
+    business_owner_confirmed: true
+    contractual_status: PENDING_LSX_WRITTEN_ALIGNMENT
+    composition: OPEN_BUSINESS_DECISION
+    source_contract_500_lives_at_6_90_brl: 3450.00
+    unexplained_difference_brl: 50.00
+  commercial_and_fiscal_flow:
+    seller_of_record: MOBIMEDICAL
+    customer_invoice_issuer: MOBIMEDICAL
+    customer_cash_collector: MOBIMEDICAL
+    supplier_payor: MOBIMEDICAL
+    exact_legal_entity_id: OPEN_BUSINESS_DECISION
+    business_owner_confirmed: true
+  specialty_retail_price:
+    standalone_brl: 149.90
+    subscriber_brl: 99.90
+    unit: PER_CONSULTATION
+    exact_specialty_scope: OPEN_BUSINESS_DECISION
+    excludes_overwriting_existing_psychology_offer_without_specific_approval: true
+    business_owner_confirmed: true
+  contract_reference_table:
+    role: SALES_SUGGESTION_ONLY
+    supplier_cost_authority: false
+    written_supplier_confirmation_required: true
+
+account_lifecycle:
+  confirmed_states:
+    - usuario_teste
+    - usuario_pagante
+    - usuario_suspenso
+  candidate_states:
+    - usuario_revogado
+  transitions:
+    - from: null
+      to: usuario_teste
+      trigger: APPROVED_TRIAL_CREATION
+      status: CONFIRMED_DIRECTION_PENDING_RUNTIME_POLICY
+    - from: usuario_teste
+      to: usuario_pagante
+      trigger: OPEN_DECISION_PAYMENT_EVENT
+      status: OPEN_BUSINESS_DECISION
+    - from: usuario_pagante
+      to: usuario_suspenso
+      trigger: OPEN_DECISION_DELINQUENCY_GRACE
+      status: OPEN_BUSINESS_DECISION
+    - from: usuario_suspenso
+      to: usuario_pagante
+      trigger: OPEN_DECISION_PAYMENT_RECONCILIATION
+      status: OPEN_BUSINESS_DECISION
+    - from: usuario_pagante
+      to: usuario_revogado
+      trigger: OPEN_DECISION_APPROVED_TERMINATION
+      status: CANDIDATE_ONLY
+    - from: usuario_suspenso
+      to: usuario_revogado
+      trigger: OPEN_DECISION_APPROVED_TERMINATION
+      status: CANDIDATE_ONLY
+  invariants:
+    - status_is_eligibility_not_clinical_record
+    - no_hard_delete_of_clinical_or_financial_evidence
+    - no_second_patient_identity
+    - commands_server_side_only
+    - reason_code_required
+    - idempotency_required
+    - event_audit_receipt_required
+    - provider_unknown_requires_reconciliation
+    - blind_retry_forbidden
+    - clinical_data_not_used_to_suspend_or_collect
+
+supplier_cost_model:
+  currency: BRL
+  planning_status: DRAFT_WITH_DISCLOSED_ASSUMPTIONS
+  actual_posting_status: OFF
+  minimum_invoice_floor_brl: 3500.00
+  base_telemedicine_life_tiers:
+    pricing_method: OPEN_ALL_UNITS_OR_PROGRESSIVE
+    aggregation_scope: OPEN_PORTFOLIO_OR_CUSTOMER
+    exact_30000_rule: MISSING_IN_SOURCE
+    tiers:
+      - { min_lives: 500, max_lives: 999, unit_cost_brl: 6.90 }
+      - { min_lives: 1000, max_lives: 2999, unit_cost_brl: 5.90 }
+      - { min_lives: 3000, max_lives: 5999, unit_cost_brl: 5.49 }
+      - { min_lives: 6000, max_lives: 8999, unit_cost_brl: 4.90 }
+      - { min_lives: 9000, max_lives: 11999, unit_cost_brl: 4.49 }
+      - { min_lives: 12000, max_lives: 14999, unit_cost_brl: 3.90 }
+      - { min_lives: 15000, max_lives: 17999, unit_cost_brl: 3.49 }
+      - { min_lives: 18000, max_lives: 20999, unit_cost_brl: 2.90 }
+      - { min_lives: 21000, max_lives: 23999, unit_cost_brl: 2.49 }
+      - { min_lives: 24000, max_lives: 26999, unit_cost_brl: 1.90 }
+      - { min_lives: 27000, max_lives: 29999, unit_cost_brl: 1.49 }
+      - { min_lives: 30001, max_lives: null, unit_cost_brl: 0.90, source_text: acima_de_30000 }
+  trial_consultation:
+    cost_to_mobimedical_brl: 0.00
+    usage_receipt_required: true
+    sponsored_value_measurement_required: true
+  psychology_cost_tiers:
+    aggregation_scope: OPEN
+    application_timing: NEXT_INVOICE_PER_SOURCE_PENDING_DETAIL
+    tiers:
+      - { min_consultations: 0, max_consultations: 100, unit_cost_brl: 14.90 }
+      - { min_consultations: 101, max_consultations: 300, unit_cost_brl: 13.90 }
+      - { min_consultations: 301, max_consultations: null, unit_cost_brl: 12.90 }
+  nutrition_cost_tiers:
+    aggregation_scope: OPEN
+    application_timing: NEXT_INVOICE_PER_SOURCE_PENDING_DETAIL
+    tiers:
+      - { min_consultations: 0, max_consultations: 100, unit_cost_brl: 9.30 }
+      - { min_consultations: 101, max_consultations: 300, unit_cost_brl: 8.60 }
+      - { min_consultations: 301, max_consultations: null, unit_cost_brl: 8.06 }
+  specialty_volume_cost_candidate:
+    minimum_monthly_consultations: 50
+    minimum_scope: OPEN_GLOBAL_CUSTOMER_OR_SPECIALTY
+    less_than_50_rule: MISSING_IN_SOURCE
+    tiers:
+      - { min_consultations: 50, max_consultations: 50, unit_cost_brl: 70.00 }
+      - { min_consultations: 51, max_consultations: 100, unit_cost_brl: 68.50 }
+      - { min_consultations: 101, max_consultations: 300, unit_cost_brl: 65.90 }
+      - { min_consultations: 301, max_consultations: 500, unit_cost_brl: 63.80 }
+      - { min_consultations: 501, max_consultations: null, unit_cost_brl: 61.60 }
+  specialty_reference_values:
+    role: SALES_REFERENCE_ONLY_PENDING_LSX_CONFIRMATION
+    groups:
+      - {
+          value_brl: 69.90,
+          specialties: [nutricionista, psicologia, fisioterapia, psicologia_infantil],
+        }
+      - { value_brl: 120.00, specialties: [clinica_medica] }
+      - { value_brl: 180.00, specialties: [neurologia, neurologia_infantil] }
+      - { value_brl: 150.00, specialties: [demais_especialidades_listadas_no_anexo] }
+  nr1_cost_tiers:
+    status: PENDING_SCOPE_AND_RATE_COMPLETION
+    missing_ranges:
+      - 50_99
+      - 151_199
+      - 201_299
+    tiers:
+      - { min_lives: 1, max_lives: 10, unit_cost_brl: 18.90 }
+      - { min_lives: 11, max_lives: 20, unit_cost_brl: 16.90 }
+      - { min_lives: 21, max_lives: 30, unit_cost_brl: 14.90 }
+      - { min_lives: 31, max_lives: 40, unit_cost_brl: 12.90 }
+      - { min_lives: 41, max_lives: 49, unit_cost_brl: 10.90 }
+      - { min_lives: 100, max_lives: 150, unit_cost_brl: 8.90 }
+      - { min_lives: 200, max_lives: 200, unit_cost_brl: 7.90 }
+      - { min_lives: 300, max_lives: null, unit_cost_brl: 7.45 }
+
+financial_model_mapping:
+  ledger_authority: FINANCE_V11
+  second_ledger: false
+  planning_authority: EVA_FINANCIAL_INTELLIGENCE
+  revenue_flow:
+    customer_invoice: MOBIMEDICAL
+    customer_receivable: MOBIMEDICAL
+    customer_payment: MOBIMEDICAL
+    revenue_recognition: APPROVED_ACCOUNTING_POLICY_REQUIRED
+  cost_flow:
+    expected_supplier_cost: RATE_CARD_VERSION_PLUS_USAGE
+    supplier_document: LSX_TO_CONTRACTING_LEGAL_ENTITY
+    supplier_payable: FINANCE_V11
+    supplier_payment: SEPARATE_GO
+  dimensions_required:
+    - legal_entity_id
+    - supplier_id
+    - vendor_contract_version_id
+    - product_id
+    - offer_price_version_id
+    - customer_id
+    - service_code
+    - usage_period
+    - competence_date
+    - cash_date
+    - cost_center_id
+    - source_hash
+    - correlation_id
+  metrics:
+    - registered_lives
+    - paying_lives
+    - billable_lives
+    - suspended_lives
+    - trial_users
+    - sponsored_trial_consultations
+    - minimum_commitment_unused_brl
+    - expected_lsx_cost_brl
+    - invoiced_lsx_cost_brl
+    - reconciliation_variance_brl
+    - retail_revenue_brl
+    - contribution_margin_before_shared_costs_brl
+  forbidden:
+    - infer_actual_cost_from_draft_rate_card
+    - infer_profit_from_customer_cash
+    - post_supplier_payable_without_document_and_approval
+    - merge_revenue_and_supplier_cost
+    - use_clinical_data_in_financial_model
+
+legal_alignment:
+  runtime_blockers:
+    - signed_copy_and_contracting_legal_entity
+    - trial_sponsorship_addendum
+    - minimum_3500_composition
+    - billable_life_definition
+    - specialty_cost_table_authority
+    - standalone_consultation_authorization
+    - seller_of_record_and_tax_flow
+    - suspension_reactivation_revocation_policy
+    - lgpd_roles_dpa_incident_notice
+    - rate_card_effective_dates
+  priority_p0:
+    - contract_execution_evidence
+    - trial_flag_and_zero_cost
+    - minimum_commitment
+    - active_life_and_tier_method
+    - specialty_tables_and_minimum_50
+    - standalone_vs_contract_clause
+    - invoice_collection_refund_chargeback
+    - revocation_and_continuity
+    - return_and_included_limits
+    - nr1_scope_and_missing_tiers
+  priority_p1:
+    - lgpd_roles_and_subprocessors
+    - incident_notice_sla
+    - retention_export_portability
+    - platform_availability_and_support_sla
+    - white_label_group_brand_sublicensing
+    - indemnity_and_insurance
+    - termination_notice_penalty_interaction
+  priority_p2:
+    - cfm_reference_update
+    - ai_medical_governance_boundary
+    - numbering_and_annex_cleanup
+    - advertising_consumer_and_regulatory_review
+
+implementation_targets:
+  routes:
+    contracts: /governanca/contratos
+    suppliers: /financeiro/fornecedores
+    finance_documents: /financeiro/documentos
+    planning: /financeiro/planejamento
+    clinic_admin: /clinica
+    security_privacy: /governanca/seguranca
+  entities_extend_existing_authorities:
+    - vendors
+    - vendor_contracts
+    - vendor_contract_versions
+    - vendor_services
+    - vendor_rate_cards
+    - vendor_rate_tiers
+    - vendor_minimum_commitments
+    - vendor_usage_measurements
+    - vendor_invoice_reconciliations
+    - contract_obligations
+    - clinic_access_state_or_existing_equivalent
+    - offer_price_versions
+  command_requirements:
+    - context
+    - capability_policy
+    - idempotency
+    - state_transition
+    - reason_code
+    - event
+    - audit_receipt
+    - provider_reconciliation
+  activation_mode_until_formalization:
+    - READ
+    - PLAN
+    - SIMULATE
+    - DRY_RUN
+  forbidden_until_separate_go:
+    - ACTIVE_PROVIDER_WRITE
+    - AUTOMATIC_SUSPENSION
+    - AUTOMATIC_REVOCATION
+    - SUPPLIER_FINANCE_POSTING
+    - REAL_SUPPLIER_PAYMENT
+
+open_decisions_batch_1:
+  answer_format: LSX-Q01c_LSX-Q02d
+  option_e_literal: Ainda não sabemos / falta mapear
+  questions:
+    - code: LSX-Q01
+      topic: trial_expiration
+      question: Qual deve ser a validade do estado usuario_teste antes de expirar?
+      options:
+        a: 24 horas
+        b: 3 dias corridos
+        c: 7 dias corridos
+        d: Sem prazo fixo, até usar a consulta
+        e: Ainda não sabemos / falta mapear
+      recommendation: c
+      impact: controla_conversao_abuso_capacidade_e_experiencia_comercial
+    - code: LSX-Q02
+      topic: trial_consumption_event
+      question: Em qual evento a consulta teste deve ser considerada consumida?
+      options:
+        a: No agendamento
+        b: Ao entrar na sala de espera
+        c: Quando o profissional inicia o atendimento
+        d: Quando a consulta é concluída com receipt da LSX
+        e: Ainda não sabemos / falta mapear
+      recommendation: d
+      impact: evita_cobranca_e_bloqueio_por_no_show_sem_prova
+    - code: LSX-Q03
+      topic: trial_uniqueness
+      question: Qual identificador impede que a mesma pessoa use vários testes?
+      options:
+        a: Email
+        b: CPF
+        c: CPF mais telefone normalizado
+        d: CPF telefone dispositivo e domicilio
+        e: Ainda não sabemos / falta mapear
+      recommendation: c
+      impact: reduz_abuso_sem_ampliar_coleta_desnecessaria
+    - code: LSX-Q04
+      topic: repeat_trial
+      question: Um ex-cliente cancelado pode receber novo teste?
+      options:
+        a: Sim a qualquer momento
+        b: Depois de 30 dias
+        c: Depois de 12 meses
+        d: Somente por campanha aprovada ou exceção auditada
+        e: Ainda não sabemos / falta mapear
+      recommendation: d
+      impact: protege_custo_e_permite_recuperacao_governada
+    - code: LSX-Q05
+      topic: test_to_paying_trigger
+      question: Qual evento muda usuario_teste para usuario_pagante?
+      options:
+        a: Aceite verbal ou proposta aceita
+        b: Checkout gerado
+        c: Pagamento autorizado pelo gateway
+        d: Pagamento confirmado e reconciliado
+        e: Ainda não sabemos / falta mapear
+      recommendation: d
+      impact: impede_acesso_pago_sem_recebimento_comprovado
+    - code: LSX-Q06
+      topic: delinquency_grace
+      question: Quando usuario_pagante vira usuario_suspenso por inadimplência?
+      options:
+        a: No vencimento
+        b: D mais 1
+        c: D mais 3
+        d: D mais 7
+        e: Ainda não sabemos / falta mapear
+      recommendation: c
+      impact: equilibra_cobranca_continuidade_e_experiencia
+    - code: LSX-Q07
+      topic: suspended_permissions
+      question: O que um usuario_suspenso ainda pode fazer?
+      options:
+        a: Entrar na conta e ver status, mas não iniciar nova consulta
+        b: Fazer uma última consulta
+        c: Manter apenas consultas já agendadas
+        d: Perder completamente o login
+        e: Ainda não sabemos / falta mapear
+      recommendation: a
+      impact: preserva_transparencia_regularizacao_e_dados_sem_novo_consumo
+    - code: LSX-Q08
+      topic: reactivation_trigger
+      question: Qual evento reativa usuario_suspenso para usuario_pagante?
+      options:
+        a: Envio de comprovante pelo cliente
+        b: Novo checkout criado
+        c: Pagamento confirmado e reconciliado
+        d: Aprovação manual do Financeiro
+        e: Ainda não sabemos / falta mapear
+      recommendation: c
+      impact: evita_reativacao_sem_recebimento_com_excecao_manual_separada
+    - code: LSX-Q09
+      topic: permanent_revocation
+      question: Como representar o encerramento definitivo da elegibilidade?
+      options:
+        a: Manter usuario_suspenso para sempre
+        b: Criar ou mapear usuario_revogado preservando dados e receipts
+        c: Excluir a conta e os dados
+        d: Encerrar apenas na LSX sem estado na EVA
+        e: Ainda não sabemos / falta mapear
+      recommendation: b
+      impact: distingue_inadimplencia_reversivel_de_cancelamento_definitivo
+    - code: LSX-Q10
+      topic: revocation_reasons
+      question: Quais motivos podem gerar revogação definitiva?
+      options:
+        a: Somente pedido de cancelamento
+        b: Cancelamento e fraude comprovada
+        c: Cancelamento fraude duplicidade falecimento e encerramento contratual com reason codes
+        d: Somente decisão jurídica manual caso a caso
+        e: Ainda não sabemos / falta mapear
+      recommendation: c
+      impact: fecha_lifecycle_com_motivo_auditavel_e_sem_hard_delete
+    - code: LSX-Q11
+      topic: billable_statuses
+      question: Quais estados entram como vida faturável pela LSX?
+      options:
+        a: Teste pagante e suspenso
+        b: Somente usuario_pagante ativo
+        c: Pagante mais suspenso até o fim da competência
+        d: Pró-rata diário por estado
+        e: Ainda não sabemos / falta mapear
+      recommendation: b
+      impact: determina_custo_margem_e_conciliacao_do_minimo
+    - code: LSX-Q12
+      topic: minimum_commitment_scope
+      question: O mínimo mensal de R$ 3.500,00 representa o quê?
+      options:
+        a: Somente vidas de pronto atendimento
+        b: Vidas mais licença da plataforma
+        c: Crédito que também abate serviços adicionais
+        d: Piso da fatura base, com adicionais cobrados por fora
+        e: Ainda não sabemos / falta mapear
+      recommendation: d
+      impact: define_forecast_payable_e_custo_nao_utilizado
+    - code: LSX-Q13
+      topic: minimum_difference
+      question: Como explicar a diferença entre R$ 3.500,00 e 500 vezes R$ 6,90 igual a R$ 3.450,00?
+      options:
+        a: Taxa fixa de plataforma de R$ 50,00
+        b: Arredondamento comercial do piso
+        c: Equivalência a quantidade adicional de vidas
+        d: Alterar a primeira faixa para R$ 7,00
+        e: Ainda não sabemos / falta mapear
+      recommendation: e
+      impact: impede_inventar_componente_de_custo_sem_documento
+    - code: LSX-Q14
+      topic: life_tier_method
+      question: Como a faixa per capita deve ser calculada?
+      options:
+        a: Todas as vidas recebem o preço da faixa atingida
+        b: Cada bloco recebe seu preço progressivo
+        c: Maior entre R$ 3.500,00 e todas as vidas pelo preço da faixa
+        d: Valor mensal fixo negociado fora da tabela
+        e: Ainda não sabemos / falta mapear
+      recommendation: c
+      impact: define_a_funcao_de_custo_e_os_degraus_de_escala
+    - code: LSX-Q15
+      topic: life_measurement
+      question: Como medir inclusões e exclusões dentro do mês?
+      options:
+        a: Foto no primeiro dia
+        b: Foto no último dia
+        c: Pró-rata diário ou média diária auditável
+        d: Maior quantidade ativa no mês
+        e: Ainda não sabemos / falta mapear
+      recommendation: c
+      impact: evita_distorcao_e_conflito_de_fatura
+    - code: LSX-Q16
+      topic: retail_specialty_scope
+      question: Quais especialidades usam o preço padrão de R$ 149,90 avulsa e R$ 99,90 para assinante?
+      options:
+        a: Todas sem exceção
+        b: Somente as listadas a R$ 150,00 como referência
+        c: Todas exceto Neurologia Clínica Médica Psicologia Nutrição e Fisioterapia
+        d: Preço padrão com tabela de exceções por especialidade
+        e: Ainda não sabemos / falta mapear
+      recommendation: d
+      impact: protege_margem_e_evitar_promessa_incorreta
+    - code: LSX-Q17
+      topic: subscriber_price_unit
+      question: O valor de R$ 99,90 para quem tem plano é cobrado como quê?
+      options:
+        a: Por consulta
+        b: Mensalidade adicional com consultas incluídas
+        c: Crédito pré-pago reutilizável
+        d: Coparticipação por consulta com regras próprias
+        e: Ainda não sabemos / falta mapear
+      recommendation: a
+      impact: fecha_offer_billing_e_reconhecimento_financeiro
+    - code: LSX-Q18
+      topic: standalone_contract_structure
+      question: Como compatibilizar a venda avulsa com a cláusula que proíbe consulta avulsa desvinculada de plano?
+      options:
+        a: Vender mesmo sem alteração contratual
+        b: Criar plano de um uso ou SKU pré-pago sem aditivo
+        c: Fazer aditivo autorizando expressamente a consulta avulsa pré-paga
+        d: Restringir todas as especialidades apenas a assinantes
+        e: Ainda não sabemos / falta mapear
+      recommendation: c
+      impact: reduz_risco_contratual_consumerista_e_de_recusa_da_lsx
+    - code: LSX-Q19
+      topic: supplier_specialty_cost_authority
+      question: Qual tabela representa o custo real pago pela MobiMedical nas especialidades?
+      options:
+        a: A tabela por volume de R$ 70,00 a R$ 61,60
+        b: A tabela por especialidade de R$ 69,90 a R$ 180,00
+        c: O menor valor entre as duas
+        d: Uma terceira tabela de custo a ser formalizada pela LSX
+        e: Ainda não sabemos / falta mapear
+      recommendation: d
+      impact: sem_essa_resposta_nao_existe_margem_confiavel
+    - code: LSX-Q20
+      topic: specialty_minimum_50
+      question: O mínimo de 50 consultas de especialidade é medido como?
+      options:
+        a: Volume global mensal de toda a carteira MobiMedical
+        b: Cinquenta por especialidade
+        c: Cinquenta por empresa cliente
+        d: Compra ou garantia antecipada de cinquenta consultas
+        e: Ainda não sabemos / falta mapear
+      recommendation: a
+      impact: define_disponibilidade_compromisso_e_custo_unitario
+
+runtime_gate:
+  knowledge_registered: true
+  planning_with_disclosed_assumptions: true
+  legal_claims_from_unformalized_terms: false
+  supplier_actual_posting: false
+  automatic_access_state_effects: false
+  provider_writes: false
+  success_state_after_formalization: LSX_TELEMEDICINE_CONTRACT_COST_ACCESS_GOVERNED

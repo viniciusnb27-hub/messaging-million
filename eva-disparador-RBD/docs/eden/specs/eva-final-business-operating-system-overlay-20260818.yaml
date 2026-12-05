@@ -1,0 +1,539 @@
+schema_version: 1
+id: EVA-FINAL-BUSINESS-OPERATING-SYSTEM-OVERLAY-20260818
+status: MANDATORY_CANONICAL_SCOPE_OVERLAY
+parent_authority: docs/eden/EDEN-EVA-FINAL-IMPLEMENTATION-ALL-IN-20260818.md
+human_audit: docs/eden/EDEN-EVA-DEEP-BUSINESS-OPERATING-SYSTEM-AUDIT-20260818.md
+finance_contract: docs/eden/EDEN-EVA-FINANCE-CONTROL-MODEL-FINAL-20260818.md
+security_contract: docs/eden/EDEN-EVA-SECURITY-AND-TRUST-FINAL-20260818.md
+functional_ui_contract: docs/eden/EDEN-EVA-FUNCTIONAL-CLEVEL-CONTROL-SURFACES-20260818.md
+goal: EVA_FINAL_BUSINESS_OPERATING_SYSTEM_READY_FOR_REAL_TESTS
+
+purpose:
+  eden: canonical_business_technology_decision_and_evidence_brain
+  eva: yatta_business_operating_system
+  clevel: define_strategy_policy_budget_approval_and_kill_switches
+  runtime: sense_context_decide_plan_execute_reconcile_learn
+
+non_negotiable_architecture:
+  - one_context_engine
+  - one_command_bus
+  - one_event_ledger
+  - one_reason_code_registry
+  - one_crm_customer_identity
+  - one_finance_ledger
+  - one_policy_engine
+  - one_dispatch_authority
+  - one_mcp_control_plane
+  - one_product_authority
+  - no_browser_domain_writes_for_sensitive_business_commands
+  - no_readonly_or_generic_dashboard_as_final_control_surface
+
+business_loops:
+  lead_to_cash:
+    required: true
+    states:
+      [
+        origin,
+        identity,
+        consent,
+        lead,
+        qualification,
+        opportunity,
+        proposal,
+        contract,
+        activation,
+        receivable,
+        payment,
+        revenue,
+      ]
+  service_to_value:
+    required: true
+    states:
+      [
+        onboarding,
+        activation,
+        adoption,
+        support,
+        customer_success,
+        renewal,
+        expansion,
+        churn,
+        reactivation,
+      ]
+  procure_to_pay:
+    required: true
+    states: [request, supplier, approval, commitment, document, payable, payment, reconciliation]
+  record_to_report:
+    required: true
+    states:
+      [
+        entries,
+        reconciliation,
+        accruals,
+        intercompany,
+        fiscal,
+        close,
+        lock,
+        reports,
+        distribution_gate,
+      ]
+  hire_to_perform:
+    required: true
+    states:
+      [
+        identity,
+        relationship,
+        access,
+        academy,
+        goals,
+        capacity,
+        compensation,
+        transfer,
+        offboarding,
+      ]
+  product_to_operate:
+    required: true
+    states:
+      [registry, legal_entity, offer, access, integration, capacity, health, incident, improvement]
+  govern_to_improve:
+    required: true
+    states: [evidence, decision, draft, test, approve, shadow, canary, active, measure, retire]
+
+recovered_mandatory_capabilities:
+  context_engine:
+    required: true
+    consumers: [ui, commands, rpcs, workers, agents, mcp]
+    context:
+      [
+        actor,
+        empresa,
+        tenant,
+        business_unit,
+        franchise,
+        product,
+        role,
+        capability,
+        consent,
+        suppression,
+        feature,
+        effect,
+        policy,
+        trace,
+      ]
+  command_bus:
+    required: true
+    sequence:
+      [
+        context,
+        capability,
+        policy,
+        idempotency,
+        transaction,
+        transition,
+        event,
+        audit,
+        receipt,
+        effect,
+      ]
+  event_ledger:
+    required: true
+    append_only: true
+    versioned_envelope: true
+    correlation_causation: true
+    pii_minimized: true
+  reason_code_registry:
+    required: true
+    versioned: true
+  customer_360:
+    required: true
+    extend_existing_leadsheet: true
+    parallel_crm_forbidden: true
+  universal_search_command_palette:
+    required: true
+    capability_scoped: true
+  notification_action_center:
+    required: true
+    actionable_deduped: true
+  workflow_studio:
+    required: true
+    route: /agentes/workflows
+    lifecycle: [DRAFT, TESTED, APPROVED, SHADOW, CANARY, ACTIVE, RETIRED, REJECTED]
+    features:
+      [
+        editor,
+        validator,
+        simulator,
+        immutable_versions,
+        diff,
+        publish,
+        run_console,
+        metrics,
+        circuit,
+        rollback,
+      ]
+  agent_factory:
+    required: true
+    lifecycle: [DRAFT, TESTED, APPROVED, SHADOW, CANARY, ACTIVE, RETIRED]
+    hard_delete: false
+    features:
+      [
+        versions,
+        input_output_schema,
+        tools,
+        capabilities,
+        knowledge_scope,
+        memory_scope,
+        evals,
+        graders,
+        champion_challenger,
+        rollout,
+        rollback,
+      ]
+  customer_success_support_billing_upsell:
+    required: true
+    simultaneous_journeys: true
+    billing_shadow_first: true
+  control_tower:
+    required: true
+    route: /operacao
+    tabs:
+      [
+        overview,
+        funnel,
+        queues,
+        agents,
+        workflows,
+        handoffs,
+        post_sale,
+        billing,
+        readiness,
+        incidents,
+        events,
+      ]
+  partner_field_acquisition:
+    required: true
+    crm_authority_preserved: true
+  data_quality_entity_resolution:
+    required: true
+    route: /governanca/dados
+  feature_effect_switchboard:
+    required: true
+    route: /governanca/rollout
+    lifecycle:
+      [CODE_READY, CONFIG_READY, HEALTHY, CANARY_READY, GO_APPROVED, LIVE, DEGRADED, DISABLED]
+  security_center:
+    required: true
+    route: /governanca/seguranca
+
+information_architecture:
+  global_hubs:
+    - { label: Inicio, route: /gestao, purpose: executive_command_center }
+    - {
+        label: Trabalho,
+        route: /trabalho,
+        purpose: approvals_tasks_handoffs_notifications_exceptions,
+      }
+    - {
+        label: Clientes_e_Vendas,
+        route: /crm,
+        purpose: customer360_pipeline_proposals_campaigns_partners_seller,
+      }
+    - {
+        label: Operacao,
+        route: /operacao,
+        purpose: control_tower_workflows_effects_postsale_incidents,
+      }
+    - {
+        label: Financeiro,
+        route: /financeiro/gestao,
+        purpose: finance_treasury_billing_close_planning,
+      }
+    - { label: Pessoas, route: /pessoas, purpose: team_hr_academy_goals_access }
+    - {
+        label: Produtos_e_Unidades,
+        route: /produtos,
+        purpose: products_offers_access_franchises_readiness,
+      }
+    - {
+        label: Governanca,
+        route: /governanca,
+        purpose: policy_knowledge_agents_workflows_integrations_data_security_release,
+      }
+  preserve_existing_deep_links: true
+  avoid_global_duplicate_sitemap: true
+  role_based_navigation: true
+
+screen_actions:
+  work_center:
+    route: /trabalho
+    actions:
+      [
+        review_approval,
+        accept_handoff,
+        assign_task,
+        acknowledge_incident,
+        resolve_exception,
+        snooze_notification,
+      ]
+  customer360:
+    route: /crm/clientes/:id
+    extend_component: src/components/crm/LeadSheet.tsx
+    tabs:
+      [
+        overview,
+        identity_consent,
+        journey,
+        conversations,
+        tasks,
+        proposal_contract,
+        finance,
+        onboarding,
+        support_cs,
+        timeline,
+      ]
+  proposals:
+    route: /crm/propostas
+    actions: [create_version, request_approval, send_when_effect_allowed, accept, reject, supersede]
+  partners:
+    route: /crm/parceiros
+    actions:
+      [
+        register,
+        authorize_product,
+        approve_asset_claim,
+        create_tracking_link,
+        review_performance,
+        suspend,
+      ]
+  operations:
+    route: /operacao
+    actions:
+      [
+        pause_resume_workflow,
+        reprocess_safe,
+        reconcile_unknown,
+        accept_handoff,
+        open_incident,
+        activate_kill_switch,
+      ]
+  agents:
+    route: /agents
+    actions: [draft, test, approve, publish, canary, rollback, retire]
+  workflows:
+    route: /agentes/workflows
+    actions: [draft, validate, simulate, approve, publish, shadow, canary, pause, retire]
+  governance_data:
+    route: /governanca/dados
+    actions:
+      [review_duplicate, merge_with_lineage, resolve_source_conflict, acknowledge_quality_gap]
+  governance_security:
+    route: /governanca/seguranca
+    actions:
+      [
+        access_review,
+        revoke_request,
+        rotate_request,
+        open_finding,
+        approve_exception,
+        kill_switch,
+        read_only_smoke,
+      ]
+
+customer_success:
+  states:
+    [
+      ONBOARDING,
+      ACTIVATING,
+      ACTIVE_HEALTHY,
+      ACTIVE_AT_RISK,
+      RENEWAL_DUE,
+      RENEWED,
+      CHURN_RISK,
+      CHURNED,
+      REACTIVATION,
+    ]
+  cadence: [D1, D7, D30, QUARTERLY]
+  alerts:
+    [
+      low_activation,
+      low_usage,
+      repeated_support,
+      dissatisfaction,
+      owner_change,
+      headcount_change,
+      overdue,
+      promise_not_delivered,
+    ]
+  support_required: true
+  expansion_requires_new_opportunity: true
+  silent_contract_change: false
+
+billing:
+  policy_versioned: true
+  default_cadence: [D_MINUS_5, D_PLUS_1, D_PLUS_3, D_PLUS_7, D_PLUS_15]
+  payment_confirmed_cancels_future_steps: true
+  dispute_pauses_automation: true
+  shadow_first: true
+  idempotency_scope: installment_policy_step
+
+finance:
+  single_ledger: true
+  master_data:
+    [
+      counterparties,
+      suppliers,
+      customers,
+      people,
+      shareholders,
+      legal_entities,
+      treasury_accounts,
+      account_mapping,
+      centers,
+      units,
+      products,
+      fiscal_categories,
+    ]
+  processes:
+    - order_to_cash
+    - procure_to_pay
+    - bank_treasury_reconciliation
+    - billing_collections
+    - monthly_close_and_lock
+    - fiscal_document_evidence
+    - accounting_export_tieout
+    - intercompany_reconciliation
+    - budget_forecast_scenarios
+    - liquidity_and_runway
+    - profit_distribution_gates
+    - unit_economics
+  new_routes:
+    - /financeiro/treasury
+    - /financeiro/cobranca
+    - /financeiro/fornecedores
+    - /financeiro/documentos
+    - /financeiro/fechamento
+    - /financeiro/intercompany
+    - /financeiro/planejamento
+    - /financeiro/contabilidade
+  close_states: [OPEN, PRE_CLOSE, RECONCILING, REVIEW, APPROVED, LOCKED, REOPENED_BY_APPROVAL]
+  unresolved_terms_fail_closed:
+    - michael_mobimedical_variable_compensation_base
+    - business_financing_40000_terms
+  forbidden:
+    - infer_profit_from_bank_balance
+    - infer_revenue_from_payment_only
+    - distribution_before_close_tax_obligations_reserve_debt
+    - blind_payment_retry
+    - second_ledger
+
+security:
+  security_definer_revoke_by_default: true
+  private_tables_exposure_based_review: true
+  no_query_string_secrets: true
+  webhook_signature_timestamp_replay_dedupe: true
+  no_hard_delete_referenced_entities: true
+  no_browser_service_role: true
+  no_clevel_bypass: true
+  signed_private_documents: true
+  csp_no_unsafe_eval_production: true
+  container_non_root: true
+  network_segmentation: true
+  sbom_provenance: true
+  access_review_joiner_mover_leaver: true
+  privacy_data_classification: true
+  legal_hold: true
+
+implementation_delta:
+  lane_a:
+    add:
+      [
+        context_engine,
+        customer360,
+        proposals,
+        partner_field,
+        customer_success,
+        support,
+        onboarding_activation,
+      ]
+  lane_b:
+    add:
+      [
+        event_ledger,
+        reason_registry,
+        workflow_studio,
+        agent_factory,
+        universal_search,
+        notifications,
+        data_quality,
+        rollout_switchboard,
+      ]
+  lane_c:
+    add:
+      [
+        effect_event_receipts,
+        post_sale_channel_boundaries,
+        billing_channel_shadow,
+        operational_control_tower,
+      ]
+  lane_d:
+    add:
+      [
+        procure_to_pay,
+        suppliers_documents,
+        billing_collections_finance,
+        close_lock,
+        intercompany,
+        fiscal_accounting_bridge,
+        scenarios,
+        unit_economics,
+        security_center,
+      ]
+  terra:
+    add:
+      [
+        final_route_hub_reconciliation,
+        command_event_authorities,
+        historical_scope_reconciliation,
+        final_evidence_index,
+      ]
+
+mandatory_negative_tests:
+  - ui_sensitive_write_without_command_denied
+  - command_without_context_denied
+  - command_without_capability_denied
+  - duplicate_command_idempotent
+  - invalid_state_transition_denied
+  - event_missing_correlation_denied
+  - customer360_cross_tenant_denied
+  - customer360_clinical_data_not_exposed
+  - search_results_capability_scoped
+  - notification_duplicate_collapsed
+  - agent_hard_delete_denied
+  - workflow_publish_without_tests_approval_denied
+  - workflow_binding_pinned_for_inflight_run
+  - billing_payment_confirmed_stops_contacts
+  - billing_dispute_pauses
+  - partner_does_not_grant_tenant
+  - partner_unapproved_claim_denied
+  - period_lock_blocks_direct_mutation
+  - self_approval_denied
+  - duplicate_invoice_denied
+  - intercompany_two_sides_required
+  - distribution_before_close_denied
+  - profit_not_inferred_from_cash
+  - security_definer_public_execute_denied
+  - query_string_secret_denied
+  - webhook_replay_denied
+  - csp_security_headers_verified
+  - referenced_entity_hard_delete_denied
+  - stale_source_price_offer_denied
+  - missing_source_metric_returns_nd_not_zero
+
+completion:
+  success_state: EVA_FINAL_BUSINESS_OPERATING_SYSTEM_READY_FOR_REAL_TESTS
+  compatible_parent_state: EVA_FINAL_RUNTIME_READY_FOR_REAL_TESTS
+  remaining_internal_functional_backlog_target: 0
+  remaining_missing_recovered_capabilities_target: 0
+  remaining_direct_sensitive_browser_writes_target: 0
+  remaining_generic_control_surfaces_target: 0
+  remaining_allowed_classes: [EXTERNAL_GATE, REAL_TEST, EXPLICIT_PRODUCT_OR_SECURITY_DECISION]

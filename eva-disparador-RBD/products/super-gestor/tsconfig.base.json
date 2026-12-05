@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": false,
+    "exactOptionalPropertyTypes": false,
+    "useDefineForClassFields": true,
+    "skipLibCheck": true,
+    "allowJs": false,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "baseUrl": ".",
+    "paths": {
+      "@yatta/domain": ["packages/domain/src/index.ts"],
+      "@yatta/integrations": ["packages/integrations/src/index.ts"],
+      "@yatta/database": ["packages/database/src/index.ts"],
+      "@yatta/config": ["packages/config/src/index.ts"],
+      "@yatta/application": ["packages/application/src/index.ts"],
+      "@yatta/tenant-config": ["packages/tenant-config/src/index.ts"],
+      "@yatta/ui": ["packages/yatta-ui/src/index.ts"],
+      "@yatta/ui/*": ["packages/yatta-ui/src/*"],
+      "@yatta/product-factory": ["packages/product-factory/src/index.ts"],
+      "@yatta/notifications": ["packages/notifications/src/index.ts"]
+    }
+  }
+}

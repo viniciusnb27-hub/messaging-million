@@ -1,0 +1,575 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-19-RELEASE-20261026",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-26",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_19_20261026",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261026480000_eva_seg_tenant_escopo_membros.sql",
+        "20261026480100_eva_seg_pin_portal_limitado.sql",
+        "20261026480200_eva_seg_recuperacao_senha_paciente.sql",
+        "20261026490000_eva_client_status_carencia_suspenso.sql",
+        "20261026490100_eva_clinic_courtesy_alerta_paga_por_fora.sql",
+        "20261026490200_eva_patient_plan_upgrade_valor_antigo.sql",
+        "20261026490300_eva_clinic_emergency_session_reuso_direito.sql",
+        "20261026490400_eva_clinic_degustacao_prova_identidade.sql"
+      ],
+      "edgeFunctions": [
+        "admin-create-user",
+        "device-register",
+        "eva-auth-login",
+        "eva-patient-first-access-otp-worker",
+        "eva-patient-first-access-request",
+        "eva-patient-password-recovery"
+      ],
+      "application": true,
+      "rule": "Nineteenth release train, from main 42bfb2ad (#841, train 18). Owner pre-approval recorded by the coordinator. PRs merged with --no-ff in migration order: #839 (security review of 25/10: company managers act only on their own company members, limited portal PIN, patient password recovery and OTP digest with pepper; 20261026480000..480200; Edge admin-create-user, device-register, eva-auth-login, eva-patient-first-access-otp-worker, eva-patient-first-access-request and eva-patient-password-recovery, which share the new _shared/patient-otp-digest.ts and must ship together; patient OTPs issued before the deploy stop working, acceptable since they expire in 10 minutes) and #842 (status and money review: grace period then SUSPENSO, courtesy paid-outside alert before the batch ends, plan upgrade from the old price, emergency session reuse right, free visit identity proof; 20261026490000..490400; no Edge). The apply runs migrations before Edge Functions, as device-register and the password recovery call the new functions. 115 Edge Functions reached only by the log catalogue text are deferred with a reason. Portal access by CPF (46xxxx) and full LSX import data (#843, 47xxxx) are not green yet and move above 20261026490400. No secret, runtime environment, DNS, scheduler or billing mutation. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization from the owner."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "42bfb2ad47a98a50db8dfebd012b0afd81975b8a",
+    "rule": "main 42bfb2ad after #841 (train 18); production is expected to carry every migration up to 20261026450000 before this train's preview. Every migration added to main after it must be in this scope, and every Edge Function whose static import closure changed after it must be in edgeFunctions or in edgeFunctionsDeferred with a reason.",
+    "renumbered": {},
+    "outOfOrderSince": "20261016000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) waits for owner review"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 is built on #706 and waits with it"
+      }
+    ]
+  },
+  "pullRequests": {
+    "seguranca": [839],
+    "status_dinheiro": [842]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://paciente.yattatecnologia.com/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://paciente.yattatecnologia.com/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_19_20261026": {
+      "memberDomains": ["eva_seg_revisao_20261025", "eva_revisao_status_dinheiro_20261025"],
+      "migrationsPrefix": [
+        "20261026480000",
+        "20261026480100",
+        "20261026480200",
+        "20261026490000",
+        "20261026490100",
+        "20261026490200",
+        "20261026490300",
+        "20261026490400"
+      ],
+      "migrations": [
+        "20261026480000_eva_seg_tenant_escopo_membros.sql",
+        "20261026480100_eva_seg_pin_portal_limitado.sql",
+        "20261026480200_eva_seg_recuperacao_senha_paciente.sql",
+        "20261026490000_eva_client_status_carencia_suspenso.sql",
+        "20261026490100_eva_clinic_courtesy_alerta_paga_por_fora.sql",
+        "20261026490200_eva_patient_plan_upgrade_valor_antigo.sql",
+        "20261026490300_eva_clinic_emergency_session_reuso_direito.sql",
+        "20261026490400_eva_clinic_degustacao_prova_identidade.sql"
+      ],
+      "edgeFunctions": [
+        "admin-create-user",
+        "device-register",
+        "eva-auth-login",
+        "eva-patient-first-access-otp-worker",
+        "eva-patient-first-access-request",
+        "eva-patient-password-recovery"
+      ],
+      "edgeFunctionsDeferred": [
+        {
+          "name": "academy-sso-handoff",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "advanced-agent-report",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "agent-credentials",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "agent-handoff-worker",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "agent-runtime-diagnostics",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "ai-report-openai",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "aiqfome-base-enrichment",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "aiqfome-catalog-sync",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "aiqfome-integration-status",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "apify-google-maps",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "appointment-reminders-cron",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "asaas-balance-read",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "asaas-connection-check",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "asaas-nominal-pix",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "asaas-payment-inbox-worker",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "asaas-webhook",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "automind-warmup",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "blast-cron",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "blast-processor",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "blast-start",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "check-webhook",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "chip-pipeline",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "chip-warmup",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "chip-warmup-aquecedor-canary",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "clinic-test-connection",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "cofre-cnpj-lookup",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "data-retention-worker",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "device-connect",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "device-create-instance",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "device-diagnostics",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "device-disconnect",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "device-status",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eden-embedding-worker",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eden-runtime",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eden-sync",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "elevenlabs-voice-control",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "email-campaigns",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "email-delivery-worker",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "email-unsubscribe",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "erp-crm-command",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "erp-crm-webhook",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-ads-conversions-worker",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-agent-llm-health",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-clinic-appointment",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-clinic-catalog",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-clinic-courtesy-lsx-sync",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-clinic-emergency-session",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-clinic-lsx-patient-import-worker",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-clinic-lsx-profile-mirror-worker",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-clinic-patient-import-preview",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-clinic-patient-onboarding",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-clinic-provider-completion-webhook",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-clinic-readiness",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-conversation-insights",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-event-inbox-worker",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-finance-asaas-correlation",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-finance-mobimedical-billing",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-finance-mobimedical-plan-offers",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-finance-sale-checkout",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-finance-sale-preparation",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-google-ads-sync",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-meta-ads",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-nfse-worker",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-patient-account-lookup",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-patient-auth-notify",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-patient-auth-send-sms",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-patient-plan-checkout",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-patient-self-registration-complete",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-patient-self-registration-start",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-public-data",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-public-data-config",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-revenda-commission-preview",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-system-health-alert",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "eva-voice-library-render",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "evolution-list-instances",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "evolution-webhook",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "extract-lead-data",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "followup-cron",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "followup-engine",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "generate-variations",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "gestor-notification-worker",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "gestor-outbox-worker",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "integration-connection-check",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "integration-readiness",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "mobmedical-probe",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "notion-governance",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "process-message",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "process-message-worker",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "product-control-plane",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "product-sso-handoff",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "public-simulator-agent",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "public-simulator-chat",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "report-delivery-worker",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "report-presets",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "report-share",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "resend-webhook",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "resolve-blast-contact",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "salvy-inventory-sync",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "salvy-provisioning",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "salvy-reconnect",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "salvy-webhook",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "send-media",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "send-message",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "simulate-chat",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "simulator-clinic-create",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "simulator-mobmedical",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "start-blast",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "transfer-on-pause",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "uazapi-list-instances",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "uazapi-webhook",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "voice-transcription-worker",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "warmup-engine",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "warmup-processor",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "whatsapp-cloud-templates",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        },
+        {
+          "name": "whatsapp-cloud-webhook",
+          "reason": "Reached only through supabase/functions/_shared/failure-messages.ts, where #839 adds two Portuguese log catalogue entries (otp_pepper_missing, password_matches_identity) used only by the security Edge Functions of this train; no behaviour changes elsewhere, so the deployed versions stay until each function ships in its own next train."
+        }
+      ],
+      "application": true,
+      "rule": "Preview reconciles exactly the forward migrations of the member domains of the backend package, which must equal the list above. Apply only after exact-SHA successful main CI, a clean preview receipt and separate owner production authorization; the apply run applies the migrations, deploys the listed Edge Functions and the application, then runs the post-deploy checks. No provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

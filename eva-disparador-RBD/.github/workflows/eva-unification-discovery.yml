@@ -1,0 +1,315 @@
+name: EVA unification Academy discovery
+
+on:
+  workflow_dispatch:
+    inputs:
+      approval_phrase:
+        description: "Type DISCOVERY_ON_TRUSTED_MAIN after a separate approval"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eva-unification-discovery
+  cancel-in-progress: false
+
+jobs:
+  academy-source-inventory:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      inputs.approval_phrase == 'DISCOVERY_ON_TRUSTED_MAIN'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: production
+    env:
+      VPS_SSH_USER: ${{ secrets.VPS_USER }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure pinned SSH access
+        env:
+          VPS_DEPLOY_KEY: ${{ secrets.VPS_DEPLOY_KEY }}
+          VPS_DEPLOY_KEY_PASSPHRASE: ${{ secrets.VPS_DEPLOY_KEY_PASSPHRASE }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -uo pipefail
+          test -n "$VPS_DEPLOY_KEY"
+          test -n "$VPS_KNOWN_HOSTS"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_DEPLOY_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+          SSH_AUTH_SOCK="$RUNNER_TEMP/ssh-agent.sock"
+          export SSH_AUTH_SOCK
+          ssh-agent -a "$SSH_AUTH_SOCK" >/dev/null
+          printf 'SSH_AUTH_SOCK=%s\n' "$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+          if [[ -n "$VPS_DEPLOY_KEY_PASSPHRASE" ]]; then
+            askpass="$RUNNER_TEMP/ssh-askpass"
+            printf '%s\n' '#!/usr/bin/env sh' 'printf "%s\\n" "$VPS_DEPLOY_KEY_PASSPHRASE"' > "$askpass"
+            chmod 700 "$askpass"
+            DISPLAY=none SSH_ASKPASS="$askpass" SSH_ASKPASS_REQUIRE=force ssh-add ~/.ssh/id_ed25519 </dev/null
+            rm -f "$askpass"
+          else
+            ssh-add ~/.ssh/id_ed25519
+          fi
+          rm -f ~/.ssh/id_ed25519
+      - name: Collect sanitized live Academy inventory
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          BASE_SHA: df8602ea3212cfcdb212005f0757ce3e6125995b
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_HOST"
+          test -n "$VPS_SSH_USER"
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -p "${VPS_PORT:-22}" "$VPS_SSH_USER@$VPS_HOST" 'bash -s' -- "$BASE_SHA" "$RUN_ID" > "$RUNNER_TEMP/academy-source-inventory.txt" <<'REMOTE'
+          set -uo pipefail
+          base_sha="$1"
+          run_id="$2"
+          echo "schema_version=1"
+          echo "base_sha=$base_sha"
+          echo "captured_at_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "host_identity=authorized_vps"
+          echo "section=academy_containers"
+          candidate_rows="$(docker ps -a --format '{{.Names}}|{{.Image}}|{{.Status}}' | awk 'BEGIN{IGNORECASE=1} /academy|yatta-academy/ {print}')"
+          candidate_count="$(printf '%s\n' "$candidate_rows" | sed '/^$/d' | wc -l | tr -d ' ')"
+          echo "candidate_count=$candidate_count"
+          printf '%s\n' "$candidate_rows" | sed '/^$/d' | while IFS='|' read -r name image status; do
+            printf 'container=%s|image=%s|status=%s\n' "$name" "$image" "$status"
+            docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$name" |
+              awk -F= '{print $1}' | grep -E '^[A-Za-z_][A-Za-z0-9_]*$' | sort -u | sed "s/^/env_key:$name:/" || true
+            docker inspect --format '{{range .Mounts}}{{println .Type "|" .Destination}}{{end}}' "$name" | sed "s/^/mount:$name:/"
+          done
+          echo "section=known_container_checks"
+          for name in yatta-academy-postgres yatta-academy academy; do
+            if docker inspect "$name" >/dev/null 2>&1; then
+              echo "container_present:$name=true"
+            else
+              echo "container_present:$name=false"
+            fi
+          done
+          echo "section=academy_database_source"
+          if docker inspect yatta-academy-eva-sso-candidate >/dev/null 2>&1; then
+            docker exec -i yatta-academy-eva-sso-candidate node <<'NODE'
+          const crypto = require("node:crypto");
+          const { Pool } = require("pg");
+          const raw = process.env.ACADEMY_DATABASE_URL || process.env.DATABASE_URL || "";
+          if (!raw) {
+            console.log("database_configured=false");
+            process.exit(0);
+          }
+          const parsed = new URL(raw);
+          const host = parsed.hostname.toLowerCase();
+          const hostKind = /^(localhost|127\\.|::1$)/.test(host)
+            ? "local"
+            : /^(10\\.|192\\.168\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.)/.test(host)
+              ? "private"
+              : host.includes(".")
+                ? "remote"
+                : "docker";
+          console.log("database_configured=true");
+          console.log("database_source_var=" + (process.env.ACADEMY_DATABASE_URL ? "ACADEMY_DATABASE_URL" : "DATABASE_URL"));
+          console.log("database_scheme=" + parsed.protocol.replace(":", ""));
+          console.log("database_host_kind=" + hostKind);
+          console.log("database_tls_requested=" + String(process.env.ACADEMY_DB_SSL === "true" || /sslmode=require/.test(parsed.search)));
+          const pool = new Pool({
+            connectionString: raw,
+            ssl: process.env.ACADEMY_DB_SSL === "true" ? { rejectUnauthorized: false } : undefined,
+            connectionTimeoutMillis: 10000,
+            max: 1,
+          });
+          const digest = (value) => crypto.createHash("sha256").update(value).digest("hex");
+          const qid = (value) => '"' + value.replaceAll('"', '""') + '"';
+          (async () => {
+            const client = await pool.connect();
+            try {
+              await client.query("begin read only isolation level repeatable read");
+              await client.query("set local statement_timeout = '15s'");
+              const identity = await client.query("select current_database() as name");
+              console.log("database_name_sha256=" + digest(identity.rows[0].name));
+              const tables = await client.query("select table_name from information_schema.tables where table_schema='public' and table_type='BASE TABLE' order by table_name");
+              console.log("table_count=" + tables.rowCount);
+              const checksumTables = new Set([
+                "training_modules", "lessons", "seller_module_progress", "seller_lesson_progress",
+                "quizzes", "quiz_questions", "quiz_attempts", "simulations", "simulation_sessions",
+                "simulation_evaluations", "seller_training_plans", "game_missions", "game_sessions",
+                "game_session_events", "seller_game_mission_progress", "game_profiles",
+                "game_practice_attempts", "game_achievements", "seller_game_achievements"
+              ]);
+              for (const { table_name: table } of tables.rows) {
+                const count = await client.query("select count(*)::bigint as count from public." + qid(table));
+                let checksum = "not_selected";
+                if (checksumTables.has(table)) {
+                  const rows = await client.query("select row_to_json(t)::text as row from public." + qid(table) + " t order by row_to_json(t)::text");
+                  const hasher = crypto.createHash("sha256");
+                  for (const row of rows.rows) hasher.update(row.row).update("\\n");
+                  checksum = hasher.digest("hex");
+                }
+                console.log("table=" + table + "|rows=" + count.rows[0].count + "|sha256=" + checksum);
+              }
+              const profiles = tables.rows.some((row) => row.table_name === "profiles");
+              if (profiles) {
+                const identityCounts = await client.query("select count(*)::bigint total, count(*) filter (where central_user_id is null or btrim(central_user_id)='')::bigint missing, (select count(*)::bigint from (select central_user_id from public.profiles where central_user_id is not null and btrim(central_user_id)<>'' group by central_user_id having count(*)>1) d) duplicates from public.profiles");
+                const row = identityCounts.rows[0];
+                console.log("identity_profiles_total=" + row.total);
+                console.log("identity_profiles_missing_link=" + row.missing);
+                console.log("identity_profiles_duplicate_link=" + row.duplicates);
+              }
+              await client.query("rollback");
+              console.log("database_transaction=read_only_rolled_back");
+            } finally {
+              client.release();
+              await pool.end();
+            }
+          })().catch((error) => {
+            console.log("database_probe_error=" + String(error && error.code ? error.code : "unknown"));
+          });
+          NODE
+            python3 <<'PY'
+          import hashlib, json, subprocess
+          from urllib.parse import urlparse
+
+          def inspect(*names):
+              return json.loads(subprocess.check_output(["docker", "inspect", *names], text=True))
+
+          app = inspect("yatta-academy-eva-sso-candidate")[0]
+          env = dict(item.split("=", 1) for item in app.get("Config", {}).get("Env", []) if "=" in item)
+          host = urlparse(env.get("ACADEMY_DATABASE_URL", "")).hostname or ""
+          host_hash = hashlib.sha256(host.encode()).hexdigest() if host else "missing"
+          print("database_host_sha256=" + host_hash)
+          ids = subprocess.check_output(["docker", "ps", "-aq"], text=True).split()
+          matches = []
+          postgres = []
+          if ids:
+              for item in inspect(*ids):
+                  name = item.get("Name", "").lstrip("/")
+                  image = item.get("Config", {}).get("Image", "")
+                  state = item.get("State", {}).get("Status", "unknown")
+                  networks = sorted((item.get("NetworkSettings", {}).get("Networks") or {}).keys())
+                  aliases = {name, item.get("Config", {}).get("Hostname", "")}
+                  for details in (item.get("NetworkSettings", {}).get("Networks") or {}).values():
+                      aliases.update(details.get("Aliases") or [])
+                  if host and host in aliases:
+                      matches.append((name, image, state, networks))
+                  if "postgres" in image.lower() or "postgres" in name.lower():
+                      postgres.append((name, image, state, networks))
+          print("database_host_container_match_count=" + str(len(matches)))
+          for name, image, state, networks in matches:
+              print("database_host_container=" + name + "|image=" + image + "|state=" + state + "|networks=" + ",".join(networks))
+          print("postgres_container_count=" + str(len(postgres)))
+          for name, image, state, networks in postgres:
+              print("postgres_container=" + name + "|image=" + image + "|state=" + state + "|networks=" + ",".join(networks))
+          app_networks = sorted((app.get("NetworkSettings", {}).get("Networks") or {}).keys())
+          print("academy_container_networks=" + ",".join(app_networks))
+          volumes = subprocess.check_output(["docker", "volume", "ls", "--format", "{{.Name}}"], text=True).splitlines()
+          relevant = sorted(v for v in volumes if "academy" in v.lower() or "postgres" in v.lower())
+          print("academy_or_postgres_volume_count=" + str(len(relevant)))
+          for volume in relevant:
+              print("candidate_volume=" + volume)
+          PY
+            echo "section=academy_orphan_volume_probe"
+            source_volume="current_yatta-academy-postgres-data"
+            clone_volume="eva-academy-discovery-${run_id}"
+            clone_container="eva-academy-discovery-${run_id}"
+            cleanup_clone() {
+              docker rm -f "$clone_container" >/dev/null 2>&1 || true
+              docker volume rm "$clone_volume" >/dev/null 2>&1 || true
+            }
+            cleanup_clone
+            if ! docker volume inspect "$source_volume" >/dev/null 2>&1; then
+              echo "orphan_volume_probe=blocked_source_volume_missing"
+            elif ! docker image inspect postgres:16-alpine >/dev/null 2>&1; then
+              echo "orphan_volume_probe=blocked_postgres16_image_missing"
+            else
+              app_env="$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' yatta-academy-eva-sso-candidate)"
+              db_user="$(printf '%s\n' "$app_env" | awk -F= '$1=="ACADEMY_POSTGRES_USER"{sub(/^[^=]*=/,""); print; exit}')"
+              db_name="$(printf '%s\n' "$app_env" | awk -F= '$1=="ACADEMY_POSTGRES_DB"{sub(/^[^=]*=/,""); print; exit}')"
+              db_pass="$(printf '%s\n' "$app_env" | awk -F= '$1=="ACADEMY_POSTGRES_PASSWORD"{sub(/^[^=]*=/,""); print; exit}')"
+              if [[ -z "$db_user" || -z "$db_name" || -z "$db_pass" ]]; then
+                echo "orphan_volume_probe=blocked_database_identity_config_missing"
+              else
+                docker volume create "$clone_volume" >/dev/null
+                docker run --rm --network none -v "$source_volume:/from:ro" -v "$clone_volume:/to" postgres:16-alpine sh -c 'cp -a /from/. /to/' >/dev/null
+                docker run -d --name "$clone_container" --network none -v "$clone_volume:/var/lib/postgresql/data" postgres:16-alpine >/dev/null
+                ready=false
+                for _attempt in $(seq 1 30); do
+                  if docker exec -e PGPASSWORD="$db_pass" "$clone_container" pg_isready -q -U "$db_user" -d "$db_name"; then
+                    ready=true
+                    break
+                  fi
+                  sleep 1
+                done
+                if [[ "$ready" != true ]]; then
+                  echo "orphan_volume_probe=blocked_clone_not_ready"
+                else
+                  psql_readonly() {
+                    docker exec -e PGPASSWORD="$db_pass" -e PGOPTIONS='-c default_transaction_read_only=on -c statement_timeout=15000' "$clone_container" psql -X -v ON_ERROR_STOP=1 -At -U "$db_user" -d "$db_name" "$@"
+                  }
+                  echo "orphan_volume_probe=read_only_clone_ready"
+                  db_hash="$(psql_readonly -c 'select md5(current_database())')"
+                  echo "orphan_database_name_md5=$db_hash"
+                  mapfile -t academy_tables < <(psql_readonly -c "select table_name from information_schema.tables where table_schema='public' and table_type='BASE TABLE' order by table_name")
+                  echo "orphan_table_count=${#academy_tables[@]}"
+                  for table in "${academy_tables[@]}"; do
+                    [[ "$table" =~ ^[a-zA-Z_][a-zA-Z0-9_]*$ ]] || continue
+                    count="$(psql_readonly -c "select count(*) from public.\"$table\"")"
+                    checksum="not_selected"
+                    case "$table" in
+                      training_modules|lessons|seller_module_progress|seller_lesson_progress|quizzes|quiz_questions|quiz_attempts|simulations|simulation_sessions|simulation_evaluations|seller_training_plans|game_missions|game_sessions|game_session_events|seller_game_mission_progress|game_profiles|game_practice_attempts|game_achievements|seller_game_achievements)
+                        checksum="$(psql_readonly -c "copy (select row_to_json(t)::text from public.\"$table\" t order by row_to_json(t)::text) to stdout" | sha256sum | awk '{print $1}')"
+                        ;;
+                    esac
+                    echo "orphan_table=$table|rows=$count|sha256=$checksum"
+                  done
+                  if printf '%s\n' "${academy_tables[@]}" | grep -Fx profiles >/dev/null; then
+                    psql_readonly -c "select 'orphan_identity_profiles_total='||count(*) from public.profiles"
+                    psql_readonly -c "select 'orphan_identity_profiles_missing_link='||count(*) from public.profiles where central_user_id is null or btrim(central_user_id)=''"
+                    psql_readonly -c "select 'orphan_identity_profiles_duplicate_link='||count(*) from (select central_user_id from public.profiles where central_user_id is not null and btrim(central_user_id)<>'' group by central_user_id having count(*)>1) d"
+                  fi
+                fi
+              fi
+            fi
+            cleanup_clone
+            if docker inspect "$clone_container" >/dev/null 2>&1 || docker volume inspect "$clone_volume" >/dev/null 2>&1; then
+              echo "temporary_clone_removed=false"
+              exit 1
+            fi
+            echo "temporary_clone_removed=true"
+          else
+            echo "database_configured=unknown_no_live_candidate"
+          fi
+          echo "section=academy_config_paths"
+          timeout 30s find /opt -maxdepth 5 -type f \( -iname '*academy*.env' -o -iname '*academy*.yml' -o -iname '*academy*.yaml' -o -iname '*academy*.json' -o -path '*academy*/.env' \) -print 2>/dev/null |
+            sort | while IFS= read -r file; do
+              printf 'config_path=%s\n' "$file"
+              awk -F= '/^[A-Za-z_][A-Za-z0-9_]*=/{print $1}' "$file" 2>/dev/null | sort -u | sed "s|^|config_key:$file:|"
+            done
+          echo "section=academy_directories"
+          timeout 30s find /opt -maxdepth 4 -type d -iname '*academy*' -print 2>/dev/null | sort | sed 's/^/directory=/' || true
+          echo "section=eva_runtime_academy_keys"
+          docker ps --format '{{.Names}}' | grep -E '^evadisparador-production-(blue|green)$' | while IFS= read -r name; do
+            docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$name" |
+              awk -F= '{print $1}' | grep -Ei 'ACADEMY|AUTH_PRIMARY|LEGACY_PORTAL|CENTRAL' | sort -u | sed "s/^/eva_env_key:$name:/" || true
+          done || true
+          echo "section=compose_projects"
+          docker compose ls --format json 2>/dev/null |
+            python3 -c 'import json,sys; data=json.load(sys.stdin); [print("compose_project="+str(x.get("Name",""))) for x in data if "academy" in str(x.get("Name","")).lower()]' || true
+          echo "safety=values_not_emitted"
+          echo "safety=production_database_not_queried"
+          echo "safety=orphan_source_mounted_read_only_and_clone_queried"
+          echo "safety=providers_not_called"
+          REMOTE
+          grep -Eq '^base_sha=df8602ea3212cfcdb212005f0757ce3e6125995b$' "$RUNNER_TEMP/academy-source-inventory.txt"
+          if grep -Eqi '^(password|passwd|secret|token|key)=.+' "$RUNNER_TEMP/academy-source-inventory.txt"; then
+            echo "Potential secret value detected in sanitized inventory." >&2
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eva-academy-source-inventory
+          path: ${{ runner.temp }}/academy-source-inventory.txt
+          if-no-files-found: error
+          retention-days: 30

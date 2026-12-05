@@ -1,0 +1,3 @@
+external_id,party_type,display_name,legal_name,trade_name,identifier_type,identifier,billing_phone,billing_email,status
+CLI-001,PERSON,Cliente Exemplo,,,CPF,00000000000,41999999999,cliente@example.com,ACTIVE
+EMP-001,LEGAL_ENTITY,Empresa Exemplo Ltda,Empresa Exemplo Ltda,Empresa Exemplo,CNPJ,00000000000000,4130000000,financeiro@example.com,ACTIVE

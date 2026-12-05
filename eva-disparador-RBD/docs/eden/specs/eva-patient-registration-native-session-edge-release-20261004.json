@@ -1,0 +1,30 @@
+{
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "level": "C_LEVEL",
+    "date": "2026-10-04",
+    "scope": {
+      "migrations": ["20261005013511_eva_patient_registration_native_session.sql"],
+      "edgeFunctions": [
+        "eva-patient-self-registration-start",
+        "eva-patient-self-registration-complete"
+      ],
+      "application": true
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "pruningRemoteFunctionsForbidden": true,
+    "providerActivationForbidden": true
+  },
+  "domains": {
+    "patient_registration_native_session": {
+      "edgeFunctions": [
+        "eva-patient-self-registration-start",
+        "eva-patient-self-registration-complete"
+      ],
+      "rule": "Release only the patient registration start and completion Edge Functions, the single forward migration 20261005013511_eva_patient_registration_native_session.sql, and the matching application SHA. Do not change existing hooks, providers, runtime settings, feature flags, unrelated functions, or any additional migrations. This authorization is for the bounded release scope only; it does not authorize deployment or external provider effects by itself."
+    }
+  }
+}

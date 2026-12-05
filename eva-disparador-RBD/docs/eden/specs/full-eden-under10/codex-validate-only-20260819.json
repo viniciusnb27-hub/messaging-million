@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 7,
+  "id": "EVA-PR156-CODEX-VALIDATE-ONLY-20260819",
+  "branch": "prep/eva-full-eden-under10-20260818",
+  "mode": "VALIDATE_FIX_CREATE_ONLY_IF_PROVEN_NECESSARY",
+  "goal": "SEALED_FULL_EDEN_PREBUILD_CERTIFIED_THEN_GOVERNED_PRODUCTION_DELTA",
+  "implementationState": "IMPLEMENTATION_MATERIALIZED_PENDING_RUNTIME_PROOF",
+  "provenStateAuthority": "docs/eden/evidence/full-eden-under10/PR156-PROVEN-STATE-20260819.json",
+  "livePostureAuthority": "docs/eden/evidence/full-eden-under10/W0-LIVE-READONLY-20260819.json",
+  "readFirst": [
+    "docs/eden/EDEN-EVA-PR156-CODEX-START-HERE-20260819.md",
+    "docs/eden/evidence/full-eden-under10/PR156-PROVEN-STATE-20260819.json",
+    "docs/eden/specs/full-eden-under10/codex-validate-only-20260819.json",
+    "docs/eden/evidence/full-eden-under10/W0-LIVE-READONLY-20260819.json"
+  ],
+  "singleRunner": "scripts/eden/eva-pr156-codex-validate-only.sh",
+  "commands": {
+    "preflight": "PREFLIGHT_ONLY=1 bash scripts/eden/eva-pr156-codex-validate-only.sh",
+    "warmup": "WARMUP_ONLY=1 bash scripts/eden/eva-pr156-codex-validate-only.sh",
+    "certify": "CERTIFY_FULL=1 bash scripts/eden/eva-pr156-codex-validate-only.sh",
+    "resume": "START_PHASE=P<N> bash scripts/eden/eva-pr156-codex-validate-only.sh"
+  },
+  "agents": {
+    "coordinator": "TERRA_ONE_ONLY",
+    "parallelWorkers": "LUNA_DIRECTED_ONLY",
+    "lunaUse": [
+      "independent proof lanes",
+      "independent observed failures with disjoint routed paths",
+      "directed fixes only"
+    ],
+    "sameFailureMultipleLunasAllowed": false,
+    "sol": "FORBIDDEN",
+    "solRequiredForPass": false
+  },
+  "creditPolicy": {
+    "priority": "MINIMIZE_TOKEN_AND_CREDIT_COST_WITHOUT_REDUCING_PROOF",
+    "globalDiscovery": false,
+    "historicalEdenRead": false,
+    "broadArchitectureAnalysis": false,
+    "fullLogsInChat": false,
+    "duplicateAgentInvestigation": false,
+    "repeatPassedDirectedTestsOnSameSha": false
+  },
+  "materializedDoNotRedoWithoutObservedFailure": [
+    "Eden Runtime Brain",
+    "Context Engine",
+    "Command Bus",
+    "Event Ledger and Reason Codes",
+    "Product Registry and Product Context",
+    "C-Level Cockpit and Customer360",
+    "Academy native",
+    "Clinic CLIENT relationships entitlements provider appointment portal",
+    "Agent Factory",
+    "Workflow Studio",
+    "MCP Control Plane",
+    "Action Center and Universal Search",
+    "Operations Control Tower",
+    "single dispatch authority and fence",
+    "Strategy Projects People HR Franchise BI Tenders Security",
+    "Finance V11 controls and Financial Intelligence",
+    "Month Close Intercompany Accounting Bridge"
+  ],
+  "productionAlreadyProvenDoNotRedo": [
+    "directed read-only integration/configuration release",
+    "ERP finance navigation authenticated smoke",
+    "production migrations 20260817144041 20260817144412 20260817144519",
+    "previous readyz and X-EVA-Release production proofs"
+  ],
+  "currentHeadProofRequired": [
+    "format typecheck workers lint",
+    "unit integration coverage",
+    "Deno Edge",
+    "full local DB reset and all pgTAP",
+    "Linux build and E2E",
+    "PR156 security negatives and cross-domain integration",
+    "proof ledgers and content-addressed seal"
+  ],
+  "failurePolicy": {
+    "receipt": ".artifacts/pr156-validate/failure-<SHA>.json",
+    "router": "docs/eden/specs/full-eden-under10/codex-failure-router-20260819.json",
+    "rule": "Terra routes first observed failure to minimum files and at most one Luna; fix or create only what that failure proves missing; directed test first; no scan expansion until routed candidates are exhausted"
+  },
+  "certification": {
+    "parallel": true,
+    "lanes": ["APP", "TESTS", "DB", "E2E"],
+    "defaultWatchdogSeconds": 300,
+    "watchdogMayBeRaisedForLegitimateVolume": true,
+    "scopeReductionAllowed": false,
+    "testWeakeningAllowed": false,
+    "productionMutationAllowed": false
+  },
+  "seal": {
+    "sealedHeadShaMeans": "immutable implementation SHA",
+    "evidenceOnlyCommitAfterSealAllowed": true,
+    "nonEvidenceDriftAllowed": false
+  },
+  "productionDeltaAfterSeal": {
+    "doNotReapplyMigrationVersions": ["20260817144041", "20260817144412", "20260817144519"],
+    "applyPr156MigrationFamily": true,
+    "deployPr156EdgeFunctions": [
+      "eden-runtime",
+      "eden-sync",
+      "eden-embedding-worker",
+      "eva-clinic-appointment"
+    ],
+    "preserveUnexpectedRemoteFunctions": true,
+    "preserveW0LivePosture": true,
+    "postDeployProof": [
+      "readyz",
+      "X-EVA-Release",
+      "Supabase login/session",
+      "critical navigation",
+      "migration catalog",
+      "Edge inventory",
+      "post-DDL advisor"
+    ]
+  },
+  "stopConditions": [
+    "current implementation SHA fully certified",
+    "proof ledgers reference immutable implementation SHA",
+    "SEALED_FULL_EDEN_PREBUILD_CERTIFIED",
+    "final seal drift verification PASS",
+    "governed production handoff contains only unproven PR156 delta"
+  ]
+}

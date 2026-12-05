@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-OPEN-DELIVERY-RELEASE-20261107",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-11-07",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_OPEN_DELIVERY_20261107",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261110301000_eva_pedidos_track_logo.sql"],
+      "edgeFunctions": ["pedidos-logistics"],
+      "application": true,
+      "rule": "Trem Open Delivery (pedido do dono, 07/11): edge pedidos-logistics alinhada à spec v1.7.1, loja sem zona só com retirada e job pedidos-logistics/sweep no scheduler, desligado por padrão. Migration aditiva 20261110301000 (logo da loja no rastreio público). Sem secret, runtime env ou flag. Não liga provedor."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "384fb7ca4e6aa6f28c1ffd27736c952d63386ffc",
+    "rule": "origin/main 384fb7ca4. Toda migration adicionada depois deste baseline e toda Edge Function com import closure alterado precisam estar neste escopo.",
+    "renumbered": {},
+    "outOfOrderSince": "20261107000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) espera revisão do dono"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 depende de #706 e espera revisão do dono"
+      }
+    ],
+    "integratedMigrationRenumbering": {}
+  },
+  "pullRequests": {},
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://app.mobimedical.com.br/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://app.mobimedical.com.br/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_open_delivery_20261107": {
+      "memberDomains": ["eva_pedidos_track_logo_20261108"],
+      "migrationsPrefix": ["20261110301000"],
+      "migrations": ["20261110301000_eva_pedidos_track_logo.sql"],
+      "edgeFunctions": ["pedidos-logistics"],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Forward-fix da Edge pedidos-logistics, da aplicação (scripts/eva-scheduler.mjs) e da RPC pública pedidos.mobipedidos_track_order (migration aditiva 20261110301000: devolve a logo da loja no rastreio). Aplicação depende de CI verde no SHA exato da main. Nenhum provedor, runtime env, secret ou flag muda neste trem."
+    }
+  }
+}

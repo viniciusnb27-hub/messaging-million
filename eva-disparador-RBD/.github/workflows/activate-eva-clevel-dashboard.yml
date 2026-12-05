@@ -1,0 +1,94 @@
+name: Activate EVA C-Level dashboard
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Type ENABLE_CLEVEL_DASHBOARD to authorize the scoped production activation
+        required: true
+        type: string
+      reason:
+        description: Auditable reason for this bounded activation
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eva-production-c-level-dashboard-activation
+  cancel-in-progress: false
+
+jobs:
+  activate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: production
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: cuzhggjtfamlhdvbzafj
+      SUPABASE_URL: https://cuzhggjtfamlhdvbzafj.supabase.co
+      EVA_ENVIRONMENT: production
+      EVA_CANARY_CONFIRM: I_UNDERSTAND_PRODUCTION_CANARY
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.111.0
+      - name: Enable the scoped C-Level dashboard flag and record audit evidence
+        env:
+          ACTIVATION_CONFIRMATION: ${{ inputs.confirmation }}
+          ACTIVATION_REASON: ${{ inputs.reason }}
+        run: |
+          set -euo pipefail
+          test "$ACTIVATION_CONFIRMATION" = "ENABLE_CLEVEL_DASHBOARD"
+          test -n "$ACTIVATION_REASON"
+          test -n "$SUPABASE_ACCESS_TOKEN"
+
+          api_keys="$(supabase projects api-keys --project-ref "$SUPABASE_PROJECT_REF" --output env)"
+          service_role_key="$(printf '%s\n' "$api_keys" | sed -n -e 's/^SUPABASE_SERVICE_ROLE_KEY=//p' -e 's/^SUPABASE_SECRET_KEY=//p' | tail -n 1)"
+          service_role_key="${service_role_key#\'}"
+          service_role_key="${service_role_key%\'}"
+          service_role_key="${service_role_key#\"}"
+          service_role_key="${service_role_key%\"}"
+          test -n "$service_role_key"
+          echo "::add-mask::$service_role_key"
+
+          empresas="$(curl --fail-with-body --silent --show-error \
+            -H "Authorization: Bearer $service_role_key" \
+            -H "apikey: $service_role_key" \
+            "$SUPABASE_URL/rest/v1/crm_empresas?select=id&slug=eq.mobimedical-67043320000108&active=eq.true")"
+          empresa_id="$(printf '%s' "$empresas" | node -e 'let input=""; process.stdin.on("data", chunk => input += chunk).on("end", () => { const rows = JSON.parse(input); if (!Array.isArray(rows) || rows.length !== 1 || !/^[0-9a-f-]{36}$/i.test(rows[0]?.id || "")) process.exit(2); process.stdout.write(rows[0].id); })')"
+          test -n "$empresa_id"
+          echo "::add-mask::$empresa_id"
+
+          EVA_EMPRESA_ID="$empresa_id" \
+          SUPABASE_SERVICE_ROLE_KEY="$service_role_key" \
+          node scripts/eva-v11-canary.mjs enable eva.executive_management \
+            --users=yattatecnologia@gmail.com,morphise@gmail.com \
+            --reason="$ACTIVATION_REASON"
+
+          EVA_EMPRESA_ID="$empresa_id" \
+          SUPABASE_SERVICE_ROLE_KEY="$service_role_key" \
+          node scripts/eva-v11-canary.mjs status > "$RUNNER_TEMP/eva-clevel-dashboard-activation.json"
+
+          node - "$RUNNER_TEMP/eva-clevel-dashboard-activation.json" <<'NODE'
+          const fs = require("fs");
+          const result = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+          const flag = result.featureFlags?.flags?.find((row) => row.flagKey === "eva.executive_management");
+          if (!flag?.enabled) process.exit(2);
+          const users = new Set(flag.config?.allowed_user_ids || []);
+          if (users.size !== 2) process.exit(2);
+          console.log("EVA_CLEVEL_DASHBOARD_ACTIVATION_VERIFIED");
+          NODE
+          unset api_keys service_role_key empresas empresa_id
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eva-clevel-dashboard-activation
+          path: ${{ runner.temp }}/eva-clevel-dashboard-activation.json
+          if-no-files-found: error
+          retention-days: 30

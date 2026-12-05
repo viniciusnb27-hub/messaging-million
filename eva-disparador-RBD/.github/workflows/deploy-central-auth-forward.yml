@@ -1,0 +1,210 @@
+name: Deploy central auth forward-fix
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eva-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Require current main
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+
+      - name: Configure pinned SSH access
+        env:
+          VPS_DEPLOY_KEY: ${{ secrets.VPS_DEPLOY_KEY }}
+          VPS_DEPLOY_KEY_PASSPHRASE: ${{ secrets.VPS_DEPLOY_KEY_PASSPHRASE }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_DEPLOY_KEY"
+          test -n "$VPS_KNOWN_HOSTS"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_DEPLOY_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+          SSH_AUTH_SOCK="$RUNNER_TEMP/ssh-agent.sock"
+          rm -f "$SSH_AUTH_SOCK"
+          eval "$(ssh-agent -a "$SSH_AUTH_SOCK" -s)"
+          echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+          if [[ -n "$VPS_DEPLOY_KEY_PASSPHRASE" ]]; then
+            askpass="$RUNNER_TEMP/ssh-askpass"
+            printf '%s\n' '#!/usr/bin/env sh' 'printf "%s\n" "$VPS_DEPLOY_KEY_PASSPHRASE"' > "$askpass"
+            chmod 700 "$askpass"
+            DISPLAY=none SSH_ASKPASS="$askpass" SSH_ASKPASS_REQUIRE=force ssh-add ~/.ssh/id_ed25519 </dev/null
+            rm -f "$askpass"
+          else
+            ssh-add ~/.ssh/id_ed25519
+          fi
+          rm -f ~/.ssh/id_ed25519
+
+      - name: Resolve authorized SSH user
+        id: ssh_user
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          CONFIGURED_USER: ${{ secrets.VPS_SSH_USER }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_HOST"
+          port="${VPS_PORT:-22}"
+          for user in "$CONFIGURED_USER" deploy ederson.junior root; do
+            [[ -n "$user" ]] || continue
+            if ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=8 -p "$port" "$user@$VPS_HOST" 'true' 2>/dev/null; then
+              echo "user=$user" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          exit 1
+
+      - name: Upload pinned authorization helpers
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_SSH_USER: ${{ steps.ssh_user.outputs.user }}
+        run: |
+          set -euo pipefail
+          node --check scripts/central-auth-source/authorization.js
+          node --check scripts/central-auth-source/server.js
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes -P "${VPS_PORT:-22}" \
+            scripts/central-auth-source/authorization.js \
+            "$VPS_SSH_USER@$VPS_HOST:/tmp/central-auth-authorization-$GITHUB_SHA.js"
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes -P "${VPS_PORT:-22}" \
+            scripts/central-auth-source/server.js \
+            "$VPS_SSH_USER@$VPS_HOST:/tmp/central-auth-server-$GITHUB_SHA.js"
+
+      - name: Build, validate and publish immutable central auth
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_SSH_USER: ${{ steps.ssh_user.outputs.user }}
+        run: |
+          set -euo pipefail
+          port="${VPS_PORT:-22}"
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -p "$port" "$VPS_SSH_USER@$VPS_HOST" 'bash -s --' "$GITHUB_SHA" <<'REMOTE'
+          set -euo pipefail
+          spec_sha="$1"
+          source_dir=/opt/GestorUsuarios
+          network=yatta-cofre_default
+          public_network=easypanel
+          active=gestorusuarios
+          candidate="gestorusuarios-candidate-${spec_sha:0:12}"
+          image="gestorusuarios:forward-${spec_sha:0:12}"
+          authorization_overlay="/tmp/central-auth-authorization-${spec_sha}.js"
+          server_overlay="/tmp/central-auth-server-${spec_sha}.js"
+
+          exec 9>/tmp/eva-production-mutation.lock
+          flock -w 300 9
+
+          test -f "$source_dir/Dockerfile"
+          test -f "$source_dir/package.json"
+          test -f "$source_dir/src/server.js"
+          test -f "$source_dir/public/app.js"
+          test -s "$source_dir/.env"
+          test -f "$authorization_overlay"
+          test -f "$server_overlay"
+          node --check "$authorization_overlay"
+          node --check "$server_overlay"
+          install -m 644 "$authorization_overlay" "$source_dir/src/authorization.js"
+          install -m 644 "$server_overlay" "$source_dir/src/server.js"
+          rm -f "$authorization_overlay" "$server_overlay"
+          source_sha="$(sha256sum "$source_dir/src/server.js" "$source_dir/public/app.js" "$source_dir/package.json" | sha256sum | awk '{print $1}')"
+          grep -n -C 6 -E 'canCreateRoleInHierarchy|canDelegateAccessLevel|isGlobalRole' "$source_dir/src/server.js" || true
+
+          timeout 900 docker build             --label "org.opencontainers.image.revision=$spec_sha"             --label "com.yatta.central.source_sha256=$source_sha"             -t "$image" "$source_dir"
+          image_id="$(docker image inspect "$image" --format '{{.Id}}')"
+
+          docker rm -f "$candidate" >/dev/null 2>&1 || true
+          docker run -d --name "$candidate" --restart no \
+            --mount type=bind,src="$source_dir/.env",dst=/run/secrets/gestor.env,readonly \
+            --network "$network" --entrypoint /bin/sh "$image" \
+            -c 'set -a; . /run/secrets/gestor.env; set +a; exec npm start' >/dev/null
+
+          ready=false
+          for attempt in $(seq 1 45); do
+            if docker exec "$candidate" node -e 'fetch("http://127.0.0.1:4100/api/csrf").then(r => { if (r.status >= 500) process.exit(1) })' 2>/dev/null; then
+              ready=true
+              break
+            fi
+            sleep 2
+          done
+          if ! "$ready"; then
+            docker inspect "$candidate" --format 'candidate_status={{.State.Status}} exit_code={{.State.ExitCode}} error={{.State.Error}}'
+            docker logs --tail 80 "$candidate" 2>&1 | sed -E 's#(postgres(ql)?://)[^ ]+#\\1[REDACTED]#g; s#(password|secret|token|key)=([^ ]+)#\\1=[REDACTED]#Ig'
+            exit 1
+          fi
+          for check in 1 2 3; do
+            docker exec "$candidate" node -e 'fetch("http://127.0.0.1:4100/api/auth/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({identifier:"00000000000",password:"invalid-health-check"})}).then(r => { if (r.status >= 500) process.exit(1) })'
+            sleep 1
+          done
+          test "$(docker inspect --format '{{.State.Running}}' "$candidate")" = true
+          test "$(docker inspect --format '{{.RestartCount}}' "$candidate")" = 0
+
+          previous=""
+          if docker inspect "$active" >/dev/null 2>&1; then
+            previous="gestorusuarios-previous-$(date +%Y%m%d%H%M%S)"
+            docker stop --time 20 "$active" >/dev/null
+            docker rename "$active" "$previous"
+            docker update --restart no "$previous" >/dev/null
+          fi
+
+          docker network disconnect "$network" "$candidate"
+          docker rename "$candidate" "$active"
+          docker network connect --alias gestorusuarios "$network" "$active"
+          docker network connect --alias gestorusuarios "$public_network" "$active"
+          docker update --restart unless-stopped "$active" >/dev/null
+          docker exec yatta-cofre-caddy-1 caddy validate --config /etc/caddy/Caddyfile >/dev/null
+          docker exec yatta-cofre-caddy-1 caddy reload --config /etc/caddy/Caddyfile >/dev/null
+          sleep 2
+          docker exec yatta-cofre-caddy-1 sh -lc 'output="$(wget -S -O /tmp/central-csrf.json http://gestorusuarios:4100/api/csrf 2>&1 || true)"; printf "%s\n" "$output"; printf "%s\n" "$output" | grep -Eq "HTTP/[0-9.]+ (200|401)"'
+
+          test "$(docker inspect --format '{{.State.Running}}' "$active")" = true
+          test "$(docker inspect --format '{{.Config.Image}}' "$active")" = "$image"
+          test "$(docker inspect --format '{{.Image}}' "$active")" = "$image_id"
+          for check in 1 2 3; do
+            docker exec "$active" node -e 'fetch("http://127.0.0.1:4100/api/csrf").then(r => { if (r.status >= 500) process.exit(1) })'
+            sleep 1
+          done
+          if docker logs --since 10m "$active" 2>&1 | grep -Eiq 'uncaught|fatal|panic'; then
+            exit 1
+          fi
+          printf 'central_auth_image=%s\ncentral_auth_image_id=%s\ncentral_auth_source_sha256=%s\nprevious_container=%s\n' "$image" "$image_id" "$source_sha" "$previous"
+          REMOTE
+
+      - name: Verify public central auth
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_SSH_USER: ${{ steps.ssh_user.outputs.user }}
+        run: |
+          set -euo pipefail
+          for check in 1 2 3; do
+            status="$(curl -sS -o "$RUNNER_TEMP/csrf.json" -w '%{http_code}' https://www.yattatecnologia.com/gestor-usuarios/api/csrf)"
+            echo "public_csrf_status=$status"
+            if test "$status" != 200 && test "$status" != 401; then
+              sed -E 's#(postgres(ql)?://)[^ ]+#\\1[REDACTED]#g' "$RUNNER_TEMP/csrf.json" | head -c 2000
+              port="${VPS_PORT:-22}"
+              ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -p "$port" "$VPS_SSH_USER@$VPS_HOST" "echo caddy_recent_logs_begin; docker logs --since 3m yatta-cofre-caddy-1 2>&1 | tail -n 120; echo caddy_recent_logs_end; echo proxy_containers_begin; docker ps --format '{{.Names}} {{.Image}} {{.Status}}' | grep -Ei 'traefik|easypanel|caddy' || true; echo proxy_containers_end; docker ps --format '{{.Names}}' | grep -Ei 'traefik|easypanel' | xargs -r -n1 docker logs --since 3m 2>&1 | tail -n 160; docker inspect yatta-cofre-caddy-1 --format 'caddy_networks={{json .NetworkSettings.Networks}}'" | sed -E 's#(postgres(ql)?://)[^ ]+#\\1[REDACTED]#g; s#(password|secret|token|key)=([^ ]+)#\\1=[REDACTED]#Ig'
+              exit 1
+            fi
+            login_status="$(curl -sS -o "$RUNNER_TEMP/login.json" -w '%{http_code}' -H 'content-type: application/json' --data '{"identifier":"00000000000","password":"invalid-health-check"}' https://www.yattatecnologia.com/gestor-usuarios/api/auth/login)"
+            test "$login_status" = 400 -o "$login_status" = 401 -o "$login_status" = 403
+            sleep 2
+          done

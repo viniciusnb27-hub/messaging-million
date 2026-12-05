@@ -1,0 +1,94 @@
+name: EVA Academy candidate pgTAP
+
+on:
+  pull_request:
+    paths:
+      - "docs/eva-unification/candidates/eva_academy_foundation.sql"
+      - "docs/eva-unification/candidates/eva_academy_foundation.pgtap.sql"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eva-academy-candidate-db-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  academy-candidate-pgtap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      # The CLI tries public.ecr.aws first; its anonymous quota ("toomanyrequests:
+      # Rate/Data limit exceeded") burns retries before falling back to GHCR.
+      SUPABASE_INTERNAL_IMAGE_REGISTRY: ghcr.io
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.113.0
+
+      - name: Discover and validate local-only CLI surface
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -z "${SUPABASE_ACCESS_TOKEN:-}"
+          test -z "${SUPABASE_DB_PASSWORD:-}"
+          command -v docker
+          docker info >/dev/null
+          supabase --version
+          supabase start --help >/dev/null
+          supabase db reset --help >/dev/null
+          supabase migration up --help >/dev/null
+          supabase test db --help >/dev/null
+
+      - name: Start local Supabase and reset tracked migrations
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase start -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,supavisor
+          supabase db reset --local --no-seed
+
+      - name: Materialize and apply review-only Academy candidate locally
+        shell: bash
+        run: |
+          set -euo pipefail
+          candidate="docs/eva-unification/candidates/eva_academy_foundation.sql"
+          migration="supabase/migrations/99999999999999_eva_academy_candidate_ci.sql"
+          test -f "$candidate"
+          test ! -e "$migration"
+          cp "$candidate" "$migration"
+          if git ls-files --error-unmatch "$migration" >/dev/null 2>&1; then
+            echo "Temporary Academy migration must never be tracked." >&2
+            exit 1
+          fi
+          supabase migration up --local
+
+      - name: Run exactly 77 Academy pgTAP assertions
+        shell: bash
+        run: |
+          set -euo pipefail
+          candidate_test="docs/eva-unification/candidates/eva_academy_foundation.pgtap.sql"
+          test -f "$candidate_test"
+          assertion_count="$(grep -Ec '^select (has_table|has_function|ok\(|is\(|lives_ok|throws_ok)' "$candidate_test")"
+          test "$assertion_count" -eq 77
+          test_dir="$RUNNER_TEMP/eva-academy-pgtap"
+          mkdir -p "$test_dir"
+          cp "$candidate_test" "$test_dir/eva_academy_foundation.pgtap.sql"
+          supabase test db --local "$test_dir"
+
+      - name: Confirm candidate stayed review-only
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          migration="supabase/migrations/99999999999999_eva_academy_candidate_ci.sql"
+          if git ls-files --error-unmatch "$migration" >/dev/null 2>&1; then
+            echo "Temporary Academy migration was unexpectedly tracked." >&2
+            exit 1
+          fi
+          rm -f "$migration"
+          test ! -e "$migration"

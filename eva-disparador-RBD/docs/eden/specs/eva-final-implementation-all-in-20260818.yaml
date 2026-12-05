@@ -1,0 +1,524 @@
+schema_version: 4
+id: EVA-FINAL-IMPLEMENTATION-ALL-IN-20260818
+status: FINAL_IMPLEMENTATION_MACHINE_MANIFEST
+authority: docs/eden/EDEN-EVA-FINAL-IMPLEMENTATION-ALL-IN-20260818.md
+production_cache: docs/eden/EDEN-EVA-PRODUCTION-EXECUTION-CACHE-20260818.md
+launch_pack: docs/eden/EDEN-EVA-FINAL-EXECUTION-LAUNCH-PACK-20260818.md
+functional_ui_contract: docs/eden/EDEN-EVA-FUNCTIONAL-CLEVEL-CONTROL-SURFACES-20260818.md
+functional_ui_manifest: docs/eden/specs/eva-functional-control-surfaces-20260818.yaml
+business_operating_system_audit: docs/eden/EDEN-EVA-DEEP-BUSINESS-OPERATING-SYSTEM-AUDIT-20260818.md
+business_operating_system_overlay: docs/eden/specs/eva-final-business-operating-system-overlay-20260818.yaml
+final_business_rules: docs/eden/specs/eva-final-business-rules-20260818.yaml
+finance_control_contract: docs/eden/EDEN-EVA-FINANCE-CONTROL-MODEL-FINAL-20260818.md
+security_trust_contract: docs/eden/EDEN-EVA-SECURITY-AND-TRUST-FINAL-20260818.md
+canonical_runner: scripts/eden/eva-final-implementation-all-in.sh
+coordinator: terra
+goal: EVA_FINAL_BUSINESS_OPERATING_SYSTEM_READY_FOR_REAL_TESTS
+compatible_parent_goal: EVA_FINAL_RUNTIME_READY_FOR_REAL_TESTS
+scope_rule: all_internal_software_work_and_recovered_business_capabilities_in_now_external_actions_are_gates
+current_main_sha: CAPTURE_ONCE_AT_EXECUTION_START
+
+execution_principles:
+  - capture_volatile_production_once
+  - reuse_cached_stable_facts
+  - reconcile_remote_git_authorities_once
+  - reuse_first
+  - harvest_selectively_never_merge_stale_globally
+  - one_execution_with_internal_barriers
+  - external_actions_are_gates_not_internal_backlog
+  - no_relearning_per_lane
+  - eden_is_canonical_business_technology_decision_and_evidence_brain
+  - eva_is_yatta_business_operating_system
+  - c_level_controls_eva
+  - eva_controls_business_workflows
+  - operators_execute_within_policy
+  - sense_context_decide_plan_execute_reconcile_learn
+  - one_context_engine
+  - one_command_bus
+  - one_event_ledger
+  - commands_and_events_are_authoritative
+  - recovered_v12_capabilities_are_mandatory
+  - read_only_dashboard_not_acceptable_for_control_domains
+  - every_control_action_has_capability_policy_command_event_and_audit
+  - unresolved_business_rule_fails_closed
+
+production:
+  canonical_repo: yattatecnologia-stack/eva-disparador
+  supabase_project_ref: cuzhggjtfamlhdvbzafj
+  public_readyz: https://crm.yattatecnologia.com/readyz
+  release_source_dir: /opt/evadisparador/release-source
+  immutable_release_dir_pattern: /opt/evadisparador/releases/<sha>
+  active_state_dir: /opt/evadisparador/production/releases
+  deploy_workflow: .github/workflows/deploy-production.yml
+  deploy_script: scripts/deploy-production-vps.sh
+  verify_script: scripts/verify-production-vps.sh
+  release_identity_header: X-EVA-Release
+  required_managed_web_count: 1
+  required_managed_scheduler_count: 1
+  web_scheduler_same_sha: true
+  current_active_sha: CAPTURE_ONCE_AT_EXECUTION_START
+  remote_supabase_may_be_ahead_of_git: true
+  prune_unexpected_remote_functions: false
+  reapply_migration_by_filename_only: false
+
+precomputed_delta:
+  rehearsal_branch: batch/rehearsal-eva-full-20260817
+  rehearsal_merge_mode: forbidden
+  rehearsal_use: selective_harvest_only
+  observed_status_against_planning_main: diverged
+  merge_base_observed: 1ddff93522215e16a6bae8b89d0aec1b929cd4f2
+  harvest_domains:
+    - academy
+    - orchestra
+    - seller
+    - finance
+    - treasury
+    - dispatch
+    - elevenlabs
+    - salvy
+  historical_v12_capability_sources:
+    - customer360
+    - universal_search
+    - notification_center
+    - command_center
+    - event_ledger
+    - workflow_studio
+    - agent_factory_versions_evals_publish
+    - customer_success_support_billing_upsell
+    - control_tower
+    - data_quality_entity_resolution
+    - canary_and_rollout
+
+existing_authorities:
+  identity: supabase_auth
+  crm_lead: public.crm_leads
+  pipeline: public.pipeline_stages
+  commercial_team: public.commercial_teams
+  finance_contracts: public.eva_finance_contracts
+  finance_payments: public.eva_finance_payments
+  finance_receivables: public.eva_finance_receivables
+  finance_payables: public.eva_finance_payables
+  finance_sales_allocations: public.eva_finance_sales_allocations
+  finance_commission_rules: public.eva_finance_commission_rules
+  finance_franchise_programs: public.eva_finance_franchise_programs
+  access_roles: public.user_roles
+  access_membership_permissions: public.crm_empresa_members
+  delivery_outbox: public.message_delivery_outbox
+  agent_jobs: public.agent_message_jobs
+  context_engine: TO_IMPLEMENT_REUSE_CURRENT_RUNTIME_SCOPE
+  command_bus: TO_IMPLEMENT_REUSE_CURRENT_RPCS_AND_COMMAND_PATTERNS
+  event_ledger: TO_IMPLEMENT_REUSE_EXISTING_OUTBOX_AUDIT_AND_TRANSITIONS
+  reason_code_registry: TO_IMPLEMENT
+  customer360: EXTEND_EXISTING_CRM_AND_LEADSHEET
+  workflow_registry: TO_IMPLEMENT_REUSE_ORCHESTRA_PREBUILDS
+
+invariants:
+  preserve_supabase_auth: true
+  alter_current_sso: false
+  forward_fix_only: true
+  destructive_migration: false
+  second_ledger: false
+  second_crm: false
+  second_policy_engine: false
+  second_dispatch_authority: false
+  second_mcp_control_plane: false
+  second_product_authority: false
+  second_context_engine: false
+  second_command_bus: false
+  second_event_ledger: false
+  cross_tenant_widening: false
+  secrets_plaintext: false
+  query_string_secret: false
+  raw_audio_persistence_eva: false
+  real_finance_without_go: false
+  real_mass_send_without_go: false
+  unknown_mcp_default_deny: true
+  stale_branch_global_merge: false
+  remote_function_auto_prune: false
+  browser_service_role: false
+  browser_sensitive_domain_direct_write: false
+  c_level_bypass: false
+  hard_delete_referenced_entities: false
+  stale_or_review_source_drives_runtime: false
+  missing_source_metric_as_zero: false
+
+business_operating_loops:
+  - lead_to_cash
+  - service_to_value
+  - procure_to_pay
+  - record_to_report
+  - hire_to_perform
+  - product_to_operate
+  - govern_to_improve
+
+hotspots:
+  H1: { name: auth_membership_capability_rls_context, merge: serial }
+  H2: { name: migrations_schema_authority, merge: serial }
+  H3: { name: orchestra_dispatch_effects_mcp_integrations_workflows, merge: serial }
+  H4: { name: finance_wallet_treasury_close_intercompany, merge: serial }
+  H5: { name: app_routes_sidebar_product_context_information_architecture, merge: serial }
+  H6: { name: command_bus_event_ledger_customer360_lifecycle, merge: serial }
+  H7: { name: security_privacy_access_secrets_retention, merge: serial }
+
+barriers:
+  - id: A
+    requires:
+      - current_main_sha_frozen
+      - current_production_sha_captured
+      - auth_sso_diff_zero
+      - stable_production_fact_pack_shared
+  - id: B
+    requires:
+      - remote_migration_history_captured
+      - rls_grants_helpers_reconciled
+      - security_definer_grants_classified
+      - migration_timestamps_reserved
+  - id: C
+    requires:
+      - single_context_engine_resolved
+      - single_command_bus_resolved
+      - single_event_ledger_resolved
+      - single_dispatch_authority_resolved
+      - single_effect_authority_resolved
+      - single_mcp_control_plane_resolved
+  - id: D
+    requires:
+      - finance_v11_single_ledger_confirmed
+      - wallet_treasury_writer_authority_resolved
+      - close_and_intercompany_model_resolved
+  - id: E
+    requires:
+      - product_authority_and_routes_reconciled
+      - functional_route_map_reserved
+      - global_hub_information_architecture_reserved
+  - id: F
+    requires:
+      - business_operating_system_capabilities_complete
+      - functional_control_surfaces_complete
+      - no_sensitive_direct_browser_writes
+      - directed_tests_green
+      - negative_tests_green
+      - final_diff_reviewed
+      - final_sha_identified
+
+lanes:
+  - id: LUNA_A
+    domains:
+      - identity
+      - authorization
+      - context_engine
+      - products
+      - crm
+      - customer360
+      - proposals
+      - seller
+      - partners_field
+      - academy
+      - clinic_patient
+      - onboarding_activation
+      - customer_success_support
+      - cardapio
+    forbidden_hotspots_without_barrier: [H3, H4, H6]
+  - id: LUNA_B
+    domains:
+      - policy
+      - knowledge
+      - brand
+      - event_ledger
+      - reason_codes
+      - agents
+      - agent_factory
+      - orchestra
+      - workflow_studio
+      - mcp
+      - notion
+      - chatgpt
+      - codex
+      - integrations
+      - universal_search
+      - notifications_action_center
+      - data_quality
+      - rollout_switchboard
+    forbidden_hotspots_without_barrier: [H1, H4, H6]
+  - id: LUNA_C
+    domains:
+      - dispatch
+      - effects
+      - control_tower
+      - handoffs
+      - voice
+      - elevenlabs
+      - salvy
+      - whatsapp
+      - email
+      - billing_channel_shadow
+      - provider_boundaries
+    forbidden_hotspots_without_barrier: [H1, H4, H6]
+  - id: LUNA_D
+    domains:
+      - finance
+      - treasury
+      - procure_to_pay
+      - collections
+      - suppliers_documents
+      - monthly_close
+      - intercompany
+      - fiscal_accounting_bridge
+      - planning_scenarios
+      - unit_economics
+      - rh
+      - franchises
+      - bi
+      - bids
+      - metrics
+      - incident
+      - retention
+      - purge
+      - security_center
+      - quality
+    forbidden_hotspots_without_barrier: [H1, H3, H6]
+  - id: SOL
+    review_only:
+      - auth_sso
+      - rls_tenancy
+      - security_definer
+      - privacy
+      - command_event_authority
+      - mcp_trust
+      - policy_precedence
+      - dispatch_effects
+      - finance_double_spend_close_distribution
+      - incident_restore
+
+waves:
+  - id: W0
+    title: freeze_capture_reconcile_truth_once
+    owner: terra
+    tasks:
+      - freeze_current_main_sha
+      - capture_public_readyz_release_header_once
+      - capture_vps_active_release_web_scheduler_once
+      - capture_remote_supabase_migration_history_once
+      - capture_remote_edge_function_inventory_jwt_once
+      - run_v11_preflight_schema_contract_readonly
+      - reconcile_rls_grants_helpers_capabilities_once
+      - classify_security_definer_and_private_table_exposure
+      - reconcile_historical_security_findings_current_state
+      - reconcile_live_effect_and_finance_flags_against_eden
+      - classify_runtime_vs_git_delta
+      - reserve_paths_and_migration_timestamps
+      - reserve_functional_route_map
+      - reserve_global_hub_information_architecture
+      - prove_unique_authorities
+      - classify_stale_prs_and_legacy
+      - persist_capture_as_execution_evidence
+
+  - id: W1
+    title: context_identity_customer_product_people
+    lane: LUNA_A
+    tasks:
+      - canonical_context_engine
+      - supabase_single_identity
+      - tenant_scoped_admin_create_user
+      - capability_product_company_matrix
+      - portal_central_logical_retirement
+      - product_registry_context_access
+      - products_functional_workspace
+      - cardapio_prebuild_p0_p1
+      - crm_seller_governance
+      - crm_functional_configuration_workspace
+      - customer360_extend_existing_crm_leadsheet
+      - identity_graph_entity_resolution_commands
+      - proposals_and_contract_handoff
+      - partner_field_acquisition_workspace
+      - team_functional_management_workspace
+      - academy_internal_functional_workspace
+      - remove_academy_external_handoff_normal_flow
+      - clinic_patient_identity
+      - clinic_admin_control_workspace
+      - consent_optout_dedupe_handoff
+      - onboarding_activation_journeys
+      - customer_success_support_renewal_expansion_journeys
+
+  - id: W2
+    title: command_event_intelligence_workflow_mcp_governance
+    lane: LUNA_B
+    tasks:
+      - canonical_command_bus
+      - canonical_event_ledger
+      - reason_code_registry
+      - policy_arbiter
+      - knowledge_offer_brand_registry
+      - governance_functional_workspace
+      - data_quality_entity_resolution_workspace
+      - agent_registry
+      - agent_factory_versions_evals_publish_rollout
+      - agents_functional_configuration
+      - orchestra_m0_shadow_trace
+      - orchestra_functional_control_workspace
+      - workflow_studio_editor_validator_simulator_versions_publish
+      - workflow_shadow_canary_run_console
+      - mcp_internal_live
+      - notion_live_governed
+      - chatgpt_live_governed
+      - codex_live_governed
+      - integrations_control_center_functional
+      - absorb_admin_integrations_and_connect_routes
+      - provider_integration_registry
+      - secret_lifecycle
+      - activation_lifecycle_switchboard
+      - universal_search_command_palette
+      - c_level_action_center_notifications
+
+  - id: W3
+    title: operation_dispatch_control_tower_voice_channels
+    lane: LUNA_C
+    tasks:
+      - dispatch_single_authority
+      - effect_registry
+      - cas_lock_receipt_reconciliation
+      - control_tower_full_funnel_queues_agents_workflows_handoffs_postsale_billing
+      - operational_event_and_sla_metrics
+      - safe_reprocess_and_unknown_reconciliation_commands
+      - voice_job
+      - legacy_transcription_gate
+      - elevenlabs_stt_tts_voice_reply_code
+      - salvy_code_health_webhook_outbox
+      - whatsapp_email_external_gates
+      - communication_controls_bound_to_dispatch_authority
+      - billing_channel_worker_shadow_only
+      - post_sale_channel_effect_boundaries
+
+  - id: W4
+    title: finance_management_people_units_security
+    lane: LUNA_D
+    tasks:
+      - finance_v11_single_ledger
+      - finance_operational_commands_and_approvals
+      - finance_master_data_dimensions
+      - order_to_cash_full_lifecycle
+      - procure_to_pay_supplier_document_commitment_lifecycle
+      - collections_policy_and_shadow_worker
+      - daily_cashflow_readmodel
+      - advanced_reconciliation
+      - treasury_wallet_liquidity_runway
+      - monthly_close_lock_and_reopen_by_approval
+      - fiscal_document_accounting_export_tieout
+      - intercompany_two_sided_reconciliation
+      - budget_forecast_scenarios
+      - unit_economics_and_financial_north_star
+      - profit_distribution_gates
+      - hr_functional_workspace_replace_auto_module
+      - franchises_functional_workspace_replace_auto_module
+      - unit_bi_dedicated_workspace_replace_auto_module
+      - bids_functional_workspace_replace_auto_module
+      - executive_cockpit_actions
+      - central_approvals_workspace
+      - operations_incidents_workspace
+      - security_center_functional_workspace
+      - north_star_anomaly_capacity
+      - kpi_definition_threshold_controls
+
+  - id: W5
+    title: runtime_hardening_usability_quality_release
+    lane: LUNA_D
+    tasks:
+      - incident_registry
+      - retention_scheduler
+      - purge_enforcement
+      - legal_hold
+      - access_review_joiner_mover_leaver
+      - webhook_and_secret_security_hardening
+      - csp_signed_documents_and_upload_security
+      - container_network_supply_chain_hardening_contracts
+      - race_load_cycle
+      - responsive_zero_loading_error_stale_partial_nd_states
+      - role_based_home_and_global_hub_navigation
+      - saved_views_url_filters_bulk_preview_dryrun
+      - contextual_help_academy_knowledge_links
+      - code_splitting
+      - touched_path_lint_typing_cleanup
+      - legacy_feature_supremacy_score
+      - stale_pr_harvest_and_archive
+      - regenerate_runbooks_diagrams
+      - verify_no_control_domain_left_as_generic_datanode
+      - verify_no_sensitive_domain_direct_browser_writes
+
+  - id: W6
+    title: ready_for_real_tests_gate
+    owner: terra
+    tasks:
+      - build_typecheck_lint
+      - migration_pgtap
+      - cross_tenant_capability_negatives
+      - command_bus_and_event_ledger_contract_tests
+      - customer360_identity_consent_privacy_tests
+      - lead_to_cash_end_to_end
+      - service_to_value_end_to_end
+      - procure_to_pay_end_to_end
+      - record_to_report_close_end_to_end
+      - customer_success_support_billing_tests
+      - workflow_agent_version_eval_canary_tests
+      - universal_search_notification_action_center_tests
+      - partner_field_acquisition_tests
+      - finance_close_intercompany_distribution_tests
+      - security_center_and_historical_finding_reconciliation
+      - t01_t30
+      - mcp_negative_pack
+      - notion_negative_pack
+      - mcp_notion_chatgpt_codex_smokes
+      - integration_health_truthfulness
+      - functional_control_surface_tests
+      - maker_checker_sensitive_action_tests
+      - audit_lineage_for_control_actions
+      - no_browser_service_role_tests
+      - no_clevel_bypass_tests
+      - external_effects_fail_closed
+      - release_candidate_readyz
+      - evidence_index
+      - eden_final_state_update
+
+external_gates_only:
+  - external_oauth_or_consent_click
+  - provider_secret_dashboard_action
+  - number_sip_twilio_provisioning
+  - bank_asaas_pix_homologation
+  - real_money_pix_payout_anticipation
+  - dns_external_product_deploy
+  - real_production_canary
+  - whatsapp_email_salvy_real_go
+  - freemobi_cardapio_commercial_launch
+  - mfa_live_decision
+  - real_infrastructure_restore_operation
+  - unresolved_michael_compensation_accounting_tax_base
+  - unresolved_business_financing_40000_terms
+
+backlog_absorption:
+  governance_p0: all
+  p0: all
+  p1: all
+  p2: all_useful_now
+  historical_v12_approved_capabilities: all_relevant
+  yatta_project_conversation_business_rules: reconciled_into_final_rules
+  notion_business_journeys: reconciled
+  stale_pr_reconciliation: true
+  cardapio_p0_p1_prebuild: true
+  final_super_coverage_amendments: true
+  integrations_control_center: true
+  production_cache: true
+  functional_control_surfaces: true
+  business_operating_system_overlay: true
+  finance_control_model: true
+  security_trust_model: true
+
+completion:
+  success_state: EVA_FINAL_BUSINESS_OPERATING_SYSTEM_READY_FOR_REAL_TESTS
+  compatible_parent_state: EVA_FINAL_RUNTIME_READY_FOR_REAL_TESTS
+  forbidden_success_aliases: [PRODUCTION_READY, GO_LIVE, PRODUCTION_PROVED]
+  remaining_internal_functional_backlog_target: 0
+  remaining_missing_recovered_capabilities_target: 0
+  remaining_readonly_control_domains_target: 0
+  remaining_generic_control_surfaces_target: 0
+  remaining_direct_sensitive_browser_writes_target: 0
+  required_clevel_model: CLEVEL_CONTROLS_EVA_EVA_CONTROLS_BUSINESS
+  remaining_allowed_classes: [EXTERNAL_GATE, REAL_TEST, EXPLICIT_PRODUCT_OR_SECURITY_DECISION]

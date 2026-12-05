@@ -1,0 +1,92 @@
+{
+  "schema_version": 5,
+  "source_main_sha": "0d77c0ba10ee7d275a746a639dda6209dd599191",
+  "branch": "agent/eva-v11-consolidated",
+  "phase": "phase_b_scoped_technical_canary",
+  "scope": "production schema installed with a user-scoped internal technical canary; queue, finance automation and external effects remain disabled",
+  "tasks": {
+    "P0": "DONE_PRODUCTION_RECHECK",
+    "P1": "DONE",
+    "DB1": "DONE_HOSTED_PHASE_A",
+    "DB2": "DONE_HOSTED_PHASE_A",
+    "DB3": "DONE_HOSTED_PHASE_A",
+    "DB4": "DONE_HOSTED_PHASE_A_SPLIT_4",
+    "DB5": "DONE_HOSTED_PHASE_A",
+    "DB6": "DONE_HOSTED_PHASE_A_GATE_OFF",
+    "DB7": "DONE_HOSTED_PHASE_A_GATE_OFF",
+    "DB8": "DONE_HOSTED_PHASE_A_GATE_OFF",
+    "DB9": "DONE_HOSTED_PHASE_A_GATE_OFF",
+    "SELLER_RPC": "DONE_HOSTED_PHASE_A_SCOPED_CAPABILITIES",
+    "Q1": "DONE_LOCAL_WORKERS_EXACTLY_ONCE_250K_FAKE",
+    "S1": "DONE_LOCAL_SELLER_SUPERVISOR_GOALS_COMPENSATION",
+    "G1": "DONE_LOCAL_READMODELS_COMMANDS_AUTO_DASHBOARD",
+    "F1": "DONE_LOCAL_DRE_FINANCE_READMODELS_COMMANDS",
+    "R1": "DONE_LOCAL_FRANCHISE_SHARE_CLAWBACK_FINANCE_BI",
+    "L1": "DONE_LOCAL_TENDER_PIPELINE_COSTING_CAPPED_POOL",
+    "B1": "DONE_LOCAL_EXECUTIVE_FRANCHISE_BI_INSIGHTS",
+    "UI1": "DONE_LOCAL_NO_RAW_SCAFFOLD",
+    "T1": "DONE_LOCAL_UNIT_PGTAP_AND_V11_GATE_SMOKE",
+    "PHASE_A": "DONE_SCHEMA_ON_BEHAVIOR_OFF",
+    "CANARY_BACKEND": "DONE_INTERNAL_TEST_SELLER_SCOPED",
+    "CANARY_ROLLBACK": "DONE_DISABLE_VERIFY_REENABLE",
+    "V11_SEARCH_PATH_HARDENING": "DONE_HOSTED_ADVISOR_VERIFIED",
+    "PHASE_B_FINAL_CI": "DONE_GREEN_41FAC667"
+  },
+  "production_evidence": {
+    "supabase_project_ref": "cuzhggjtfamlhdvbzafj",
+    "hosted_v11_migrations": 19,
+    "runtime_gates_enabled": 0,
+    "feature_flag_defaults_enabled": 0,
+    "feature_flag_overrides_enabled": 2,
+    "canary_allowed_user_id": "e2abf753-73d7-4e1f-88ed-7aad93764b9d",
+    "canary_flags": ["eva.goals", "eva.seller_workspace"],
+    "canary_non_target_user_flags_verified_off": true,
+    "canary_read_models_verified": [
+      "eva_my_runtime_context",
+      "eva_seller_workspace_summary",
+      "eva_seller_action_queue",
+      "eva_goals_summary"
+    ],
+    "canary_rollback_drill": "disable -> verify false -> re-enable",
+    "queue_kernel_campaigns_enabled": 0,
+    "pgmq_queue_count": 10,
+    "pgmq_messages": 0,
+    "seller_rpc_count": 6,
+    "legacy_role_wildcard_in_effective_capability_function": false,
+    "executive_ceo_full_template_wildcard_is_explicit": true,
+    "external_effects": "whatsapp/email/erp/salvy disabled",
+    "real_provider_side_effects": 0,
+    "v11_mutable_search_path_warnings_remaining": 0
+  },
+  "validation_evidence": {
+    "database": "full disposable Supabase migration history + pgTAP green on head 41fac6678dc00ea4f95b08c3680dc124a3794c2c",
+    "quality": "format, TypeScript, workers, lint, coverage, migrations+pgTAP, build Linux, E2E, Docker, secret scan and production dependency audit green on head 41fac6678dc00ea4f95b08c3680dc124a3794c2c",
+    "queue": "persistent workers typecheck; retry/DLQ/effect-lock/device-capacity/idempotency mechanisms present; production PGMQ queues remain empty",
+    "synthetic_load": "250000 fake-provider jobs completed with confirmed+rejected+unknown=size invariant",
+    "routes": "18 V11 modules wired; 4 custom pages and 14 configured auto dashboards; zero raw scaffold routes",
+    "rpc_surface": "6 Seller RPCs verified live; scoped runtime context and read models verified for dedicated internal test seller",
+    "security": "three V11 private helper mutable-search-path advisor findings fixed in hosted migration 20260808165445; no V11 mutable-search-path warning remains"
+  },
+  "known_non_blockers": [
+    "historical CANDIDATE provenance comments remain inside some already-materialized migrations/tests",
+    "generic AutoModule dashboards intentionally remain for modules that do not yet need bespoke UX",
+    "legacy repository lint warnings remain warnings only and are outside the V11 completion gate",
+    "Supabase advisor continues to report legacy/intentional SECURITY DEFINER and RLS posture findings outside the V11 canary scope"
+  ],
+  "deferred_live_effect_gates": [
+    "production application/VPS release remains a separate deployment decision",
+    "queue-kernel activation for a real campaign",
+    "finance_posting or sales_commission runtime-gate activation",
+    "real WhatsApp/email/ERP/Salvy provider effects require a separate explicit live-effect authorization and controlled recipient/campaign"
+  ],
+  "rules": {
+    "production_schema": "Phase A installed and history reconciled; Phase B search_path hardening installed",
+    "production_behavior": "only seller_workspace and goals are enabled for one dedicated internal test seller",
+    "external_effects": "disabled",
+    "feature_flags": "all defaults OFF; exactly two user-scoped overrides ON for the internal canary user",
+    "runtime_gates": "finance_posting and sales_commission remain OFF",
+    "queue_kernel": "no campaign enabled",
+    "database_migration_owner": "single serialized DB lane",
+    "vps_checkout": "production application checkout unchanged"
+  }
+}

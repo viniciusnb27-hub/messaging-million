@@ -1,0 +1,23 @@
+[Unit]
+Description=EVA Queue Planner
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=deploy
+WorkingDirectory=/opt/eva/app
+EnvironmentFile=/opt/eva/config/queue-worker.env
+ExecStart=/usr/bin/env bun workers/eva-queue/src/planner.ts
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=45
+KillSignal=SIGTERM
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/eva
+
+[Install]
+WantedBy=multi-user.target

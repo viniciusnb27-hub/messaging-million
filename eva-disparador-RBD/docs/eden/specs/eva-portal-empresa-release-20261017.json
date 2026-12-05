@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-RELEASE3-PORTAL-EMPRESA-1-4-VIDAS-20261017",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-17",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_RELEASE3_PORTAL_EMPRESA_1_4_VIDAS_PR_442",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261017120000_eva_patient_plan_company_1_4_lives.sql"],
+      "edgeFunctions": ["eva-patient-plan-checkout", "eva-finance-mobimedical-plan-offers"],
+      "application": true,
+      "rule": "This manifest prepares one owner-authorized, narrowly scoped release for PR #442. Preview reconciles only the one listed forward migration. Apply requires exact-main successful CI, a clean scoped remote migration preview, and separate exact-SHA production authorization, and then applies that migration, deploys only the two listed Edge Functions without pruning, and publishes the matching immutable application SHA. The migration lets the existing patient plan checkout sell 'Empresa 1 a 4 vidas' (R$39.90 per life, numeric CNPJ payer, buyer as life 1, every life an LSX Individual 203 holder). It creates no offer, catalog binding, charge or provider customer, changes no WhatsApp AI routing, and does not change providers, secrets, runtime environment, scheduler, billing or external effects."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true,
+    "companyOfferCreationNotIncluded": true,
+    "companyCatalogApprovalNotIncluded": true,
+    "aiRoutingChangeNotIncluded": true
+  },
+  "domains": {
+    "eva_portal_empresa_20261017": {
+      "migrationsPrefix": ["20261017120000"],
+      "migrations": ["20261017120000_eva_patient_plan_company_1_4_lives.sql"],
+      "edgeFunctions": ["eva-patient-plan-checkout", "eva-finance-mobimedical-plan-offers"],
+      "application": true,
+      "rule": "Preview reconciles only the one listed forward migration. Apply only after exact-SHA successful main CI, a clean preview receipt, and separate production authorization; deploy only the two listed Edge Functions without pruning and publish the matching immutable application SHA. No offer creation, catalog approval, charge, provider activation, AI routing, runtime environment, secret, scheduler, billing or external-effect mutation."
+    }
+  }
+}

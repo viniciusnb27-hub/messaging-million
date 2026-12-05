@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 3,
+  "status": "PASS",
+  "implementationHeadSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+  "lanes": {
+    "LUNA_A": {
+      "result": "PASS",
+      "headSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+      "tests": [
+        "database.log: eva_client_clinic_operating_model (25/25), eva_clinic_authorization_negatives (27/27), eva_product_configuration_read_gates PASS",
+        "build-e2e.log: 24 Playwright PASS"
+      ],
+      "findings": []
+    },
+    "LUNA_B": {
+      "result": "PASS",
+      "headSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+      "tests": [
+        "database.log: eva_agent_workflow_governance and eva_notion_governed_candidate_changes PASS",
+        "tests-edge.log: 100 files / 465 tests PASS"
+      ],
+      "findings": []
+    },
+    "LUNA_C": {
+      "result": "PASS",
+      "headSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+      "tests": [
+        "database.log: distribution queue, fake claim atomicity, delivery outbox and canary authorization PASS",
+        "tests-edge.log: 100 files / 465 tests PASS"
+      ],
+      "findings": []
+    },
+    "LUNA_D": {
+      "result": "PASS",
+      "headSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+      "tests": [
+        "database.log: financial-intelligence, advanced, capital-allocation, finance-governed-semantics and finance-maximum runtime PASS",
+        "finance-maximum.log: Finance Maximum directed runtime PASS"
+      ],
+      "findings": []
+    },
+    "W5_HARDENING": {
+      "result": "PASS",
+      "headSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+      "tests": [
+        "app-quality.log: format, CI quality-storm contract and secret reconciliation PASS",
+        "database.log: privacy retention and private exposure boundary PASS"
+      ],
+      "findings": []
+    },
+    "W6_INTEGRATED_QA": {
+      "result": "PASS",
+      "headSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+      "tests": [
+        "PASS.json: full local content-addressed precertification PASS in 134 seconds",
+        "supplemental-proof-map.json: security, tenant/product/capability, concurrency and eight business cycles PASS"
+      ],
+      "findings": []
+    },
+    "TERRA_INTEGRATION": {
+      "result": "PASS",
+      "headSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+      "tests": [
+        "PASS.json: full local content-addressed precertification PASS in 134 seconds",
+        "{app-quality,tests-edge,database,build-e2e}.log: integrated quality PASS"
+      ],
+      "findings": []
+    }
+  },
+  "coordination": {
+    "SOL": {
+      "role": "FINAL_COORDINATOR",
+      "result": "PASS",
+      "requiredAsIndependentProofLane": false,
+      "deepEscalationRequiredForPass": false,
+      "sharedFileMutationSerialization": true,
+      "reconciliation": "docs/eden/evidence/PR156-SOL-COORDINATION-RECONCILIATION-20260820.json"
+    }
+  },
+  "optionalEscalations": {
+    "SOL_DEEP": {
+      "result": "NOT_USED",
+      "requiredForPass": false,
+      "reasonCode": null,
+      "terraBlocker": null,
+      "dossier": null
+    }
+  },
+  "rule": "Each lane result is an integrated same-SHA acceptance result, not a claim that a historical worker identity ran independently. The cited logs bind its relevant directed suites to the full 134-second content-addressed precertification. Sol coordinates the final execution and serializes shared mutations, but is not a mandatory independent proof lane; deep Sol escalation remains exceptional."
+}

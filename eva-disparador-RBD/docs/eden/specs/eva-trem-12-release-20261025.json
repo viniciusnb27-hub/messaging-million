@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-12-RELEASE-20261025",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-25",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_12_20261025",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261026190000_eva_vendedor_leads_qualificados.sql",
+        "20261026190100_eva_supervisao_meta_real.sql",
+        "20261026190200_eva_vendedor_envio_conversa.sql",
+        "20261026190300_eva_crm_leads_indice_carteira.sql",
+        "20261026190400_eva_empresa_usuarios_gestao.sql",
+        "20261026190500_eva_crm_materialize_archived_lead.sql",
+        "20261026190600_eva_optout_per_product.sql",
+        "20261026190700_eva_campaign_reply_window.sql"
+      ],
+      "edgeFunctions": [
+        "admin-create-user",
+        "ai-report-openai",
+        "appointment-reminders-cron",
+        "asaas-payment-inbox-worker",
+        "blast-processor",
+        "email-delivery-worker",
+        "eva-system-health-alert",
+        "evolution-webhook",
+        "followup-cron",
+        "followup-engine",
+        "process-message",
+        "process-message-worker",
+        "send-media",
+        "send-message",
+        "transfer-on-pause",
+        "uazapi-webhook"
+      ],
+      "application": true,
+      "rule": "Twelfth release train, from main eb344ea2 (#803, train 11). PRs merged with --no-ff in migration order: #799 (CRM G4: seller qualified leads, supervision goal, seller send from the conversation, lead portfolio index, company users management; Edge admin-create-user) and #800 (inbound WhatsApp G5: materialize an archived lead, opt-out per product, campaign reply window; Edge ai-report-openai, evolution-webhook, followup-cron, followup-engine, process-message, process-message-worker and uazapi-webhook; the shared opt-out, inbound and campaign-reply modules it changes also reach appointment-reminders-cron, asaas-payment-inbox-worker, blast-processor, email-delivery-worker, eva-system-health-alert, send-media, send-message and transfer-on-pause, redeployed with it). #801 (supervisor franchise scope) stays out: its CI is red (e2e supervisor Academy and pgTAP permission). Each PR's own train scope is folded into this one. Migrations apply in timestamp order; then the listed Edge Functions; then the application. scripts/eden/check-trem-unico-release-scope.mjs --scope eva_trem_12_20261025 fails when main or production has a migration or a changed Edge Function outside this scope. Every behaviour that can reach a provider stays behind its existing default-off flag. No secret, runtime environment, DNS, scheduler or billing mutation. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization from the owner."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "eb344ea2c8874a3f66a882224e8ae3c5a82ea0b9",
+    "rule": "main after #803 (train eva_trem_11_20261025); production is expected to carry every migration up to 20261026170000 before this train's preview. Every migration added to main after it must be in this scope, and every Edge Function whose static import closure changed after it must be in edgeFunctions or in edgeFunctionsDeferred with a reason. Renumbered after train 11 (production already carried 20261026120000, 20261026160000 and 20261026170000, so the preview refused the older versions): 20261026130000..130400 (#799) became 20261026190000..190400 and 20261026140000..140200 (#800) became 20261026190500..190700, order kept.",
+    "renumbered": {
+      "20261026130000": "20261026190000",
+      "20261026130100": "20261026190100",
+      "20261026130200": "20261026190200",
+      "20261026130300": "20261026190300",
+      "20261026130400": "20261026190400",
+      "20261026140000": "20261026190500",
+      "20261026140100": "20261026190600",
+      "20261026140200": "20261026190700"
+    },
+    "outOfOrderSince": "20261016000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) waits for owner review"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 is built on #706 and waits with it"
+      }
+    ]
+  },
+  "pullRequests": {
+    "crm": [799],
+    "whatsapp": [800]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://paciente.yattatecnologia.com/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://paciente.yattatecnologia.com/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_12_20261025": {
+      "memberDomains": ["eva_crm_vendedor_g4_20261026", "eva_whatsapp_entrada_g5_20261026"],
+      "migrationsPrefix": [
+        "20261026190000",
+        "20261026190100",
+        "20261026190200",
+        "20261026190300",
+        "20261026190400",
+        "20261026190500",
+        "20261026190600",
+        "20261026190700"
+      ],
+      "migrations": [
+        "20261026190000_eva_vendedor_leads_qualificados.sql",
+        "20261026190100_eva_supervisao_meta_real.sql",
+        "20261026190200_eva_vendedor_envio_conversa.sql",
+        "20261026190300_eva_crm_leads_indice_carteira.sql",
+        "20261026190400_eva_empresa_usuarios_gestao.sql",
+        "20261026190500_eva_crm_materialize_archived_lead.sql",
+        "20261026190600_eva_optout_per_product.sql",
+        "20261026190700_eva_campaign_reply_window.sql"
+      ],
+      "edgeFunctions": [
+        "admin-create-user",
+        "ai-report-openai",
+        "appointment-reminders-cron",
+        "asaas-payment-inbox-worker",
+        "blast-processor",
+        "email-delivery-worker",
+        "eva-system-health-alert",
+        "evolution-webhook",
+        "followup-cron",
+        "followup-engine",
+        "process-message",
+        "process-message-worker",
+        "send-media",
+        "send-message",
+        "transfer-on-pause",
+        "uazapi-webhook"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Preview reconciles exactly the forward migrations of the member domains of the backend package, which must equal the list above. Apply only after exact-SHA successful main CI, a clean preview receipt and separate owner production authorization; the apply run applies the migrations, deploys the listed Edge Functions and the application, then runs the post-deploy checks. No provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

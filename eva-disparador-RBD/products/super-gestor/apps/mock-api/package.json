@@ -1,0 +1,19 @@
+{
+  "name": "@yatta/mock-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "build": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@yatta/domain": "workspace:*",
+    "@yatta/integrations": "workspace:*",
+    "zod": "^4.4.3"
+  }
+}

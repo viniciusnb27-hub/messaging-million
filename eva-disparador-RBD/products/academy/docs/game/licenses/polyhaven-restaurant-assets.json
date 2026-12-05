@@ -1,0 +1,257 @@
+{
+  "acquiredAt": "2026-07-11T15:00:02.498Z",
+  "assets": [
+    {
+      "id": "dining_chair_02",
+      "source": "https://polyhaven.com/a/dining_chair_02",
+      "api": "https://api.polyhaven.com/files/dining_chair_02",
+      "supplier": "Poly Haven",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "commercialUse": true,
+      "webDistribution": true,
+      "resolution": "1K",
+      "files": [
+        {
+          "path": ".omx/cache/polyhaven/dining_chair_02/dining_chair_02_1k.gltf",
+          "bytes": 2723,
+          "md5": "5aff75016e0943e84161de89dcc3ceb8",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/dining_chair_02/dining_chair_02_1k.gltf"
+        },
+        {
+          "path": ".omx/cache/polyhaven/dining_chair_02/dining_chair_02.bin",
+          "bytes": 544592,
+          "md5": "b7f8a91c0a5249d02de7885f3b242c4e",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/dining_chair_02/dining_chair_02.bin"
+        },
+        {
+          "path": ".omx/cache/polyhaven/dining_chair_02/textures/dining_chair_02_nor_gl_1k.jpg",
+          "bytes": 119612,
+          "md5": "9c0e1003f9c8859a2e5c2c7f92a8f238",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dining_chair_02/dining_chair_02_nor_gl_1k.jpg"
+        },
+        {
+          "path": ".omx/cache/polyhaven/dining_chair_02/textures/dining_chair_02_diff_1k.jpg",
+          "bytes": 91518,
+          "md5": "6b7b8e4ac0a3aad9ecdf314a97b0ef75",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dining_chair_02/dining_chair_02_diff_1k.jpg"
+        },
+        {
+          "path": ".omx/cache/polyhaven/dining_chair_02/textures/dining_chair_02_arm_1k.jpg",
+          "bytes": 162630,
+          "md5": "2b16c9ddb3ea83d200b02de54a4fdcb8",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dining_chair_02/dining_chair_02_arm_1k.jpg"
+        }
+      ]
+    },
+    {
+      "id": "bar_chair_round_01",
+      "source": "https://polyhaven.com/a/bar_chair_round_01",
+      "api": "https://api.polyhaven.com/files/bar_chair_round_01",
+      "supplier": "Poly Haven",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "commercialUse": true,
+      "webDistribution": true,
+      "resolution": "1K",
+      "files": [
+        {
+          "path": ".omx/cache/polyhaven/bar_chair_round_01/bar_chair_round_01_1k.gltf",
+          "bytes": 2833,
+          "md5": "86fccd0ffcf70b942d1b2ff70445c2b9",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/bar_chair_round_01/bar_chair_round_01_1k.gltf"
+        },
+        {
+          "path": ".omx/cache/polyhaven/bar_chair_round_01/textures/bar_chair_round_01_arm_1k.jpg",
+          "bytes": 751149,
+          "md5": "48228bfd8b20bf805fd78b1198d5a67f",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/bar_chair_round_01/bar_chair_round_01_arm_1k.jpg"
+        },
+        {
+          "path": ".omx/cache/polyhaven/bar_chair_round_01/bar_chair_round_01.bin",
+          "bytes": 1017152,
+          "md5": "3b9777a403670ddbde5cda533a5359ae",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/bar_chair_round_01/bar_chair_round_01.bin"
+        },
+        {
+          "path": ".omx/cache/polyhaven/bar_chair_round_01/textures/bar_chair_round_01_diff_1k.jpg",
+          "bytes": 599006,
+          "md5": "f2f927c0536c4570fddb3825da824f36",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/bar_chair_round_01/bar_chair_round_01_diff_1k.jpg"
+        },
+        {
+          "path": ".omx/cache/polyhaven/bar_chair_round_01/textures/bar_chair_round_01_nor_gl_1k.jpg",
+          "bytes": 442193,
+          "md5": "6c93ccdb5df8cf731f52be5a4e0317bb",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/bar_chair_round_01/bar_chair_round_01_nor_gl_1k.jpg"
+        }
+      ]
+    },
+    {
+      "id": "small_wooden_table_01",
+      "source": "https://polyhaven.com/a/small_wooden_table_01",
+      "api": "https://api.polyhaven.com/files/small_wooden_table_01",
+      "supplier": "Poly Haven",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "commercialUse": true,
+      "webDistribution": true,
+      "resolution": "1K",
+      "files": [
+        {
+          "path": ".omx/cache/polyhaven/small_wooden_table_01/small_wooden_table_01_1k.gltf",
+          "bytes": 2764,
+          "md5": "716b66952dc473d09a3ac5f48ef50a68",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/small_wooden_table_01/small_wooden_table_01_1k.gltf"
+        },
+        {
+          "path": ".omx/cache/polyhaven/small_wooden_table_01/textures/small_wooden_table_01_arm_1k.jpg",
+          "bytes": 154335,
+          "md5": "a208088048520cc6d774316c3b49cd53",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/small_wooden_table_01/small_wooden_table_01_arm_1k.jpg"
+        },
+        {
+          "path": ".omx/cache/polyhaven/small_wooden_table_01/small_wooden_table_01.bin",
+          "bytes": 92428,
+          "md5": "d4384b662a532853084edd70adb16ed5",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/small_wooden_table_01/small_wooden_table_01.bin"
+        },
+        {
+          "path": ".omx/cache/polyhaven/small_wooden_table_01/textures/small_wooden_table_01_diff_1k.jpg",
+          "bytes": 138301,
+          "md5": "cc2a3aad1992a1cb09dd407def42d102",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/small_wooden_table_01/small_wooden_table_01_diff_1k.jpg"
+        },
+        {
+          "path": ".omx/cache/polyhaven/small_wooden_table_01/textures/small_wooden_table_01_nor_gl_1k.jpg",
+          "bytes": 26935,
+          "md5": "f0165b5497307f371746815d7bd5d526",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/small_wooden_table_01/small_wooden_table_01_nor_gl_1k.jpg"
+        }
+      ]
+    },
+    {
+      "id": "potted_plant_02",
+      "source": "https://polyhaven.com/a/potted_plant_02",
+      "api": "https://api.polyhaven.com/files/potted_plant_02",
+      "supplier": "Poly Haven",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "commercialUse": true,
+      "webDistribution": true,
+      "resolution": "1K",
+      "files": [
+        {
+          "path": ".omx/cache/polyhaven/potted_plant_02/potted_plant_02_1k.gltf",
+          "bytes": 6653,
+          "md5": "9999d7e6c51018a85551840e1bdae656",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/potted_plant_02/potted_plant_02_1k.gltf"
+        },
+        {
+          "path": ".omx/cache/polyhaven/potted_plant_02/textures/potted_plant_02_leaves_diff_1k.jpg",
+          "bytes": 167700,
+          "md5": "e8a026bd7bfa6497729d855c59da03ce",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_leaves_diff_1k.jpg"
+        },
+        {
+          "path": ".omx/cache/polyhaven/potted_plant_02/potted_plant_02.bin",
+          "bytes": 1852244,
+          "md5": "cdbd4619b2596c9c469ad34676085fa8",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/potted_plant_02/potted_plant_02.bin"
+        },
+        {
+          "path": ".omx/cache/polyhaven/potted_plant_02/textures/potted_plant_02_pot_rough_1k.jpg",
+          "bytes": 114886,
+          "md5": "68ed80fa32791fb0e81df61a75de40b4",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_pot_rough_1k.jpg"
+        },
+        {
+          "path": ".omx/cache/polyhaven/potted_plant_02/textures/potted_plant_02_leaves_rough_1k.jpg",
+          "bytes": 102396,
+          "md5": "ba934a78cc6496d934c014eb8a33af37",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_leaves_rough_1k.jpg"
+        },
+        {
+          "path": ".omx/cache/polyhaven/potted_plant_02/textures/potted_plant_02_pot_diff_1k.jpg",
+          "bytes": 155244,
+          "md5": "97e149c93eb0d962e491d4c82d3ce477",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_pot_diff_1k.jpg"
+        },
+        {
+          "path": ".omx/cache/polyhaven/potted_plant_02/textures/potted_plant_02_leaves_nor_gl_1k.jpg",
+          "bytes": 127232,
+          "md5": "2420d5c0ab87426f5318a5e91d1ea3bb",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_leaves_nor_gl_1k.jpg"
+        },
+        {
+          "path": ".omx/cache/polyhaven/potted_plant_02/textures/potted_plant_02_pot_nor_gl_1k.jpg",
+          "bytes": 108343,
+          "md5": "fbb44ccc1c6564b2837b79a11ed45d58",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_pot_nor_gl_1k.jpg"
+        }
+      ]
+    },
+    {
+      "id": "electric_stove",
+      "source": "https://polyhaven.com/a/electric_stove",
+      "api": "https://api.polyhaven.com/files/electric_stove",
+      "supplier": "Poly Haven",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "commercialUse": true,
+      "webDistribution": true,
+      "resolution": "1K",
+      "files": [
+        {
+          "path": ".omx/cache/polyhaven/electric_stove/electric_stove_1k.gltf",
+          "bytes": 31234,
+          "md5": "1ec96abe416e022f792ace742d33947a",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/electric_stove/electric_stove_1k.gltf"
+        },
+        {
+          "path": ".omx/cache/polyhaven/electric_stove/electric_stove.bin",
+          "bytes": 462956,
+          "md5": "9846b43c4af868f79a95635fb9bd354d",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/electric_stove/electric_stove.bin"
+        },
+        {
+          "path": ".omx/cache/polyhaven/electric_stove/textures/electric_stove_nor_gl_1k.jpg",
+          "bytes": 427043,
+          "md5": "611bcfac2fc0eb84c8727bee1d2bfc15",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/electric_stove/electric_stove_nor_gl_1k.jpg"
+        },
+        {
+          "path": ".omx/cache/polyhaven/electric_stove/textures/electric_stove_arm_1k.jpg",
+          "bytes": 677547,
+          "md5": "f6dd650e669f6cb8f767265a3cf80f95",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/electric_stove/electric_stove_arm_1k.jpg"
+        },
+        {
+          "path": ".omx/cache/polyhaven/electric_stove/textures/electric_stove_diff_1k.jpg",
+          "bytes": 446916,
+          "md5": "dd6ba5a62587e4172853321ec58388fe",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/electric_stove/electric_stove_diff_1k.jpg"
+        }
+      ]
+    },
+    {
+      "id": "warm_restaurant",
+      "source": "https://polyhaven.com/a/warm_restaurant",
+      "api": "https://api.polyhaven.com/files/warm_restaurant",
+      "supplier": "Poly Haven",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "commercialUse": true,
+      "webDistribution": true,
+      "resolution": "1K HDR",
+      "files": [
+        {
+          "path": ".omx/cache/polyhaven/warm_restaurant/warm_restaurant_1k.hdr",
+          "bytes": 1662018,
+          "md5": "0c59f97f387dbc027452bbb9330183a8",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/warm_restaurant_1k.hdr"
+        }
+      ]
+    }
+  ]
+}

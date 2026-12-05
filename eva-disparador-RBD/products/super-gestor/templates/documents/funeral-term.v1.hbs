@@ -1,0 +1,19 @@
+<h1>Termo de Adesão ao Plano Funerário</h1>
+<p><strong>RASCUNHO JURÍDICO — SUBSTITUIR PELO TEXTO APROVADO.</strong></p>
+<p>A
+  {{organization.legalName}}, denominada CONTRATADA, e
+  {{holder.fullName}}, denominado CONTRATANTE, registram a adesão ao produto funerário descrito
+  neste pacote.</p>
+<h2>Beneficiários</h2>
+<ul>
+  <li>{{holder.fullName}} — titular</li>
+  {{#each members}}<li>{{fullName}} — {{relationship}}</li>{{/each}}
+</ul>
+<h2>Coberturas</h2>
+<ul>
+  {{#each benefits}}
+    {{#if included}}<li>{{name}}</li>{{/if}}
+  {{/each}}
+</ul>
+<h2>Cláusulas</h2>
+<p>{{legalClauses.funeral}}</p>

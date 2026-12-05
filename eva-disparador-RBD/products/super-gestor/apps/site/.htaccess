@@ -1,0 +1,66 @@
+# Celomar Automóveis — site público (Hostinger / Apache ou LiteSpeed).
+# Suba este arquivo junto com os demais, na raiz de public_html.
+
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+AddDefaultCharset utf-8
+AddType image/svg+xml .svg
+AddType application/manifest+json .webmanifest
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # HTTPS obrigatório.
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # www -> domínio principal.
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
+  # Atalhos para a plataforma de gestão.
+  RewriteRule ^segunda-via/?$ https://gestao.celomarautomoveis.com/segunda-via [L,R=302]
+  RewriteRule ^(pagar|pagamento|parcela)/?$ https://gestao.celomarautomoveis.com/segunda-via [L,R=302,NC]
+  RewriteRule ^(login|lojista|gestao)/?$ https://gestao.celomarautomoveis.com/login [L,R=302,NC]
+
+  # URL amigável da política de privacidade.
+  RewriteRule ^privacidade/?$ /privacidade.html [L]
+
+  # Arquivos internos que não devem ser servidos.
+  RewriteRule (^|/)(README\.md|\.git) - [F,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  # A vitrine e as fotos vêm do Supabase (*.supabase.co). Sem script inline.
+  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.supabase.co; font-src 'self'; connect-src 'self' https://*.supabase.co; upgrade-insecure-requests"
+
+  # Cache: HTML sempre revalidado; config.js curto (é editado à mão);
+  # CSS/JS versionados por ?v=; imagens por 30 dias.
+  <FilesMatch "\.(html)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "^config\.js$">
+    Header set Cache-Control "public, max-age=300"
+  </FilesMatch>
+  <FilesMatch "^(app\.js|styles\.css)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  <FilesMatch "\.(svg|png|jpe?g|webp|ico)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  <FilesMatch "\.(txt|xml)$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript image/svg+xml application/json text/plain application/xml
+</IfModule>

@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-5-RELEASE-20261024",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-24",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_5_20261024",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261024260000_eva_inbound_campaign_reply_eligibility.sql",
+        "20261024260100_eva_receptive_continuous_scope_expiry.sql",
+        "20261024260200_eva_agent_job_duplicate_webhook.sql",
+        "20261024260300_eva_phone_landline_no_ninth_digit.sql"
+      ],
+      "edgeFunctions": [
+        "appointment-reminders-cron",
+        "blast-processor",
+        "check-webhook",
+        "chip-pipeline",
+        "device-connect",
+        "device-diagnostics",
+        "device-disconnect",
+        "device-status",
+        "elevenlabs-voice-control",
+        "email-delivery-worker",
+        "eva-patient-auth-notify",
+        "eva-patient-auth-send-sms",
+        "eva-patient-first-access-otp-worker",
+        "eva-patient-self-registration-complete",
+        "eva-patient-self-registration-start",
+        "evolution-webhook",
+        "followup-cron",
+        "gestor-notification-worker",
+        "gestor-outbox-worker",
+        "process-message",
+        "process-message-worker",
+        "salvy-reconnect",
+        "send-media",
+        "send-message",
+        "transfer-on-pause",
+        "uazapi-webhook"
+      ],
+      "application": true,
+      "rule": "Fifth release train (third wave of train 3), from main 015678d8 after train 4 (#732). PRs in merge order: #724 (head 580d251c, WhatsApp front: CRM-02/03/05/07/13/14, dispatch, landline phones without the ninth digit, duplicate webhook jobs, receptive continuous scope expiry, and the inbound campaign reply eligibility that replaced #721, so a reply to an expired campaign reaches the receptive SPIN) and #733 (patient self-registration logs the decoy reason without PII in the Edge and the BFF; form without native browser validation). The four #724 migrations are renumbered 20261024260000-260300 so they follow 20261024250000 of train 4. The train merge keeps the SPIN prompt sentence of #731 already on main. Migrations apply in timestamp order; then the Edge Functions whose import closure changed since the train baseline (the shared phone, opt-out, message delivery and campaign reply modules reach many functions); then the application. scripts/eden/check-trem-unico-release-scope.mjs --scope eva_trem_5_20261024 fails when main or production has a migration or a changed Edge Function outside this scope. Every behaviour that can reach a provider stays behind its existing default-off flag; this release turns none of them on. No secret, runtime environment, DNS, scheduler or billing mutation. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization from the owner."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "015678d8186eb477bbb8ac88cc0d46f8c267c27f",
+    "rule": "main after train 4 (#732) merged (015678d8); production is expected to carry every train 4 migration (up to 20261024250000) before this train's preview. Every migration added to main after it must be in this scope, and every Edge Function whose static import closure changed after it must be in edgeFunctions or in edgeFunctionsDeferred with a reason. With the production history, a baseline migration at or after outOfOrderSince that production lacks is an error. forbiddenMigrations are never in the scope and the check fails while main has them.",
+    "renumbered": {},
+    "outOfOrderSince": "20261016000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) waits for owner review"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 is built on #706 and waits with it"
+      }
+    ]
+  },
+  "pullRequests": {
+    "whatsapp": [724],
+    "portal_paciente": [733]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://paciente.yattatecnologia.com/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://paciente.yattatecnologia.com/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_5_20261024": {
+      "memberDomains": ["eva_whatsapp_frente4_20261024"],
+      "migrationsPrefix": ["20261024260000", "20261024260100", "20261024260200", "20261024260300"],
+      "migrations": [
+        "20261024260000_eva_inbound_campaign_reply_eligibility.sql",
+        "20261024260100_eva_receptive_continuous_scope_expiry.sql",
+        "20261024260200_eva_agent_job_duplicate_webhook.sql",
+        "20261024260300_eva_phone_landline_no_ninth_digit.sql"
+      ],
+      "edgeFunctions": [
+        "appointment-reminders-cron",
+        "blast-processor",
+        "check-webhook",
+        "chip-pipeline",
+        "device-connect",
+        "device-diagnostics",
+        "device-disconnect",
+        "device-status",
+        "elevenlabs-voice-control",
+        "email-delivery-worker",
+        "eva-patient-auth-notify",
+        "eva-patient-auth-send-sms",
+        "eva-patient-first-access-otp-worker",
+        "eva-patient-self-registration-complete",
+        "eva-patient-self-registration-start",
+        "evolution-webhook",
+        "followup-cron",
+        "gestor-notification-worker",
+        "gestor-outbox-worker",
+        "process-message",
+        "process-message-worker",
+        "salvy-reconnect",
+        "send-media",
+        "send-message",
+        "transfer-on-pause",
+        "uazapi-webhook"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Preview reconciles exactly the forward migrations of the member domains of the backend package, which must equal the list above. Apply only after exact-SHA successful main CI, a clean preview receipt and separate owner production authorization; the apply run applies the migrations, deploys the listed Edge Functions and the application, then runs the post-deploy checks. No provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

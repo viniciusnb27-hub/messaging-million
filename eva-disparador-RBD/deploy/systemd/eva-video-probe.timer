@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the EVA video consultation probe once a day (09:00 America/Sao_Paulo)
+
+[Timer]
+OnCalendar=*-*-* 12:00:00 UTC
+Persistent=true
+RandomizedDelaySec=120
+
+[Install]
+WantedBy=timers.target

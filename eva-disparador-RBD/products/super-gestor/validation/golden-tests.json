@@ -1,0 +1,85 @@
+{
+  "ok": true,
+  "total": 5,
+  "passed": 5,
+  "results": [
+    {
+      "tenantSlug": "celomar-patrimonio",
+      "code": "VEHICLE_12_INSTALLMENTS_DEMO",
+      "pass": true,
+      "expected": {
+        "financedPrincipalCents": 4800000,
+        "installmentCents": 400000
+      },
+      "actual": {
+        "financedPrincipalCents": 4800000,
+        "installmentCents": 400000
+      }
+    },
+    {
+      "tenantSlug": "celomar-patrimonio",
+      "code": "PROPERTY_RENT_OVERDUE_DEMO",
+      "pass": true,
+      "expected": {
+        "lateFeeCents": 3000,
+        "interestCents": 4950,
+        "updatedAmountCents": 157950
+      },
+      "actual": {
+        "lateFeeCents": 3000,
+        "interestCents": 4950,
+        "updatedAmountCents": 157950
+      }
+    },
+    {
+      "tenantSlug": "celomar-patrimonio",
+      "code": "VEHICLE_WEEKLY_RENT_DEMO",
+      "pass": true,
+      "expected": {
+        "periodCents": 280000,
+        "totalCents": 292500
+      },
+      "actual": {
+        "periodCents": 280000,
+        "totalCents": 292500
+      }
+    },
+    {
+      "tenantSlug": "luto-cruzeiro",
+      "code": "FUNERAL_ONE_LIFE_DEMO",
+      "pass": true,
+      "expected": {
+        "adhesionTotalCents": 50000,
+        "firstInstallmentCents": 5000,
+        "maintenanceCents": 500,
+        "firstCycleCents": 5500
+      },
+      "actual": {
+        "adhesionTotalCents": 50000,
+        "firstInstallmentCents": 5000,
+        "maintenanceCents": 500,
+        "firstCycleCents": 5500
+      }
+    },
+    {
+      "tenantSlug": "luto-cruzeiro",
+      "code": "COMBO_THREE_LIVES_DEMO",
+      "pass": true,
+      "expected": {
+        "adhesionTotalCents": 150000,
+        "firstInstallmentCents": 15000,
+        "maintenanceCents": 1500,
+        "telemedicineCents": 11970,
+        "firstCycleCents": 28470
+      },
+      "actual": {
+        "adhesionTotalCents": 150000,
+        "firstInstallmentCents": 15000,
+        "maintenanceCents": 1500,
+        "telemedicineCents": 11970,
+        "firstCycleCents": 28470
+      }
+    }
+  ],
+  "generatedAt": "2026-09-20T19:49:13.516Z"
+}

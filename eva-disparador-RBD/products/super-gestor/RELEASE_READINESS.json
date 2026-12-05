@@ -1,0 +1,28 @@
+{
+  "product": "YATTA_SUPER_GESTOR",
+  "version": "3.0.0",
+  "pilot": {
+    "luto": {
+      "ready": true,
+      "warnings": 14,
+      "blockers": 0
+    },
+    "celomar": {
+      "ready": true,
+      "warnings": 11,
+      "blockers": 0
+    }
+  },
+  "production": {
+    "luto": {
+      "ready": false,
+      "warnings": 0,
+      "blockers": 14
+    },
+    "celomar": {
+      "ready": false,
+      "warnings": 0,
+      "blockers": 13
+    }
+  }
+}

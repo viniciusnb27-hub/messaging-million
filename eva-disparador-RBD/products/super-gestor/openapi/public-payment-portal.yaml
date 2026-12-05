@@ -1,0 +1,80 @@
+openapi: 3.1.0
+info:
+  title: Yatta Public Payment Portal API
+  version: 1.0.0
+  description: Consulta e segunda via segura por CPF/CNPJ mais OTP.
+paths:
+  /functions/v1/public-payment-portal:
+    post:
+      operationId: publicPaymentAction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/RequestOtp"
+                - $ref: "#/components/schemas/VerifyOtp"
+                - $ref: "#/components/schemas/ListReceivables"
+                - $ref: "#/components/schemas/IssueSecondCopy"
+                - $ref: "#/components/schemas/GetSecondCopyStatus"
+      responses:
+        "200": { description: Operação concluída }
+        "202": { description: Operação aceita }
+        "422": { description: Dados inválidos, expirados ou não encontrados }
+        "429": { description: Muitas tentativas }
+components:
+  schemas:
+    RequestOtp:
+      type: object
+      required: [action, tenantSlug, identifier]
+      properties:
+        action: { const: request }
+        tenantSlug: { type: string }
+        identifier: { type: string, description: CPF ou CNPJ; nunca retorna dados nesta etapa }
+    VerifyOtp:
+      type: object
+      required: [action, challengeId, otp]
+      properties:
+        action: { const: verify }
+        challengeId: { type: string, format: uuid }
+        otp: { type: string, pattern: '^\d{6}$' }
+    ListReceivables:
+      type: object
+      required: [action, token]
+      properties:
+        action: { const: list }
+        token: { type: string }
+    IssueSecondCopy:
+      type: object
+      required: [action, token, installmentId, method]
+      properties:
+        action: { const: issue }
+        token: { type: string }
+        installmentId: { type: string, format: uuid }
+        method: { enum: [PIX, BOLETO] }
+    GetSecondCopyStatus:
+      type: object
+      required: [action, token, requestId]
+      properties:
+        action: { const: status }
+        token: { type: string }
+        requestId: { type: string, format: uuid }
+    Receivable:
+      type: object
+      required: [installmentId, agreementNumber, assetName, dueDate, updatedAmountCents]
+      properties:
+        installmentId: { type: string, format: uuid }
+        agreementNumber: { type: string }
+        agreementType: { enum: [VEHICLE_SALE, PROPERTY_LEASE, VEHICLE_RENTAL] }
+        assetName: { type: string }
+        sequence: { type: integer }
+        dueDate: { type: string, format: date }
+        originalAmountCents: { type: string, pattern: '^\d+$' }
+        paidAmountCents: { type: string, pattern: '^\d+$' }
+        daysLate: { type: integer }
+        discountCents: { type: string }
+        lateFeeCents: { type: string }
+        interestCents: { type: string }
+        correctionCents: { type: string }
+        updatedAmountCents: { type: string, pattern: '^\d+$' }

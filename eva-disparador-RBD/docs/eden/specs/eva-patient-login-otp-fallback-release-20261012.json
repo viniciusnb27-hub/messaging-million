@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-PATIENT-LOGIN-OTP-FALLBACK-RELEASE-20261012",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-12",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "MOBIMEDICAL_PATIENT_LOGIN_AND_REGISTRATION_FALLBACK",
+      "codeOnlyUntilMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [],
+      "edgeFunctions": [],
+      "application": true
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "migrationMutationForbidden": true,
+    "edgeFunctionMutationForbidden": true,
+    "schedulerConfigurationMutationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "billingMutationForbidden": true,
+    "clinicalRecordMutationForbidden": true,
+    "otpDeliveryNotIncluded": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "patient_login_otp_fallback_20261012": {
+      "migrationsPrefix": [],
+      "migrations": [],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "After merge and successful main certification, publish only the patient portal application and its matching scheduler image from the exact same main SHA. This UI fallback routes an invalid trusted-device PIN to WhatsApp without sending automatically and offers a neutral start-or-resume registration path after WhatsApp request or verification failure, preserving the CPF while leaving server eligibility and anti-enumeration rules unchanged. This release does not alter database migrations, Edge Functions, auth hooks, flags, runtime configuration, secrets, providers, patient/clinical records, billing, or external systems, and it sends no OTP. Production mutation requires separate authorization of the exact certified SHA."
+    }
+  }
+}

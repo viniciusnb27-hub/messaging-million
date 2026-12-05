@@ -1,0 +1,815 @@
+{
+  "version": 1,
+  "generated_on": "2026-11-06",
+  "warning": "Carga para revisão. Todos os registros entram como proposed e só valem depois de confirmados por uma pessoa. Não contém dado societário, de remuneração ou pessoal.",
+  "records": [
+    {
+      "kind": "decision",
+      "title": "D1: Familiar",
+      "body": "R$89,90, titular + 2 (catálogo v2; já é o que está no banco)",
+      "source": "eden/decisoes.md D1, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: v1 R$99,90 / 4 vidas",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D2: Empresa 1–4 vidas",
+      "body": "A IA vende B2B pequeno sozinha (preço por vida a definir, ver D6). 5 vidas ou mais → humano",
+      "source": "eden/decisoes.md D2, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: — (regra não existia)",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D3: Teste grátis",
+      "body": "1 consulta grátis (plano LSX 207). Sai o \"7 dias\" do prompt",
+      "source": "eden/decisoes.md D3, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: \"teste grátis de 7 dias\" (compilePrompt.ts)",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D4: Desconto",
+      "body": "A IA nunca dá desconto. Pediu desconto → oferece teste ou passa para humano",
+      "source": "eden/decisoes.md D4, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: \"só com supervisor\" (continua valendo para o humano)",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D6: B2B 1–4 vidas",
+      "body": "R$39,90 por vida/mês, só pronto atendimento (sem NR-1), no CNPJ. Precisa virar oferta no banco financeiro",
+      "source": "eden/decisoes.md D6, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: —",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D7: Psicologia",
+      "body": "R$49,90 por consulta, para todos os assinantes (Individual, Duplo, Familiar)",
+      "source": "eden/decisoes.md D7, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: \"só assinante do Individual\" (yaml) e \"de R$99 por R$49,90\" (prompt)",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D8: Nutrição",
+      "body": "R$49,90 por consulta, mesma regra da psicologia (todos os assinantes)",
+      "source": "eden/decisoes.md D8, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: \"sem preço até aprovar\" (yaml)",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D9: Vendedor humano (5+ vidas)",
+      "body": "A IA manda o lead para as franquias, e a divisão entre elas é feita pelo sistema (detalhes em D9a)",
+      "source": "eden/decisoes.md D9, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: \"equipe PJ da Juliana, rodízio\" (yaml)",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D9a: Divisão entre franquias",
+      "body": "Rodízio igual entre as franquias. Franquia 1: Juliana. Franquia 2: Juracy e Jony. ⚠️ No banco hoje só existe 1 equipe real (\"Equipe Home Office MobiMedical\", 4 membros) + 1 de teste; a franquia Juracy/Jony precisa ser cadastrada antes de vender",
+      "source": "eden/decisoes.md D9a, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: \"rodízio entre vendedores da equipe Juliana\"",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D10: Psicologia/nutrição sem plano",
+      "body": "R$75 por consulta para quem não é assinante",
+      "source": "eden/decisoes.md D10, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: —",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D11: Prazo de atendimento",
+      "body": "Triagem em até 3 minutos, médico em até mais 7; o total não passa de 10 minutos. A IA pode dizer \"em até 10 minutos\"",
+      "source": "eden/decisoes.md D11, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: \"em até 4 minutos\" (prompt)",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D12: Éden velho",
+      "body": "Pode arquivar/apagar conforme a triagem e esvaziar os pedaços do banco, depois das fichas v2 no ar. Cada passo da execução ainda passa por aprovação",
+      "source": "eden/decisoes.md D12, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: —",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D13: Quem aprova ficha/preço",
+      "body": "Qualquer C-Level: Ederson, Daniel ou Michael",
+      "source": "eden/decisoes.md D13, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: —",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D14: Modelo da vendedora",
+      "body": "OpenAI. Conferido: os agentes de venda já estão em openai (gpt-4o / gpt-4o-mini). Mas o código força gpt-4o-mini para todos (_shared/openai-economy.ts), mesmo os configurados como gpt-4o. Só o agente \"MobiMedical patient registration OTP\" está em \"claude\" (que roda Gemini). ⚠️ Falta decidir: liberar gpt-4o para a vendedora ou manter o mini (mais barato)?",
+      "source": "eden/decisoes.md D14, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: —",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D15: Cancelamento B2C",
+      "body": "Sem fidelidade. Cancela quando quiser, vale até o fim do mês pago; arrependimento em 7 dias devolve o valor",
+      "source": "eden/decisoes.md D15, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: —",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D16: Família com mais de 3 pessoas",
+      "body": "Familiar + R$19 por pessoa adicional incluída no próprio Familiar. ⚠️ O plano 206 da LSX tem só 2 dependentes e o banco não tem \"pessoa adicional\": precisa de oferta nova e de conferir com a LSX como cadastrar a 4ª pessoa em diante",
+      "source": "eden/decisoes.md D16, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: —",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D17: Quem ganha a consulta grátis",
+      "body": "Todo mundo, 1 vez por CPF. A IA pode oferecer desde o começo da conversa",
+      "source": "eden/decisoes.md D17, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: \"só como resposta a objeção\" (rascunho)",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D18: Atraso",
+      "body": "5 dias de atraso → acesso suspenso até pagar",
+      "source": "eden/decisoes.md D18, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: —",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D19: Modelo da vendedora",
+      "body": "Manter gpt-4o-mini (o que roda hoje). Corrigir só a configuração dos agentes que dizem \"gpt-4o\" para não enganar",
+      "source": "eden/decisoes.md D19, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: —",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D20: Público do disparo",
+      "body": "MEI é tratado como B2C (plano pessoa física). Empresa é B2B: Telemedicina, com NR-1 opcional",
+      "source": "eden/decisoes.md D20, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: —",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D21: iFood/aiqfome",
+      "body": "Entram no disparo de Telemedicina",
+      "source": "eden/decisoes.md D21, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: —",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D22: Agente Miguel",
+      "body": "Não é usado. Pode ser desligado; o arquivo de docs/eden dele pode ir para o arquivo junto, ajustando a trava do banco e os 2 testes",
+      "source": "eden/decisoes.md D22, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: —",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D23: Tela Éden",
+      "body": "Ficam no menu: Visão geral, Consultar, Fichas, Simular. Somem do menu (código fica): Regras, Implementação, Runtime, Ações, Governança",
+      "source": "eden/decisoes.md D23, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: —",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D24: Região do disparo",
+      "body": "Brasil todo",
+      "source": "eden/decisoes.md D24, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: —",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D25: MobiPedidos / FreeMobi",
+      "body": "Sem data. Só Telemedicina por enquanto",
+      "source": "eden/decisoes.md D25, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: —",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D26: Tabela B2B por volume",
+      "body": "Só Telemedicina (pronto atendimento por vida). NR-1 é cobrada à parte, se a empresa quiser",
+      "source": "eden/decisoes.md D26, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: —",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D27: 5 e 6 vidas",
+      "body": "R$24,90 por vida (a 1ª faixa passa a começar em 5 vidas)",
+      "source": "eden/decisoes.md D27, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: \"mais de 6 vidas\" (yaml)",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D28: Franquia Juracy/Jony",
+      "body": "Ederson diz que \"já criou\". Conferido no banco: não existe usuário Juracy nem Jony; existe só o grupo \"Revenda Jony — nome pendente\" (revenda), desligado e sem membros. Precisa ativar o grupo e cadastrar os dois antes do rodízio. ⚠️ Pode ter relação com a sessão do portal das revendas",
+      "source": "eden/decisoes.md D28, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: —",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D29: Execução",
+      "body": "Aprovada a Parte A inteira (A1 a A7) da LISTA-DE-MUDANCAS.md. A Parte B fica para depois. Merge e deploy de cada PR continuam precisando de OK",
+      "source": "eden/decisoes.md D29, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: —",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D30: Onde mora o preço da avulsa",
+      "body": "O preço de venda é nosso (o contrato LSX permite, o painel LSX não é usado para preço). Na Eva, o preço que a IA fala fica na configuração de preços do agente (agent_clinic_config.pricing_rules), não no banco financeiro",
+      "source": "eden/decisoes.md D30, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: A1 \"cadastrar avulsa no banco financeiro\"",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D31: Avulsa, pessoa adicional, empresa 1–4 (provisório)",
+      "body": "O portal ainda não vende esses 3 itens. Até ele vender: a IA explica o preço, coleta os dados e passa para a franquia fechar. Pôr os 3 itens no portal vira um pacote próprio",
+      "source": "eden/decisoes.md D31, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: D2/D6 \"IA fecha sozinha\" (volta a valer quando o portal estiver pronto)",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D5: Consulta avulsa",
+      "body": "Pode vender. R$149,90 cheio; R$99,90 para assinante. Ederson confirma que há acordo com a LSX",
+      "source": "eden/decisoes.md D5, 15/10/2026",
+      "visibility": "board",
+      "note": "Substitui: \"de R$149 por R$99\" (compilePrompt.ts)",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D32: NR-1",
+      "body": "\"Em breve\". Ainda não é vendida: a IA não dá preço nem vende; no CRM as ofertas NR-1 aparecem como \"Em breve\" e não podem ser ativadas",
+      "source": "eden/decisoes.md D32, 16/10/2026",
+      "visibility": "board",
+      "note": "Substitui: D20/D26 \"NR-1 opcional, cobrada à parte\"; \"NR-1 sozinha R$29,90\" (ficha tele-b2b)",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "decision",
+      "title": "D33: Fidelidade, multa e forma de venda",
+      "body": "Planos mensais: fidelidade de 12 meses; cancelar antes paga 30% dos meses não utilizados (pessoa física desiste em 7 dias sem multa). Vendedor só pré-monta, sem link; o cliente paga no portal (Financeiro). Pós-pago empresa: aceite de faturamento no app. Ver Termos de Uso (rascunho)",
+      "source": "eden/decisoes.md D33, 16/10/2026",
+      "visibility": "board",
+      "note": "Substitui: D15",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Escopo e papel no faturamento de FreeMobi e Mondri (CNPJ, o que cada empresa vende e quem emite a nota). Hoje só a MobiMedical vende pela EVA.",
+      "body": "Escopo e papel no faturamento de FreeMobi e Mondri (CNPJ, o que cada empresa vende e quem emite a nota). Hoje só a MobiMedical vende pela EVA.",
+      "source": "docs/manual/01-produtos.md:75",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Pessoa adicional (R$ 19,00) no Familiar. Os planos Familiar + 1 e + 2 existem, mas duas chaves estão desligadas: eva.patient_plan_family_extra (o portal vende) e eva.patient_plan_family_ext…",
+      "body": "Pessoa adicional (R$ 19,00) no Familiar. Os planos Familiar + 1 e + 2 existem, mas duas chaves estão desligadas: eva.patient_plan_family_extra (o portal vende) e eva.patient_plan_family_extra_lsx (a LSX recebe a 4ª e a 5ª pessoa). O plano 206 da LSX aceita só 2 dependentes hoje. Ligar as duas juntas, e só depois de a LSX confirmar por escrito; senão o cliente paga R$ 19 por alguém que não consegue usar. Até lá, família com mais de 3 pessoas vai para um consultor.",
+      "source": "docs/manual/02-mobimedical.md:30",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Se o plano Duplo continua na tabela: ele está ativo e a IA oferece, mas o guia da franquia só cita Individual e Familiar.",
+      "body": "Se o plano Duplo continua na tabela: ele está ativo e a IA oferece, mas o guia da franquia só cita Individual e Familiar.",
+      "source": "docs/manual/02-mobimedical.md:33",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Cobrança da multa não paga. Regra decidida em 22/10/2026: até 3 remarcações automáticas do mesmo PIX (5 dias úteis cada), depois vai para o financeiro cobrar à mão. A chave eva.contract_fin…",
+      "body": "Cobrança da multa não paga. Regra decidida em 22/10/2026: até 3 remarcações automáticas do mesmo PIX (5 dias úteis cada), depois vai para o financeiro cobrar à mão. A chave eva.contract_fine_collection_retries está desligada; desligada, a multa vencida vai direto para o financeiro. Ligar é decisão do dono.",
+      "source": "docs/manual/02-mobimedical.md:73",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "O dono preferia não oferecer a desistência (o cliente já faz a consulta grátis antes). Mas o art. 49 vale para venda pela internet e WhatsApp e não pode ser afastado por contrato. Por isso…",
+      "body": "O dono preferia não oferecer a desistência (o cliente já faz a consulta grátis antes). Mas o art. 49 vale para venda pela internet e WhatsApp e não pode ser afastado por contrato. Por isso a chave eva.patient_plan_withdrawal_period está ligada e só deve ser desligada depois do parecer do advogado e de uma nova versão dos Termos. Também falta definir o prazo de devolução do dinheiro. Parecer técnico: [arrependimento de 7 dias](../empresa/parecer-arrependimento-7-dias.md).",
+      "source": "docs/manual/02-mobimedical.md:80",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Como a LSX aplica a tabela: todas as vidas pelo preço da faixa atingida, ou progressivo por faixa? E o que vale exatamente com 30.000 vidas (o contrato pula de 29.999 para \"acima de 30.000\"…",
+      "body": "Como a LSX aplica a tabela: todas as vidas pelo preço da faixa atingida, ou progressivo por faixa? E o que vale exatamente com 30.000 vidas (o contrato pula de 29.999 para \"acima de 30.000\")? A resposta muda a margem e precisa vir por escrito da LSX. Quando o volume passar de 500 vidas, a referência de R$ 6,90 da participação precisa ser refeita.",
+      "source": "docs/manual/02-mobimedical.md:125",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Índice de reajuste (IPCA, IGP-M ou outro) e como aplicar em contratos já ativos.",
+      "body": "Índice de reajuste (IPCA, IGP-M ou outro) e como aplicar em contratos já ativos.",
+      "source": "docs/manual/02-mobimedical.md:132",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "O excedente do CLT também sai em 3 parcelas, como o MEI? O guia de treinamento assume que sim; o dono não confirmou.",
+      "body": "O excedente do CLT também sai em 3 parcelas, como o MEI? O guia de treinamento assume que sim; o dono não confirmou.",
+      "source": "docs/manual/04-dinheiro-e-comissoes.md:61",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Liberar o repasse automático. Antes: conciliar a nota fiscal da MobiMedical e a fatura real da LSX.",
+      "body": "Liberar o repasse automático. Antes: conciliar a nota fiscal da MobiMedical e a fatura real da LSX.",
+      "source": "docs/manual/04-dinheiro-e-comissoes.md:123",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Dia do pagamento da comissão ao vendedor e da participação à franquia.",
+      "body": "Dia do pagamento da comissão ao vendedor e da participação à franquia.",
+      "source": "docs/manual/04-dinheiro-e-comissoes.md:126",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Parcela já paga e depois cancelada: o sistema só cancela parcelas futuras. Se a franquia já pagou a parcela do mês e o cliente cancela, quem arca?",
+      "body": "Parcela já paga e depois cancelada: o sistema só cancela parcelas futuras. Se a franquia já pagou a parcela do mês e o cliente cancela, quem arca?",
+      "source": "docs/manual/04-dinheiro-e-comissoes.md:129",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Iniciar a campanha do Agente 4. Só o dono da campanha consegue iniciá-la (o banco exige que quem inicia seja quem criou), e todos os contatos pendentes precisam estar na lista autorizada. D…",
+      "body": "Iniciar a campanha do Agente 4. Só o dono da campanha consegue iniciá-la (o banco exige que quem inicia seja quem criou), e todos os contatos pendentes precisam estar na lista autorizada. Decisão do dono de 22/10: ligar na segunda 26/10, no chip01.",
+      "source": "docs/manual/05-whatsapp-e-chips.md:58",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Quando colocar os chips aquecidos no grupo e quantos chips novos comprar. O roteador só traz ganho depois que houver chips aquecidos no grupo.",
+      "body": "Quando colocar os chips aquecidos no grupo e quantos chips novos comprar. O roteador só traz ganho depois que houver chips aquecidos no grupo.",
+      "source": "docs/manual/05-whatsapp-e-chips.md:99",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Segunda pessoa da diretoria. Hoje o Ederson é o único dono e a única pessoa da diretoria da MobiMedical. Algumas ações exigem duas pessoas diferentes da diretoria (por exemplo, comprar núme…",
+      "body": "Segunda pessoa da diretoria. Hoje o Ederson é o único dono e a única pessoa da diretoria da MobiMedical. Algumas ações exigem duas pessoas diferentes da diretoria (por exemplo, comprar número Salvy pela EVA), o que hoje é impossível. Decidir quem (Daniel, Michael) recebe o papel Diretoria, quem será o segundo dono e quais acessos técnicos cada um ganha (GitHub, Supabase, VPS, painéis).",
+      "source": "docs/manual/06-eva-flow.md:48",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "O BI consolidado novo (PR #638) depende de 5 migrations que ainda não estão em produção (registro de produtos, contas de cobrança, entrada de eventos, fluxo comercial, comissão). Elas preci…",
+      "body": "O BI consolidado novo (PR #638) depende de 5 migrations que ainda não estão em produção (registro de produtos, contas de cobrança, entrada de eventos, fluxo comercial, comissão). Elas precisam ser renumeradas ou reconciliadas antes de publicar.",
+      "source": "docs/manual/06-eva-flow.md:70",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Confirmar as premissas assumidas no limite do Free: adesão zero, 50 pedidos/mês, pedidos do PDV contam, pedidos de teste não contam, e o mês é contado no fuso da loja.",
+      "body": "Confirmar as premissas assumidas no limite do Free: adesão zero, 50 pedidos/mês, pedidos do PDV contam, pedidos de teste não contam, e o mês é contado no fuso da loja.",
+      "source": "docs/manual/07-mobipedidos.md:26",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Ligar a venda do MobiPedidos (passos 1 a 5 acima). São efeitos externos: DNS, secrets, cobrança. Cada um espera o \"sim\" do dono. Roteiro completo nas notas da sessão MobiPedidos e no PR #70…",
+      "body": "Ligar a venda do MobiPedidos (passos 1 a 5 acima). São efeitos externos: DNS, secrets, cobrança. Cada um espera o \"sim\" do dono. Roteiro completo nas notas da sessão MobiPedidos e no PR #706.",
+      "source": "docs/manual/07-mobipedidos.md:56",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Ainda não existe no MobiPedidos: tela para o lojista assinar e cancelar, lançamento no financeiro, comissão e BI, troca de plano com assinatura ativa e carência no atraso. Decidir a ordem.",
+      "body": "Ainda não existe no MobiPedidos: tela para o lojista assinar e cancelar, lançamento no financeiro, comissão e BI, troca de plano com assinatura ativa e carência no atraso. Decidir a ordem.",
+      "source": "docs/manual/07-mobipedidos.md:59",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Ligar Celomar em produção. Falta, por cliente: razão social, CNPJ, e-mails e telefones de suporte e de cobrança, endereço e WhatsApp, e-mail do dono do cliente (recebe o convite), domínio e…",
+      "body": "Ligar Celomar em produção. Falta, por cliente: razão social, CNPJ, e-mails e telefones de suporte e de cobrança, endereço e WhatsApp, e-mail do dono do cliente (recebe o convite), domínio e acesso ao DNS, planilhas reais, conta Asaas de produção no CNPJ do cliente. Lista completa e marcada em docs/produtos/gestorflow/DECISOES-DO-DONO.md.",
+      "source": "docs/manual/08-gestorflow-e-cruzeiro-life.md:79",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Modelo comercial do GestorFlow como SaaS: preço (mensalidade, setup, faixa por volume), conta Asaas de produção da Yatta para cobrar cada cliente, contrato único Yatta–cliente e quem assina…",
+      "body": "Modelo comercial do GestorFlow como SaaS: preço (mensalidade, setup, faixa por volume), conta Asaas de produção da Yatta para cobrar cada cliente, contrato único Yatta–cliente e quem assina pela Yatta, fornecedor de assinatura eletrônica, minutas jurídicas (compra e venda parcelada, locação para motorista de aplicativo) e termos de uso e privacidade do sistema de cada cliente. Sem decisão em 03/11/2026.",
+      "source": "docs/manual/08-gestorflow-e-cruzeiro-life.md:82",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "A Luto Cruzeiro do Sul ainda precisa responder as perguntas de negócio (carência de cada benefício, regras de dependentes, migração da carteira atual e outras). Sem as respostas P0, o siste…",
+      "body": "A Luto Cruzeiro do Sul ainda precisa responder as perguntas de negócio (carência de cada benefício, regras de dependentes, migração da carteira atual e outras). Sem as respostas P0, o sistema só roda com dados fictícios. Lista completa, por prioridade e com a sugestão segura de cada uma: [Cruzeiro Life: perguntas em aberto](../empresa/cruzeiro-life-pendencias.md).",
+      "source": "docs/manual/08-gestorflow-e-cruzeiro-life.md:89",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Preço, custo e comissão da Cruzeiro Life (quem paga e quanto por pessoa, adesão, reajuste, multa, divisão do pagamento EVA × Luto). Ficaram fora do questionário a pedido do dono e seguem co…",
+      "body": "Preço, custo e comissão da Cruzeiro Life (quem paga e quanto por pessoa, adesão, reajuste, multa, divisão do pagamento EVA × Luto). Ficaram fora do questionário a pedido do dono e seguem como PENDENTE_CLIENTE: a venda real fica bloqueada até serem respondidas.",
+      "source": "docs/manual/08-gestorflow-e-cruzeiro-life.md:92",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Trava de liberação de leads por treinamento. A política eva_lead_release_policies está vazia (desligada). Se for ligada em modo \"enforce\" sem configurar, o limite diário nasce 0 e bloqueia…",
+      "body": "Trava de liberação de leads por treinamento. A política eva_lead_release_policies está vazia (desligada). Se for ligada em modo \"enforce\" sem configurar, o limite diário nasce 0 e bloqueia todos os leads. Decidir a regra antes de ligar.",
+      "source": "docs/manual/09-academy.md:37",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "O código do site do Academy que está em produção não está no GitHub (o main do repositório é de julho). Trazer o código para o GitHub antes de qualquer mudança, e corrigir o redirecionament…",
+      "body": "O código do site do Academy que está em produção não está no GitHub (o main do repositório é de julho). Trazer o código para o GitHub antes de qualquer mudança, e corrigir o redirecionamento do login antigo, que manda para 0.0.0.0:3000.",
+      "source": "docs/manual/09-academy.md:40",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Vender o Academy para outras empresas (por tenant): preço, o que entra e quem dá suporte.",
+      "body": "Vender o Academy para outras empresas (por tenant): preço, o que entra e quem dá suporte.",
+      "source": "docs/manual/09-academy.md:43",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Ligar o PITR (recuperação para um ponto no tempo) assim que houver cliente pagando, e subir a máquina por marco. É um clique e custo no painel do Supabase.",
+      "body": "Ligar o PITR (recuperação para um ponto no tempo) assim que houver cliente pagando, e subir a máquina por marco. É um clique e custo no painel do Supabase.",
+      "source": "docs/manual/10-operacao-e-tecnologia.md:114",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Desligar projetos Supabase sem uso (FreeMobi, cópias de teste) e fechar os bancos da VPS que estavam abertos na internet com senha padrão em 16/10. Corrigir isso não custa nada e é o risco…",
+      "body": "Desligar projetos Supabase sem uso (FreeMobi, cópias de teste) e fechar os bancos da VPS que estavam abertos na internet com senha padrão em 16/10. Corrigir isso não custa nada e é o risco mais urgente do levantamento de bancos.",
+      "source": "docs/manual/10-operacao-e-tecnologia.md:117",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Monitor externo do /readyz a cada 5 minutos, avisando a TI. Hoje não existe alerta automático quando o site cai.",
+      "body": "Monitor externo do /readyz a cada 5 minutos, avisando a TI. Hoje não existe alerta automático quando o site cai.",
+      "source": "docs/manual/10-operacao-e-tecnologia.md:120",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Antes de o dono se ausentar: segundo owner no GitHub, no Supabase e na Contabo; segunda pessoa da diretoria na MobiMedical; senhas dos painéis num gerenciador compartilhado; a pessoa de TI…",
+      "body": "Antes de o dono se ausentar: segundo owner no GitHub, no Supabase e na Contabo; segunda pessoa da diretoria na MobiMedical; senhas dos painéis num gerenciador compartilhado; a pessoa de TI com a própria chave SSH; cópia cifrada dos arquivos .env da VPS fora da VPS.",
+      "source": "docs/manual/10-operacao-e-tecnologia.md:133",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Decidido pelo dono em 26/10: a degustação padrão é 1 consulta grátis. Também decidido: o cancelado perde o acesso na hora. Falta decidir: quem paga o anúncio quando o lead vai para a franqu…",
+      "body": "Decidido pelo dono em 26/10: a degustação padrão é 1 consulta grátis. Também decidido: o cancelado perde o acesso na hora. Falta decidir: quem paga o anúncio quando o lead vai para a franquia. A carência de 10 dias antes de suspender fica como está (confirmado pelo dono em 26/10).",
+      "source": "docs/manual/15-status-e-leads.md:82",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Cobrar dívida pelo WhatsApp dentro do fluxo de exclusão é decisão de negócio e de LGPD. Antes de ligar eva.patient_erasure_auto: revisão jurídica e revisão humana (área sensível: portal do…",
+      "body": "Cobrar dívida pelo WhatsApp dentro do fluxo de exclusão é decisão de negócio e de LGPD. Antes de ligar eva.patient_erasure_auto: revisão jurídica e revisão humana (área sensível: portal do paciente e dinheiro).",
+      "source": "docs/manual/18-app-mobimedical.md:65",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "O servidor do app (EVA_PATIENT_MOBILE_AUTH_ENABLED) está ligado em produção desde o Release 1 (03/11). Falta conferir: (1) o dono decidir se o final do telefone (phoneTail) pode aparecer na…",
+      "body": "O servidor do app (EVA_PATIENT_MOBILE_AUTH_ENABLED) está ligado em produção desde o Release 1 (03/11). Falta conferir: (1) o dono decidir se o final do telefone (phoneTail) pode aparecer na tela de entrada, porque ele revela que o CPF tem conta (o portal web já faz igual); (2) ajustar o texto de /excluir-conta, que diz que o acesso termina no pedido, mas hoje a sessão continua aberta; (3) teste em aparelho real, para confirmar que o app não manda os cabeçalhos Origin e Sec-Fetch-*.",
+      "source": "docs/manual/18-app-mobimedical.md:70",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Lojas (Apple e Google): ícones definitivos, contas de publicação, textos e capturas de tela (o roteiro está em docs/loja do repositório do app) e o identificador do projeto de atualizações…",
+      "body": "Lojas (Apple e Google): ícones definitivos, contas de publicação, textos e capturas de tela (o roteiro está em docs/loja do repositório do app) e o identificador do projeto de atualizações pelo ar (EAS). Enviar às lojas é decisão do dono.",
+      "source": "docs/manual/18-app-mobimedical.md:73",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Notificações (push): o aparelho já é registrado, mas só vale ligar eva.patient_push_send quando o app desvincular o aparelho ao sair da conta. Sem isso, a notificação iria para quem já saiu.",
+      "body": "Notificações (push): o aparelho já é registrado, mas só vale ligar eva.patient_push_send quando o app desvincular o aparelho ao sair da conta. Sem isso, a notificação iria para quem já saiu.",
+      "source": "docs/manual/18-app-mobimedical.md:76",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Pendências do dono ligadas às chaves (ESTADO-ATUAL): olhar o modo sombra do teto de contato antes de ligar as chaves do Trem 54; reativar os disparos quando quiser; o texto \"o que está incl…",
+      "body": "Pendências do dono ligadas às chaves (ESTADO-ATUAL): olhar o modo sombra do teto de contato antes de ligar as chaves do Trem 54; reativar os disparos quando quiser; o texto \"o que está incluso\" do plano; repreçar o catálogo de Empresa; secret EVA_INTEGRATION_SPEND_GATE_ENABLED nas Edges; tirar o modo de teste do WhatsApp transacional depois de conferir; decidir se o worker de conversões de anúncios fica ligado; prazo das etapas Perdido e Aguardando pagamento; os 15 duplicados da LSX; chip 3568, NFS-e e Paglog; revisar o PR #1009 (índices do banco).",
+      "source": "docs/manual/20-flags-e-estado-dos-trens.md:87",
+      "visibility": "board",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Consolidar GitHub em uma organização da empresa, com 2 owners",
+      "source": "analise-grupo-yatta-20261106/RELATORIO-360.md seção 10",
+      "visibility": "board",
+      "note": "Responsável sugerido: Ederson. Falta prazo.",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Assinar cessão de direitos do código para a empresa",
+      "source": "analise-grupo-yatta-20261106/RELATORIO-360.md seção 10",
+      "visibility": "board",
+      "note": "Responsável sugerido: Ederson. Falta prazo.",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Ligar proteção da main e aprovador em produção",
+      "source": "analise-grupo-yatta-20261106/RELATORIO-360.md seção 10",
+      "visibility": "board",
+      "note": "Responsável sugerido: Ederson. Falta prazo.",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Contratar pessoa técnica que revise o trabalho das IAs",
+      "source": "analise-grupo-yatta-20261106/RELATORIO-360.md seção 10",
+      "visibility": "board",
+      "note": "Responsável sugerido: Ederson. Falta prazo.",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Corrigir runbook e criar rollback real",
+      "source": "analise-grupo-yatta-20261106/RELATORIO-360.md seção 10",
+      "visibility": "board",
+      "note": "Responsável sugerido: Tecnologia. Falta prazo.",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Definir operador substituto e acesso de emergência",
+      "source": "analise-grupo-yatta-20261106/RELATORIO-360.md seção 10",
+      "visibility": "board",
+      "note": "Responsável sugerido: Ederson e Daniel. Falta prazo.",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Resolver CRM-PJ, responsável técnico e CNES",
+      "source": "analise-grupo-yatta-20261106/RELATORIO-360.md seção 10",
+      "visibility": "board",
+      "note": "Responsável sugerido: Ederson. Falta prazo.",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Obter parecer ANS e parecer trabalhista da Freemobi",
+      "source": "analise-grupo-yatta-20261106/RELATORIO-360.md seção 10",
+      "visibility": "board",
+      "note": "Responsável sugerido: Ederson. Falta prazo.",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Localizar via assinada e renovar contrato LSX",
+      "source": "analise-grupo-yatta-20261106/RELATORIO-360.md seção 10",
+      "visibility": "board",
+      "note": "Responsável sugerido: Ederson. Falta prazo.",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Apurar a exposição de 16/10 e rotacionar chaves",
+      "source": "analise-grupo-yatta-20261106/RELATORIO-360.md seção 10",
+      "visibility": "board",
+      "note": "Responsável sugerido: Ederson. Falta prazo.",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Montar DRE real por CNPJ, com BPO e contador",
+      "source": "analise-grupo-yatta-20261106/RELATORIO-360.md seção 10",
+      "visibility": "board",
+      "note": "Responsável sugerido: Daniel. Falta prazo.",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Cobrir com testes o caminho de dinheiro e WhatsApp",
+      "source": "analise-grupo-yatta-20261106/RELATORIO-360.md seção 10",
+      "visibility": "board",
+      "note": "Responsável sugerido: Tecnologia. Falta prazo.",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Unificar lockfile e igualar banco ao repositório",
+      "source": "analise-grupo-yatta-20261106/RELATORIO-360.md seção 10",
+      "visibility": "board",
+      "note": "Responsável sugerido: Tecnologia. Falta prazo.",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Adicionar Sentry ou GlitchTip e monitor externo",
+      "source": "analise-grupo-yatta-20261106/RELATORIO-360.md seção 10",
+      "visibility": "board",
+      "note": "Responsável sugerido: Tecnologia. Falta prazo.",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Separar o Super Gestor do repositório e do banco",
+      "source": "analise-grupo-yatta-20261106/RELATORIO-360.md seção 10",
+      "visibility": "board",
+      "note": "Responsável sugerido: Tecnologia. Falta prazo.",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Colocar conta Apple no CNPJ certo e trazer ativos Meta para o grupo",
+      "source": "analise-grupo-yatta-20261106/RELATORIO-360.md seção 10",
+      "visibility": "board",
+      "note": "Responsável sugerido: Michael. Falta prazo.",
+      "status": "proposed",
+      "needs_confirmation": true
+    },
+    {
+      "kind": "pending",
+      "title": "Trocar políticas abertas do Academy por RLS real",
+      "source": "analise-grupo-yatta-20261106/RELATORIO-360.md seção 10",
+      "visibility": "board",
+      "note": "Responsável sugerido: Tecnologia. Falta prazo.",
+      "status": "proposed",
+      "needs_confirmation": true
+    }
+  ]
+}

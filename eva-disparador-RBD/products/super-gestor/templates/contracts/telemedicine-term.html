@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Termo de Telemedicina</title>
+  </head>
+  <body>
+    <strong>RASCUNHO JURÍDICO — NÃO PUBLICAR SEM APROVAÇÃO</strong>
+    <h1>Termo de Contratação de Benefício de Telemedicina</h1>
+    <p>Contrato nº {{contract.number}}</p>
+    <h2>Beneficiários</h2>
+    {{#each members}}
+    <p>{{full_name}} — {{status}}</p>
+    {{/each}}
+    <h2>Condições comerciais</h2>
+    <p>Valor: {{pricing.recurring_formatted}}</p>
+    <p>Prestador tecnológico/assistencial: {{provider.display_name}}</p>
+    <h2>Separação de dados</h2>
+    <p>
+      A plataforma comercial controla elegibilidade, pagamento e ativação. Dados clínicos,
+      prontuário, diagnóstico, prescrição e atendimento permanecem no ambiente do prestador.
+    </p>
+    <h2>Condições completas</h2>
+    <p>{{legal.full_conditions}}</p>
+    <footer><p>Hash: {{document.sha256}}</p></footer>
+  </body>
+</html>

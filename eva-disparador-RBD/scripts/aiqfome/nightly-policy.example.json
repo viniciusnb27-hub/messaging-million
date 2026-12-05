@@ -1,0 +1,23 @@
+{
+  "enabled": false,
+  "timezone": "America/Sao_Paulo",
+  "window": "00:00-06:00",
+  "singleWorker": true,
+  "minimumHttpIntervalSeconds": 5,
+  "maximumHttpAttemptsPerNight": 3600,
+  "canaryMaxCities": 2,
+  "canaryMaxStoresPerCity": 20,
+  "canaryLimitAppliesToPersistedResources": true,
+  "fullCatalogRequiresSeparateAck": true,
+  "sourceRunRequiresEVABridge": true,
+  "bridgeHost": "cuzhggjtfamlhdvbzafj.supabase.co",
+  "budgetIncludes": ["directory", "cities", "stores", "retries", "outbox_delivery"],
+  "sourceTimeoutSeconds": 45,
+  "bridgeTimeoutSeconds": 15,
+  "shutdownReserveSeconds": 5,
+  "sourceAttemptsPerJob": 3,
+  "sourceMinimum429CooldownSeconds": 120,
+  "existingCollectorStateReuse": false,
+  "crmWritesSupported": false,
+  "installationPerformed": false
+}

@@ -1,0 +1,18 @@
+{
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "pruningRemoteFunctionsForbidden": true,
+    "providerActivationForbidden": true
+  },
+  "domains": {
+    "patient_otp_immediate_20261004": {
+      "edgeFunctions": [
+        "eva-patient-first-access-otp-worker",
+        "eva-patient-self-registration-start"
+      ],
+      "rule": "Deploy only the targeted OTP worker followed by registration start. Existing sorted sequential deployment must finish the worker before start can issue targeted wakeups. No migration, application/scheduler release, secret rotation, provider activation or other Function is authorized by this manifest. Delivery still requires the existing independently authorized feature and delivery gates."
+    }
+  }
+}

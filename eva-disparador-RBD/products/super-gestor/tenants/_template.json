@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "slug": "cliente-exemplo",
+  "product": {
+    "code": "YATTA_GESTOR_NEGOCIOS",
+    "planCode": "BUSINESS_VERTICAL",
+    "verticalTemplateCode": "FUNERAL_TELEMEDICINE_V1",
+    "releaseChannel": "pilot"
+  },
+  "organization": {
+    "legalName": "RAZÃO SOCIAL",
+    "tradeName": "NOME FANTASIA",
+    "taxId": "",
+    "timezone": "America/Sao_Paulo",
+    "locale": "pt-BR",
+    "currency": "BRL"
+  },
+  "units": [
+    {
+      "code": "MATRIZ",
+      "name": "Unidade Principal",
+      "timezone": "America/Sao_Paulo"
+    }
+  ],
+  "branding": {
+    "productName": "Nome do cliente — Gestor de Negócios",
+    "shortName": "Cliente",
+    "primaryColor": "#101A2E",
+    "secondaryColor": "#3156D3",
+    "accentColor": "#B89245",
+    "backgroundColor": "#F4F6FA",
+    "supportEmail": "suporte@cliente.com.br",
+    "supportPhone": "4130231338"
+  },
+  "domains": [],
+  "modules": [
+    "dashboard",
+    "customers",
+    "sales",
+    "sellers",
+    "catalog",
+    "contracts",
+    "billing",
+    "split",
+    "commissions",
+    "telemedicine",
+    "funeral_assistance",
+    "client_portal",
+    "public_onboarding",
+    "integrations",
+    "imports",
+    "reports",
+    "audit",
+    "settings",
+    "customer_360",
+    "custom_fields",
+    "workflow_engine",
+    "notifications",
+    "document_builder",
+    "universal_importer",
+    "universal_billing"
+  ],
+  "integrations": {
+    "eva": {
+      "mode": "FAKE",
+      "enabled": true
+    },
+    "paglog": {
+      "mode": "FAKE",
+      "enabled": true
+    },
+    "mobimedical": {
+      "mode": "FAKE",
+      "enabled": true
+    },
+    "signature": {
+      "mode": "FAKE",
+      "enabled": true
+    }
+  },
+  "businessConfig": {
+    "productionSalesBlocked": true,
+    "pricingApproved": false,
+    "splitApproved": false,
+    "commissionApproved": false,
+    "legalDocumentsApproved": false,
+    "migrationApproved": false,
+    "notes": [
+      "Valores do seed são exclusivamente sintéticos.",
+      "Paglog real depende da documentação oficial do Jean.",
+      "MobiMedical real depende da API de provisioning.",
+      "Contrato definitivo depende do verso, regulamento e aprovação jurídica."
+    ]
+  },
+  "initialAdmin": {
+    "email": "admin@cliente.com.br",
+    "fullName": "Administrador"
+  },
+  "metadata": {
+    "firstCustomer": false
+  }
+}

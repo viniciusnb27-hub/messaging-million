@@ -1,0 +1,141 @@
+{
+  "version": 3,
+  "visualTarget": "cinematic-web-realism",
+  "cdnBaseUrl": "",
+  "references": {
+    "cityDesktop": "/game/references/city-desktop-target.png",
+    "restaurantDesktop": "/game/references/restaurant-desktop-target.png"
+  },
+  "scenes": {
+    "city": {
+      "preferredMode": "hybrid",
+      "full3d": {
+        "available": false,
+        "status": "placeholder",
+        "model": null,
+        "mobileModel": null,
+        "scene": {
+          "desktop": null,
+          "mobile": null
+        },
+        "shell": null,
+        "props": null,
+        "collision": null,
+        "navMesh": null,
+        "anchors": null,
+        "environment": null,
+        "environmentAtlas": null,
+        "lightmap": null,
+        "lightmaps": null,
+        "visualReviewPassed": false,
+        "budgets": null
+      },
+      "hybrid": {
+        "desktopBackground": "/game/environments/city/city-desktop.avif",
+        "desktopFallback": "/game/environments/city/city-desktop.webp",
+        "mobileBackground": "/game/environments/city/city-mobile.avif",
+        "depthMap": null
+      },
+      "layers": null,
+      "routes": null,
+      "spriteAtlas": null,
+      "hotspots": [
+        { "id": "restaurants", "label": "Restaurantes", "x": 13, "y": 57, "available": true },
+        { "id": "logistics", "label": "Logística", "x": 15, "y": 22, "available": false },
+        { "id": "industry", "label": "Indústria", "x": 48, "y": 29, "available": false },
+        { "id": "health", "label": "Saúde", "x": 74, "y": 22, "available": false },
+        { "id": "services", "label": "Serviços", "x": 83, "y": 52, "available": false }
+      ]
+    },
+    "restaurant": {
+      "preferredMode": "hybrid",
+      "full3d": {
+        "available": true,
+        "status": "placeholder",
+        "model": null,
+        "mobileModel": null,
+        "scene": {
+          "desktop": null,
+          "mobile": null
+        },
+        "shell": "/game/environments/restaurant/quaternius/floor-wood.glb",
+        "props": "/game/environments/restaurant/quaternius/environment-table.glb",
+        "collision": "/game/environments/restaurant/quaternius/floor-kitchen1.glb",
+        "navMesh": null,
+        "anchors": null,
+        "environment": "/game/environments/restaurant/lighting/warm_restaurant_1k.hdr",
+        "environmentAtlas": null,
+        "lightmap": null,
+        "lightmaps": null,
+        "budgets": {
+          "drawCalls": 180,
+          "triangles": 95000,
+          "textureMb": 64,
+          "skinnedMeshes": 2,
+          "animationClips": 7
+        },
+        "visualReviewPassed": false
+      },
+      "hybrid": {
+        "desktopBackground": "/game/environments/restaurant/restaurant-desktop.avif",
+        "desktopFallback": "/game/environments/restaurant/restaurant-desktop.webp",
+        "mobileBackground": "/game/environments/restaurant/restaurant-mobile.avif",
+        "depthMap": null
+      },
+      "hotspots": [
+        { "id": "marina-rocha", "label": "Conversar com Marina", "x": 49, "y": 48, "available": true },
+        { "id": "shift-board", "label": "Quadro de escala", "x": 15, "y": 40, "available": true },
+        { "id": "absence-notice", "label": "Aviso de faltas", "x": 75, "y": 31, "available": true },
+        { "id": "night-shift-log", "label": "Registro noturno", "x": 74, "y": 72, "available": true },
+        { "id": "benefit-report", "label": "Relatório de adesão", "x": 8, "y": 65, "available": true },
+        { "id": "operations-board", "label": "Quadro gerencial", "x": 11, "y": 25, "available": true },
+        { "id": "operations-manager", "label": "Gerente de operações", "x": 62, "y": 44, "available": true },
+        { "id": "sst-material", "label": "Material de SST", "x": 6, "y": 77, "available": true }
+      ]
+    }
+  },
+  "characters": {
+    "consultant": {
+      "available": true,
+      "status": "placeholder",
+      "lod0": "/game/characters/kenney-blocky/consultant.glb",
+      "lod1": "/game/characters/kenney-blocky/consultant.glb",
+      "lod2": "/game/characters/kenney-blocky/consultant.glb",
+      "preview": null,
+      "rig": "/game/characters/kenney-blocky/consultant.glb",
+      "animations": {
+        "available": true,
+        "embedded": true,
+        "source": "/game/characters/kenney-blocky/consultant.glb",
+        "clips": ["idle", "walk", "interact-right", "interact-left", "emote-yes", "emote-no"]
+      }
+    },
+    "marina": {
+      "available": true,
+      "status": "placeholder",
+      "lod0": "/game/characters/kenney-blocky/marina.glb",
+      "lod1": "/game/characters/kenney-blocky/marina.glb",
+      "lod2": "/game/characters/kenney-blocky/marina.glb",
+      "preview": null,
+      "rig": "/game/characters/kenney-blocky/marina.glb",
+      "animations": {
+        "available": true,
+        "embedded": true,
+        "source": "/game/characters/kenney-blocky/marina.glb",
+        "clips": ["idle", "walk", "interact-right", "interact-left", "emote-yes", "emote-no"]
+      }
+    }
+  },
+  "animations": {
+    "available": true,
+    "status": "placeholder",
+    "embedded": true,
+    "idle": "idle",
+    "walk": "walk",
+    "listen": "idle",
+    "talkNeutral": "interact-right",
+    "talkExplain": "interact-left",
+    "reactPositive": "emote-yes",
+    "reactConcerned": "emote-no"
+  }
+}

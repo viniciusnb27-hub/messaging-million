@@ -1,0 +1,37 @@
+{
+  "product": "YATTA_SUPER_GESTOR",
+  "version": "3.0.0",
+  "generatedAt": "2026-09-20T18:45:03.108Z",
+  "passed": true,
+  "inventory": {
+    "files": 512,
+    "bytes": 1875762,
+    "typescriptFiles": 174,
+    "sqlMigrations": 52,
+    "edgeFunctions": 14,
+    "workflows": 5,
+    "dynamicForms": 5,
+    "platformModules": 30,
+    "goldenScenarios": 5,
+    "tenants": 2
+  },
+  "checks": {
+    "jsonAndShell": true,
+    "typescriptSyntax": true,
+    "sqlStatic": true,
+    "platformStructure": true,
+    "productFactory": true,
+    "goldenTests": true,
+    "securityScan": true,
+    "pilotStaticLuto": true,
+    "pilotStaticCelomar": true,
+    "productionBlockedLuto": true,
+    "productionBlockedCelomar": true
+  },
+  "runtime": {
+    "certified": false,
+    "exactEvaDesign": false,
+    "lockfile": false,
+    "note": "A certificação integral exige internet, Docker/Supabase e acesso ao repositório EVA."
+  }
+}

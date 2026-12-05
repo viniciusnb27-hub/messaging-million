@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-26-RELEASE-20261027",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-27",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_26_20261027",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261027060000_eva_crm_funil_resumo.sql",
+        "20261027070000_eva_diretoria_cancelar_plano.sql",
+        "20261027070100_eva_diretoria_mesclar_arquivar_lead.sql",
+        "20261027090000_eva_clevel_bi_clientes_contratos.sql",
+        "20261027150000_eva_site_pixel_captacao_conexoes.sql"
+      ],
+      "edgeFunctions": ["lead-intake", "meta-leads-webhook"],
+      "application": true,
+      "rule": "Twenty-sixth release train, from main 44602c4a (#891, train 25). Owner approval of 26/10 (Diretoria screens simplified) recorded by the coordinator. Merges, in this order: #910 (F1 navigation), #894 (F2 products), #911 (F3 integrations), #898 (F4 chips), #901 (F6 CRM, migration 20261027060000), #906 (F7 Diretoria RPCs, migrations 20261027070000 and 20261027070100), #905 (F8 acquisition), #896 (F9 BI, migration 20261027090000), #892 (F10 opening of the day), #895 (F11 finance), #893 (F12 manual), #889 (F13 agents), #890 (F14 conversations), #888 (F15 capture/ads, migration 20261027150000). Code only until exact main certification; no production mutation is authorized by this file. Edge Functions lead-intake and meta-leads-webhook are redeployed because #888 changed supabase/functions/_shared/lead-intake.ts (best-effort ad signals through eva_lead_intake_ads_signals, which this train migrates first)."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "44602c4a205824512fa8247d49b9a1f57c17c281",
+    "rule": "main 44602c4a after train 25; production is expected to carry every migration of train 25 before this train's preview. Every migration added to main after it must be in this scope, and every Edge Function whose static import closure changed after it must be in edgeFunctions or in edgeFunctionsDeferred.",
+    "renumbered": {},
+    "outOfOrderSince": "20261016000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) waits for owner review"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 is built on #706 and waits with it"
+      }
+    ]
+  },
+  "pullRequests": {
+    "navegacao": [910],
+    "produtos": [894],
+    "integracoes": [911],
+    "chips": [898],
+    "crm": [901],
+    "diretoria_rpcs": [906],
+    "aquisicao": [905],
+    "bi": [896],
+    "abertura": [892],
+    "financeiro": [895],
+    "manual": [893],
+    "agentes": [889],
+    "conversas": [890],
+    "captacao_ads": [888]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://paciente.yattatecnologia.com/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://paciente.yattatecnologia.com/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_26_20261027": {
+      "memberDomains": [
+        "eva_crm_funil_resumo_20261027",
+        "eva_diretoria_acoes_20261027",
+        "eva_clevel_bi_clientes_contratos_20261027",
+        "eva_site_pixel_captacao_conexoes_20261027"
+      ],
+      "migrationsPrefix": [
+        "20261027060000",
+        "20261027070000",
+        "20261027070100",
+        "20261027090000",
+        "20261027150000"
+      ],
+      "migrations": [
+        "20261027060000_eva_crm_funil_resumo.sql",
+        "20261027070000_eva_diretoria_cancelar_plano.sql",
+        "20261027070100_eva_diretoria_mesclar_arquivar_lead.sql",
+        "20261027090000_eva_clevel_bi_clientes_contratos.sql",
+        "20261027150000_eva_site_pixel_captacao_conexoes.sql"
+      ],
+      "edgeFunctions": ["lead-intake", "meta-leads-webhook"],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Preview reconciles exactly the forward migrations of the member domains of the backend package, which must equal the list above. Apply only after exact-SHA successful main CI, a clean preview receipt and separate owner production authorization; the apply run applies the migrations, deploys the listed Edge Functions and the application, then runs the post-deploy checks. No provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

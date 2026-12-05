@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-PATIENT-CONTRACT-FIDELITY-TERMS-RELEASE-20261019",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-16",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "MOBIMEDICAL_CONTRACT_FIDELITY_FINE_POSTPAID_ACCEPTANCE_AND_TERMS_OF_USE",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261019140000_eva_patient_terms_of_use_acceptance.sql",
+        "20261019140100_eva_finance_contract_fidelity_postpaid.sql",
+        "20261019140200_eva_sales_proposal_contract_conversion.sql"
+      ],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "This manifest prepares a narrowly scoped release only. Preview reconciles only the three listed forward migrations, after eva_vendedor_proposta_20261019. Apply requires exact-main successful CI, a clean remote migration preview, and separate exact-SHA production authorization, and then applies those migrations and publishes the matching immutable application SHA, whose patient portal blocks signed-in patients until they accept the current Terms of Use version and refuses contracting without it. Monthly contracts made under the accepted Terms record lives, monthly value and a 12-month fidelity that starts at the first confirmed payment (prepaid) or the first in-app billing acceptance (post-paid); post-paid invoices cannot be charged before that acceptance; a patient cancellation shows and records the 30% fine on the unused months as a pending installment (PIX in the portal), and keeps access until the end of the cycle already paid; post-paid companies give one billing acceptance and are invoiced on the 5th business day of the following month, the first invoice pro rata; an accepted seller proposal on the holder's own CRM lead becomes the contract (person and Empresa 1-4 plans through the existing self-checkout preparation, post-paid companies as a draft contract with a first invoice) and is confirmed at activation. The Terms text was approved for publication by the owner on 2026-10-16. It does not call providers (the Asaas subscription cancel and PIX issuing ship separately), backfill existing contracts, or change secrets, scheduler or runtime environment."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "edgeFunctionMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true,
+    "requiresAppliedReleases": ["eva_vendedor_proposta_20261019"]
+  },
+  "domains": {
+    "patient_contract_terms_20261019": {
+      "migrationsPrefix": ["20261019140000", "20261019140100", "20261019140200"],
+      "migrations": [
+        "20261019140000_eva_patient_terms_of_use_acceptance.sql",
+        "20261019140100_eva_finance_contract_fidelity_postpaid.sql",
+        "20261019140200_eva_sales_proposal_contract_conversion.sql"
+      ],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "Preview reconciles only the three listed forward migrations, after eva_vendedor_proposta_20261019. Apply only after exact-SHA successful main CI, clean preview receipt, and separate production authorization; publish the matching immutable application SHA. No Edge Functions, provider, scheduler, runtime environment, secret or external-effect mutation; no backfill of existing contracts."
+    }
+  }
+}

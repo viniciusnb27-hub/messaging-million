@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-JOINT-MOBIMEDICAL-LSX-AIQFOME-20260908",
+  "status": "PACKAGED_NOT_ACTIVATED",
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactShaRequired": true,
+    "providerActivationForbidden": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true
+  },
+  "domains": {
+    "mobimedical_sale_access": {
+      "state": "PACKAGED_NOT_ACTIVATED",
+      "edgeFunctions": [
+        "eva-finance-sale-checkout",
+        "eva-clinic-patient-onboarding",
+        "eva-clinic-catalog",
+        "eva-clinic-patient-import-preview"
+      ],
+      "externalEffects": false,
+      "rule": "Native EVA checkout and patient lifecycle; existing Finance V11 inbox and clinical session claims remain sole authorities. Deployment never invokes a charge, patient or consultation. Explicit action and runtime gates remain required."
+    },
+    "aiqfome": {
+      "state": "PACKAGED_NOT_ACTIVATED",
+      "edgeFunctions": [
+        "aiqfome-catalog-sync",
+        "aiqfome-base-enrichment",
+        "aiqfome-integration-status"
+      ],
+      "externalEffects": false,
+      "rule": "Private additive public-source intelligence integration. No timer installation, source collection, CRM/contact overwrite, new lead or outbound message."
+    }
+  },
+  "baseSha": "876ed18e597d69b0b93166b8980ff59ccb53b5eb",
+  "excludedProducts": ["MOBIPEDIDOS"],
+  "migrationPolicy": "FORWARD_ONLY_EXACT_REMOTE_DRY_RUN_REQUIRED",
+  "migrations": [
+    {
+      "path": "supabase/migrations/20260908143719_eva_finance_accepted_sale_checkout.sql",
+      "sha256": "f855aa0888142ccd169421fb9f20d6ac5aa8193cbd56c2af03f4572ed931aab1"
+    },
+    {
+      "path": "supabase/migrations/20260908143725_eva_clinic_native_patient_onboarding.sql",
+      "sha256": "ae2573e2b3358f7d2128cb15ed1342011e480d2f36a32561c7a4f46de56954cc"
+    },
+    {
+      "path": "supabase/migrations/20260908151443_eva_clinic_patient_self_scope.sql",
+      "sha256": "2561232b04d8cde7d8ff7287f53a5040334e046819fec1f3ac436c2728c42eb4"
+    },
+    {
+      "path": "supabase/migrations/20260908151905_eva_clinic_patient_self_scope_forward_fix.sql",
+      "sha256": "94157384cf25821665da62476d5d803084f7d4bdb159a5ab9437320709bf753e"
+    },
+    {
+      "path": "supabase/migrations/20260908153343_eva_finance_received_entitlement_window.sql",
+      "sha256": "97b2a7a0c147742d5df1f1ae819d7e5be1208217e77130e2f00435923c490710"
+    },
+    {
+      "path": "supabase/migrations/20260908153428_eva_clinic_native_terms_config.sql",
+      "sha256": "3f8f33870204b4796ef36d853e096f0f0e0d965f5da070d363339b498419ace6"
+    },
+    {
+      "path": "supabase/migrations/20260908155100_eva_finance_checkout_pre_dispatch_retry.sql",
+      "sha256": "b0e7938d47fa03c1d4f2d24053177df5da52e4f051efbbb7047140d793db9bc4"
+    },
+    {
+      "path": "supabase/migrations/20260908161627_aiqfome_commercial_intelligence.sql",
+      "sha256": "c38024b240f5e8020596e4417b7998c5fc8d0ac74ab7cf841fd8d37f24fb11e6"
+    },
+    {
+      "path": "supabase/migrations/20260908161632_aiqfome_base_enrichment_additive.sql",
+      "sha256": "6466272c5bd3c417a547baf47a986e923da5d31adf26265b73ce7d561f7d9259"
+    },
+    {
+      "path": "supabase/migrations/20260908161635_aiqfome_integration_read_model.sql",
+      "sha256": "ab3a26952d3f8738f3df898fcecda4acdcd8d36c4cfd541182d3646a3dbc349c"
+    }
+  ]
+}

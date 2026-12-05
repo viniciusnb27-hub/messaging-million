@@ -1,0 +1,569 @@
+/* Editor de Flow (/fluxos): estilo próprio, claro. Toda cor vem dos tokens --fx-* de src/styles.css. */
+
+.fx-canvas {
+  background: var(--fx-canvas-bg);
+  color: var(--fx-node-fg);
+  color-scheme: light;
+}
+
+.fx-canvas .react-flow__pane {
+  cursor: grab;
+}
+.fx-canvas .react-flow__pane.dragging {
+  cursor: grabbing;
+}
+
+/* ------------------------------------------------------------------ nó */
+.fx-node {
+  --fx-accent: var(--fx-fim);
+  position: relative;
+  width: 15rem;
+  border-radius: 1rem;
+  border: 1px solid var(--fx-node-border);
+  border-left: 4px solid var(--fx-accent);
+  background: var(--fx-node-bg);
+  color: var(--fx-node-fg);
+  padding: 0.75rem;
+  box-shadow: 0 6px 18px -8px var(--fx-node-shadow);
+  transition:
+    box-shadow 120ms ease,
+    transform 120ms ease;
+  cursor: pointer;
+}
+.fx-node:hover {
+  box-shadow: 0 12px 26px -10px var(--fx-node-shadow-hover);
+}
+.fx-node[data-selected="true"] {
+  box-shadow:
+    0 0 0 2px var(--fx-accent),
+    0 12px 26px -10px var(--fx-node-shadow-hover);
+}
+.fx-node[data-destacado="true"] {
+  box-shadow:
+    0 0 0 3px var(--fx-destaque),
+    0 14px 30px -10px var(--fx-node-shadow-hover);
+}
+.fx-node[data-problemas="true"] {
+  border-color: var(--fx-alerta);
+  box-shadow:
+    0 0 0 2px var(--fx-alerta),
+    0 12px 26px -10px var(--fx-node-shadow-hover);
+}
+.fx-node[data-readonly="true"] {
+  cursor: default;
+}
+[data-tipo="gatilho"] {
+  --fx-accent: var(--fx-gatilho);
+}
+[data-tipo="agente"] {
+  --fx-accent: var(--fx-agente);
+}
+[data-tipo="mensagem"] {
+  --fx-accent: var(--fx-mensagem);
+}
+[data-tipo="espera"] {
+  --fx-accent: var(--fx-espera);
+}
+[data-tipo="condicao"] {
+  --fx-accent: var(--fx-condicao);
+}
+[data-tipo="etapa_crm"] {
+  --fx-accent: var(--fx-etapa_crm);
+}
+[data-tipo="financeiro"] {
+  --fx-accent: var(--fx-financeiro);
+}
+[data-tipo="humano"] {
+  --fx-accent: var(--fx-humano);
+}
+[data-tipo="vendedor"] {
+  --fx-accent: var(--fx-vendedor);
+}
+[data-tipo="fim"] {
+  --fx-accent: var(--fx-fim);
+}
+
+.fx-node__tipo {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fx-accent);
+}
+.fx-node__titulo {
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.25rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fx-node__resumo {
+  margin-top: 0.125rem;
+  font-size: 0.74rem;
+  line-height: 1.1rem;
+  color: var(--fx-node-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Ícone redondo com a cor do tipo (também usado na paleta, no painel e na simulação). */
+.fx-icon {
+  --fx-accent: var(--fx-fim);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--fx-accent) 14%, var(--fx-node-bg));
+  color: var(--fx-accent);
+}
+.fx-icon--sm {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.6rem;
+}
+
+/* Pílulas: leads, alerta do Supervisor, regras. */
+.fx-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 999px;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  background: var(--fx-pill-bg);
+  color: var(--fx-node-muted);
+  border: 0;
+  line-height: 1.1rem;
+}
+.fx-pill--leads[data-ativo="true"] {
+  background: color-mix(in srgb, var(--fx-accent) 14%, var(--fx-node-bg));
+  color: var(--fx-accent);
+}
+.fx-pill--alerta {
+  background: var(--fx-alerta-bg);
+  color: var(--fx-alerta);
+}
+.fx-pill--regra {
+  background: var(--fx-regra-bg);
+  color: var(--fx-regra);
+  cursor: help;
+}
+
+/* Conectores. */
+.fx-canvas .react-flow__handle {
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid var(--fx-node-bg);
+  background: var(--fx-edge);
+  box-shadow: 0 0 0 1px var(--fx-node-border);
+}
+.fx-canvas .react-flow__handle.fx-handle--saida {
+  background: var(--fx-accent);
+}
+.fx-canvas .react-flow__handle.fx-handle--sim {
+  background: var(--fx-sim);
+}
+.fx-canvas .react-flow__handle.fx-handle--nao {
+  background: var(--fx-nao);
+}
+.fx-cond-rotulo {
+  pointer-events: none;
+  position: absolute;
+  right: -2.3rem;
+  transform: translateY(-50%);
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+.fx-cond-rotulo--sim {
+  color: var(--fx-sim);
+}
+.fx-cond-rotulo--nao {
+  color: var(--fx-nao);
+}
+
+/* Ligações. */
+.fx-edge-rotulo {
+  pointer-events: none;
+  position: absolute;
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  background: var(--fx-node-bg);
+  color: var(--fx-node-fg);
+  border: 1px solid var(--fx-node-border);
+  box-shadow: 0 2px 8px -4px var(--fx-node-shadow);
+}
+.fx-canvas .react-flow__edge-path {
+  stroke: var(--fx-edge);
+}
+.fx-canvas .react-flow__arrowhead polyline {
+  fill: var(--fx-edge);
+  stroke: var(--fx-edge);
+}
+
+/* Trilho (etapa do funil). */
+.fx-trilho {
+  pointer-events: none;
+  position: relative;
+  border-radius: 1.25rem;
+  border: 1px dashed var(--fx-trilho-border);
+  background: var(--fx-trilho-bg);
+}
+.fx-trilho__rotulo {
+  position: absolute;
+  left: 1.25rem;
+  top: 0.9rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--fx-destaque);
+}
+
+/* Paleta. */
+.fx-paleta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.375rem;
+  border-radius: 1rem;
+  background: var(--fx-node-bg);
+  border: 1px solid var(--fx-node-border);
+  box-shadow: 0 10px 24px -12px var(--fx-node-shadow-hover);
+}
+.fx-paleta__item {
+  cursor: grab;
+  border: 0;
+  transition: transform 100ms ease;
+}
+.fx-paleta__item:hover {
+  transform: scale(1.06);
+}
+.fx-paleta__item:active {
+  cursor: grabbing;
+}
+
+/* Controles e minimapa do React Flow com o mesmo papel. */
+.fx-canvas .react-flow__controls {
+  margin: 0.75rem;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  border: 1px solid var(--fx-node-border);
+  box-shadow: 0 10px 24px -12px var(--fx-node-shadow-hover);
+}
+.fx-canvas .react-flow__controls-button {
+  background: var(--fx-node-bg);
+  border-bottom: 1px solid var(--fx-node-border);
+  color: var(--fx-node-fg);
+  fill: var(--fx-node-fg);
+}
+.fx-canvas .react-flow__controls-button:hover {
+  background: var(--fx-pill-bg);
+}
+.fx-canvas .react-flow__minimap {
+  margin: 0.75rem;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  border: 1px solid var(--fx-node-border);
+  box-shadow: 0 10px 24px -12px var(--fx-node-shadow-hover);
+}
+@media (max-width: 767px) {
+  .fx-canvas .react-flow__minimap {
+    display: none;
+  }
+}
+.fx-canvas .react-flow__attribution {
+  display: none;
+}
+
+/* Dica (tooltip) dentro do canvas claro. */
+.fx-dica {
+  max-width: 18rem;
+}
+
+/* ------------------------------------------------------------ complementos */
+.fx-node__erro {
+  margin-top: 0.5rem;
+  border-radius: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.68rem;
+  line-height: 1rem;
+  background: var(--fx-erro-bg);
+  color: var(--fx-erro);
+}
+.fx-node[data-erro="true"] {
+  border-color: var(--fx-erro);
+  box-shadow:
+    0 0 0 2px var(--fx-erro),
+    0 12px 26px -10px var(--fx-node-shadow-hover);
+}
+.fx-node[data-calor="1"] {
+  background: var(--fx-calor-1);
+}
+.fx-node[data-calor="2"] {
+  background: var(--fx-calor-2);
+}
+.fx-node[data-ativo="true"] {
+  box-shadow:
+    0 0 0 3px var(--fx-destaque),
+    0 0 0 8px color-mix(in srgb, var(--fx-destaque) 25%, transparent),
+    0 14px 30px -10px var(--fx-node-shadow-hover);
+}
+.fx-bolinha {
+  position: absolute;
+  left: -0.55rem;
+  top: 50%;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 999px;
+  background: var(--fx-destaque);
+  border: 3px solid var(--fx-node-bg);
+  transform: translateY(-50%);
+  animation: fx-pulsar 900ms ease-in-out infinite;
+  z-index: 2;
+}
+@keyframes fx-pulsar {
+  0%,
+  100% {
+    transform: translateY(-50%) scale(1);
+  }
+  50% {
+    transform: translateY(-50%) scale(1.35);
+  }
+}
+
+/* Trilhos coloridos por bloco. */
+.fx-trilho[data-trilho="entrada"] {
+  --fx-trilho-cor: var(--fx-gatilho);
+}
+.fx-trilho[data-trilho="venda"] {
+  --fx-trilho-cor: var(--fx-agente);
+}
+.fx-trilho[data-trilho="cliente"],
+.fx-trilho[data-trilho="clientes"] {
+  --fx-trilho-cor: var(--fx-financeiro);
+}
+.fx-trilho[data-trilho="cobranca"] {
+  --fx-trilho-cor: var(--fx-espera);
+}
+.fx-trilho[data-trilho="encerrados"],
+.fx-trilho[data-trilho="encerrado"] {
+  --fx-trilho-cor: var(--fx-fim);
+}
+.fx-trilho {
+  --fx-trilho-cor: var(--fx-destaque);
+  background: color-mix(in srgb, var(--fx-trilho-cor) 6%, transparent);
+  border-color: color-mix(in srgb, var(--fx-trilho-cor) 35%, transparent);
+}
+.fx-trilho__rotulo {
+  color: var(--fx-trilho-cor);
+}
+
+/* "+" no meio da seta. */
+.fx-edge-meio {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  pointer-events: all;
+}
+.fx-edge-mais {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--fx-node-border);
+  background: var(--fx-node-bg);
+  color: var(--fx-node-muted);
+  opacity: 0.55;
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+  cursor: pointer;
+}
+.fx-edge-mais:hover,
+.react-flow__edge:hover .fx-edge-mais {
+  opacity: 1;
+  transform: scale(1.15);
+  color: var(--fx-destaque);
+  border-color: var(--fx-destaque);
+}
+.fx-popover {
+  background: var(--fx-node-bg);
+  color: var(--fx-node-fg);
+  border-color: var(--fx-node-border);
+}
+
+/* Biblioteca de caixas. */
+.fx-paleta__busca {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--fx-node-border);
+  background: var(--fx-pill-bg);
+  padding: 0.3rem 0.5rem;
+  color: var(--fx-node-fg);
+}
+.fx-paleta__recolher {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.6rem;
+  border: 0;
+  background: transparent;
+  color: var(--fx-node-muted);
+  cursor: pointer;
+}
+.fx-paleta__recolher:hover {
+  background: var(--fx-pill-bg);
+}
+.fx-paleta__linha {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.7rem;
+  padding: 0.3rem;
+  background: transparent;
+  color: var(--fx-node-fg);
+}
+.fx-paleta__linha:hover {
+  background: var(--fx-pill-bg);
+  transform: none;
+}
+.fx-paleta {
+  max-height: calc(100% - 1.5rem);
+  overflow-y: auto;
+}
+
+/* Prévia no formato WhatsApp (painel, aba Mensagem). */
+.fx-wa {
+  border-radius: 1rem;
+  background: var(--fx-wa-bg);
+  padding: 1rem;
+}
+.fx-wa__bolha {
+  position: relative;
+  max-width: 85%;
+  border-radius: 0.75rem;
+  border-top-left-radius: 0.2rem;
+  background: var(--fx-wa-bolha);
+  color: var(--fx-wa-fg);
+  padding: 0.5rem 0.65rem;
+  font-size: 0.8rem;
+  line-height: 1.2rem;
+  white-space: pre-wrap;
+  box-shadow: 0 1px 1px var(--fx-node-shadow);
+}
+.fx-wa__hora {
+  display: block;
+  margin-top: 0.2rem;
+  text-align: right;
+  font-size: 0.62rem;
+  opacity: 0.6;
+}
+
+/* Modo escuro do canvas (item 5): mesmos tokens, outros valores. */
+.fx-canvas[data-tema="escuro"] {
+  --fx-canvas-bg: var(--fx-dark-canvas-bg);
+  --fx-canvas-dot: var(--fx-dark-canvas-dot);
+  --fx-node-bg: var(--fx-dark-node-bg);
+  --fx-node-fg: var(--fx-dark-node-fg);
+  --fx-node-muted: var(--fx-dark-node-muted);
+  --fx-node-border: var(--fx-dark-node-border);
+  --fx-pill-bg: var(--fx-dark-pill-bg);
+  --fx-edge: var(--fx-dark-edge);
+  --fx-alerta-bg: var(--fx-dark-alerta-bg);
+  --fx-regra-bg: var(--fx-dark-regra-bg);
+  --fx-erro-bg: var(--fx-dark-erro-bg);
+  --fx-calor-1: var(--fx-dark-calor-1);
+  --fx-calor-2: var(--fx-dark-calor-2);
+  color-scheme: dark;
+}
+
+/* Lista vertical do celular (item 20). */
+.fx-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: var(--fx-canvas-bg);
+  color: var(--fx-node-fg);
+}
+.fx-lista .fx-node {
+  width: 100%;
+}
+.fx-lista__seta {
+  margin-left: 1.25rem;
+  font-size: 0.68rem;
+  font-weight: 650;
+  color: var(--fx-node-muted);
+}
+
+/* Botões de zoom e encaixe (substituem o Controls padrão). */
+.fx-canvas .fx-controles {
+  display: flex;
+  flex-direction: column;
+  margin: 0.75rem;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  border: 1px solid var(--fx-node-border);
+  background: var(--fx-node-bg);
+  box-shadow: 0 10px 24px -12px var(--fx-node-shadow-hover);
+}
+.fx-canvas .fx-controles button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  min-height: 2rem;
+  background: var(--fx-node-bg);
+  color: var(--fx-node-fg);
+  cursor: pointer;
+}
+.fx-canvas .fx-controles button:hover:not(:disabled) {
+  background: var(--fx-pill-bg);
+}
+.fx-canvas .fx-controles button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.fx-canvas .fx-controles__zoom {
+  padding: 0.25rem 0;
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--fx-node-muted);
+  border-top: 1px solid var(--fx-node-border);
+  border-bottom: 1px solid var(--fx-node-border);
+}
+
+.fx-canvas .fx-controles--linha {
+  flex-direction: row;
+}
+.fx-canvas .fx-controles--linha button {
+  gap: 0.4rem;
+  padding: 0 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+.fx-canvas .fx-controles button[aria-pressed="true"] {
+  background: var(--fx-pill-bg);
+}

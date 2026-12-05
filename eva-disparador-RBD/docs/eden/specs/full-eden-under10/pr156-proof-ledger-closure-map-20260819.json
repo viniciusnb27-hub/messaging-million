@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 2,
+  "id": "PR156-PROOF-LEDGER-CLOSURE-MAP-20260819",
+  "status": "READY_FOR_EXECUTED_EVIDENCE_RECONCILIATION",
+  "implementationShaRule": "Every PASS promoted into canonical ledgers must map to executed outputs from one immutable implementation SHA. Evidence-only commits may follow, but sealedImplementationSha must remain the tested SHA.",
+  "sourceArtifacts": {
+    "receipt": ".artifacts/pr156-remaining/receipt-<SHA>.json",
+    "evidencePack": ".artifacts/pr156-remaining/evidence-pack-<SHA>.json",
+    "certifyPass": ".artifacts/pr156-validate/full-<SHA>/PASS.json",
+    "appQuality": ".artifacts/pr156-validate/full-<SHA>/app-quality.log",
+    "testsEdge": ".artifacts/pr156-validate/full-<SHA>/tests-edge.log",
+    "database": ".artifacts/pr156-validate/full-<SHA>/database.log",
+    "buildE2e": ".artifacts/pr156-validate/full-<SHA>/build-e2e.log",
+    "financeMaximumDirected": ".artifacts/pr156-validate/full-<SHA>/finance-maximum.log",
+    "dbResetDirected": ".artifacts/pr156-remaining/db-reset.log",
+    "pgTapDirected": ".artifacts/pr156-remaining/pgtap.log",
+    "domainsDirected": ".artifacts/pr156-remaining/domains.log"
+  },
+  "acceptedPrecertificationEvidenceSources": {
+    "GITHUB_ACTIONS": {
+      "required": ["runId", "artifactId", "artifactDigest"]
+    },
+    "LOCAL_CONTENT_ADDRESSED": {
+      "builder": "scripts/eden/eva-pr156-build-evidence-pack.mjs",
+      "required": ["executionId", "artifactDigest", "evidencePackPath"],
+      "legacyCompatibilityMapping": {
+        "runId": "executionId",
+        "artifactId": "evidencePackPath",
+        "artifactDigest": "artifactDigest"
+      },
+      "verification": "scripts/eden/verify-eva-full-eden-under10-seal-v2.mjs",
+      "rule": "legacy fields are aliases to explicit local content-addressed provenance, not fabricated GitHub identifiers"
+    }
+  },
+  "canonicalLedgers": {
+    "qaResults": "docs/eden/evidence/full-eden-under10/QA-RESULTS.json",
+    "laneLedger": "docs/eden/evidence/full-eden-under10/LANE-LEDGER.json",
+    "hotspotLedger": "docs/eden/evidence/full-eden-under10/HOTSPOT-MERGE-LEDGER.json",
+    "clinicProof": "docs/eden/evidence/full-eden-under10/CLINIC-NATIVE-PROOF.json",
+    "financialProof": "docs/eden/evidence/full-eden-under10/FINANCIAL-INTELLIGENCE-PROOF.json",
+    "financeMaximumProof": "docs/eden/evidence/full-eden-under10/FINANCE-MAXIMUM-COMPLETENESS-PROOF.json",
+    "finalState": "docs/eden/evidence/full-eden-under10/FINAL-STATE.json",
+    "prebuildCertification": "docs/eden/evidence/EDEN-EVA-FULL-EDEN-PREBUILD-CERTIFICATION.json"
+  },
+  "mapping": {
+    "QA-RESULTS.gates.format/typecheck/lint/superiorEdenGate": ["appQuality"],
+    "QA-RESULTS.gates.unitIntegrationCoverage/edgeDeno": ["testsEdge"],
+    "QA-RESULTS.gates.databaseResetPgTap": ["database", "dbResetDirected", "pgTapDirected"],
+    "QA-RESULTS.gates.build/e2e": ["buildE2e"],
+    "QA-RESULTS.remaining security/business/cross-domain entries": [
+      "appQuality",
+      "testsEdge",
+      "database",
+      "buildE2e",
+      "domainsDirected"
+    ],
+    "LANE-LEDGER": ["certifyPass", "appQuality", "testsEdge", "database", "buildE2e"],
+    "HOTSPOT H1 auth/context": ["appQuality", "database", "testsEdge"],
+    "HOTSPOT H2 migrations/schema": ["database", "dbResetDirected", "pgTapDirected"],
+    "HOTSPOT H3 orchestrator/dispatch/MCP/workflows": ["testsEdge", "database", "domainsDirected"],
+    "HOTSPOT H4 finance": ["database", "domainsDirected", "appQuality", "buildE2e"],
+    "HOTSPOT H5 routes/sidebar/hubs": ["appQuality", "buildE2e"],
+    "HOTSPOT H6 command/event/customer/clinic lifecycle": [
+      "database",
+      "domainsDirected",
+      "testsEdge"
+    ],
+    "HOTSPOT H7 security/privacy/secrets": ["appQuality", "testsEdge", "database"],
+    "CLINIC-NATIVE-PROOF": ["database", "domainsDirected", "testsEdge", "buildE2e"],
+    "FINANCIAL-INTELLIGENCE-PROOF": ["database", "domainsDirected", "appQuality", "buildE2e"],
+    "FINANCE-MAXIMUM-COMPLETENESS-PROOF": [
+      "database",
+      "financeMaximumDirected",
+      "appQuality",
+      "buildE2e"
+    ],
+    "FINAL-STATE.remainingZeros": [
+      "certifyPass",
+      "appQuality",
+      "testsEdge",
+      "database",
+      "buildE2e",
+      "domainsDirected"
+    ],
+    "PREBUILD-CERTIFICATION": ["all above canonical ledgers after reconciliation"]
+  },
+  "solPolicy": {
+    "coordinationAuthority": "docs/eden/evidence/PR156-SOL-COORDINATION-RECONCILIATION-20260820.json",
+    "solCoordinates": true,
+    "solIsMandatoryIndependentProofLane": false,
+    "deepEscalationRequiredForPass": false
+  },
+  "forbiddenShortcuts": [
+    "do not mark a detailed gate PASS solely because top-level certification PASS exists if its expected command was not part of executed runners",
+    "do not infer production PASS from local certification",
+    "do not change externalEffects to true",
+    "do not replace null remainingZeros without current-head executed evidence",
+    "do not use GitHub Actions startup_failure as application evidence",
+    "do not fabricate GitHub run/artifact IDs for local evidence"
+  ],
+  "postReconciliation": [
+    "generate content-addressed SEALED_FULL_EDEN_PREBUILD_CERTIFIED",
+    "run bash scripts/eden/eva-full-eden-under5-final.sh",
+    "only after seal/drift PASS proceed to merge/staging/release"
+  ]
+}

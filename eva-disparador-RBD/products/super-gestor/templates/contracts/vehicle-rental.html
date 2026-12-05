@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Contrato de locação de veículo</title>
+  </head>
+  <body>
+    <header>
+      <h1>Contrato de Locação de Veículo</h1>
+      <p>Nº {{contract.number}} · versão {{contract.version}}</p>
+    </header>
+    <section>
+      <h2>Partes</h2>
+      <p><strong>Locador:</strong> {{organization.legalName}}</p>
+      <p>
+        <strong>Condutor/locatário:</strong> {{counterparty.displayName}} —
+        {{counterparty.identifierMasked}}
+      </p>
+    </section>
+    <section>
+      <h2>Veículo</h2>
+      <p>{{asset.description}}</p>
+      <p>
+        Placa: {{vehicle.plateMasked}} · quilometragem inicial: {{rental.startMileageFormatted}}
+      </p>
+    </section>
+    <section>
+      <h2>Condições</h2>
+      <p>Valor: {{rental.amountFormatted}} · frequência: {{rental.frequencyLabel}}</p>
+      <p>Vigência: {{agreement.startsAtFormatted}} a {{agreement.endsAtFormatted}}</p>
+      <p>Limite de quilometragem: {{rental.mileageLimitLabel}}</p>
+      <p>Manutenção: {{rental.maintenanceResponsibilityLabel}}</p>
+      <p>Seguro: {{rental.insuranceResponsibilityLabel}}</p>
+      <p>Multas: {{rental.trafficFineResponsibilityLabel}}</p>
+    </section>
+    <section>
+      <h2>Termos, vistoria e devolução</h2>
+      {{{inspectionSummary}}}{{{legalTerms}}}
+    </section>
+    <footer><p>Hash: {{document.sha256}}</p></footer>
+  </body>
+</html>

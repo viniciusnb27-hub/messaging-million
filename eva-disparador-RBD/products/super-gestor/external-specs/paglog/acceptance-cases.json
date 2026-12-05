@@ -1,0 +1,19 @@
+{
+  "cases": [
+    "create_pix_with_split",
+    "repeat_same_idempotency_key",
+    "create_boleto_with_split",
+    "duplicate_payer",
+    "webhook_duplicate",
+    "webhook_out_of_order",
+    "timeout_then_lookup",
+    "partial_refund",
+    "full_refund",
+    "split_reversal",
+    "chargeback",
+    "settlement_reconciliation",
+    "invalid_signature",
+    "rate_limit",
+    "unknown_status"
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "platform": {
+    "code": "YATTA_GESTOR_NEGOCIOS",
+    "name": "Yatta Super Gestor",
+    "version": "3.0.0",
+    "architecture": "single shared multi-tenant core with configurable verticals",
+    "designSystem": "@yatta/ui synchronized from EVA",
+    "financialCore": "universal billing agreements and receivable obligations"
+  },
+  "commercialProducts": [
+    {
+      "code": "YATTA_PLANOS_BENEFICIOS",
+      "name": "Yatta Gestor de Planos e Benefícios",
+      "firstTenant": "luto-cruzeiro",
+      "vertical": "FUNERAL_TELEMEDICINE_V1",
+      "modules": [
+        "families",
+        "plans",
+        "funeral",
+        "telemedicine",
+        "recurring billing",
+        "split",
+        "commissions",
+        "EVA acquisition"
+      ]
+    },
+    {
+      "code": "YATTA_PATRIMONIO_RECEBIVEIS",
+      "name": "Yatta Gestor de Patrimônio e Recebíveis",
+      "firstTenant": "celomar-patrimonio",
+      "vertical": "ASSET_RECEIVABLES_V1",
+      "modules": [
+        "vehicle sales",
+        "property leases",
+        "vehicle rentals",
+        "assets",
+        "expenses",
+        "universal receivables",
+        "public second copy"
+      ],
+      "estimatedPortfolio": {
+        "installmentVehicleSales": 150,
+        "propertyLeases": 40,
+        "rideHailingVehicleRentals": 30
+      }
+    }
+  ],
+  "sharedCore": [
+    "multi-tenancy and RLS",
+    "Customer 360",
+    "universal billing",
+    "contracts and document builder",
+    "custom fields and forms",
+    "declarative workflows",
+    "notifications",
+    "universal import",
+    "public payment portal",
+    "support console",
+    "SaaS metering",
+    "audit/inbox/outbox/DLQ",
+    "observability and readiness"
+  ],
+  "billingKinds": ["ONE_TIME", "FIXED_INSTALLMENTS", "RECURRING", "HYBRID", "USAGE_BASED"],
+  "productionBlockers": [
+    "exact EVA sync",
+    "full runtime certification",
+    "Paglog official API",
+    "MobiMedical API",
+    "signature provider",
+    "notification provider",
+    "approved business and legal rules",
+    "real data migration",
+    "backup restore proof",
+    "production canary"
+  ]
+}

@@ -1,0 +1,75 @@
+name: Attest EVA tenant legal identity
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Type ATTEST_MOBIMEDICAL_OWNER_LEGAL_IDENTITY to record the owner attestation (not an RFB receipt)
+        required: true
+        type: string
+      reason:
+        description: Auditable owner-attestation reason; reuse exactly on idempotent replay
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eva-tenant-legal-identity-owner-attestation
+  cancel-in-progress: false
+
+jobs:
+  attest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: production
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: cuzhggjtfamlhdvbzafj
+      SUPABASE_URL: https://cuzhggjtfamlhdvbzafj.supabase.co
+      EVA_EMPRESA_ID: 8669ed16-61bf-41e1-a95a-35d27ea2972e
+      EVA_READYZ_URL: https://crm.yattatecnologia.com/readyz
+      EVA_LEGAL_IDENTITY_OWNER_ATTEST_CONFIRM: ${{ inputs.confirmation }}
+      EVA_LEGAL_IDENTITY_REASON: ${{ inputs.reason }}
+      EVA_LEGAL_IDENTITY_IDEMPOTENCY_KEY: eva:tenant-legal-identity:mobimedical:owner-attestation:v1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.111.0
+      - name: Attest the fixed MobiMedical legal identity through the service-only command
+        run: |
+          set -euo pipefail
+          test "$EVA_LEGAL_IDENTITY_OWNER_ATTEST_CONFIRM" = "ATTEST_MOBIMEDICAL_OWNER_LEGAL_IDENTITY"
+          test "$GITHUB_REF" = "refs/heads/main"
+          git fetch --no-tags origin main
+          test "$GITHUB_SHA" = "$(git rev-parse origin/main)"
+          test -n "$SUPABASE_ACCESS_TOKEN"
+
+          api_keys="$(supabase projects api-keys --project-ref "$SUPABASE_PROJECT_REF" --output env)"
+          service_role_key="$(printf '%s\n' "$api_keys" | sed -n 's/^SUPABASE_SERVICE_ROLE_KEY=//p')"
+          service_role_key="${service_role_key#\'}"
+          service_role_key="${service_role_key%\'}"
+          service_role_key="${service_role_key#\"}"
+          service_role_key="${service_role_key%\"}"
+          test -n "$service_role_key"
+          echo "::add-mask::$service_role_key"
+
+          EVA_LEGAL_IDENTITY_OWNER_ATTEST_CONFIRM=YES \
+          EVA_RELEASE_SHA="$GITHUB_SHA" \
+          SERVICE_ROLE_KEY="$service_role_key" \
+          scripts/attest-tenant-legal-identity-owner.sh \
+            > "$RUNNER_TEMP/eva-legal-identity-owner-attestation-receipt.json"
+          jq -e '.source=="OWNER_ATTESTATION" and .externalReceipt==false and .externalEffects==false and .chargeCreated==false and .benefitCreated==false and .commandId' \
+            "$RUNNER_TEMP/eva-legal-identity-owner-attestation-receipt.json" >/dev/null
+          unset api_keys service_role_key
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eva-legal-identity-owner-attestation-receipt
+          path: ${{ runner.temp }}/eva-legal-identity-owner-attestation-receipt.json
+          if-no-files-found: warn
+          retention-days: 30

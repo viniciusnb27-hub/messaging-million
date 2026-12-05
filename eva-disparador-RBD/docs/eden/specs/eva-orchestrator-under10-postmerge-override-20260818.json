@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-ORCHESTRATOR-UNDER10-POSTMERGE-OVERRIDE-20260818",
+  "status": "CANONICAL_POSTMERGE_EXECUTION_OVERRIDE",
+  "parentAuthority": "docs/eden/EDEN-EVA-ORCHESTRATOR-UNDER10-SEALED-20260818.md",
+  "humanAuthority": "docs/eden/EDEN-EVA-ORCHESTRATOR-UNDER10-POSTMERGE-OVERRIDE-20260818.md",
+  "baseSha": "4bcf47d84f5764914dba3d8732d50f4482972db1",
+  "postMergeGuard": "scripts/eden/materialize-eva-orchestrator-under10-postmerge.mjs",
+  "finalRunner": "scripts/eden/eva-orchestrator-under10-postmerge-final.sh",
+  "preMergeRunner": "scripts/eden/eva-orchestrator-under10-final.sh",
+  "contractRunner": "scripts/eden/eva-orchestrator-under10.sh",
+  "hardCeilingSeconds": 600,
+  "allowedResult": "SALES_AUTONOMY_SHADOW_READY",
+  "allowedDeltaNamespaces": [
+    ".github/workflows/eva-orchestrator-under10-",
+    "docs/eden/EDEN-EVA-ORCHESTRATOR-UNDER10-",
+    "docs/eden/evidence/EDEN-EVA-ORCHESTRATOR-UNDER10-",
+    "docs/eden/specs/eva-orchestrator-under10-",
+    "docs/eden/prebuild/orchestrator-under10/",
+    "scripts/eden/eva-orchestrator-under10",
+    "scripts/eden/materialize-eva-orchestrator-under10",
+    "scripts/eden/finalize-eva-orchestrator-under10.mjs",
+    "scripts/eden/guard-eva-orchestrator-under10-scope.mjs",
+    "scripts/eden/normalize-eva-orchestrator-under10-postbuild.sh"
+  ],
+  "allowedExactRouteFiles": [
+    "src/routes/[.mcp]/invoke-tool/$tool.ts",
+    "src/routes/[.mcp]/list-tools.ts",
+    "src/routes/[.well-known]/oauth-protected-resource.ts",
+    "src/routes/mcp.ts"
+  ],
+  "forbiddenDrift": "any_path_outside_allowed_namespaces_or_exact_route_files",
+  "invariants": {
+    "legacyAgentMutated": false,
+    "customerFacingAgentLimit": 1,
+    "auditorCustomerEffect": false,
+    "defaultMode": "off",
+    "realSend": false,
+    "realPayment": false,
+    "remoteMigration": false,
+    "remoteEdgeDeploy": false
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-NFSE-DIRETO-RELEASE-20261108",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-11-08",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_NFSE_DIRETO_20261108",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261113500000_eva_nfse_emissor_nacional.sql"],
+      "edgeFunctions": ["eva-nfse-worker"],
+      "application": true,
+      "rule": "Trem NFS-e direto no Emissor Nacional (sem intermediária): banco e certificado A1 no Vault (F1), provedor no worker Bun com open-nfse 0.11.1 e fetch com mTLS (F2), fila por provedor e runner (F3), tela fiscal (F4). Migration aditiva 20261113500000. A Edge eva-nfse-worker só muda por import (campos opcionais; BrasilNFe igual). Flag eva.nfse_emission e env EVA_NFSE_DIRECT_ENABLED desligadas. Sem secret, runtime env, serviço novo na VPS nem chamada à Receita."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "690973f5558177c1d8c857a5699c1b81f5f1e317",
+    "rule": "origin/main 690973f55 (com V1.1 e #1117). Toda migration adicionada depois deste baseline e toda Edge Function com import closure alterado precisam estar neste escopo.",
+    "renumbered": {},
+    "outOfOrderSince": "20261107000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) espera revisão do dono"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 depende de #706 e espera revisão do dono"
+      }
+    ],
+    "integratedMigrationRenumbering": {}
+  },
+  "pullRequests": {},
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://app.mobimedical.com.br/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://app.mobimedical.com.br/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_nfse_direto_20261108": {
+      "memberDomains": ["eva_nfse_emissor_nacional_20261113"],
+      "migrationsPrefix": ["20261113500000"],
+      "migrations": ["20261113500000_eva_nfse_emissor_nacional.sql"],
+      "edgeFunctions": ["eva-nfse-worker"],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Trem NFS-e direto no Emissor Nacional (sem intermediária): banco e certificado A1 no Vault (F1), provedor no worker Bun com open-nfse 0.11.1 e fetch com mTLS (F2), fila por provedor e runner (F3), tela fiscal (F4). Migration aditiva 20261113500000. A Edge eva-nfse-worker só muda por import (campos opcionais; BrasilNFe igual). Flag eva.nfse_emission e env EVA_NFSE_DIRECT_ENABLED desligadas. Sem secret, runtime env, serviço novo na VPS nem chamada à Receita."
+    }
+  }
+}

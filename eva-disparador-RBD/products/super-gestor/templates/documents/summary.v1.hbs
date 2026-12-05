@@ -1,0 +1,51 @@
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    color: #1f2937;
+  }
+  h1 {
+    color: #3156d3;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th,
+  td {
+    border-bottom: 1px solid #dce2ec;
+    padding: 8px;
+    text-align: left;
+  }
+  .draft {
+    padding: 10px;
+    background: #fff4d6;
+    color: #8a5700;
+  }
+</style>
+{{#if (lookup this "legalTextStatus")}}
+  <p class="draft">Documento em
+    {{legalTextStatus}}. Não liberar para assinatura enquanto não estiver APROVADO.</p>
+{{/if}}
+<h1>Resumo da Contratação</h1>
+<p><strong>Contrato:</strong> {{contractNumber}}</p>
+<p><strong>Contratante:</strong> {{holder.fullName}}</p>
+<h2>Produtos</h2>
+<ul>
+  {{#each products}}<li>{{name}} — {{status}}</li>{{/each}}
+</ul>
+<h2>Pessoas vinculadas</h2>
+<table>
+  <thead><tr><th>Nome</th><th>Vínculo</th><th>Funções</th></tr></thead>
+  <tbody>
+    <tr><td>{{holder.fullName}}</td><td>Titular</td><td>{{join holder.roles}}</td></tr>
+    {{#each members}}
+      <tr><td>{{fullName}}</td><td>{{relationship}}</td><td>{{join roles}}</td></tr>
+    {{/each}}
+  </tbody>
+</table>
+<h2>Valores</h2>
+{{#each pricing.lines}}
+  <p>{{description}} — {{quantity}} × {{money amountCents}} — {{cadence}}</p>
+{{/each}}
+<p><strong>Primeiro ciclo:</strong> {{money pricing.firstCycleCents}}</p>
+<p><strong>Recorrência:</strong> {{money pricing.recurringCents}}</p>

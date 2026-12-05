@@ -1,0 +1,87 @@
+name: PR156 DB pgTAP validate
+
+on:
+  push:
+    branches:
+      - prep/eva-full-eden-under10-20260818
+    paths:
+      - ".github/workflows/pr156-db-pgtap-validate.yml"
+      - "supabase/migrations/**"
+      - "supabase/tests/database/**"
+      - "supabase/config.toml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/pr156-db-pgtap-validate.yml"
+      - "supabase/migrations/**"
+      - "supabase/tests/database/**"
+      - "supabase/config.toml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr156-db-pgtap-${{ github.event.pull_request.number || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  db-pgtap:
+    name: PR156 isolated DB reset + pgTAP
+    if: github.event_name != 'pull_request' || github.head_ref == 'prep/eva-full-eden-under10-20260818'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: "true"
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 2.111.0
+
+      - name: Runtime versions
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          supabase --version
+          docker --version
+          docker info >/dev/null
+
+      - name: Start isolated local Supabase
+        run: |
+          set -euo pipefail
+          supabase start -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,supavisor 2>&1 | tee pr156-supabase-start.log
+
+      - name: Replay all migrations from zero
+        run: |
+          set -euo pipefail
+          supabase db reset --local --no-seed 2>&1 | tee pr156-db-reset.log
+
+      - name: Run existing pgTAP suite
+        run: |
+          set -euo pipefail
+          supabase test db --local supabase/tests/database 2>&1 | tee pr156-pgtap.log
+
+      - name: Write compact receipt
+        if: always()
+        run: |
+          set -euo pipefail
+          sha="${{ github.event.pull_request.head.sha || github.sha }}"
+          printf '{"schemaVersion":1,"id":"PR156-GITHUB-DB-PGTAP-RECEIPT","headSha":"%s","productionMutation":false,"externalEffects":false,"runner":"github-hosted-ubuntu","supabaseCli":"2.111.0"}\n' "$sha" > pr156-db-pgtap-receipt.json
+
+      - name: Upload DB proof artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr156-db-pgtap-${{ github.event.pull_request.head.sha || github.sha }}
+          if-no-files-found: warn
+          retention-days: 7
+          path: |
+            pr156-supabase-start.log
+            pr156-db-reset.log
+            pr156-pgtap.log
+            pr156-db-pgtap-receipt.json

@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 3,
+  "status": "PASS",
+  "headSha": "96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2",
+  "sameShaEvidence": {
+    "certification": ".artifacts/pr156-validate/full-96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2/PASS.json",
+    "proofMap": ".artifacts/pr156-validate/full-96de0b53d6d489ee6a1fa3f6d0f322b5cd1d6bd2/supplemental-proof-map.json",
+    "externalEffects": false,
+    "productionMutation": false
+  },
+  "gates": {
+    "format": "PASS",
+    "typecheck": "PASS",
+    "lint": "PASS",
+    "unitIntegrationCoverage": "PASS",
+    "databaseResetPgTap": "PASS",
+    "edgeDeno": "PASS",
+    "e2e": "PASS",
+    "build": "PASS",
+    "secretScan": "PASS",
+    "dependencyAudit": "PASS",
+    "securityNegativeSuite": "PASS",
+    "crossTenantProductCapability": "PASS",
+    "crossClientClinic": "PASS",
+    "clinicNativeContract": "PASS",
+    "clinicNativeProof": "PASS",
+    "clinicProviderSecretBoundary": "PASS",
+    "clinicAppointmentIdempotency": "PASS",
+    "clinicCommercialDataSeparation": "PASS",
+    "concurrencyRaceLoad": "PASS",
+    "businessCycles": "PASS",
+    "superiorEdenGate": "PASS"
+  },
+  "businessCycles": {
+    "LEAD_TO_CASH": "PASS",
+    "SERVICE_TO_VALUE": "PASS",
+    "PROCURE_TO_PAY": "PASS",
+    "RECORD_TO_REPORT": "PASS",
+    "HIRE_TO_PERFORM": "PASS",
+    "PRODUCT_TO_OPERATE": "PASS",
+    "STRATEGY_TO_EXECUTION": "PASS",
+    "GOVERN_TO_IMPROVE": "PASS"
+  },
+  "clinicNegatives": {
+    "crossClient": "PASS",
+    "crossCompany": "PASS",
+    "crossProduct": "PASS",
+    "missingCapability": "PASS",
+    "inactiveRelationship": "PASS",
+    "directProviderBrowserCall": "PASS",
+    "providerSecretInFrontendOrLogs": "PASS",
+    "fullCpfOrMagicLinkLeak": "PASS",
+    "duplicateLogicalConsultation": "PASS",
+    "clinicalDataCommercialScoringLeak": "PASS"
+  },
+  "agentPolicy": {
+    "solCoordinatesFinalExecution": true,
+    "solRequiredAsIndependentProofLane": false,
+    "solDeepEscalationRequiredForPass": false,
+    "terraAcceptanceRequired": true,
+    "coordinationReconciliation": "docs/eden/evidence/PR156-SOL-COORDINATION-RECONCILIATION-20260820.json"
+  },
+  "rule": "All QA gates above map to the content-addressed PASS receipt and supplemental proof map on headSha. This QA ledger alone does not seal Finance Maximum, High Risk, external gates, merge, or production. Sol coordinates final execution but is not an independent mandatory proof lane."
+}

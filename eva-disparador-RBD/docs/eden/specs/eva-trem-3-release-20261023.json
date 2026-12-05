@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-3-RELEASE-20261023",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-23",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_3_20261023",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261023200000_eva_mobimedical_capacidade_portal.sql",
+        "20261024050000_eva_roteador_otp_failover.sql"
+      ],
+      "edgeFunctions": ["eva-patient-plan-checkout"],
+      "application": true,
+      "rule": "Third release train of 2026-10-23, after the second release train (#709), focused on selling MobiMedical. PRs in merge order: #727 (body-parser 2.4.0, GHSA-27r3-jxmh-p828), #711 (AWS migration plan, doc only), #713 (MobiMedical bid documentation, doc only), #717 (MobiPedidos product analysis, doc only), #714 (EVA Manual screen, application only), #718 (patient plan checkout picks the Asaas customer when the CPF repeats; eva-patient-plan-checkout), #720 (MobiMedical portal capacity at scale; 20261023200000), #722 (chip OTP failover, non-blocking reservation, warming chips out of the route; 20261024050000; flags stay off) and #725 (seller screens bind supabase.rpc, application only). Train commits: the body-parser override kept once after #727 and #722, eva-patient-plan-checkout accepting FAMILY_PLUS_1/2 with up to 4 dependent CPFs (cherry-pick of 9abc4041 from #726; the database already did) and the /planos Familiar card showing the additional person price from the approved catalogue (FAMILY_PLUS_1/2). Not in this train: #712 (patient portal host move, sensitive; waits), #715 (MobiPedidos), #721 (its migration needs conversations.campaign_id, which exists only in production until the migration reconciliation lands), #723 and #724 (next wave), #726 beyond its FAMILY_PLUS commit (next wave), #706 and #716 (owner review). Migrations apply in timestamp order; then the Edge Functions whose import closure changed since the train baseline; then the application. scripts/eden/check-trem-unico-release-scope.mjs --scope eva_trem_3_20261023 fails when main or production has a migration or a changed Edge Function outside this scope. Every behaviour that can reach a provider stays behind its existing default-off flag; this release turns none of them on. No secret, runtime environment, DNS, scheduler or billing mutation. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization from the owner."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "f09a9c0c8112d7c39fbf7e202d9e564684573b34",
+    "rule": "main after the second release train (#709) and #710 merged (f09a9c0c, applied in production); production is expected to carry every migration up to 20261023180000 before this train's preview. Every migration added to main after it must be in this scope, and every Edge Function whose static import closure changed after it must be in edgeFunctions or in edgeFunctionsDeferred with a reason. With the production history, a baseline migration at or after outOfOrderSince that production lacks is an error. forbiddenMigrations are never in the scope and the check fails while main has them.",
+    "renumbered": {},
+    "outOfOrderSince": "20261016000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) waits for owner review"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 MobiPedidos subscription status reader is built on #706 and waits with it"
+      }
+    ]
+  },
+  "pullRequests": {
+    "deps": [727],
+    "docs": [711, 713, 717],
+    "eva_flow": [714],
+    "venda_mobimedical": [718, 720, 725],
+    "chips": [722]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://paciente.yattatecnologia.com/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://paciente.yattatecnologia.com/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_3_20261023": {
+      "memberDomains": [
+        "eva_mobimedical_capacidade_portal_20261023",
+        "eva_roteador_otp_failover_20261024"
+      ],
+      "migrationsPrefix": ["20261023200000", "20261024050000"],
+      "migrations": [
+        "20261023200000_eva_mobimedical_capacidade_portal.sql",
+        "20261024050000_eva_roteador_otp_failover.sql"
+      ],
+      "edgeFunctions": ["eva-patient-plan-checkout"],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Preview reconciles exactly the forward migrations of the member domains of the backend package, which must equal the list above. Apply only after exact-SHA successful main CI, a clean preview receipt and separate owner production authorization; the apply run applies the migrations, deploys the listed Edge Functions and the application, then runs the post-deploy checks. No provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

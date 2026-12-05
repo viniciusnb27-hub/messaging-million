@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-DEMAIS-PRIVATE-RPC-RELEASE-20261020",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-19",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "REMAINING_EDGE_PRIVATE_SCHEMA_THROUGH_SERVICE_ROLE_RPC",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261020230200_eva_demais_private_rpc.sql"],
+      "edgeFunctions": [
+        "elevenlabs-voice-control",
+        "eva-public-data",
+        "eva-public-data-config",
+        "product-sso-handoff",
+        "asaas-nominal-pix",
+        "eva-voice-library-render"
+      ],
+      "application": false,
+      "rule": "Production PostgREST exposes only public and graphql_public, so the supabase-js calls through the private schema answered 406 PGRST106: the C-Level ElevenLabs control could not prepare, arm or revoke, every public-data lookup failed with evidence_registry_unavailable, the BrasilAPI settings could not load or save, and the Cardápio SSO handoff answered product_sso_unavailable. The private schema stays unexposed. 20261020230200 adds ten public SECURITY DEFINER RPCs with an empty search_path, revoked from public, anon and authenticated and granted only to service_role: eva_voice_egress_prepare/arm/revoke_for_actor (delegating to the private actor functions with the same auth.role() gate and errors), eva_public_data_record_provenance and eva_public_data_store_cache (same upsert keys), eva_public_data_provider_config_read/save. The save also fills endpoint_origin with the only origin its check allows: the old upsert omitted this NOT NULL column, so every save failed. product-sso-handoff uses the existing public.eva_product_control_handoff_issue. asaas-nominal-pix and eva-voice-library-render (no caller in the application; kept by owner decision) use eva_service_is_c_level_owner, and the renderer reads and records its library through eva_voice_library_pending_items and eva_voice_library_record_render. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization. It does not enable ElevenLabs, BrasilAPI, Cardápio, any provider, flag, secret, runtime environment, scheduler or billing setting."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "eva_demais_private_rpc_20261020": {
+      "migrationsPrefix": ["20261020230200"],
+      "migrations": ["20261020230200_eva_demais_private_rpc.sql"],
+      "edgeFunctions": [
+        "elevenlabs-voice-control",
+        "eva-public-data",
+        "eva-public-data-config",
+        "product-sso-handoff",
+        "asaas-nominal-pix",
+        "eva-voice-library-render"
+      ],
+      "application": false,
+      "rule": "Preview reconciles only 20261020230200. Apply only after exact-SHA successful main CI, a clean preview receipt and separate production authorization; apply the migration, then deploy only elevenlabs-voice-control, eva-public-data, eva-public-data-config, product-sso-handoff, asaas-nominal-pix and eva-voice-library-render without pruning. No application, provider, scheduler, runtime environment, secret, billing or external-effect mutation."
+    }
+  }
+}

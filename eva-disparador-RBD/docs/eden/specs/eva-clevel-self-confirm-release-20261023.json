@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-CLEVEL-SELF-CONFIRM-RELEASE-20261023",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-22",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_CLEVEL_SELF_CONFIRM",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261023120000_eva_clevel_self_confirm.sql"],
+      "edgeFunctions": [],
+      "application": false,
+      "rule": "Owner decision of 2026-10-22: in three actions the C-Level who requests also confirms on the confirmation screen, without a second C-Level: Salvy chip purchase (public.eva_salvy_provision_batch_approve and the approved_by <> requested_by check of private.eva_salvy_provisioning_batches), financial approval (public.eva_finance_review_financial_approval) and the weekly sales close (public.eva_finance_weekly_close_validate). Each function is recreated from its live definition (pg_get_functiondef) with only the guard removed; grants, owner, the C-Level, capability, company and status checks and the audit trail stay. If a guard is not found the migration aborts. It reads or writes no data and touches no Edge Function, provider, scheduler, runtime environment, secret or external effect. The chip plan page wording ships with the next application deploy. Preview reconciles only the listed forward migration. Apply requires exact-main successful CI, a clean remote migration preview and separate exact-SHA production authorization from the owner."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "edgeFunctionMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "eva_clevel_self_confirm_20261023": {
+      "migrationsPrefix": ["20261023120000"],
+      "migrations": ["20261023120000_eva_clevel_self_confirm.sql"],
+      "edgeFunctions": [],
+      "application": false,
+      "rule": "Preview reconciles only the single listed forward migration. Apply only after exact-SHA successful main CI, clean preview receipt and separate owner production authorization. The requesting C-Level may confirm Salvy chip purchases, financial approvals and the weekly sales close; everything else about those actions, including the audit trail, stays."
+    }
+  }
+}

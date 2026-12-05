@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-SEGURANCA-LOGS-UAZAPI-20261020",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-18",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_SECURITY_AUDIT_UAZAPI_WEBHOOK_LOG_REDACTION",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [],
+      "edgeFunctions": ["uazapi-webhook"],
+      "application": false,
+      "rule": "This manifest prepares one Edge-only release from the security and LGPD audit. It deploys only uazapi-webhook without pruning. The received-webhook log line no longer records the value used to identify the instance, which UAZAPI sends as the instance API token (body.token) or the connected phone number (body.owner); it records only whether an instance was named. Webhook authentication, routing and message handling are unchanged. Apply requires exact-main successful CI and separate exact-SHA production authorization. No migration, application, provider, secret, runtime environment, scheduler, billing or external-effect change."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "migrationsNotIncluded": true,
+    "applicationNotIncluded": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "eva_seguranca_logs_uazapi_20261020": {
+      "migrationsPrefix": [],
+      "edgeFunctions": ["uazapi-webhook"],
+      "application": false,
+      "rule": "Edge-only. Deploy only uazapi-webhook without pruning, after exact-SHA successful main CI and separate production authorization. No migration preview/apply and no application publish. No provider activation, runtime environment, secret, scheduler, billing or external-effect mutation."
+    }
+  }
+}

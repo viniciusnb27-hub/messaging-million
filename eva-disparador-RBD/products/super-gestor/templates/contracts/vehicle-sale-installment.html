@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Contrato de compra e venda de veículo nº {{contract.number}}</title>
+    {{!-- Modelo do construtor de documentos: venda de veículo com pagamento parcelado e
+    financiamento próprio (Tabela Price). Dados montados por buildVehicleSaleContractData
+    (@yatta/documents). --}}
+    <style>
+      @page {
+        size: A4;
+        margin: 18mm 16mm 20mm;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0 auto;
+        max-width: 820px;
+        padding: 24px;
+        color: #111;
+        background: #fff;
+        font:
+          11pt/1.5 Georgia,
+          "Times New Roman",
+          serif;
+      }
+      .draft-notice {
+        margin: 0 0 16px;
+        padding: 8px 12px;
+        border: 2px solid #b42318;
+        color: #b42318;
+        font:
+          700 10pt/1.3 Arial,
+          sans-serif;
+        text-align: center;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 15pt;
+        text-align: center;
+        text-transform: uppercase;
+      }
+      .subtitle {
+        margin: 0 0 18px;
+        text-align: center;
+        font-size: 10pt;
+        color: #444;
+      }
+      h2 {
+        margin: 18px 0 6px;
+        font-size: 11.5pt;
+        text-transform: uppercase;
+        break-after: avoid;
+      }
+      p {
+        margin: 0 0 8px;
+        text-align: justify;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: 34% 66%;
+        margin: 0 0 8px;
+      }
+      dt {
+        font-weight: 700;
+      }
+      dd {
+        margin: 0;
+      }
+      dt,
+      dd {
+        padding: 2px 0;
+        border-bottom: 1px dotted #bbb;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 6px 0 10px;
+        font:
+          9pt/1.35 Arial,
+          sans-serif;
+      }
+      th,
+      td {
+        padding: 3px 5px;
+        border: 1px solid #999;
+        text-align: right;
+      }
+      th:first-child,
+      td:first-child,
+      th:nth-child(2),
+      td:nth-child(2) {
+        text-align: center;
+      }
+      thead {
+        display: table-header-group;
+      }
+      tr {
+        break-inside: avoid;
+      }
+      tfoot td {
+        font-weight: 700;
+      }
+      .signatures {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 36px 28px;
+        margin-top: 40px;
+        break-inside: avoid;
+      }
+      .signature {
+        padding-top: 6px;
+        border-top: 1px solid #111;
+        text-align: center;
+        font-size: 10pt;
+      }
+      .document-hash,
+      .generated {
+        margin-top: 16px;
+        font:
+          8pt/1.3 Arial,
+          sans-serif;
+        color: #555;
+        text-align: left;
+        word-break: break-all;
+      }
+      @media print {
+        body {
+          max-width: none;
+          padding: 0;
+        }
+        .draft-notice {
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        h2 {
+          break-after: avoid-page;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <p class="draft-notice">{{draftNotice}}</p>
+    <h1>Contrato de compra e venda de veículo com pagamento parcelado</h1>
+    <p class="subtitle">Contrato nº {{contract.number}} · {{contract.date}}</p>
+
+    <h2>1. Partes</h2>
+    <p>
+      <strong>VENDEDORA:</strong> {{seller.name}} ({{seller.tradeName}}), {{seller.document}}, com
+      sede em {{seller.address}}, neste ato representada por {{seller.representative}}.
+    </p>
+    <p>
+      <strong>COMPRADOR(A):</strong> {{buyer.name}}, {{buyer.document}}, residente em
+      {{buyer.address}}, telefone {{buyer.phone}}, e-mail {{buyer.email}}.
+    </p>
+    <p>
+      As partes celebram este contrato de compra e venda de veículo com pagamento parcelado e
+      reserva de domínio, regido pelos arts. 481 e 521 a 528 do Código Civil e pelo Código de Defesa
+      do Consumidor, nas condições a seguir.
+    </p>
+
+    <h2>2. Veículo</h2>
+    <dl>
+      <dt>Marca / modelo</dt>
+      <dd>{{vehicle.make}} {{vehicle.model}}</dd>
+      <dt>Ano fabricação / modelo</dt>
+      <dd>{{vehicle.years}}</dd>
+      <dt>Cor</dt>
+      <dd>{{vehicle.color}}</dd>
+      <dt>Combustível</dt>
+      <dd>{{vehicle.fuel}}</dd>
+      <dt>Placa</dt>
+      <dd>{{vehicle.plate}}</dd>
+      <dt>Renavam</dt>
+      <dd>{{vehicle.renavam}}</dd>
+      <dt>Chassi</dt>
+      <dd>{{vehicle.chassis}}</dd>
+      <dt>Quilometragem na entrega</dt>
+      <dd>{{vehicle.mileage}}</dd>
+    </dl>
+    <p>
+      2.1. O veículo é vendido usado, no estado em que se encontra, vistoriado pelo(a) COMPRADOR(A),
+      que declara conhecer suas condições. A VENDEDORA responde pelos vícios ocultos nos termos da
+      lei e da garantia legal aplicável.
+    </p>
+    <p>2.2. A entrega do veículo ocorre em {{sale.deliveryDate}}, mediante termo de vistoria.</p>
+
+    <h2>3. Preço e forma de pagamento</h2>
+    <dl>
+      <dt>Preço à vista do veículo</dt>
+      <dd>{{sale.price}}</dd>
+      <dt>Entrada</dt>
+      <dd>{{sale.downPayment}}</dd>
+      {{#if sale.hasTradeIn}}
+      <dt>Veículo dado na troca</dt>
+      <dd>{{sale.tradeInDescription}} — {{sale.tradeInValue}}</dd>
+      {{/if}}
+      <dt>Valor financiado</dt>
+      <dd>{{sale.financedPrincipal}}</dd>
+      {{#if sale.hasFinancing}}
+      <dt>Parcelas</dt>
+      <dd>
+        {{sale.installmentCount}} parcelas ({{sale.frequency}}) de {{sale.installmentAmount}}{{#if
+        sale.lastInstallmentDiffers}}, ajustada a última para {{sale.lastInstallmentAmount}}{{/if}},
+        de {{sale.firstDueDate}} a {{sale.lastDueDate}}
+      </dd>
+      <dt>Total das parcelas</dt>
+      <dd>{{sale.totalInstallments}} (dos quais {{sale.totalInterest}} de juros)</dd>
+      <dt>Preço total a prazo</dt>
+      <dd>{{sale.totalPrice}}</dd>
+      {{/if}}
+    </dl>
+    {{#if sale.hasFinancing}}
+    <p>
+      3.1. O valor financiado é pago pelo sistema de {{rates.amortization}}, conforme o cronograma
+      da cláusula 5, que faz parte deste contrato. O financiamento é concedido diretamente pela
+      VENDEDORA, sem intermediação de instituição financeira.
+    </p>
+    {{else}}
+    <p>3.1. O preço é pago integralmente na assinatura deste contrato.</p>
+    {{/if}} {{#if sale.hasFinancing}}
+    <h2>4. Juros e custo efetivo total</h2>
+    <dl>
+      <dt>Taxa de juros mensal</dt>
+      <dd>{{rates.monthly}}</dd>
+      <dt>Taxa de juros anual efetiva</dt>
+      <dd>{{rates.annualEffective}}</dd>
+      <dt>Custo efetivo total (CET)</dt>
+      <dd>{{rates.cetMonthly}} · {{rates.cetAnnual}}</dd>
+      {{#if rates.hasUpfrontFees}}
+      <dt>Tarifas na contratação</dt>
+      <dd>{{rates.upfrontFees}}</dd>
+      {{/if}}
+    </dl>
+    <p>
+      4.1. A taxa anual efetiva é a equivalente composta da taxa mensal: (1 + taxa mensal)<sup
+        >12</sup
+      >
+      − 1. O CET considera o valor financiado, as datas de vencimento, os juros remuneratórios e as
+      tarifas indicadas acima, na forma da Resolução CMN nº 3.517/2007. Não há seguro, tributo ou
+      outro encargo embutido nas parcelas além do aqui informado.
+    </p>
+    <p>4.2. Os juros e encargos deste contrato são fixos e não mudam durante o parcelamento.</p>
+
+    <h2>5. Cronograma de parcelas</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Nº</th>
+          <th>Vencimento</th>
+          <th>Parcela</th>
+          <th>Juros</th>
+          <th>Amortização</th>
+          <th>Saldo devedor</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each schedule.installments}}
+        <tr>
+          <td>{{sequence}}</td>
+          <td>{{dueDate}}</td>
+          <td>{{amount}}</td>
+          <td>{{interest}}</td>
+          <td>{{principal}}</td>
+          <td>{{balanceAfter}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2">Total</td>
+          <td>{{schedule.totalAmount}}</td>
+          <td>{{schedule.totalInterest}}</td>
+          <td>{{schedule.totalPrincipal}}</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+    <p>
+      5.1. As parcelas são pagas por boleto ou Pix emitidos pela VENDEDORA ou por seu intermediador
+      de pagamentos. O pagamento só quita a parcela após a compensação.
+    </p>
+    {{#if charges.hasEarlyPaymentDiscount}}
+    <p>
+      5.2. A parcela paga até a data do vencimento tem desconto de {{charges.earlyPaymentDiscount}}.
+    </p>
+    {{/if}} {{/if}}
+
+    <h2>6. Atraso no pagamento</h2>
+    {{#if charges.hasGrace}}
+    <p>
+      6.1. Há carência de {{charges.graceDays}} após o vencimento. Pago dentro da carência, o valor
+      da parcela não tem acréscimo.
+    </p>
+    {{else}}
+    <p>6.1. Não há carência: os encargos incidem a partir do dia seguinte ao vencimento.</p>
+    {{/if}}
+    <p>
+      6.2. Ultrapassada a carência, sobre o valor da parcela em atraso incidem, contados desde a
+      data do vencimento: {{#if charges.hasLateFee}}multa única de {{charges.lateFee}};{{else}}sem
+      multa;{{/if}} {{#if charges.hasLateInterest}}juros de mora de {{charges.lateInterestMonthly}},
+      calculados pro rata die ({{charges.lateInterestDaily}}), de forma simples.{{else}}sem juros de
+      mora.{{/if}}
+    </p>
+    {{#if charges.hasExample}}
+    <p>
+      6.3. Exemplo: a parcela de {{charges.example.amount}} paga {{charges.example.daysLate}} após o
+      vencimento soma multa de {{charges.example.lateFee}} e mora de
+      {{charges.example.lateInterest}}, total de {{charges.example.total}}.
+    </p>
+    {{/if}}
+    <p>
+      6.4. O atraso de duas ou mais parcelas, ou de qualquer parcela por mais de 30 dias, permite à
+      VENDEDORA, após notificação com prazo de 15 dias para pagamento, considerar vencido o saldo
+      devedor e exigir a restituição do veículo ou a cobrança do valor devido, na forma dos arts.
+      525 a 527 do Código Civil, descontados da restituição os valores pagos, a depreciação e as
+      despesas comprovadas.
+    </p>
+    <p>
+      6.5. A VENDEDORA pode informar o débito vencido e não pago a serviços de proteção ao crédito,
+      após comunicação prévia ao(à) COMPRADOR(A).
+    </p>
+
+    {{#if sale.hasFinancing}}
+    <h2>7. Quitação antecipada</h2>
+    <p>
+      7.1. O(A) COMPRADOR(A) pode quitar o saldo devedor, total ou parcialmente, a qualquer tempo,
+      com redução proporcional dos juros, conforme o art. 52, § 2º, do Código de Defesa do
+      Consumidor.
+    </p>
+    <p>
+      7.2. O valor para quitação é o saldo devedor indicado no cronograma após a última parcela
+      paga, somado apenas aos juros proporcionais aos dias decorridos desde aquele vencimento à taxa
+      de {{rates.monthly}}. Os juros das parcelas futuras são excluídos.
+    </p>
+    <p>
+      7.3. Na quitação parcial, o valor pago abate as últimas parcelas, salvo se o(a) COMPRADOR(A)
+      pedir a redução do valor das parcelas restantes.
+    </p>
+    {{/if}}
+
+    <h2>8. Reserva de domínio</h2>
+    <p>
+      8.1. A VENDEDORA mantém a propriedade do veículo até o pagamento integral do preço (arts. 521
+      a 528 do Código Civil). O(A) COMPRADOR(A) recebe a posse direta na entrega e responde, desde
+      então, pelos riscos do veículo.
+    </p>
+    <p>
+      8.2. Até a quitação, o(a) COMPRADOR(A) não pode vender, alugar, emprestar, dar em garantia ou
+      transferir o veículo, nem alterar suas características, sem autorização escrita da VENDEDORA.
+    </p>
+    <p>
+      8.3. O(A) COMPRADOR(A) mantém o veículo em bom estado de conservação, com licenciamento, IPVA,
+      seguro obrigatório e multas em dia, a partir da entrega.
+    </p>
+
+    <h2>9. Transferência do veículo</h2>
+    <p>
+      9.1. Quitado o preço, a VENDEDORA entrega em até 10 dias úteis o documento de transferência
+      (ATPV-e) assinado, e o(a) COMPRADOR(A) registra a transferência no órgão de trânsito em até 30
+      dias, conforme o art. 123 do Código de Trânsito Brasileiro.
+    </p>
+    <p>
+      9.2. As despesas de transferência, vistoria e emplacamento ficam a cargo do(a) COMPRADOR(A).
+      As multas e débitos posteriores à entrega são de responsabilidade do(a) COMPRADOR(A), que será
+      indicado(a) como condutor(a) quando for o caso.
+    </p>
+
+    <h2>10. Disposições gerais</h2>
+    <p>
+      10.1. Os dados pessoais das partes são tratados para executar este contrato e cumprir
+      obrigações legais, conforme a Lei nº 13.709/2018 (LGPD).
+    </p>
+    <p>
+      10.2. A tolerância com atraso ou descumprimento não altera este contrato. Alterações só valem
+      por escrito, assinadas pelas partes.
+    </p>
+    <p>
+      10.3. Este contrato pode ser assinado eletronicamente, nos termos da Lei nº 14.063/2020 e da
+      MP nº 2.200-2/2001.
+    </p>
+
+    <h2>11. Foro</h2>
+    <p>
+      11.1. Fica eleito o foro da comarca de {{forum.city}}, ressalvado ao(à) COMPRADOR(A)
+      consumidor(a) o foro do seu domicílio.
+    </p>
+
+    <p>{{contract.signatureCity}}, {{contract.date}}.</p>
+
+    <div class="signatures">
+      <div class="signature">{{seller.name}}<br />VENDEDORA</div>
+      <div class="signature">{{buyer.name}}<br />COMPRADOR(A)</div>
+      <div class="signature">Testemunha 1 — nome e CPF</div>
+      <div class="signature">Testemunha 2 — nome e CPF</div>
+    </div>
+
+    <p class="generated">
+      Documento gerado em {{contract.generatedAt}} a partir do cadastro do acordo
+      {{contract.agreementId}}.
+    </p>
+  </body>
+</html>

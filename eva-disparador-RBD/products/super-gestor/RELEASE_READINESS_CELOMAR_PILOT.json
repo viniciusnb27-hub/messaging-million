@@ -1,0 +1,1575 @@
+{
+  "product": "YATTA_GESTOR_NEGOCIOS",
+  "tenant": "celomar-patrimonio",
+  "target": "pilot",
+  "generatedAt": "2026-09-20T18:43:57.205Z",
+  "ready": true,
+  "blockers": [],
+  "warnings": [
+    {
+      "name": "tenant-production-unblocked",
+      "ok": false,
+      "severity": "warning"
+    },
+    {
+      "name": "pricing-approved",
+      "ok": false,
+      "severity": "warning"
+    },
+    {
+      "name": "legal-documents-approved",
+      "ok": false,
+      "severity": "warning"
+    },
+    {
+      "name": "migration-approved",
+      "ok": false,
+      "severity": "warning"
+    },
+    {
+      "name": "no-placeholder-values",
+      "ok": false,
+      "severity": "warning"
+    },
+    {
+      "name": "paglog-production",
+      "ok": false,
+      "severity": "warning"
+    },
+    {
+      "name": "signature-production",
+      "ok": false,
+      "severity": "warning"
+    },
+    {
+      "name": "eva-design-exact",
+      "ok": false,
+      "severity": "warning",
+      "details": {
+        "design": {
+          "mode": "fallback-snapshot",
+          "sourceRoot": "./design-system/eva-snapshot",
+          "generatedAt": "2026-09-20T15:08:21.440Z",
+          "warning": "Execute novamente com EVA_REPO_PATH apontando para o clone da EVA."
+        },
+        "designSource": {
+          "exact_snapshot": false,
+          "source": "fallback",
+          "files": []
+        }
+      }
+    },
+    {
+      "name": "pnpm-lockfile",
+      "ok": false,
+      "severity": "warning"
+    },
+    {
+      "name": "backup-restore-evidence",
+      "ok": false,
+      "severity": "warning",
+      "details": {
+        "missing": true
+      }
+    },
+    {
+      "name": "full-validation",
+      "ok": false,
+      "severity": "warning",
+      "details": {
+        "product": "YATTA_SUPER_GESTOR",
+        "productCode": "YATTA_GESTOR_NEGOCIOS",
+        "version": "3.0.0",
+        "generatedAt": "2026-09-20T18:43:50.069Z",
+        "passed": false,
+        "status": "RUNTIME_NOT_CERTIFIED",
+        "commit": null,
+        "runtimeCertified": false,
+        "staticPassed": true,
+        "designExact": false,
+        "commands": [
+          "pnpm install --frozen-lockfile",
+          "pnpm product:validate",
+          "pnpm golden:test",
+          "pnpm design:sync",
+          "pnpm design:check",
+          "pnpm platform:verify",
+          "pnpm verify",
+          "pnpm db:start",
+          "pnpm db:reset",
+          "pnpm db:types",
+          "pnpm db:test",
+          "pnpm client:luto:provision",
+          "pnpm client:luto:smoke",
+          "pnpm client:celomar:provision",
+          "pnpm client:celomar:smoke",
+          "pnpm demo",
+          "pnpm test:e2e",
+          "pnpm backup:drill"
+        ],
+        "tenants": ["luto-cruzeiro", "celomar-patrimonio"],
+        "reports": {
+          "platform": {
+            "product": "YATTA_GESTOR_NEGOCIOS",
+            "commercialProducts": ["YATTA_PLANOS_BENEFICIOS", "YATTA_PATRIMONIO_RECEBIVEIS"],
+            "generatedAt": "2026-09-20T18:43:49.883Z",
+            "ok": true,
+            "warnings": [
+              {
+                "name": "eva-design-exact-snapshot",
+                "ok": false,
+                "severity": "warning",
+                "details": [
+                  "Execute EVA_REPO_PATH=../eva-disparador pnpm design:sync antes da produção."
+                ]
+              }
+            ],
+            "checks": [
+              {
+                "name": "required-files",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "luto-cruzeiro:schema-version",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "luto-cruzeiro:platform-product",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "luto-cruzeiro:commercial-product",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "luto-cruzeiro:vertical-template",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "luto-cruzeiro:production-blocked",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "luto-cruzeiro:no-production-integrations",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "luto-cruzeiro:required-modules",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "luto-cruzeiro:first-customer",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "celomar-patrimonio:schema-version",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "celomar-patrimonio:platform-product",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "celomar-patrimonio:commercial-product",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "celomar-patrimonio:vertical-template",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "celomar-patrimonio:production-blocked",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "celomar-patrimonio:no-production-integrations",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "celomar-patrimonio:required-modules",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "celomar-patrimonio:second-customer",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "celomar-patrimonio:portfolio-size",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "celomar-patrimonio:secure-public-payment",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "celomar-patrimonio:no-unneeded-clinical-integration",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "package-name",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "package-script:tenant:provision",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "package-script:client:luto:validate",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "package-script:client:celomar:validate",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "package-script:quickstart:all",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "package-script:import:validate",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "package-script:import:apply",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "package-script:design:sync",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "package-script:codex:go",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "package-script:product:validate",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "package-script:golden:test",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "package-script:tenant:diagnose",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "package-script:sbom:generate",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "commercial-products-catalog",
+                "ok": true,
+                "severity": "required",
+                "details": ["YATTA_PLANOS_BENEFICIOS", "YATTA_PATRIMONIO_RECEBIVEIS"]
+              },
+              {
+                "name": "eva-design-exact-snapshot",
+                "ok": false,
+                "severity": "warning",
+                "details": [
+                  "Execute EVA_REPO_PATH=../eva-disparador pnpm design:sync antes da produção."
+                ]
+              },
+              {
+                "name": "public-payment:no-anon-table-policy",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "public-payment:otp-required",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "public-payment:universal-directory",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "public-payment:phone-maps-to-sms",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              }
+            ]
+          },
+          "typescriptSyntax": {
+            "generatedAt": "2026-09-20T18:43:49.799Z",
+            "fileCount": 174,
+            "diagnostics": []
+          },
+          "sqlStatic": {
+            "generatedAt": "2026-09-20T18:43:49.217Z",
+            "fileCount": 52,
+            "diagnostics": []
+          },
+          "staticValidation": {
+            "generatedAt": "2026-09-20T18:43:49.047Z",
+            "ok": true,
+            "fileCount": 579,
+            "checks": [
+              {
+                "name": "json",
+                "ok": true,
+                "details": []
+              },
+              {
+                "name": "bash-syntax",
+                "ok": true,
+                "details": []
+              },
+              {
+                "name": "secrets",
+                "ok": true,
+                "details": []
+              }
+            ]
+          },
+          "productFactory": {
+            "ok": true,
+            "failures": [],
+            "warnings": ["Validação semântica TypeScript dos módulos ficará para pnpm typecheck."],
+            "tenants": 2,
+            "workflows": 5,
+            "forms": 5,
+            "generatedAt": "2026-09-20T18:43:48.867Z"
+          },
+          "goldenTests": {
+            "ok": true,
+            "total": 5,
+            "passed": 5,
+            "results": [
+              {
+                "tenantSlug": "celomar-patrimonio",
+                "code": "VEHICLE_12_INSTALLMENTS_DEMO",
+                "pass": true,
+                "expected": {
+                  "financedPrincipalCents": 4800000,
+                  "installmentCents": 400000
+                },
+                "actual": {
+                  "financedPrincipalCents": 4800000,
+                  "installmentCents": 400000
+                }
+              },
+              {
+                "tenantSlug": "celomar-patrimonio",
+                "code": "PROPERTY_RENT_OVERDUE_DEMO",
+                "pass": true,
+                "expected": {
+                  "lateFeeCents": 3000,
+                  "interestCents": 4950,
+                  "updatedAmountCents": 157950
+                },
+                "actual": {
+                  "lateFeeCents": 3000,
+                  "interestCents": 4950,
+                  "updatedAmountCents": 157950
+                }
+              },
+              {
+                "tenantSlug": "celomar-patrimonio",
+                "code": "VEHICLE_WEEKLY_RENT_DEMO",
+                "pass": true,
+                "expected": {
+                  "periodCents": 280000,
+                  "totalCents": 292500
+                },
+                "actual": {
+                  "periodCents": 280000,
+                  "totalCents": 292500
+                }
+              },
+              {
+                "tenantSlug": "luto-cruzeiro",
+                "code": "FUNERAL_ONE_LIFE_DEMO",
+                "pass": true,
+                "expected": {
+                  "adhesionTotalCents": 50000,
+                  "firstInstallmentCents": 5000,
+                  "maintenanceCents": 500,
+                  "firstCycleCents": 5500
+                },
+                "actual": {
+                  "adhesionTotalCents": 50000,
+                  "firstInstallmentCents": 5000,
+                  "maintenanceCents": 500,
+                  "firstCycleCents": 5500
+                }
+              },
+              {
+                "tenantSlug": "luto-cruzeiro",
+                "code": "COMBO_THREE_LIVES_DEMO",
+                "pass": true,
+                "expected": {
+                  "adhesionTotalCents": 150000,
+                  "firstInstallmentCents": 15000,
+                  "maintenanceCents": 1500,
+                  "telemedicineCents": 11970,
+                  "firstCycleCents": 28470
+                },
+                "actual": {
+                  "adhesionTotalCents": 150000,
+                  "firstInstallmentCents": 15000,
+                  "maintenanceCents": 1500,
+                  "telemedicineCents": 11970,
+                  "firstCycleCents": 28470
+                }
+              }
+            ],
+            "generatedAt": "2026-09-20T18:43:48.901Z"
+          },
+          "lutoDiagnostic": {
+            "tenant": "luto-cruzeiro",
+            "commercialProduct": "Yatta Gestor de Planos e Benefícios",
+            "releaseChannel": "pilot",
+            "modules": [
+              "dashboard",
+              "customers",
+              "sales",
+              "sellers",
+              "catalog",
+              "contracts",
+              "billing",
+              "split",
+              "commissions",
+              "telemedicine",
+              "funeral_assistance",
+              "client_portal",
+              "public_onboarding",
+              "integrations",
+              "imports",
+              "reports",
+              "audit",
+              "settings",
+              "customer_360",
+              "custom_fields",
+              "workflow_engine",
+              "notifications",
+              "document_builder",
+              "universal_importer",
+              "universal_billing",
+              "public_payment_portal"
+            ],
+            "integrations": {
+              "eva": {
+                "mode": "FAKE",
+                "enabled": true
+              },
+              "paglog": {
+                "mode": "FAKE",
+                "enabled": true
+              },
+              "mobimedical": {
+                "mode": "FAKE",
+                "enabled": true
+              },
+              "signature": {
+                "mode": "FAKE",
+                "enabled": true
+              }
+            },
+            "businessApprovals": {
+              "productionSalesBlocked": true,
+              "pricingApproved": false,
+              "splitApproved": false,
+              "commissionApproved": false,
+              "legalDocumentsApproved": false,
+              "migrationApproved": false,
+              "notes": [
+                "Valores do seed são exclusivamente sintéticos.",
+                "Paglog real depende da documentação oficial do Jean.",
+                "MobiMedical real depende da API de provisioning.",
+                "Contrato definitivo depende do verso, regulamento e aprovação jurídica."
+              ]
+            },
+            "design": {
+              "exact_snapshot": false,
+              "source": "fallback",
+              "files": []
+            },
+            "blockers": [
+              "Vendas de produção bloqueadas.",
+              "eva: FAKE.",
+              "paglog: FAKE.",
+              "mobimedical: FAKE.",
+              "signature: FAKE.",
+              "Regras comerciais ainda bloqueiam produção.",
+              "Design exato da EVA ainda não sincronizado."
+            ],
+            "pilotReadyStatic": true,
+            "productionReadyStatic": false,
+            "generatedAt": "2026-09-20T18:43:49.949Z"
+          },
+          "celomarDiagnostic": {
+            "tenant": "celomar-patrimonio",
+            "commercialProduct": "Yatta Gestor de Patrimônio e Recebíveis",
+            "releaseChannel": "pilot",
+            "modules": [
+              "dashboard",
+              "customers",
+              "contracts",
+              "billing",
+              "assets",
+              "vehicle_sales",
+              "property_leases",
+              "vehicle_rentals",
+              "asset_expenses",
+              "receivable_schedules",
+              "public_payment_portal",
+              "client_portal",
+              "integrations",
+              "imports",
+              "reports",
+              "audit",
+              "settings",
+              "customer_360",
+              "custom_fields",
+              "workflow_engine",
+              "notifications",
+              "document_builder",
+              "universal_importer",
+              "universal_billing"
+            ],
+            "integrations": {
+              "eva": {
+                "mode": "FAKE",
+                "enabled": false
+              },
+              "paglog": {
+                "mode": "FAKE",
+                "enabled": true
+              },
+              "mobimedical": {
+                "mode": "FAKE",
+                "enabled": false
+              },
+              "signature": {
+                "mode": "FAKE",
+                "enabled": true
+              }
+            },
+            "businessApprovals": {
+              "productionSalesBlocked": true,
+              "pricingApproved": false,
+              "splitApproved": true,
+              "commissionApproved": true,
+              "legalDocumentsApproved": false,
+              "migrationApproved": false,
+              "notes": [
+                "Razão social, CNPJ, e-mail, telefone e domínios finais precisam ser fornecidos.",
+                "Juros, multa, desconto, correção e regras de renegociação precisam ser aprovados.",
+                "Os contratos de venda, locação de imóveis e locação de veículos precisam de aprovação jurídica.",
+                "Paglog real depende da documentação oficial e sandbox.",
+                "A segunda via pública exige OTP; CPF/CNPJ isolado não revela dados financeiros."
+              ]
+            },
+            "design": {
+              "exact_snapshot": false,
+              "source": "fallback",
+              "files": []
+            },
+            "blockers": [
+              "Vendas de produção bloqueadas.",
+              "paglog: FAKE.",
+              "signature: FAKE.",
+              "Regras comerciais ainda bloqueiam produção.",
+              "Design exato da EVA ainda não sincronizado."
+            ],
+            "pilotReadyStatic": true,
+            "productionReadyStatic": false,
+            "generatedAt": "2026-09-20T18:43:49.984Z"
+          },
+          "backupRestore": null,
+          "designSource": {
+            "exact_snapshot": false,
+            "source": "fallback",
+            "files": []
+          },
+          "preflight": null
+        },
+        "productionStillRequires": [
+          "Paglog official API and sandbox",
+          "MobiMedical API and sandbox",
+          "signature provider and sandbox",
+          "notification provider and delivery proof",
+          "approved pricing, split, commission and delinquency rules",
+          "approved legal documents",
+          "real data migration and reconciliation",
+          "backup restoreStatus PASSED",
+          "production canary"
+        ]
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "tenant-production-unblocked",
+      "ok": false,
+      "severity": "warning"
+    },
+    {
+      "name": "pricing-approved",
+      "ok": false,
+      "severity": "warning"
+    },
+    {
+      "name": "split-approved",
+      "ok": true,
+      "severity": "warning"
+    },
+    {
+      "name": "commission-approved",
+      "ok": true,
+      "severity": "warning"
+    },
+    {
+      "name": "legal-documents-approved",
+      "ok": false,
+      "severity": "warning"
+    },
+    {
+      "name": "migration-approved",
+      "ok": false,
+      "severity": "warning"
+    },
+    {
+      "name": "no-placeholder-values",
+      "ok": false,
+      "severity": "warning"
+    },
+    {
+      "name": "public-payment-otp",
+      "ok": true,
+      "severity": "warning"
+    },
+    {
+      "name": "public-payment-methods",
+      "ok": true,
+      "severity": "warning"
+    },
+    {
+      "name": "asset-contract-templates",
+      "ok": true,
+      "severity": "warning"
+    },
+    {
+      "name": "paglog-adapter-endpoint",
+      "ok": true,
+      "severity": "warning"
+    },
+    {
+      "name": "notification-adapter-endpoint",
+      "ok": true,
+      "severity": "warning"
+    },
+    {
+      "name": "paglog-production",
+      "ok": false,
+      "severity": "warning"
+    },
+    {
+      "name": "signature-production",
+      "ok": false,
+      "severity": "warning"
+    },
+    {
+      "name": "eva-design-exact",
+      "ok": false,
+      "severity": "warning",
+      "details": {
+        "design": {
+          "mode": "fallback-snapshot",
+          "sourceRoot": "./design-system/eva-snapshot",
+          "generatedAt": "2026-09-20T15:08:21.440Z",
+          "warning": "Execute novamente com EVA_REPO_PATH apontando para o clone da EVA."
+        },
+        "designSource": {
+          "exact_snapshot": false,
+          "source": "fallback",
+          "files": []
+        }
+      }
+    },
+    {
+      "name": "pnpm-lockfile",
+      "ok": false,
+      "severity": "warning"
+    },
+    {
+      "name": "static-validation",
+      "ok": true,
+      "severity": "warning"
+    },
+    {
+      "name": "product-factory-validation",
+      "ok": true,
+      "severity": "warning",
+      "details": {
+        "ok": true,
+        "failures": [],
+        "warnings": ["Validação semântica TypeScript dos módulos ficará para pnpm typecheck."],
+        "tenants": 2,
+        "workflows": 5,
+        "forms": 5,
+        "generatedAt": "2026-09-20T18:43:48.867Z"
+      }
+    },
+    {
+      "name": "golden-tests",
+      "ok": true,
+      "severity": "warning",
+      "details": {
+        "ok": true,
+        "total": 5,
+        "passed": 5,
+        "results": [
+          {
+            "tenantSlug": "celomar-patrimonio",
+            "code": "VEHICLE_12_INSTALLMENTS_DEMO",
+            "pass": true,
+            "expected": {
+              "financedPrincipalCents": 4800000,
+              "installmentCents": 400000
+            },
+            "actual": {
+              "financedPrincipalCents": 4800000,
+              "installmentCents": 400000
+            }
+          },
+          {
+            "tenantSlug": "celomar-patrimonio",
+            "code": "PROPERTY_RENT_OVERDUE_DEMO",
+            "pass": true,
+            "expected": {
+              "lateFeeCents": 3000,
+              "interestCents": 4950,
+              "updatedAmountCents": 157950
+            },
+            "actual": {
+              "lateFeeCents": 3000,
+              "interestCents": 4950,
+              "updatedAmountCents": 157950
+            }
+          },
+          {
+            "tenantSlug": "celomar-patrimonio",
+            "code": "VEHICLE_WEEKLY_RENT_DEMO",
+            "pass": true,
+            "expected": {
+              "periodCents": 280000,
+              "totalCents": 292500
+            },
+            "actual": {
+              "periodCents": 280000,
+              "totalCents": 292500
+            }
+          },
+          {
+            "tenantSlug": "luto-cruzeiro",
+            "code": "FUNERAL_ONE_LIFE_DEMO",
+            "pass": true,
+            "expected": {
+              "adhesionTotalCents": 50000,
+              "firstInstallmentCents": 5000,
+              "maintenanceCents": 500,
+              "firstCycleCents": 5500
+            },
+            "actual": {
+              "adhesionTotalCents": 50000,
+              "firstInstallmentCents": 5000,
+              "maintenanceCents": 500,
+              "firstCycleCents": 5500
+            }
+          },
+          {
+            "tenantSlug": "luto-cruzeiro",
+            "code": "COMBO_THREE_LIVES_DEMO",
+            "pass": true,
+            "expected": {
+              "adhesionTotalCents": 150000,
+              "firstInstallmentCents": 15000,
+              "maintenanceCents": 1500,
+              "telemedicineCents": 11970,
+              "firstCycleCents": 28470
+            },
+            "actual": {
+              "adhesionTotalCents": 150000,
+              "firstInstallmentCents": 15000,
+              "maintenanceCents": 1500,
+              "telemedicineCents": 11970,
+              "firstCycleCents": 28470
+            }
+          }
+        ],
+        "generatedAt": "2026-09-20T18:43:48.901Z"
+      }
+    },
+    {
+      "name": "tenant-diagnostic",
+      "ok": true,
+      "severity": "warning",
+      "details": {
+        "tenant": "celomar-patrimonio",
+        "commercialProduct": "Yatta Gestor de Patrimônio e Recebíveis",
+        "releaseChannel": "pilot",
+        "modules": [
+          "dashboard",
+          "customers",
+          "contracts",
+          "billing",
+          "assets",
+          "vehicle_sales",
+          "property_leases",
+          "vehicle_rentals",
+          "asset_expenses",
+          "receivable_schedules",
+          "public_payment_portal",
+          "client_portal",
+          "integrations",
+          "imports",
+          "reports",
+          "audit",
+          "settings",
+          "customer_360",
+          "custom_fields",
+          "workflow_engine",
+          "notifications",
+          "document_builder",
+          "universal_importer",
+          "universal_billing"
+        ],
+        "integrations": {
+          "eva": {
+            "mode": "FAKE",
+            "enabled": false
+          },
+          "paglog": {
+            "mode": "FAKE",
+            "enabled": true
+          },
+          "mobimedical": {
+            "mode": "FAKE",
+            "enabled": false
+          },
+          "signature": {
+            "mode": "FAKE",
+            "enabled": true
+          }
+        },
+        "businessApprovals": {
+          "productionSalesBlocked": true,
+          "pricingApproved": false,
+          "splitApproved": true,
+          "commissionApproved": true,
+          "legalDocumentsApproved": false,
+          "migrationApproved": false,
+          "notes": [
+            "Razão social, CNPJ, e-mail, telefone e domínios finais precisam ser fornecidos.",
+            "Juros, multa, desconto, correção e regras de renegociação precisam ser aprovados.",
+            "Os contratos de venda, locação de imóveis e locação de veículos precisam de aprovação jurídica.",
+            "Paglog real depende da documentação oficial e sandbox.",
+            "A segunda via pública exige OTP; CPF/CNPJ isolado não revela dados financeiros."
+          ]
+        },
+        "design": {
+          "exact_snapshot": false,
+          "source": "fallback",
+          "files": []
+        },
+        "blockers": [
+          "Vendas de produção bloqueadas.",
+          "paglog: FAKE.",
+          "signature: FAKE.",
+          "Regras comerciais ainda bloqueiam produção.",
+          "Design exato da EVA ainda não sincronizado."
+        ],
+        "pilotReadyStatic": true,
+        "productionReadyStatic": false,
+        "generatedAt": "2026-09-20T18:43:49.984Z"
+      }
+    },
+    {
+      "name": "sbom",
+      "ok": true,
+      "severity": "warning"
+    },
+    {
+      "name": "backup-restore-evidence",
+      "ok": false,
+      "severity": "warning",
+      "details": {
+        "missing": true
+      }
+    },
+    {
+      "name": "full-validation",
+      "ok": false,
+      "severity": "warning",
+      "details": {
+        "product": "YATTA_SUPER_GESTOR",
+        "productCode": "YATTA_GESTOR_NEGOCIOS",
+        "version": "3.0.0",
+        "generatedAt": "2026-09-20T18:43:50.069Z",
+        "passed": false,
+        "status": "RUNTIME_NOT_CERTIFIED",
+        "commit": null,
+        "runtimeCertified": false,
+        "staticPassed": true,
+        "designExact": false,
+        "commands": [
+          "pnpm install --frozen-lockfile",
+          "pnpm product:validate",
+          "pnpm golden:test",
+          "pnpm design:sync",
+          "pnpm design:check",
+          "pnpm platform:verify",
+          "pnpm verify",
+          "pnpm db:start",
+          "pnpm db:reset",
+          "pnpm db:types",
+          "pnpm db:test",
+          "pnpm client:luto:provision",
+          "pnpm client:luto:smoke",
+          "pnpm client:celomar:provision",
+          "pnpm client:celomar:smoke",
+          "pnpm demo",
+          "pnpm test:e2e",
+          "pnpm backup:drill"
+        ],
+        "tenants": ["luto-cruzeiro", "celomar-patrimonio"],
+        "reports": {
+          "platform": {
+            "product": "YATTA_GESTOR_NEGOCIOS",
+            "commercialProducts": ["YATTA_PLANOS_BENEFICIOS", "YATTA_PATRIMONIO_RECEBIVEIS"],
+            "generatedAt": "2026-09-20T18:43:49.883Z",
+            "ok": true,
+            "warnings": [
+              {
+                "name": "eva-design-exact-snapshot",
+                "ok": false,
+                "severity": "warning",
+                "details": [
+                  "Execute EVA_REPO_PATH=../eva-disparador pnpm design:sync antes da produção."
+                ]
+              }
+            ],
+            "checks": [
+              {
+                "name": "required-files",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "luto-cruzeiro:schema-version",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "luto-cruzeiro:platform-product",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "luto-cruzeiro:commercial-product",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "luto-cruzeiro:vertical-template",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "luto-cruzeiro:production-blocked",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "luto-cruzeiro:no-production-integrations",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "luto-cruzeiro:required-modules",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "luto-cruzeiro:first-customer",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "celomar-patrimonio:schema-version",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "celomar-patrimonio:platform-product",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "celomar-patrimonio:commercial-product",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "celomar-patrimonio:vertical-template",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "celomar-patrimonio:production-blocked",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "celomar-patrimonio:no-production-integrations",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "celomar-patrimonio:required-modules",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "celomar-patrimonio:second-customer",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "celomar-patrimonio:portfolio-size",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "celomar-patrimonio:secure-public-payment",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "celomar-patrimonio:no-unneeded-clinical-integration",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "package-name",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "package-script:tenant:provision",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "package-script:client:luto:validate",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "package-script:client:celomar:validate",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "package-script:quickstart:all",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "package-script:import:validate",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "package-script:import:apply",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "package-script:design:sync",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "package-script:codex:go",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "package-script:product:validate",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "package-script:golden:test",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "package-script:tenant:diagnose",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "package-script:sbom:generate",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "commercial-products-catalog",
+                "ok": true,
+                "severity": "required",
+                "details": ["YATTA_PLANOS_BENEFICIOS", "YATTA_PATRIMONIO_RECEBIVEIS"]
+              },
+              {
+                "name": "eva-design-exact-snapshot",
+                "ok": false,
+                "severity": "warning",
+                "details": [
+                  "Execute EVA_REPO_PATH=../eva-disparador pnpm design:sync antes da produção."
+                ]
+              },
+              {
+                "name": "public-payment:no-anon-table-policy",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "public-payment:otp-required",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "public-payment:universal-directory",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              },
+              {
+                "name": "public-payment:phone-maps-to-sms",
+                "ok": true,
+                "severity": "required",
+                "details": []
+              }
+            ]
+          },
+          "typescriptSyntax": {
+            "generatedAt": "2026-09-20T18:43:49.799Z",
+            "fileCount": 174,
+            "diagnostics": []
+          },
+          "sqlStatic": {
+            "generatedAt": "2026-09-20T18:43:49.217Z",
+            "fileCount": 52,
+            "diagnostics": []
+          },
+          "staticValidation": {
+            "generatedAt": "2026-09-20T18:43:49.047Z",
+            "ok": true,
+            "fileCount": 579,
+            "checks": [
+              {
+                "name": "json",
+                "ok": true,
+                "details": []
+              },
+              {
+                "name": "bash-syntax",
+                "ok": true,
+                "details": []
+              },
+              {
+                "name": "secrets",
+                "ok": true,
+                "details": []
+              }
+            ]
+          },
+          "productFactory": {
+            "ok": true,
+            "failures": [],
+            "warnings": ["Validação semântica TypeScript dos módulos ficará para pnpm typecheck."],
+            "tenants": 2,
+            "workflows": 5,
+            "forms": 5,
+            "generatedAt": "2026-09-20T18:43:48.867Z"
+          },
+          "goldenTests": {
+            "ok": true,
+            "total": 5,
+            "passed": 5,
+            "results": [
+              {
+                "tenantSlug": "celomar-patrimonio",
+                "code": "VEHICLE_12_INSTALLMENTS_DEMO",
+                "pass": true,
+                "expected": {
+                  "financedPrincipalCents": 4800000,
+                  "installmentCents": 400000
+                },
+                "actual": {
+                  "financedPrincipalCents": 4800000,
+                  "installmentCents": 400000
+                }
+              },
+              {
+                "tenantSlug": "celomar-patrimonio",
+                "code": "PROPERTY_RENT_OVERDUE_DEMO",
+                "pass": true,
+                "expected": {
+                  "lateFeeCents": 3000,
+                  "interestCents": 4950,
+                  "updatedAmountCents": 157950
+                },
+                "actual": {
+                  "lateFeeCents": 3000,
+                  "interestCents": 4950,
+                  "updatedAmountCents": 157950
+                }
+              },
+              {
+                "tenantSlug": "celomar-patrimonio",
+                "code": "VEHICLE_WEEKLY_RENT_DEMO",
+                "pass": true,
+                "expected": {
+                  "periodCents": 280000,
+                  "totalCents": 292500
+                },
+                "actual": {
+                  "periodCents": 280000,
+                  "totalCents": 292500
+                }
+              },
+              {
+                "tenantSlug": "luto-cruzeiro",
+                "code": "FUNERAL_ONE_LIFE_DEMO",
+                "pass": true,
+                "expected": {
+                  "adhesionTotalCents": 50000,
+                  "firstInstallmentCents": 5000,
+                  "maintenanceCents": 500,
+                  "firstCycleCents": 5500
+                },
+                "actual": {
+                  "adhesionTotalCents": 50000,
+                  "firstInstallmentCents": 5000,
+                  "maintenanceCents": 500,
+                  "firstCycleCents": 5500
+                }
+              },
+              {
+                "tenantSlug": "luto-cruzeiro",
+                "code": "COMBO_THREE_LIVES_DEMO",
+                "pass": true,
+                "expected": {
+                  "adhesionTotalCents": 150000,
+                  "firstInstallmentCents": 15000,
+                  "maintenanceCents": 1500,
+                  "telemedicineCents": 11970,
+                  "firstCycleCents": 28470
+                },
+                "actual": {
+                  "adhesionTotalCents": 150000,
+                  "firstInstallmentCents": 15000,
+                  "maintenanceCents": 1500,
+                  "telemedicineCents": 11970,
+                  "firstCycleCents": 28470
+                }
+              }
+            ],
+            "generatedAt": "2026-09-20T18:43:48.901Z"
+          },
+          "lutoDiagnostic": {
+            "tenant": "luto-cruzeiro",
+            "commercialProduct": "Yatta Gestor de Planos e Benefícios",
+            "releaseChannel": "pilot",
+            "modules": [
+              "dashboard",
+              "customers",
+              "sales",
+              "sellers",
+              "catalog",
+              "contracts",
+              "billing",
+              "split",
+              "commissions",
+              "telemedicine",
+              "funeral_assistance",
+              "client_portal",
+              "public_onboarding",
+              "integrations",
+              "imports",
+              "reports",
+              "audit",
+              "settings",
+              "customer_360",
+              "custom_fields",
+              "workflow_engine",
+              "notifications",
+              "document_builder",
+              "universal_importer",
+              "universal_billing",
+              "public_payment_portal"
+            ],
+            "integrations": {
+              "eva": {
+                "mode": "FAKE",
+                "enabled": true
+              },
+              "paglog": {
+                "mode": "FAKE",
+                "enabled": true
+              },
+              "mobimedical": {
+                "mode": "FAKE",
+                "enabled": true
+              },
+              "signature": {
+                "mode": "FAKE",
+                "enabled": true
+              }
+            },
+            "businessApprovals": {
+              "productionSalesBlocked": true,
+              "pricingApproved": false,
+              "splitApproved": false,
+              "commissionApproved": false,
+              "legalDocumentsApproved": false,
+              "migrationApproved": false,
+              "notes": [
+                "Valores do seed são exclusivamente sintéticos.",
+                "Paglog real depende da documentação oficial do Jean.",
+                "MobiMedical real depende da API de provisioning.",
+                "Contrato definitivo depende do verso, regulamento e aprovação jurídica."
+              ]
+            },
+            "design": {
+              "exact_snapshot": false,
+              "source": "fallback",
+              "files": []
+            },
+            "blockers": [
+              "Vendas de produção bloqueadas.",
+              "eva: FAKE.",
+              "paglog: FAKE.",
+              "mobimedical: FAKE.",
+              "signature: FAKE.",
+              "Regras comerciais ainda bloqueiam produção.",
+              "Design exato da EVA ainda não sincronizado."
+            ],
+            "pilotReadyStatic": true,
+            "productionReadyStatic": false,
+            "generatedAt": "2026-09-20T18:43:49.949Z"
+          },
+          "celomarDiagnostic": {
+            "tenant": "celomar-patrimonio",
+            "commercialProduct": "Yatta Gestor de Patrimônio e Recebíveis",
+            "releaseChannel": "pilot",
+            "modules": [
+              "dashboard",
+              "customers",
+              "contracts",
+              "billing",
+              "assets",
+              "vehicle_sales",
+              "property_leases",
+              "vehicle_rentals",
+              "asset_expenses",
+              "receivable_schedules",
+              "public_payment_portal",
+              "client_portal",
+              "integrations",
+              "imports",
+              "reports",
+              "audit",
+              "settings",
+              "customer_360",
+              "custom_fields",
+              "workflow_engine",
+              "notifications",
+              "document_builder",
+              "universal_importer",
+              "universal_billing"
+            ],
+            "integrations": {
+              "eva": {
+                "mode": "FAKE",
+                "enabled": false
+              },
+              "paglog": {
+                "mode": "FAKE",
+                "enabled": true
+              },
+              "mobimedical": {
+                "mode": "FAKE",
+                "enabled": false
+              },
+              "signature": {
+                "mode": "FAKE",
+                "enabled": true
+              }
+            },
+            "businessApprovals": {
+              "productionSalesBlocked": true,
+              "pricingApproved": false,
+              "splitApproved": true,
+              "commissionApproved": true,
+              "legalDocumentsApproved": false,
+              "migrationApproved": false,
+              "notes": [
+                "Razão social, CNPJ, e-mail, telefone e domínios finais precisam ser fornecidos.",
+                "Juros, multa, desconto, correção e regras de renegociação precisam ser aprovados.",
+                "Os contratos de venda, locação de imóveis e locação de veículos precisam de aprovação jurídica.",
+                "Paglog real depende da documentação oficial e sandbox.",
+                "A segunda via pública exige OTP; CPF/CNPJ isolado não revela dados financeiros."
+              ]
+            },
+            "design": {
+              "exact_snapshot": false,
+              "source": "fallback",
+              "files": []
+            },
+            "blockers": [
+              "Vendas de produção bloqueadas.",
+              "paglog: FAKE.",
+              "signature: FAKE.",
+              "Regras comerciais ainda bloqueiam produção.",
+              "Design exato da EVA ainda não sincronizado."
+            ],
+            "pilotReadyStatic": true,
+            "productionReadyStatic": false,
+            "generatedAt": "2026-09-20T18:43:49.984Z"
+          },
+          "backupRestore": null,
+          "designSource": {
+            "exact_snapshot": false,
+            "source": "fallback",
+            "files": []
+          },
+          "preflight": null
+        },
+        "productionStillRequires": [
+          "Paglog official API and sandbox",
+          "MobiMedical API and sandbox",
+          "signature provider and sandbox",
+          "notification provider and delivery proof",
+          "approved pricing, split, commission and delinquency rules",
+          "approved legal documents",
+          "real data migration and reconciliation",
+          "backup restoreStatus PASSED",
+          "production canary"
+        ]
+      }
+    }
+  ]
+}

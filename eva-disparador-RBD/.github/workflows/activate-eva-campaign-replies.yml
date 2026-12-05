@@ -1,0 +1,92 @@
+name: Activate bounded EVA campaign replies
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Type ENABLE_REPLIES_FOR_APPROVED_SEVEN to authorize reactive replies for the existing test campaign
+        required: true
+        type: string
+      reason:
+        description: Auditable owner approval reason; reuse exactly on replay
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eva-campaign-replies-71560fc0
+  cancel-in-progress: false
+
+jobs:
+  activate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: production
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: cuzhggjtfamlhdvbzafj
+      SUPABASE_URL: https://cuzhggjtfamlhdvbzafj.supabase.co
+      ACTIVATION_CONFIRMATION: ${{ inputs.confirmation }}
+      ACTIVATION_REASON: ${{ inputs.reason }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.111.0
+      - name: Activate the exact approved campaign scope
+        run: |
+          set -euo pipefail
+          test "$ACTIVATION_CONFIRMATION" = "ENABLE_REPLIES_FOR_APPROVED_SEVEN"
+          test "${#ACTIVATION_REASON}" -ge 8
+          test "${#ACTIVATION_REASON}" -le 200
+          test "$GITHUB_REF" = "refs/heads/main"
+          git fetch --no-tags origin main
+          test "$GITHUB_SHA" = "$(git rev-parse origin/main)"
+          test -n "$SUPABASE_ACCESS_TOKEN"
+          curl --fail --silent --show-error -D "$RUNNER_TEMP/ready-headers" \
+            -o "$RUNNER_TEMP/ready-body" https://crm.yattatecnologia.com/readyz
+          grep -Eqi "^x-eva-release:[[:space:]]*$GITHUB_SHA([[:space:]]|$)" "$RUNNER_TEMP/ready-headers"
+          jq -e '.status == "ok" and .checks.config.status == "ok" and .checks.supabase.status == "ok"' "$RUNNER_TEMP/ready-body" >/dev/null
+
+          api_keys="$(supabase projects api-keys --project-ref "$SUPABASE_PROJECT_REF" --output env)"
+          service_role_key="$(printf '%s\n' "$api_keys" | sed -n 's/^SUPABASE_SERVICE_ROLE_KEY=//p')"
+          service_role_key="${service_role_key#\'}"
+          service_role_key="${service_role_key%\'}"
+          service_role_key="${service_role_key#\"}"
+          service_role_key="${service_role_key%\"}"
+          test -n "$service_role_key"
+          echo "::add-mask::$service_role_key"
+          unset api_keys
+
+          rest_get() {
+            curl --fail --silent --show-error \
+              -H "Authorization: Bearer $service_role_key" -H "apikey: $service_role_key" \
+              "$SUPABASE_URL/rest/v1/$1"
+          }
+          actor_id="$(rest_get 'profiles?select=id&email=eq.yattatecnologia%40gmail.com&active=eq.true' | jq -er 'if length==1 then .[0].id else error("owner profile ambiguous") end')"
+          command_key=eva:campaign-reply:71560fc0:20260908:v1
+          previous="$(rest_get "eva_commands?select=payload,status&command_type=eq.campaign.reply.activate&empresa_id=eq.8669ed16-61bf-41e1-a95a-35d27ea2972e&idempotency_key=eq.$command_key")"
+          test "$(printf '%s' "$previous" | jq length)" -le 1
+          expires_at="$(printf '%s' "$previous" | jq -r '.[0].payload.expiresAt // empty')"
+          if [ -z "$expires_at" ]; then expires_at="$(date -u -d '+23 hours 59 minutes' +%Y-%m-%dT%H:%M:%SZ)"; fi
+          jq -n --arg actor "$actor_id" --arg expires "$expires_at" --arg key "$command_key" --arg reason "$ACTIVATION_REASON" \
+            '{p_actor_user_id:$actor,p_empresa_id:"8669ed16-61bf-41e1-a95a-35d27ea2972e",p_campaign_id:"71560fc0-ce9d-455d-bf30-0eeb1a526ffc",p_device_id:"0c500500-1ed1-40c9-9e60-093c338a6ef8",p_agent_id:"f900c756-f2ae-4b4c-9afc-d0cf10339364",p_expires_at:$expires,p_max_attempts:70,p_expected_contact_count:7,p_idempotency_key:$key,p_reason:$reason}' \
+            > "$RUNNER_TEMP/campaign-reply-request.json"
+          curl --fail --silent --show-error -X POST \
+            -H "Authorization: Bearer $service_role_key" -H "apikey: $service_role_key" \
+            -H 'Content-Type: application/json' --data-binary "@$RUNNER_TEMP/campaign-reply-request.json" \
+            -o "$RUNNER_TEMP/campaign-reply-receipt.json" \
+            "$SUPABASE_URL/rest/v1/rpc/eva_campaign_reply_activate_for_actor"
+          jq -e '.status=="EXECUTED" and .campaignId=="71560fc0-ce9d-455d-bf30-0eeb1a526ffc" and (.contactIds|length)==7 and .maxAttempts==70 and .historyChanged==false and .providerNetworkAttempted==false' "$RUNNER_TEMP/campaign-reply-receipt.json"
+          rm -f "$RUNNER_TEMP/campaign-reply-request.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eva-campaign-reply-activation-receipt
+          path: ${{ runner.temp }}/campaign-reply-receipt.json
+          if-no-files-found: warn
+          retention-days: 30

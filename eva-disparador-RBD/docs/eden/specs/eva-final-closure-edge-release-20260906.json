@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-FINAL-CLOSURE-EDGE-RELEASE-20260906",
+  "status": "PACKAGED_NOT_ACTIVATED",
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactShaRequired": true,
+    "providerActivationForbidden": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true
+  },
+  "domains": {
+    "closure_shared_consumers": {
+      "state": "PACKAGED_NOT_ACTIVATED",
+      "edgeFunctions": [
+        "appointment-reminders-cron",
+        "asaas-balance-read",
+        "asaas-webhook",
+        "blast-processor",
+        "email-delivery-worker",
+        "eva-finance-asaas-correlation",
+        "evolution-webhook",
+        "followup-cron",
+        "process-message",
+        "send-media",
+        "send-message",
+        "transfer-on-pause",
+        "uazapi-webhook"
+      ],
+      "externalEffects": false,
+      "rule": "Exact transitive consumers of the closure shared-code delta. Deploying code does not authorize calls, scheduler activation, campaign play, charges or consultations. Preserve per-function authentication and all runtime gates."
+    }
+  }
+}

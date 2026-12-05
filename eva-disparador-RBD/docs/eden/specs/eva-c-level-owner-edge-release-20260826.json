@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-C-LEVEL-OWNER-EDGE-RELEASE-20260826",
+  "status": "PACKAGED_NOT_APPLIED",
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactShaRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "providerActivationForbidden": true,
+    "schedulerMutationForbidden": true,
+    "preMigrationFailClosedRequired": true
+  },
+  "domains": {
+    "single_eva_c_level_owner_authority": {
+      "state": "PACKAGED_NOT_APPLIED",
+      "edgeFunctions": ["eden-runtime"],
+      "rule": "Deploy only eden-runtime from the exact release SHA before the owner-authority migration. Until the migration is present it must deny, never fall back to raw admin or c_level roles."
+    }
+  }
+}

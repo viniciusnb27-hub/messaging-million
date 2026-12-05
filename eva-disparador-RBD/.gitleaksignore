@@ -1,0 +1,15 @@
+bf4771322e066e20d4b3ddfa51d2002dc6223189:docs/eden/prebuild/mcp/full-control-plane-prebuild.ts:generic-api-key:600
+db58fbface16951c1ff7a79bf9a07c5a6921ab52:supabase/functions/bridge-sync-user/index.ts:generic-api-key:3
+80b0bc6bb2e0857adbd78dfb8f316a33183ecfcc:supabase/functions/inventory.json:generic-api-key:448
+2f943bdd6f7dfd90c351952bf7442407ac9dced5:scripts/voice/activate-continuous-voice.mjs:generic-api-key:22
+1efde70760f83e4cc307d47835f67030bb9c7370:supabase/tests/database/eva_campaign_reply_activation.test.sql:generic-api-key:92
+6f0469f641ff9296781b273ec7eece94f65c47fd:tests/unit/patient-password-recovery-handler.test.ts:generic-api-key:121
+b4b75d26f03623f811ac5fa41571decc5766a90b:tests/unit/clinic-entry-page.test.tsx:generic-api-key:20
+e5ded9a5460d8d156136e08408896ec4e958ac87:supabase/tests/database/eva_grupo_de_chips.test.sql:generic-api-key:155
+419a2b7d26a18c98b63202a4f6416dc80348c2da:tests/unit/paglog-acceptance.test.ts:generic-api-key:41
+a45fafa58a5dadb097a245c40ad378499c94bd6f:tests/unit/scheduler-pedidos-logistics-sweep.test.ts:generic-api-key:11
+616c471fa62803ca042747666878338f2121e40b:tests/unit/pedidos-whatsapp.test.ts:generic-api-key:128
+000bbf1d02e162e34c1bc94172bddec67412d812:tests/unit/pedidos-logistics-partners.test.ts:generic-api-key:204
+1df88d2c6cc6131eb0d57f6c3b8fcf848776dc75:tests/unit/pedidos-logistics-partners.test.ts:generic-api-key:82
+e8e7af95004f83879baca5611fb99d4801b9c40d:tests/unit/pedidos-logistics-foody.test.ts:generic-api-key:26
+edec56461c52f602d18e44c676a0bc425fa31713:tests/unit/mobipedidos-od-order-api-panel.test.tsx:generic-api-key:18

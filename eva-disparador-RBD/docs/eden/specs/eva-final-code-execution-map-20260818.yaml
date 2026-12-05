@@ -1,0 +1,185 @@
+schema_version: 2
+id: EVA-FINAL-CODE-EXECUTION-MAP-20260818
+status: MANDATORY_EXECUTION_INPUT_CACHE
+authority: docs/eden/EDEN-EVA-CODE-EXECUTION-MAP-20260818.md
+parent_authority: docs/eden/EDEN-EVA-FINAL-BUSINESS-OPERATING-SYSTEM-20260818.md
+
+classifications:
+  [
+    KEEP,
+    KEEP_AND_ELEVATE,
+    ELEVATE,
+    REPLACE,
+    ABSORB,
+    CREATE,
+    HARVEST_SELECTIVELY,
+    MIGRATE_TO_COMMAND,
+  ]
+
+paths:
+  src/App.tsx:
+    classification: ELEVATE
+    owner: terra
+    purpose: final_route_map_and_redirects
+  src/components/AppLayout.tsx:
+    classification: ELEVATE
+    owner: luna_b
+    purpose: universal_search_command_palette_notifications
+  src/components/AppSidebar.tsx:
+    classification: ELEVATE
+    owner: terra
+    purpose: hub_navigation_and_internal_academy
+  src/pages/Dashboard.tsx:
+    classification: ELEVATE
+    owner: luna_d
+    purpose: executive_command_center
+  src/pages/CrmPage.tsx:
+    classification: KEEP_AND_ELEVATE
+    owner: luna_a
+  src/components/crm/LeadSheet.tsx:
+    classification: MIGRATE_TO_COMMAND
+    owner: luna_a
+    purpose: customer360
+  src/pages/Agents.tsx:
+    classification: MIGRATE_TO_COMMAND
+    owner: luna_b
+    purpose: versioned_agent_factory_no_hard_delete
+  src/pages/AgentWizard.tsx:
+    classification: KEEP_AND_ELEVATE
+    owner: luna_b
+  src/pages/v11/OrchestraV11Page.tsx:
+    classification: REPLACE
+    owner: luna_b
+  src/pages/v11/AdminIntegrationsV11Page.tsx:
+    classification: REPLACE
+    owner: luna_b
+  src/pages/ConnectPage.tsx:
+    classification: ABSORB
+    owner: luna_b
+    canonical_target: /integracoes/mcp
+  src/pages/v11/AutoModuleV11Page.tsx:
+    classification: REPLACE_FOR_CONTROL_DOMAINS
+    owner: luna_d
+  src/lib/eva/v11/planned-routes.tsx:
+    classification: ELEVATE
+    owner: terra
+  src/lib/eva/v11/modules.ts:
+    classification: ELEVATE
+    owner: terra
+  src/pages/SettingsPage.tsx:
+    classification: MIGRATE_BUSINESS_CONTROLS_TO_DOMAINS
+    owner: luna_a
+  src/pages/v11/finance-operation/FinanceOperationPage.tsx:
+    classification: KEEP_AND_ELEVATE
+    owner: luna_d
+    purpose: common_command_event_audit_contract
+  src/pages/v11/finance-workspace/FinanceManagementV11Page.tsx:
+    classification: KEEP_AND_ELEVATE
+    owner: luna_d
+  src/pages/v11/finance-workspace/FinanceCashV11Page.tsx:
+    classification: KEEP_AND_ELEVATE
+    owner: luna_d
+
+new_route_groups:
+  work: [/trabalho, /trabalho/projetos, /notificacoes]
+  crm: [/crm/clientes/:id, /crm/propostas, /crm/parceiros, /crm/aquisicao, /crm/configuracoes]
+  operations: [/operacao, /operacao/pos-venda, /operacao/suporte, /operacao/cobranca]
+  intelligence: [/agentes/workflows]
+  people: [/pessoas, /academy, /clinica]
+  products: [/produtos, /produtos/mobimedical, /produtos/cardapio, /produtos/freemobi]
+  governance:
+    [
+      /governanca,
+      /governanca/dados,
+      /governanca/seguranca,
+      /governanca/rollout,
+      /governanca/contratos,
+    ]
+  integrations: [/integracoes, /integracoes/mcp, /integracoes/notion]
+  strategy: [/gestao/estrategia]
+  finance:
+    - /financeiro/treasury
+    - /financeiro/cobranca
+    - /financeiro/fornecedores
+    - /financeiro/documentos
+    - /financeiro/despesas
+    - /financeiro/cartoes-adiantamentos
+    - /financeiro/ativos
+    - /financeiro/rateios
+    - /financeiro/fechamento
+    - /financeiro/intercompany
+    - /financeiro/planejamento
+    - /financeiro/contabilidade
+
+new_component_targets:
+  luna_a:
+    - Customer360V11Page
+    - CrmConfigurationV11Page
+    - ProposalsV11Page
+    - AcquisitionWorkspaceV11Page
+    - PartnerChannelWorkspaceV11Page
+    - PostSaleWorkspaceV11Page
+    - SupportWorkspaceV11Page
+    - AcademyInternalWorkspace
+    - ClinicAdminWorkspace
+  luna_b:
+    - WorkActionCenterV11Page
+    - WorkflowStudioV11Page
+    - WorkflowRunsV11Page
+    - IntegrationsControlCenterV11Page
+    - McpControlPlaneV11Page
+    - NotionIntegrationV11Page
+    - GovernanceWorkspaceV11Page
+    - DataGovernanceV11Page
+    - SecurityCenterV11Page
+    - RolloutSwitchboardV11Page
+    - ContractsObligationsV11Page
+  luna_c:
+    - OperationsControlTowerV11Page
+    - BillingOperationsV11Page
+  luna_d:
+    - ExecutiveCommandCenterV11Page
+    - StrategyWorkspaceV11Page
+    - PortfolioProjectsV11Page
+    - HrWorkspaceV11Page
+    - FranchiseManagementV11Page
+    - FranchiseBiV11Page
+    - TendersWorkspaceV11Page
+    - TreasuryV11Page
+    - CollectionsV11Page
+    - SuppliersV11Page
+    - FinanceDocumentsV11Page
+    - ExpensesReimbursementsV11Page
+    - CardsAdvancesV11Page
+    - FinanceAssetsV11Page
+    - CostAllocationsV11Page
+    - MonthCloseV11Page
+    - IntercompanyV11Page
+    - PlanningScenariosV11Page
+    - AccountingBridgeV11Page
+
+frontend_mutation_audit:
+  search_pattern: ".from(...).insert/update/delete/upsert"
+  classifications: [SAFE_PERSONAL_OR_NON_SENSITIVE, MIGRATE_TO_COMMAND, DENY_AS_BROWSER_MUTATION]
+  target_sensitive_direct_writes: 0
+
+harvest:
+  branch: batch/rehearsal-eva-full-20260817
+  global_merge: false
+  domains: [academy, orchestra, seller, finance, treasury, dispatch, elevenlabs, salvy]
+
+hotspot_ownership:
+  H1: auth_membership_capability_rls_context
+  H2: migrations_schema
+  H3: orchestra_dispatch_effects_mcp_workflows
+  H4: finance_treasury_close_intercompany
+  H5: routes_sidebar_product_hubs
+  H6: command_event_customer_lifecycle
+  H7: security_privacy_secrets_retention
+
+completion:
+  required_for: EVA_FINAL_BUSINESS_OPERATING_SYSTEM_READY_FOR_REAL_TESTS
+  target_paths_reconciled: true
+  generic_control_surfaces_target: 0
+  sensitive_direct_browser_writes_target: 0
+  duplicate_authorities_target: 0

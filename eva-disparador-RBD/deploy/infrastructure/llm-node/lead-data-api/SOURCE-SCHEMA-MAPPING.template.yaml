@@ -1,0 +1,91 @@
+version: 1
+status: DISCOVERY_REQUIRED
+# Cofre mapeado só para a operação `contacts` (público de MEI, S4). As demais seguem bloqueadas.
+source_clone:
+  # O Cofre real (container yatta-cofre-postgres-1, banco mega_data) é lido com usuário read-only
+  # lead_data_api_ro (create-readonly-role.sql), sem rede pública. Não é um clone: validar com a TI.
+  validated: false
+  freshness_validated: false
+  read_only: false
+  private_only: false
+  discovery_receipt_sha256: null
+  database: mega_data
+  schema: public
+
+company:
+  table: receita_estabelecimentos # ~72 mi linhas, 21 GB
+  primary_key: cnpj_digits # 14 dígitos (base 8 + ordem 4 + dv 2)
+  basic_cnpj_column: cnpj_basico
+  cnpj_column: cnpj_digits
+  legal_name_table: receita_empresas # razao_social, junção por cnpj_basico (MEI traz CPF no fim: nunca sai)
+  legal_name_column: razao_social
+  trade_name_column: nome_fantasia
+  registration_status_column: situacao_cadastral
+  active_status_values: ["02"] # 01 nula, 02 ativa, 03 suspensa, 04 inapta, 08 baixada
+  opening_date_column: data_inicio_atividade
+  company_size_column: null
+  state_column: uf
+  city_column: municipio # código da Receita; nome em receita_municipios(codigo, descricao)
+  updated_at_column: updated_at
+
+mei:
+  source: receita_simples
+  table: receita_simples
+  cnpj_join_column: cnpj_basico
+  mei_flag_column: opcao_mei
+  mei_true_values: ["S"] # MEI ativo = opcao_mei = 'S' e data_exclusao_mei nula
+  mei_exclusion_date_column: data_exclusao_mei
+  simples_flag_column: opcao_simples
+  updated_at_column: updated_at
+
+cnae:
+  company_cnae_table: receita_estabelecimentos # só o CNAE principal é usado em contacts
+  cnpj_join_column: cnpj_digits
+  cnae_code_column: cnae_fiscal_principal # 7 dígitos; filtro por prefixo de 2 a 7 dígitos
+  primary_flag_column: null
+  primary_true_values: []
+  catalog_table: null
+  catalog_code_column: null
+  catalog_description_column: null
+  updated_at_column: null
+
+ifood:
+  table: null
+  cnpj_join_column: null
+  category_column: null
+  active_column: null
+  active_true_values: []
+  updated_at_column: null
+
+contact:
+  table: receita_estabelecimentos
+  cnpj_join_column: cnpj_digits
+  phone_raw_column: telefone1 # ddd1 + telefone1, depois ddd2 + telefone2
+  phone_normalized_column: null # normalizado no adaptador (55 + DDD + 9 + 8 dígitos)
+  phone_type_column: null # celular = 8 dígitos começando em 6 a 9 (a Receita não grava o nono dígito) ou 9 dígitos começando em 9
+  whatsapp_valid_column: null # a Receita não diz se tem WhatsApp
+  whatsapp_valid_true_values: []
+  updated_at_column: updated_at
+
+commercial_history:
+  # The canonical authority remains EVA/Supabase.
+  source: EVA_SUPABASE_ONLY
+
+required_queries:
+  overview: { query_name: lead_vault_overview_v1, status: BLOCKED_UNTIL_MAPPING }
+  segment_preview: { query_name: lead_vault_segment_preview_v1, status: BLOCKED_UNTIL_MAPPING }
+  segment_exact: { query_name: lead_vault_segment_exact_v1, status: BLOCKED_UNTIL_MAPPING }
+  sample: { query_name: lead_vault_sample_v1, status: BLOCKED_UNTIL_MAPPING }
+  contacts: { query_name: lead_vault_contacts_v1, status: IMPLEMENTED_READ_ONLY }
+
+rules:
+  - no_user_sql
+  - prepared_queries_only
+  - read_only_transaction
+  - statement_timeout_5000ms
+  - sample_limit_100
+  - contacts_page_limit_200_keyset_by_cnpj_mei_active_valid_mobile_only
+  - preserve_source_facts
+  - inference_never_overwrites_fact
+  - suppression_from_eva_not_source_clone
+  - no_clinical_data

@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-PATIENT-SEPARATE-PRINCIPAL-RELEASE-20261011",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-11",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "MOBIMEDICAL_SEPARATE_PATIENT_PRINCIPAL_BINDING",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261011032235_eva_patient_separate_principal_core.sql",
+        "20261011032236_eva_patient_separate_principal_scope.sql",
+        "20261011232100_eva_patient_auth_pending_bind_cutover.sql"
+      ],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "This manifest prepares a narrow release path only. The deploy workflow does not invoke the included self-scoped command or create a real patient binding; after release, that command remains an explicit authenticated C-Level action and creates only PENDING. It is not approval to apply migrations, activate a binding, invoke an OTP provider, grant consultation eligibility, or publish to production. Exact-main CI, a clean remote migration preview, a reviewed preview receipt, and separate explicit exact-SHA production authorization remain required."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "edgeFunctionMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true,
+    "accountReconciliationForbidden": true,
+    "patientBindingActivationNotIncluded": true,
+    "patientOtpDeliveryNotIncluded": true
+  },
+  "domains": {
+    "mobimedical_patient_separate_principal_20261011": {
+      "migrationsPrefix": ["20261011032235", "20261011032236", "20261011232100"],
+      "migrations": [
+        "20261011032235_eva_patient_separate_principal_core.sql",
+        "20261011032236_eva_patient_separate_principal_scope.sql",
+        "20261011232100_eva_patient_auth_pending_bind_cutover.sql"
+      ],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "Preview reconciles only the three listed forward migrations. Apply, after explicit exact-SHA production authorization and a clean preview receipt, applies only these migrations and deploys the matching immutable application/scheduler revision. The workflow does not invoke the post-release self-scoped pending-binding command. No Edge Functions, Auth identity changes, patient binding activation, OTP/WhatsApp delivery, clinical eligibility, CRM reconciliation, finance, providers, scheduler configuration, runtime environment, secrets, or billing mutations are included."
+    }
+  }
+}

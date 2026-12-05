@@ -1,0 +1,125 @@
+name: pr156-direct-validation
+
+on:
+  push:
+    branches:
+      - prep/eva-full-eden-under10-20260818
+    paths:
+      - "src/**"
+      - "supabase/functions/**"
+      - "supabase/migrations/**"
+      - "supabase/tests/**"
+      - "supabase/config.toml"
+      - "workers/**"
+      - "scripts/eden/**"
+      - "tests/**"
+      - "package.json"
+      - "bun.lock"
+      - "deno.lock"
+      - "bunfig.toml"
+      - "pnpm-workspace.yaml"
+      - "components.json"
+      - "public/**"
+      - "playwright.config.*"
+      - "vitest.config.*"
+      - "vite.config.*"
+      - "tsconfig*.json"
+      - ".github/workflows/pr156-direct-validation.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: pr156-direct-validation-${{ github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      VITE_SUPABASE_URL: https://example.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.14"
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: bun install --frozen-lockfile
+      - run: bash scripts/eden/eva-full-eden-prebuild-one-shot.sh check
+      - run: node scripts/validate-edge-functions.mjs
+      - run: bun run format:check
+      - run: bun run typecheck
+      - run: bun run typecheck:workers
+      - run: bun run lint
+      - run: bun run test:coverage
+      - run: deno check supabase/functions/*/index.ts
+      - run: bun run build:linux
+      - run: git diff --check
+
+  database:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.108.0
+      - run: supabase start -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,supavisor
+      - run: supabase db reset --local --no-seed
+      - run: supabase test db --local supabase/tests/database
+
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      VITE_SUPABASE_URL: https://example.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.8.0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.14"
+      - run: bun install --frozen-lockfile
+      - run: bunx playwright install --with-deps chromium
+      - run: bun run test:e2e
+
+  certify:
+    if: always()
+    needs: [app, database, e2e]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      statuses: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Publish same-SHA validation result
+        env:
+          APP_RESULT: ${{ needs.app.result }}
+          DATABASE_RESULT: ${{ needs.database.result }}
+          E2E_RESULT: ${{ needs.e2e.result }}
+        run: |
+          set -euo pipefail
+          state=success
+          if [[ "$APP_RESULT" != success || "$DATABASE_RESULT" != success || "$E2E_RESULT" != success ]]; then
+            state=failure
+          fi
+          description="app=$APP_RESULT db=$DATABASE_RESULT e2e=$E2E_RESULT"
+          gh api --method POST \
+            "repos/${GITHUB_REPOSITORY}/statuses/${GITHUB_SHA}" \
+            -f state="$state" \
+            -f context="pr156/direct-validation" \
+            -f description="$description"
+          [[ "$state" == success ]]

@@ -1,0 +1,342 @@
+/* Public plans page (/ and /planos on the patient host). Tokens:
+   patient-tokens.css. Everything is scoped to .patient-public. */
+
+.patient-public {
+  min-height: 100dvh;
+  background: var(--mm-bg);
+  color: var(--mm-text);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.patient-public * {
+  box-sizing: border-box;
+}
+.patient-public :where(h1, h2, h3, p, ul) {
+  margin: 0;
+}
+.patient-public svg {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+.patient-public :focus-visible {
+  outline: 3px solid var(--mm-focus);
+  outline-offset: 3px;
+}
+.patient-public-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.patient-public-top {
+  display: flex;
+  align-items: center;
+  height: 64px;
+  padding: 0 16px;
+  background: var(--mm-surface);
+  border-bottom: 1px solid var(--mm-line);
+}
+.patient-public-brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.patient-public-brand img {
+  width: 160px;
+  height: auto;
+}
+
+.patient-public-main {
+  display: grid;
+  gap: 24px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+}
+
+.patient-public-hero {
+  display: grid;
+  gap: 12px;
+  padding: 24px 20px;
+  border-radius: var(--mm-radius-hero);
+  background: var(--mm-hero-bg);
+  color: var(--mm-hero-text);
+  box-shadow: var(--mm-shadow-lg);
+}
+.patient-dark .patient-public-hero {
+  border: 1px solid var(--mm-line);
+}
+.patient-public-kicker {
+  color: var(--mm-hero-accent);
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.patient-public-hero h1 {
+  font-size: 30px;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  max-width: 22ch;
+}
+.patient-public-lead {
+  color: var(--mm-hero-muted);
+  font-size: 17px;
+  max-width: 44rem;
+}
+.patient-public-hero-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mm-hero-muted);
+  font-size: 14px;
+}
+.patient-public-hero-note svg {
+  width: 16px;
+  height: 16px;
+  color: var(--mm-hero-accent);
+}
+.patient-public-hero-note strong {
+  color: var(--mm-hero-text);
+}
+
+.patient-public-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.patient-public-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 22px;
+  border: 1px solid var(--mm-teal);
+  border-radius: var(--mm-radius-control);
+  background: var(--mm-teal);
+  color: var(--mm-navy);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.16s var(--mm-ease);
+}
+.patient-public-button:hover {
+  background: var(--mm-teal-hover);
+}
+.patient-public-button-light {
+  background: transparent;
+  border-color: var(--mm-hero-line-strong);
+  color: var(--mm-hero-text);
+}
+.patient-public-button-light:hover {
+  background: var(--mm-hero-fill);
+}
+.patient-public-button-outline {
+  background: var(--mm-surface);
+  border-color: var(--mm-line-strong);
+  color: var(--mm-text);
+}
+.patient-public-button-outline:hover {
+  background: var(--mm-surface-2);
+}
+
+.patient-public-callout {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 18px;
+  border-radius: var(--mm-radius-card);
+  border: 1px solid color-mix(in srgb, var(--mm-teal-strong) 25%, var(--mm-line));
+  background: var(--mm-tint);
+}
+.patient-public-callout h2 {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+.patient-public-callout p {
+  margin-top: 4px;
+  color: var(--mm-muted);
+}
+.patient-public-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--mm-surface);
+  color: var(--mm-teal-ink);
+}
+
+.patient-public-section {
+  display: grid;
+  gap: 14px;
+}
+.patient-public-section > h2 {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.patient-public-plans {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+.patient-public-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px;
+  border-radius: var(--mm-radius-card);
+  border: 1px solid var(--mm-line);
+  background: var(--mm-surface);
+  box-shadow: var(--mm-shadow-sm);
+}
+.patient-public-plan h3 {
+  color: var(--mm-muted);
+  font-size: 16px;
+  font-weight: 750;
+}
+.patient-public-price {
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--mm-text);
+  text-wrap: balance;
+}
+.patient-public-detail {
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--mm-muted);
+}
+.patient-public-detail strong {
+  color: var(--mm-text);
+}
+.patient-public-extra {
+  color: var(--mm-subtle);
+  font-size: 15px;
+}
+.patient-public-plan .patient-public-button {
+  margin-top: auto;
+  width: 100%;
+}
+/* Space between the description and the button even in the tallest card. */
+.patient-public-plan > :nth-last-child(2) {
+  margin-bottom: 16px;
+}
+.patient-public-skeleton {
+  min-height: 210px;
+  background: linear-gradient(
+    90deg,
+    var(--mm-line) 0%,
+    var(--mm-surface-2) 50%,
+    var(--mm-line) 100%
+  );
+  background-size: 200% 100%;
+  animation: patient-shimmer 1.4s ease-in-out infinite;
+}
+.patient-public-error {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--mm-radius-item);
+  background: var(--mm-danger-bg);
+  border: 1px solid var(--mm-danger-line);
+  color: var(--mm-danger);
+  font-weight: 600;
+}
+.patient-public-rules {
+  display: grid;
+  list-style: none;
+  padding: 6px 20px;
+  border-radius: var(--mm-radius-card);
+  border: 1px solid var(--mm-line);
+  background: var(--mm-surface);
+  color: var(--mm-muted);
+}
+.patient-public-rules li {
+  position: relative;
+  padding: 12px 0 12px 22px;
+  border-top: 1px solid var(--mm-line);
+}
+.patient-public-rules li:first-child {
+  border-top: 0;
+}
+.patient-public-rules li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1.25em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mm-teal-strong);
+}
+.patient-public-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--mm-line);
+}
+.patient-public-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--mm-teal-ink);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 640px) {
+  .patient-public-plans {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .patient-public-hero {
+    padding: 32px;
+  }
+  .patient-public-hero h1 {
+    font-size: 38px;
+  }
+}
+@media (min-width: 1024px) {
+  .patient-public-top {
+    height: 72px;
+    /* The logo lines up with the content column below. */
+    padding: 0 max(40px, calc((100% - 1120px) / 2 + 40px));
+  }
+  .patient-public-brand img {
+    width: 196px;
+  }
+  .patient-public-main {
+    gap: 32px;
+    padding: 32px 40px 56px;
+  }
+  .patient-public-hero {
+    padding: 48px 52px;
+  }
+  .patient-public-hero h1 {
+    font-size: 46px;
+  }
+  .patient-public-plans {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .patient-public * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,771 @@
+project_id = "cuzhggjtfamlhdvbzafj"
+
+[api]
+port = 54331
+# Schemas de produto expostos na API local (em produção só quando o dono acrescentar em Exposed schemas):
+# pedidos = MobiPedidos, gestor = GestorFlow.
+schemas = ["public", "graphql_public", "pedidos", "gestor"]
+
+[db]
+port = 54332
+shadow_port = 54330
+
+[functions.evolution-webhook]
+verify_jwt = false
+
+# MobiPedidos: checkout, loja pública e rastreio anônimos (rate limit por IP, flag desligada).
+[functions.pedidos-order-core]
+verify_jwt = false
+
+# MobiPedidos E4: erro do SPA do lojista (chave pública, rate limit por IP, 503 até EVA_PEDIDOS_CLIENT_ERROR_ENABLED=true).
+[functions.pedidos-client-error]
+verify_jwt = false
+
+# MobiPedidos, Pix do consumidor: webhook com token por conta (sha256 em SQL) e worker com segredo
+# interno. EVA_MOBIPEDIDOS_PIX_ENABLED bloqueia só cobrança nova.
+[functions.pedidos-payments]
+verify_jwt = false
+
+# MobiPedidos: canais externos. Webhook valida assinatura no adaptador; tick exige segredo (flag desligada).
+[functions.pedidos-channels]
+verify_jwt = false
+
+# MobiPedidos x Google Business Profile: connect_url e callback do OAuth com o JWT do usuário (state de uso único preso
+# a ele) e POST do agendador (x-eva-scheduler-secret). Flag de banco mobipedidos.google_business desligada.
+[functions.pedidos-google-business]
+verify_jwt = false
+
+# Captação: formulário do site/landing e link de WhatsApp (CORS por fonte, honeypot,
+# rate limit por IP e telefone; flag eva.lead_capture_ads desligada).
+[functions.lead-intake]
+verify_jwt = false
+
+# Meta Lead Ads: assinatura X-Hub-Signature-256 (META_APP_SECRET) antes de ler o lead.
+[functions.meta-leads-webhook]
+verify_jwt = false
+
+# Lead do Instagram/Facebook (Lead Ads e mensagens): 404 com a flag eva.meta_social_inbound desligada;
+# assinatura X-Hub-Signature-256 conferida no handler.
+[functions.meta-social-webhook]
+verify_jwt = false
+
+[functions.uazapi-webhook]
+verify_jwt = false
+
+# WhatsApp oficial (Cloud API da Meta): assinatura X-Hub-Signature-256 conferida no handler.
+[functions.whatsapp-cloud-webhook]
+verify_jwt = false
+
+# WhatsApp oficial: templates do número oficial (JWT do usuário; o dono confere por dentro).
+[functions.whatsapp-cloud-templates]
+verify_jwt = true
+
+[functions.public-simulator-agent]
+verify_jwt = false
+
+[functions.public-simulator-chat]
+verify_jwt = false
+
+[functions.apify-google-maps]
+verify_jwt = true
+
+[functions.generate-variations]
+verify_jwt = true
+
+[functions.mobmedical-probe]
+verify_jwt = true
+
+[functions.data-retention-worker]
+verify_jwt = true
+
+# Scheduler only: service-role JWT plus x-eva-internal-secret; default off.
+[functions.eva-system-health-alert]
+verify_jwt = true
+
+# Screen (user JWT, Diretoria/gestor) or scheduler (x-eva-internal-secret); flag eva.meta_ads off.
+[functions.eva-meta-ads]
+verify_jwt = true
+
+# Scheduler only: service-role JWT plus x-eva-internal-secret; flags default off.
+[functions.eva-google-ads-sync]
+verify_jwt = true
+
+# Scheduler only: x-eva-scheduler-secret or service role; flag eva.infra_billing_sync default off.
+[functions.infra-billing-sync]
+verify_jwt = true
+
+[functions.agent-runtime-diagnostics]
+verify_jwt = true
+
+[functions.clinic-test-connection]
+verify_jwt = true
+
+[functions.eva-clinic-appointment]
+verify_jwt = true
+
+[functions.eva-clinic-catalog]
+verify_jwt = true
+
+[functions.eva-clinic-readiness]
+verify_jwt = true
+
+[functions.eva-clinic-patient-import-preview]
+verify_jwt = true
+
+# The handler verifies the user session before constructing the service command.
+[functions.eva-finance-sale-preparation]
+verify_jwt = false
+
+[functions.eva-finance-mobimedical-plan-offers]
+verify_jwt = true
+
+[functions.notion-governance]
+verify_jwt = true
+
+[functions.admin-create-user]
+verify_jwt = true
+
+[functions.blast-processor]
+verify_jwt = true
+
+[functions.process-message-worker]
+verify_jwt = false
+
+[functions.process-message]
+verify_jwt = true
+
+# Internal-only private voice preprocessor. The handler verifies the hashed
+# EVA internal secret or an exact runtime service credential before claiming.
+[functions.voice-transcription-worker]
+verify_jwt = false
+
+# Authenticated Single-EVA C-Level control plane. Provider credentials remain
+# server-side and are never accepted from the caller.
+[functions.elevenlabs-voice-control]
+verify_jwt = true
+
+[functions.device-diagnostics]
+verify_jwt = true
+
+[functions.start-blast]
+verify_jwt = true
+
+[functions.resolve-blast-contact]
+verify_jwt = true
+
+[functions.email-campaigns]
+verify_jwt = true
+
+[functions.email-delivery-worker]
+verify_jwt = true
+
+[functions.email-unsubscribe]
+verify_jwt = false
+
+[functions.resend-webhook]
+verify_jwt = false
+
+[functions.report-presets]
+verify_jwt = true
+
+[functions.report-delivery-worker]
+verify_jwt = true
+
+[functions.report-share]
+verify_jwt = false
+
+[functions.erp-crm-command]
+verify_jwt = true
+
+[functions.commission-financial]
+verify_jwt = true
+
+[functions.erp-crm-webhook]
+verify_jwt = false
+
+[functions.eva-auth-login]
+verify_jwt = false
+
+# A public patient may ask to find an account by CPF/cellphone. The handler
+# returns the same neutral result for every identifier and never sends a
+# message, creates a user or exposes profile information.
+[functions.eva-patient-account-lookup]
+verify_jwt = false
+
+# The patient first-access link authenticates itself with a short-lived,
+# server-signed WhatsApp challenge; there is no browser JWT before a patient
+# has created a password.
+[functions.eva-patient-first-access-request]
+verify_jwt = false
+
+# Private worker: its handler requires the internal/service credential and the
+# explicit OTP gate remains false unless separately authorized.
+[functions.eva-patient-first-access-otp-worker]
+verify_jwt = false
+
+# Public portal self-registration authenticates itself with an EVA-signed,
+# short-lived challenge and verified phone OTP; the handler remains fail-closed.
+[functions.eva-patient-self-registration-start]
+verify_jwt = false
+
+[functions.eva-patient-self-registration-complete]
+verify_jwt = false
+
+[functions.eva-patient-password-recovery]
+verify_jwt = false
+
+# This guest-clinic entry proves a signed WhatsApp challenge directly.  It has
+# no browser JWT because it neither creates nor requires a permanent account.
+[functions.eva-patient-clinic-handoff]
+verify_jwt = false
+
+# Provider callbacks authenticate the exact raw body with a timestamped HMAC.
+# The handler has no browser/CORS path and independently calls a service-only RPC.
+[functions.eva-clinic-provider-completion-webhook]
+verify_jwt = false
+
+# Paglog (gateway alternativo, desligado): token por conta conferido em SQL; com a flag
+# eva.paglog_gateway desligada responde 404 e nada grava.
+[functions.eva-paglog-webhook]
+verify_jwt = false
+
+# Stark (gateway alternativo, desligado): token por conta em ?token=, conferido em SQL; a assinatura
+# é conferida no processador. Com eva.stark_gateway desligada responde 404 e nada grava.
+[functions.eva-stark-webhook]
+verify_jwt = false
+
+# C6 (gateway alternativo, desligado): token por conta em ?token=, conferido em SQL; o C6 não assina,
+# e o evento é só gatilho. Com eva.c6_gateway desligada responde 404 e nada grava.
+[functions.eva-c6-webhook]
+verify_jwt = false
+
+# Sincronização de cobranças de provedor sem webhook: só o agendador interno, pelo segredo interno.
+[functions.eva-gateway-charge-sync]
+verify_jwt = false
+
+# Inbox human sends require a valid user JWT at the gateway and are then
+# rechecked against the governed conversation-control function in the handler.
+[functions.send-message]
+verify_jwt = true
+
+[functions.academy-sso-handoff]
+verify_jwt = true
+
+[functions.product-sso-handoff]
+verify_jwt = true
+
+# The gateway JWT verifier rejects the Portal-issued session before the
+# function can perform its canonical user/session/profile/policy checks.
+# `requireUser()` remains mandatory in the handler; this only removes the
+# duplicate, incompatible gateway pre-check.
+[functions.integration-readiness]
+verify_jwt = false
+
+[functions.chip-warmup]
+verify_jwt = true
+
+[functions.chip-warmup-aquecedor-canary]
+verify_jwt = true
+
+[functions.crm-inbound-lead]
+verify_jwt = false
+
+[functions.cofre-cnpj-lookup]
+verify_jwt = true
+
+[functions.erp-crm-outbox-worker]
+verify_jwt = true
+
+# Lápides 410 do runtime do Éden (16/11/2026): não leem nada, verify_jwt ligado como nas outras lápides.
+[functions.eden-runtime]
+verify_jwt = true
+
+[functions.eden-sync]
+verify_jwt = true
+
+[functions.eden-embedding-worker]
+verify_jwt = true
+
+# The platform JWT check stays enabled. Signed Super Gestor callers also send
+# the active legacy EVA `anon` JWT in `Authorization` and `apikey`; the handler
+# still verifies HMAC, nonce, tenant link, and capability before using any
+# service-role operation. An opaque `sb_publishable_...` key is not a JWT.
+[functions.eva-public-data]
+verify_jwt = true
+
+[functions.eva-public-data-config]
+verify_jwt = true
+
+# Private S2S broker. It performs its own internal/service-role authentication,
+# has no browser CORS path, and is disabled until the two explicit staging flags exist.
+[functions.product-control-plane]
+verify_jwt = false
+
+[functions.salvy-inventory-sync]
+verify_jwt = false
+
+[functions.salvy-provisioning]
+verify_jwt = true
+
+[functions.salvy-reconnect]
+verify_jwt = false
+
+[functions.salvy-webhook]
+verify_jwt = false
+
+# User JWT is verified by the gateway and again in the handler. This command
+# never calls a provider; it only records a fail-closed governed intent.
+[functions.salvy-whatsapp-activation-start]
+verify_jwt = true
+
+# Authenticated recovery and dry-run-only clinic simulators.
+[functions.check-webhook]
+verify_jwt = true
+
+[functions.simulator-mobmedical]
+verify_jwt = true
+
+[functions.simulator-clinic-create]
+verify_jwt = true
+
+[functions.eva-clinic-emergency-session]
+verify_jwt = true
+
+[functions.asaas-connection-check]
+verify_jwt = true
+
+# Authenticated, C-Level-only read-only checks of UAZAPI, Salvy, LSX and Resend.
+[functions.integration-connection-check]
+verify_jwt = true
+
+# Authenticated, C-Level-only read of the live Asaas account balance.
+[functions.asaas-balance-read]
+verify_jwt = true
+
+[functions.eva-finance-asaas-correlation]
+verify_jwt = true
+
+# Explicit parity for shared-delivery consumers in the scoped closure release.
+# This records the existing inventory/default JWT requirement, without activation.
+[functions.appointment-reminders-cron]
+verify_jwt = true
+
+[functions.followup-cron]
+verify_jwt = true
+
+[functions.followup-engine]
+verify_jwt = true
+
+[functions.eva-postconsult-engine]
+verify_jwt = true
+
+[functions.eva-whatsapp-avisos]
+verify_jwt = true
+
+[functions.eva-flow-engine]
+verify_jwt = true
+
+[functions.send-media]
+verify_jwt = true
+
+[functions.transfer-on-pause]
+verify_jwt = true
+
+# Authenticated, C-Level-only creation of one R$5 nominal PIX test.  It uses
+# the Vault key only server-side and never posts a financial entitlement.
+[functions.asaas-nominal-pix]
+verify_jwt = true
+
+# Asaas authenticates with its own per-account server secret before reading the body.
+[functions.asaas-webhook]
+verify_jwt = false
+
+# Internal scheduler only; the Function independently requires
+# EVA_ASAAS_INBOX_WORKER_SECRET and accepts neither browser origin nor body.
+[functions.asaas-payment-inbox-worker]
+verify_jwt = false
+
+# Internal scheduler only (EVA_INTERNAL_REQUEST_SECRET); no browser origin, no body.
+[functions.eva-event-inbox-worker]
+verify_jwt = false
+
+# Internal scheduler only (EVA_INTERNAL_REQUEST_SECRET); no browser origin, no body.
+[functions.eva-bank-payout-worker]
+verify_jwt = false
+
+# Internal scheduler only (EVA_INTERNAL_REQUEST_SECRET); no browser origin, no body.
+# Empty queue unless the flag eva.lead_live_profile_ai is on for the company.
+[functions.eva-lead-profile-worker]
+verify_jwt = false
+
+# Internal scheduler only (EVA_INTERNAL_REQUEST_SECRET); no browser origin, no body.
+# Off unless EVA_NFSE_WORKER_ENABLED=true, BRASILNFE_TOKEN and the flag eva.nfse_emission.
+[functions.eva-nfse-worker]
+verify_jwt = false
+
+[functions.eva-finance-sale-checkout]
+verify_jwt = true
+
+[functions.eva-patient-plan-checkout]
+verify_jwt = true
+
+[functions.eva-finance-refund]
+verify_jwt = true
+
+# MobiPedidos store owner: monthly PIX subscription (off without the checkout permit).
+[functions.eva-product-checkout]
+verify_jwt = true
+
+# MobiPedidos: cobrança dos módulos de IA (status, teste, assinatura, cancelamento). Flag
+# EVA_PEDIDOS_AI_BILLING_ENABLED desligada.
+[functions.pedidos-ai-billing]
+verify_jwt = true
+
+# MobiPedidos: página pública /contratar. Sem JWT, com limite por IP e 404 sem EVA_MOBIPEDIDOS_SALE_ENABLED.
+[functions.eva-product-sale]
+verify_jwt = false
+
+[functions.mobipedidos-self-signup]
+verify_jwt = false
+
+[functions.eva-finance-mobimedical-billing]
+verify_jwt = true
+
+# C-Level-only, read-only provider validation. It never creates a completion,
+# replies to a conversation, or accepts/returns a provider credential.
+[functions.eva-agent-llm-health]
+verify_jwt = true
+
+[functions.eva-clinic-patient-onboarding]
+verify_jwt = true
+
+# Internal ingest, independently authenticated and disabled by default.
+[functions.aiqfome-catalog-sync]
+verify_jwt = false
+
+[functions.aiqfome-base-enrichment]
+verify_jwt = false
+
+[functions.aiqfome-integration-status]
+verify_jwt = true
+
+# Signed native Supabase Auth hook; rejects browser calls and unsolicited OTPs.
+# Deliberately not configured/enabled in [auth.hook.send_sms] by this release.
+[functions.eva-patient-auth-send-sms]
+verify_jwt = false
+
+# Service-only: the patient BFF asks it to deliver one queued security notice.
+[functions.eva-patient-auth-notify]
+verify_jwt = false
+
+# Service-only: the patient BFF asks it to deliver one reserved access code
+# (e-mail of an old account without phone, or the phone being confirmed).
+[functions.eva-patient-auth-send-code]
+verify_jwt = false
+
+[functions.eva-revenda-commission-preview]
+verify_jwt = false
+
+[functions.chip-pipeline]
+verify_jwt = true
+
+[functions.warmup-engine]
+verify_jwt = false
+
+[functions.automind-warmup]
+verify_jwt = false
+
+[functions.advanced-agent-report]
+verify_jwt = true
+
+[functions.evolution-list-instances]
+verify_jwt = true
+
+[functions.uazapi-list-instances]
+verify_jwt = true
+
+[functions.device-create-instance]
+verify_jwt = true
+
+[functions.agent-credentials]
+verify_jwt = true
+
+[functions.agent-handoff-worker]
+verify_jwt = true
+
+[functions.ai-report-openai]
+verify_jwt = true
+
+[functions.blast-cron]
+verify_jwt = true
+
+[functions.blast-start]
+verify_jwt = true
+
+[functions.device-disconnect]
+verify_jwt = true
+
+[functions.device-register]
+verify_jwt = true
+
+[functions.device-status]
+verify_jwt = true
+
+[functions.extract-lead-data]
+verify_jwt = true
+
+[functions.salvy-reconcile]
+verify_jwt = true
+
+[functions.simulate-chat]
+verify_jwt = true
+
+[functions.warmup-processor]
+verify_jwt = true
+
+# GestorFlow (Super Gestor) no projeto da EVA: mesmo verify_jwt de
+# products/super-gestor/supabase/config.toml. Política de cada função em
+# supabase/functions/inventory.extensions.json.
+
+[functions.gestor-asaas-webhook]
+verify_jwt = false
+
+[functions.gestor-signature-webhook]
+verify_jwt = false
+
+[functions.gestor-mobimedical-webhook]
+verify_jwt = false
+
+[functions.gestor-eva-sales-intent]
+verify_jwt = false
+
+[functions.gestor-public-payment-portal]
+verify_jwt = false
+
+[functions.gestor-public-onboarding]
+verify_jwt = false
+
+[functions.gestor-tenant-runtime]
+verify_jwt = false
+
+[functions.gestor-health]
+verify_jwt = false
+
+[functions.gestor-public-showcase]
+verify_jwt = false
+
+[functions.gestor-integration-worker]
+verify_jwt = false
+
+[functions.gestor-outbox-worker]
+verify_jwt = false
+
+[functions.gestor-notification-worker]
+verify_jwt = false
+
+[functions.gestor-workflow-worker]
+verify_jwt = false
+
+[functions.gestor-scheduled-jobs-worker]
+verify_jwt = false
+
+[functions.gestor-rental-operations]
+verify_jwt = false
+
+[functions.gestor-asset-operations]
+verify_jwt = true
+
+[functions.gestor-company-lookup]
+verify_jwt = true
+
+[functions.gestor-manual-customer]
+verify_jwt = true
+
+[functions.gestor-receivable-operations]
+verify_jwt = true
+
+[functions.gestor-vehicle-inventory]
+verify_jwt = true
+
+[functions.gestor-celomar-import]
+verify_jwt = true
+
+[functions.gestor-import]
+verify_jwt = true
+
+[functions.gestor-contract-data]
+verify_jwt = true
+
+# GestorFlow (Luto/Cruzeiro Life): mesmo verify_jwt de products/super-gestor/supabase/config.toml.
+
+[functions.gestor-plan-sale]
+verify_jwt = true
+
+[functions.gestor-staff-invite]
+verify_jwt = true
+
+[functions.gestor-signature-register]
+verify_jwt = true
+
+[functions.gestor-luto-import]
+verify_jwt = true
+
+[functions.gestor-funeral-billing-worker]
+verify_jwt = false
+
+# Trem GestorFlow multi-cliente (eva_trem_gf_20261103): Asaas do cliente (JWT do
+# OWNER/admin da plataforma) e fatura SaaS da Yatta (segredo interno do agendador).
+[functions.gestor-asaas-org-setup]
+verify_jwt = true
+
+[functions.gestor-saas-billing-worker]
+verify_jwt = false
+
+# Internal scheduler only (scheduler secret, internal secret or service role, checked in
+# the handler). Reads LSX filter-patients and imports into EVA; never writes to LSX.
+[functions.eva-clinic-lsx-patient-import-worker]
+verify_jwt = false
+
+# Internal scheduler only (scheduler secret, internal secret or service role, checked in
+# the handler). Mirrors the confirmed EVA name/e-mail/phone to LSX update-patient behind
+# the database flag eva.clinic_lsx_phone_mirror.
+[functions.eva-clinic-lsx-profile-mirror-worker]
+verify_jwt = false
+
+# Internal scheduler only (scheduler secret, internal secret or service role, checked in
+# the handler). Reads the confirmed registration in LSX (GET filter-patients by CPF) after the
+# free consultation of a degustação, behind the database flag eva.lsx_cadastro_pos_consulta.
+[functions.eva-clinic-lsx-cadastro-pull-worker]
+verify_jwt = false
+
+# Diretoria only (C-Level with org.manage, checked in the handler through
+# eva_clinic_courtesy_list). "Cortesia: ativar/desativar" calls it right after the RPC so LSX
+# follows at once; LSX writes stay behind the financial sync gates.
+[functions.eva-clinic-courtesy-lsx-sync]
+verify_jwt = true
+
+# Internal scheduler only (scheduler secret, internal secret or service role, checked in
+# the handler). Sends hashed conversions to Meta CAPI and Google Ads behind the database flag
+# eva.ads_conversions and the per-destination env credentials.
+[functions.eva-ads-conversions-worker]
+verify_jwt = false
+
+[functions.eva-conversation-insights]
+verify_jwt = true
+
+# Supervisor do Flow (W7): resumo diário curto com gpt-4o-mini, atrás da flag eva.supervisor_resumo_ia
+# (desligada). Chamada interna do agendador (x-eva-internal-secret); só resume contagens e títulos.
+[functions.eva-supervisor-resumo]
+verify_jwt = true
+
+# Funções órfãs desativadas (decisão do dono de 26/10, item 7): existiam só em produção,
+# sem código no repositório. Agora respondem 410 "Função desativada" e não fazem mais nada.
+# verify_jwt igual ao de produção (true nas seis, conferido com get_edge_function em 26/10).
+[functions.tenant-users]
+verify_jwt = true
+
+[functions.salvy-provision-number]
+verify_jwt = true
+
+[functions.uazapi-live-status]
+verify_jwt = true
+
+[functions.evolution-live-status]
+verify_jwt = true
+
+[functions.bridge-sync-user]
+verify_jwt = true
+
+[functions.eva-voice-library-test-dispatch]
+verify_jwt = true
+
+# Lápides 410 de 14/11/2026 (auditoria A5, plano V2 item V8): existiam só em produção, sem código
+# e sem chamador. dev-portal-authorize rodava sem JWT em produção; a lápide passa a exigir JWT.
+[functions.academy-sso]
+verify_jwt = true
+
+[functions.clinic-sso]
+verify_jwt = true
+
+[functions.dev-portal-authorize]
+verify_jwt = true
+
+[functions.asaas-gateway]
+verify_jwt = true
+
+[functions.cofre-workspace]
+verify_jwt = true
+
+[functions.cofre-overview]
+verify_jwt = true
+
+[functions.cofre-segments]
+verify_jwt = true
+
+[functions.cofre-settings]
+verify_jwt = true
+
+[functions.cofre-campaign-state]
+verify_jwt = true
+
+[functions.mobi-outbound-readiness]
+verify_jwt = true
+
+[functions.salvy-area-codes]
+verify_jwt = true
+
+[functions.salvy-link-whatsapp-instance]
+verify_jwt = true
+
+[functions.chip-warmup-command]
+verify_jwt = true
+
+# Propõe uma reescrita do texto de um agente (só Diretoria). Nunca grava.
+[functions.eva-agent-prompt-rewrite]
+verify_jwt = true
+
+# Propõe uma alteração do desenho do Flow (só Diretoria). Nunca grava nem publica.
+[functions.eva-flow-rewrite]
+verify_jwt = true
+
+# Roda o Flow em modo teste para um número da lista de destinos de teste (só Diretoria). Lead fictício.
+[functions.eva-flow-test]
+verify_jwt = true
+
+# MobiPedidos x Freemobi (Open Delivery Logistics): cotação pública, webhooks assinados por HMAC,
+# comandos do despacho e worker. Flag EVA_PEDIDOS_LOGISTICS_ENABLED desligada.
+[functions.pedidos-logistics]
+verify_jwt = false
+
+# Yatta API: troca client_id e client_secret por token. Flag EVA_API_TOKEN_ENABLED desligada.
+[functions.yatta-api-token]
+verify_jwt = false
+
+# API MobiMedical para parceiros: vidas de empresa pós-paga e elegibilidade, com o token de
+# yatta-api-token. Flag EVA_API_MOBIMEDICAL_ENABLED desligada.
+[functions.yatta-api-mobimedical]
+verify_jwt = false
+
+# API Cardápio para parceiros: lojas, cardápio, pedidos e logística, com o token de
+# yatta-api-token. Flag EVA_API_CARDAPIO_ENABLED desligada.
+[functions.yatta-api-cardapio]
+verify_jwt = false
+
+# Base da Yatta API: /me, destinos de webhook, eventos e uso, com o token de yatta-api-token.
+# Flag EVA_API_CORE_ENABLED desligada; entrega de webhook com EVA_API_WEBHOOK_DELIVERY_ENABLED
+# desligada e sem agendamento.
+[functions.yatta-api-core]
+verify_jwt = false
+
+# MobiPedidos WhatsApp (Trem 1): conexão por QR da loja (JWT do membro validado no handler) e
+# worker dos avisos (credencial interna). Flag EVA_PEDIDOS_WHATSAPP_ENABLED desligada.
+[functions.pedidos-whatsapp]
+verify_jwt = false
+
+[functions.pedidos-whatsapp-notify-worker]
+verify_jwt = false
+
+# MobiPedidos como Ordering Application do Open Delivery (PDVs e integradores): OAuth2 próprio por loja
+# e parceiro, polling/webhook assinado. Flag EVA_PEDIDOS_OD_ORDERING_ENABLED desligada.
+[functions.pedidos-od-ordering]
+verify_jwt = false

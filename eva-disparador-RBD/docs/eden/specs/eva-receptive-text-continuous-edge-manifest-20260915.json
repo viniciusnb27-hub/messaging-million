@@ -1,0 +1,14 @@
+{
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "pruningRemoteFunctionsForbidden": true
+  },
+  "domains": {
+    "receptive_text_continuous_activation_20260915": {
+      "edgeFunctions": ["process-message"],
+      "rule": "Deploys only the process-message Function that carries immutable inbound-message proof and the migration-compatible reservation fallback. It neither activates a receptive scope, sends a message, changes a campaign, enables voice, or prunes any remote Function."
+    }
+  }
+}

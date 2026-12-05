@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Contrato de venda de veículo</title>
+  </head>
+  <body>
+    <header>
+      <h1>Contrato de Compra e Venda de Veículo</h1>
+      <p>Documento nº {{contract.number}} · versão {{contract.version}}</p>
+    </header>
+    <section>
+      <h2>Partes</h2>
+      <p><strong>Vendedor:</strong> {{organization.legalName}} — {{organization.taxIdMasked}}</p>
+      <p>
+        <strong>Comprador:</strong> {{counterparty.displayName}} — {{counterparty.identifierMasked}}
+      </p>
+    </section>
+    <section>
+      <h2>Veículo</h2>
+      <p>{{asset.description}}</p>
+      <p>
+        Placa: {{vehicle.plateMasked}} · Renavam: {{vehicle.renavamMasked}} · Chassi final:
+        {{vehicle.chassisLast6}}
+      </p>
+    </section>
+    <section>
+      <h2>Condições comerciais</h2>
+      <p>Preço: {{sale.salePriceFormatted}}</p>
+      <p>Entrada: {{sale.downPaymentFormatted}}</p>
+      <p>Saldo parcelado: {{sale.financedPrincipalFormatted}}</p>
+      <p>Parcelas: {{sale.installmentCount}} · primeira em {{sale.firstDueDateFormatted}}</p>
+      <p>Encargos, atualização, inadimplência e transferência constam no anexo comercial.</p>
+    </section>
+    <section>
+      <h2>Quadro de parcelas</h2>
+      {{{receivableScheduleTable}}}
+    </section>
+    <section>
+      <h2>Termos</h2>
+      {{{legalTerms}}}
+    </section>
+    <footer>
+      <p>Hash: {{document.sha256}}</p>
+      <p>Gerado em {{document.generatedAtFormatted}}</p>
+    </footer>
+  </body>
+</html>

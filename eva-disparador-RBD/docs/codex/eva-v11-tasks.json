@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "target": "5-9h engineering path to integrated candidate, subject to drift/CI",
+  "tasks": [
+    {
+      "id": "P0",
+      "model": "sol",
+      "lane": "orchestrator",
+      "title": "Recheck main/Supabase/VPS source of truth",
+      "depends_on": [],
+      "parallel": false
+    },
+    {
+      "id": "P1",
+      "model": "terra",
+      "lane": "foundation",
+      "title": "Apply and verify precompiled route/runtime/nav foundation",
+      "depends_on": ["P0"],
+      "parallel": true
+    },
+    {
+      "id": "DB1",
+      "model": "sol",
+      "lane": "db",
+      "title": "Access, org, feature flags, business-unit identities",
+      "depends_on": ["P0"],
+      "parallel": false
+    },
+    {
+      "id": "DB2",
+      "model": "sol",
+      "lane": "db",
+      "title": "PGMQ queues and secure queue API",
+      "depends_on": ["DB1"],
+      "parallel": false
+    },
+    {
+      "id": "DB3",
+      "model": "sol",
+      "lane": "db",
+      "title": "Finance, sales, HR, franchise and legal domain tables",
+      "depends_on": ["DB2"],
+      "parallel": false
+    },
+    {
+      "id": "DB4",
+      "model": "sol",
+      "lane": "db",
+      "title": "Commands, read models, KPI/BI and secure RPCs",
+      "depends_on": ["DB3"],
+      "parallel": false
+    },
+    {
+      "id": "Q1",
+      "model": "sol",
+      "lane": "queue",
+      "title": "Persistent workers, allocator, retry/DLQ/backpressure",
+      "depends_on": ["DB2"],
+      "parallel": true
+    },
+    {
+      "id": "S1",
+      "model": "terra",
+      "lane": "sales",
+      "title": "Seller, supervisor, goals, compensation and proposals",
+      "depends_on": ["DB3", "P1"],
+      "parallel": true
+    },
+    {
+      "id": "G1",
+      "model": "terra",
+      "lane": "governance",
+      "title": "C-Level team management, HR and approvals",
+      "depends_on": ["DB3", "P1"],
+      "parallel": true
+    },
+    {
+      "id": "F1",
+      "model": "sol",
+      "lane": "finance",
+      "title": "DRE, cost/profit centers, debt, cash and close",
+      "depends_on": ["DB3", "P1"],
+      "parallel": true
+    },
+    {
+      "id": "R1",
+      "model": "terra",
+      "lane": "franchise",
+      "title": "Franchise finance, share, NF, internal DRE and unit scope",
+      "depends_on": ["DB3", "P1"],
+      "parallel": true
+    },
+    {
+      "id": "L1",
+      "model": "terra",
+      "lane": "legal",
+      "title": "Tender pipeline, costing and capped commission pool",
+      "depends_on": ["DB3", "P1"],
+      "parallel": true
+    },
+    {
+      "id": "B1",
+      "model": "terra",
+      "lane": "bi",
+      "title": "Executive/franchise BI, KPI snapshots and insights",
+      "depends_on": ["DB4", "F1", "R1"],
+      "parallel": true
+    },
+    {
+      "id": "UI1",
+      "model": "luna",
+      "lane": "ui",
+      "title": "Replace scaffolds with dashboard components and states",
+      "depends_on": ["P1"],
+      "parallel": true
+    },
+    {
+      "id": "T1",
+      "model": "luna",
+      "lane": "qa",
+      "title": "Fixtures, repetitive unit/E2E tests and documentation",
+      "depends_on": ["P1"],
+      "parallel": true
+    },
+    {
+      "id": "I1",
+      "model": "sol",
+      "lane": "integration",
+      "title": "Tie-out, security review, full CI and 250K synthetic test",
+      "depends_on": ["DB4", "Q1", "S1", "G1", "F1", "R1", "L1", "B1", "UI1", "T1"],
+      "parallel": false
+    }
+  ]
+}

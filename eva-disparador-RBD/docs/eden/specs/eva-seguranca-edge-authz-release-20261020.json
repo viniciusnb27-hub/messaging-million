@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-SEGURANCA-EDGE-AUTHZ-20261020",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-18",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_SECURITY_AUDIT_EDGE_FUNCTION_AUTHORIZATION",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [],
+      "edgeFunctions": [
+        "advanced-agent-report",
+        "eva-auth-login",
+        "eva-patient-account-lookup",
+        "evolution-list-instances",
+        "uazapi-list-instances"
+      ],
+      "application": false,
+      "rule": "This manifest prepares one Edge-only release from the security and LGPD audit. It deploys only the five listed Edge Functions without pruning: advanced-agent-report reads the agent as the caller (RLS) before loading any conversation with the service client, so a user can no longer get another franchise's report by agent id; uazapi-list-instances and evolution-list-instances, which list every instance on the provider account, are restricted to the Super Admin after the shared login checks; eva-auth-login and eva-patient-account-lookup key their attempt limits on the edge-generated cf-connecting-ip instead of the caller-set X-Forwarded-For, and staff login adds an account-wide limit. Apply requires exact-main successful CI and separate exact-SHA production authorization. No migration, application, provider, secret, runtime environment, scheduler, billing or external-effect change."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "migrationsNotIncluded": true,
+    "applicationNotIncluded": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "eva_seguranca_edge_authz_20261020": {
+      "migrationsPrefix": [],
+      "edgeFunctions": [
+        "advanced-agent-report",
+        "eva-auth-login",
+        "eva-patient-account-lookup",
+        "evolution-list-instances",
+        "uazapi-list-instances"
+      ],
+      "application": false,
+      "rule": "Edge-only. Deploy only the five listed Edge Functions without pruning, after exact-SHA successful main CI and separate production authorization. No migration preview/apply and no application publish. No provider activation, runtime environment, secret, scheduler, billing or external-effect mutation."
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-PATIENT-FINANCE-SCOPED-RELEASE-20261008",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-08",
+    "mode": "SCOPED_OWNER_AUTHORIZATION_AFTER_CERTIFICATION",
+    "scope": {
+      "purpose": "PATIENT_FINANCE_CODE_ONLY_RELEASE",
+      "codeOnlyUntilMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261007215218_eva_patient_finance_scoped_activation.sql"],
+      "edgeFunctions": ["asaas-payment-inbox-worker"],
+      "application": true
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "accountReconciliationForbidden": true
+  },
+  "domains": {
+    "patient_finance_scoped_20261008": {
+      "edgeFunctions": ["asaas-payment-inbox-worker"],
+      "migrationsPrefix": ["20261007215218"],
+      "migrations": ["20261007215218_eva_patient_finance_scoped_activation.sql"],
+      "rule": "Code-only finance inbox release: preserves EVA financial authority and existing Function ownership; it does not activate provider operations, secrets, runtime flags, schedulers, charges, or patient access."
+    }
+  }
+}

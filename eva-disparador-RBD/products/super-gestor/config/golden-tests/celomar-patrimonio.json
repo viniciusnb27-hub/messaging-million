@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "tenantSlug": "celomar-patrimonio",
+  "status": "DRAFT",
+  "currency": "BRL",
+  "scenarios": [
+    {
+      "code": "VEHICLE_12_INSTALLMENTS_DEMO",
+      "inputs": {
+        "salePriceCents": 6000000,
+        "downPaymentCents": 1200000,
+        "installmentCount": 12
+      },
+      "expected": {
+        "financedPrincipalCents": 4800000,
+        "installmentCents": 400000
+      }
+    },
+    {
+      "code": "PROPERTY_RENT_OVERDUE_DEMO",
+      "inputs": {
+        "principalCents": 150000,
+        "lateFeeBasisPoints": 200,
+        "dailyInterestBasisPoints": 33,
+        "daysLate": 10
+      },
+      "expected": {
+        "lateFeeCents": 3000,
+        "interestCents": 4950,
+        "updatedAmountCents": 157950
+      }
+    },
+    {
+      "code": "VEHICLE_WEEKLY_RENT_DEMO",
+      "inputs": {
+        "weeklyCents": 70000,
+        "weeks": 4,
+        "excessMileageCents": 12500
+      },
+      "expected": {
+        "periodCents": 280000,
+        "totalCents": 292500
+      }
+    }
+  ]
+}

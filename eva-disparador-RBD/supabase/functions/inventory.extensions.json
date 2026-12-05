@@ -1,0 +1,939 @@
+{
+  "version": 2,
+  "authority": "additive_extension_of_supabase_functions_inventory",
+  "readinessCommands": {
+    "finance-production-readiness": {
+      "caller": "authorized C-Level finance operator using a redacted fact pack",
+      "command": "node scripts/finance-production-readiness.mjs <redacted-fact-pack.json>",
+      "auth_mode": "operator-governed local command; raw JSON is assessment-only and READY requires a verified server-read-only integrity adapter",
+      "secret": "accepts only boolean presence attestations; never accepts or returns token material",
+      "callback": "none; never calls Asaas, creates a charge, enables sales, or changes scheduler state",
+      "test": "finance-production-readiness-command.test.ts: singleton webhook, live gateway mapping, legal/account association, worker-secret presence, approved offer and explicit C-Level acknowledgement"
+    }
+  },
+  "functions": {
+    "eva-patient-plan-checkout": {
+      "caller": "Authenticated native patient through the patient BFF",
+      "auth_mode": "user_jwt_plus_backend_beneficiary_authorization",
+      "verify_jwt": true,
+      "secret": "Asaas Vault credential and service role remain server-only; native session proof is forwarded",
+      "callback": "Existing canonical Asaas PAYMENT_RECEIVED inbox; effects require the existing company/product permit",
+      "test": "patient-plan-checkout-edge.test.ts and eva_patient_plan_checkout_dependents.test.sql: self scope, durable dispatch, receipt and dependent coverage"
+    },
+    "eva-finance-refund": {
+      "caller": "authenticated EVA financial operator executing a refund already approved by a supervisor or the Diretoria",
+      "auth_mode": "user_jwt_plus_database_finance_writer_and_flag_recheck_plus_service_only_receipt",
+      "verify_jwt": true,
+      "secret": "Asaas credential and service role remain server-only; nothing from the provider body is returned or logged",
+      "callback": "Asaas POST /payments/{id}/refund once per approved request, or GET /payments/{id} to reconcile; only with the existing company/product checkout permit (eva.finance_estorno off by default)",
+      "test": "f10-pagamento-ampliado.test.ts and eva_f10_pagamento_ampliado.test.sql: approval by another person, single POST, GET-only reconcile and release without permit"
+    },
+    "eva-finance-mobimedical-plan-offers": {
+      "caller": "authenticated EVA financial operator",
+      "auth_mode": "user_jwt_plus_server_forwarded_actor_and_service_only_finance_command",
+      "verify_jwt": true,
+      "secret": "service role remains server-side; no provider credential is accepted or returned",
+      "callback": "none; creates only governed local command/event receipts and never checkout, charge, payment, contract or clinical effect",
+      "test": "mobimedical-plan-offers.test.ts: actor forwarding, strict action, tenant isolation, paused state and no external action"
+    },
+    "eva-finance-asaas-correlation": {
+      "caller": "authenticated financial manager registering an existing charge correlation",
+      "auth_mode": "user_jwt_plus_server_account_mapping_and_actor_capability",
+      "verify_jwt": true,
+      "secret": "Operator account mapping and service role remain server-only; no caller-supplied actor or token",
+      "callback": "none; internal database command only, never creates or sends a provider charge",
+      "test": "Verified account mapping, service-only writer, tenant and actor capability, payload-safe idempotency"
+    },
+    "eden-runtime": {
+      "caller": "none: Eden runtime retired (2026-11-16); answers 410 Função desativada",
+      "auth_mode": "user_jwt",
+      "verify_jwt": true,
+      "secret": "none",
+      "callback": "none",
+      "test": "funcoes-orfas-desativadas.test.ts"
+    },
+    "eden-sync": {
+      "caller": "none: Eden runtime retired (2026-11-16); answers 410 Função desativada",
+      "auth_mode": "user_jwt",
+      "verify_jwt": true,
+      "secret": "none",
+      "callback": "none",
+      "test": "funcoes-orfas-desativadas.test.ts"
+    },
+    "eden-embedding-worker": {
+      "caller": "none: Eden runtime retired (2026-11-16); answers 410 Função desativada",
+      "auth_mode": "user_jwt",
+      "verify_jwt": true,
+      "secret": "none",
+      "callback": "none",
+      "test": "funcoes-orfas-desativadas.test.ts"
+    },
+    "voice-transcription-worker": {
+      "caller": "EVA internal private voice scheduler with an ephemeral Evolution or UAZAPI media envelope",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "One EVA-platform ElevenLabs key plus the internal request secret, service role, and device credential remain server-side; companies/franchises have no ElevenLabs secret",
+      "callback": "EVA-central ElevenLabs Scribe only after empresa/device/job isolation and one-use egress authorization; empresa and franchise scope isolate data/device but do not own the provider integration; no outbound message effect",
+      "test": "Voice phase 2 central EVA provider authority, internal auth, ephemeral provider media, empresa/device isolation, scoped egress, takeover recheck, and existing queue convergence contract"
+    },
+    "elevenlabs-voice-control": {
+      "caller": "authenticated audited owner C-Level of the single EVA platform",
+      "auth_mode": "user_jwt_plus_database_c_level_owner_recheck",
+      "verify_jwt": true,
+      "secret": "The one EVA-platform ElevenLabs key and service role remain server-side; no provider credential is accepted from or returned to the caller",
+      "callback": "none; this control plane only prepares, arms, or revokes a bounded empresa/device/message authorization",
+      "test": "Single-EVA C-Level actor forwarding, central provider authority, no-secret payload, fail-closed scope, revocation, and global external-effects-off contract"
+    },
+    "eva-clinic-emergency-session": {
+      "caller": "Authenticated MobiMedical beneficiary or authorized clinic administrator",
+      "auth_mode": "user_jwt_plus_backend_beneficiary_authorization",
+      "verify_jwt": true,
+      "secret": "Server-only clinic credential; CPF resolved from canonical beneficiary identity and verified binding",
+      "callback": "MobiMedical PA with configured HTTPS return; ACTIVE and global effect gate required",
+      "test": "clinic-emergency-session-edge.test.ts and verify-clinic-emergency-local.mjs: scope, atomic trial, replay and UNKNOWN"
+    },
+    "asaas-webhook": {
+      "caller": "Asaas payment event delivery",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "asaas-access-token matched to operator-verified EVA_ASAAS_WEBHOOK_CONNECTIONS and EVA_ASAAS_ENVIRONMENT; no payload routing",
+      "callback": "Inbound-only durable PENDING_PROCESSING receipt; no charge, ledger posting or entitlement grant. GestorFlow SaaS invoices (externalReference gf-saas:<invoiceId>) skip the finance inbox and go to gestor.saas_apply_payment_event, which checks account, payment id and amount",
+      "test": "asaas-webhook-auth.test.ts and asaas-webhook-edge.test.ts: secret tenant routing before body read, invalid/ambiguous token denied"
+    },
+    "eva-gateway-charge-sync": {
+      "caller": "EVA internal scheduler only; no scheduler entry exists yet, so nothing calls it",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "x-eva-internal-secret checked by requireInternalRequest; provider credentials stay behind the server-side connection and are never returned",
+      "callback": "Provider read only: GET of open charges in a limited batch, with no provider write; without a connection it does nothing. The database releases charges only with eva_billing_providers.enabled and the company flags eva.<provider>_gateway, eva.gateway_event_processing and eva.gateway_charge_sync, all off by default; delivers canonical events to the gateway inbox, idempotent by charge and status, and the settlement stays in private.eva_gateway_charge_settlements",
+      "test": "gateway-charge-sync.test.ts and supabase/tests/database/eva_gateway_charge_sync.test.sql: no connection no RPC, one event per charge and status, read failure keeps the charge open, uncertain create held for human review"
+    },
+    "eva-paglog-webhook": {
+      "caller": "Paglog payment event delivery (alternative gateway, disabled)",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "x-eva-paglog-token compared in SQL (sha256) with the webhook_token_sha256 of the paglog billing account named by ?conta=; the token is never logged or returned",
+      "callback": "Inbound-only: with eva.paglog_gateway off (default) or an unknown account it answers 404; on, it stores the raw body and non-credential headers in the gateway event inbox (private.eva_event_inbox + private.eva_gateway_event_envelopes), deduplicated by body hash; no charge, no provider call, no processing",
+      "test": "paglog-webhook-edge.test.ts and supabase/tests/database/eva_gateway_event_inbox.test.sql: 404 when disabled, wrong token 401, body-hash dedupe, no payload echoed"
+    },
+    "eva-stark-webhook": {
+      "caller": "Stark Bank payment event delivery (alternative gateway, disabled)",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "Digital-Signature (ECDSA secp256k1) verified by the event processor against the Stark public key; the per-account token arrives as ?token= because Stark registers only a URL, moves to x-eva-stark-token before anything else sees the request and is compared in SQL (sha256) with the webhook_token_sha256 of the stark billing account named by ?conta=; the URL with the token is never logged or returned",
+      "callback": "Inbound-only: with eva.stark_gateway off (default) or an unknown account it answers 404; on, it stores the raw body and non-credential headers in the gateway event inbox (private.eva_event_inbox + private.eva_gateway_event_envelopes), deduplicated by body hash; no charge, no provider call, no processing",
+      "test": "stark-webhook-edge.test.ts: 404 when disabled, token moved out of the URL and headers, no payload echoed"
+    },
+    "eva-c6-webhook": {
+      "caller": "C6 Bank event delivery (alternative gateway, disabled)",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "C6 signs nothing and sends no custom header: the per-account token arrives as ?token=, moves to x-eva-c6-token before anything else sees the request and is compared in SQL (sha256) with the webhook_token_sha256 of the c6 billing account named by ?conta=; it only filters traffic and the URL with the token is never logged or returned",
+      "callback": "Inbound-only: with eva.c6_gateway off (default) or an unknown account it answers 404; on, it stores the raw body and non-credential headers in the gateway event inbox as a trigger only, and the stored event never settles a charge; no charge, no provider call, no processing",
+      "test": "c6-adapter.test.ts: token moved out of the URL and headers, stored event blocked from settling"
+    },
+    "eva-clinic-provider-completion-webhook": {
+      "caller": "clinic provider appointment-completed callback",
+      "auth_mode": "hmac_timestamp",
+      "verify_jwt": false,
+      "secret": "EVA_CLINIC_COMPLETION_WEBHOOK_SECRET remains server-only; neither request payload nor secret is logged or returned",
+      "callback": "Inbound-only, idempotent provider event receipt; the service-only RPC records a completion receipt only for an existing completed appointment and creates no provider, OTP, message, payment, campaign or scheduler effect",
+      "test": "clinic-provider-completion-webhook-edge.test.ts and clinic-provider-completion-webhook-contract.test.ts: raw-body HMAC, five-minute timestamp, strict mapping, event-ID dedupe and no PII response"
+    },
+    "asaas-connection-check": {
+      "caller": "Authenticated EVA C-Level financial operator",
+      "auth_mode": "user_jwt_plus_finance_governance",
+      "verify_jwt": true,
+      "secret": "Asaas token remains in Vault and is never returned, logged, or accepted from the caller",
+      "callback": "Read-only GET https://api.asaas.com/v3/myAccount after EVA finance mode is live; no customer, charge, payment, or payout operation",
+      "test": "asaas-connection-check-contract.test.ts: C-Level, production mode, rate limit and secret/data minimization"
+    },
+    "asaas-balance-read": {
+      "caller": "Authenticated EVA C-Level financial operator",
+      "auth_mode": "user_jwt_plus_finance_governance",
+      "verify_jwt": true,
+      "secret": "Asaas token remains in Vault and is never returned, logged, or accepted from the caller",
+      "callback": "Read-only GET https://api.asaas.com/v3/finance/balance after EVA finance mode is live; returns only normalized BRL balance cents",
+      "test": "asaas-balance-read-contract.test.ts: C-Level, production mode, rate limit and secret/data minimization"
+    },
+    "asaas-nominal-pix": {
+      "caller": "authenticated EVA C-Level owner who explicitly acknowledges one nominal PIX test",
+      "auth_mode": "user_jwt_plus_active_profile_plus_database_c_level_owner_recheck_and_idempotent_request",
+      "verify_jwt": true,
+      "secret": "Asaas token is read only from Vault by the server and is never accepted, logged or returned",
+      "callback": "Asaas customer lookup/create, one R$5 PIX and PIX QR retrieval; never an entitlement, ledger posting, payout or WhatsApp send",
+      "test": "asaas-nominal-pix-contract.test.ts: strict input, owner gate, PII minimization, fixed nominal amount and idempotency contract"
+    },
+    "asaas-payment-inbox-worker": {
+      "caller": "EVA internal scheduler only, when EVA_ASAAS_INBOX_WORKER_ENABLED=true",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "EVA_ASAAS_INBOX_WORKER_SECRET is supplied only as x-eva-internal-secret by the scheduler and remains server-side",
+      "callback": "none; atomically processes already-received PAYMENT_RECEIVED inbox evidence into internal payment, receivable, ledger and entitlement records; behind the checkout effect permit (EVA_ASAAS_CHECKOUT_ENABLED + MobiMedical authorization) and the singleton production connection it also cancels the Asaas subscription of a cancelled plan, issues one one-off PIX per pending contract fine or post-paid invoice, posts their receipts as receivables without entitlements and issues post-paid invoices once a day; behind eva.gestor_saas_conciliacao it reads GET /payments/{id} on the Yatta Asaas account for open gf-saas invoices and posts them through gestor.saas_apply_payment_event With eva.asaas_chargeback_avulsa the scoped inbox step suspends and restores one-off entitlements on chargeback events, with no provider call.",
+      "test": "asaas-payment-inbox-worker-handler.test.ts and scheduler contract: disabled by default, same worker secret; finance-contract-provider.test.ts: contract provider steps off without the checkout permit, ambiguous outcomes reconciled by GET"
+    },
+    "eva-clinic-catalog": {
+      "caller": "authenticated MobiMedical beneficiary or authorized clinic administrator",
+      "auth_mode": "user_jwt_plus_backend_beneficiary_authorization",
+      "verify_jwt": true,
+      "secret": "Server-side clinic credential after beneficiary, product configuration and agent company checks",
+      "callback": "Read-only MobiMedical specialties, days, times and doctors",
+      "test": "clinic-catalog.test.ts: beneficiary isolation, configured company agent, minimal DTO and sanitized errors"
+    },
+    "eva-clinic-appointment": {
+      "caller": "authenticated EVA client/admin through the Clinic portal/control plane",
+      "auth_mode": "user_jwt_plus_backend_beneficiary_authorization",
+      "verify_jwt": true,
+      "secret": "Clinic provider credential resolved only through the server-side compatibility credential boundary",
+      "callback": "MobiMedical only when product config is ACTIVE and EVA_CLINIC_REAL_EFFECTS=1; otherwise availability recheck only",
+      "test": "recheck-before-commit, transient CPF, no secret/browser provider call, UNKNOWN no-blind-retry and double-gate contract"
+    },
+    "eva-clinic-patient-import-preview": {
+      "caller": "authenticated clinic administrator",
+      "auth_mode": "user_jwt_plus_clinic_admin_snapshot_authorization",
+      "verify_jwt": true,
+      "secret": "Server-only active same-unit clinic agent credential; no credentials or clinical notes returned",
+      "callback": "Read-only bounded patient preview with source identity and masked document, never CRM or provider writes",
+      "test": "eva-clinic-patient-import-preview.test.ts: runtime auth denial, scope, pagination, sanitization and duplicate review"
+    },
+    "eva-clinic-readiness": {
+      "caller": "authenticated EVA clinic administrator",
+      "auth_mode": "user_jwt_plus_org_manage_snapshot",
+      "verify_jwt": true,
+      "secret": "No provider credential or token is returned; readiness exposes booleans only",
+      "callback": "none; read-only configuration and runtime gate snapshot",
+      "test": "clinic-readiness.test.ts: auth scope, missing credential, malformed return and provider URL allowlist"
+    },
+    "notion-governance": {
+      "caller": "authenticated authorized EVA governance users",
+      "auth_mode": "user_jwt_plus_company_product_capability_and_independent_c_level_review",
+      "verify_jwt": true,
+      "secret": "No Notion OAuth token is stored or used before explicit workspace authorization",
+      "callback": "none while EXTERNAL_AUTH_PENDING; candidate changes remain internal and fail closed",
+      "test": "candidate-only lineage, maker-checker review, Eden SHA authority, webhook replay guard and external-auth-pending contract"
+    },
+    "eva-public-data": {
+      "caller": "authenticated EVA agents and workflows through the MCP Control Plane; signed Super Gestor server-to-server CNPJ lookups",
+      "auth_mode": "platform_jwt_plus_manual_user_capability_or_signed_raw_body_hmac_nonce_tenant_link_and_eva_anon_jwt",
+      "verify_jwt": true,
+      "secret": "Cofre API credentials and the Super Gestor HMAC secret remain server-side; the legacy EVA anon JWT is only a gateway key and raw CNPJ is not logged",
+      "callback": "YATTA_COFRE_CNPJ primary authority; BrasilAPI remains optional governed secondary enrichment",
+      "test": "YATTA_COFRE_CNPJ primary authority, BrasilAPI secondary-only, cache/circuit-breaker and no direct agent access; tests/unit/super-gestor-s2s.test.ts covers raw-body HMAC, ±300-second timestamp, UUID nonce, replay and bounded body; supabase/tests/database/super_gestor_cnpj_lookup_bridge.test.sql covers tenant/org mapping, non-owner denial, disabled/inactive links, audit owner/reason preservation, fingerprint/last-four-only lookup audit, and service-only RPC grants."
+    },
+    "eva-public-data-config": {
+      "caller": "authorized EVA admin or C-Level through the Trusted Data integration center",
+      "auth_mode": "user_jwt_plus_empresa_configuration_capability",
+      "verify_jwt": true,
+      "secret": "No provider secret is exposed to the browser",
+      "callback": "none",
+      "test": "tenant-scoped read/update controls, admin/C-Level gate and kill-switch reason persistence"
+    },
+    "chip-warmup-aquecedor-canary": {
+      "caller": "authenticated C-Level canary operator with the separately issued one-shot secret",
+      "auth_mode": "user_jwt_plus_one_shot_canary_secret_and_external_effect_lock",
+      "verify_jwt": true,
+      "secret": "Canary key and provider credentials remain server-side; no credential is accepted from the caller",
+      "callback": "UAZAPI provisioning only when the disabled-by-default canary gate, fixed target, and external-effect lock all pass",
+      "test": "Aquecedor one-shot canary boundary, lock, and unknown-outcome contract"
+    },
+    "eva-voice-library-render": {
+      "caller": "authenticated EVA C-Level owner through the explicitly invoked product voice-library control",
+      "auth_mode": "user_jwt_plus_database_c_level_owner_recheck_and_active_voice_policy",
+      "verify_jwt": true,
+      "secret": "ElevenLabs platform key and Supabase service role remain server-side; the caller cannot provide or receive a provider credential",
+      "callback": "ElevenLabs TTS and private eva-voice-library storage only after C-Level, active product, pinned device assignment and active voice-policy rechecks; it never sends a WhatsApp or campaign message",
+      "test": "Voice-library renderer static authentication, C-Level policy, approved-content-only, private-storage and no-outbound-dispatch contract"
+    },
+    "eva-finance-sale-checkout": {
+      "caller": "authenticated C-Level financial owner explicitly approving an accepted-sale checkout",
+      "auth_mode": "user_jwt_plus_service_forwarded_actor_and_canonical_finance_command",
+      "verify_jwt": true,
+      "secret": "Vault Asaas token and server account mapping only; no credentials accepted or returned",
+      "callback": "Asaas customer/payment receipt lookup and one PIX issuance only behind all external gates and atomic claim; UNKNOWN uses GET-only reconciliation",
+      "test": "finance-sale-checkout-contract.test.ts, finance-sale-checkout-provider.test.ts and executable sale-access database E2E"
+    },
+    "eva-finance-mobimedical-billing": {
+      "caller": "authenticated canonical EVA C-Level financial owner making an explicit commercial activation decision",
+      "auth_mode": "user_jwt_plus_service_forwarded_actor_plus_database_c_level_and_finance_capability",
+      "verify_jwt": true,
+      "secret": "No provider credential is accepted, returned or used; the service role remains server-side",
+      "callback": "none; changes only the audited local MobiMedical billing gate and never issues a charge, creates a patient, books a consultation or sends a message",
+      "test": "mobimedical-billing-activation.test.ts: explicit acknowledgement, C-Level service command, live finance scope, idempotency and no provider effect"
+    },
+    "eva-agent-llm-health": {
+      "caller": "authenticated EVA C-Level owner performing an explicit diagnostic",
+      "auth_mode": "user_jwt_plus_database_c_level_owner_recheck",
+      "verify_jwt": true,
+      "secret": "Agent credentials are resolved only through the existing service-only RPC and never returned, logged or accepted from the caller",
+      "callback": "OpenAI GET /v1/models/{configured-model} only; no completion, message, campaign, agent mutation or queue action",
+      "test": "eva-agent-llm-health.test.ts: C-Level gate, metadata minimization, GET-only provider validation and no outbound effect"
+    },
+    "eva-clinic-patient-onboarding": {
+      "caller": "authenticated patient with confirmed email and exact accepted-sale identity",
+      "auth_mode": "user_jwt_plus_verified_email_contract_cpf_and_active_auth_link",
+      "verify_jwt": true,
+      "secret": "Clinic token remains server-side; CPF is transient and never returned or logged",
+      "callback": "LSX enrollment only after explicit consent and claim, no_email true and provider effect gate; uncertain receipt remains UNKNOWN",
+      "test": "clinic-patient-onboarding.test.ts and native patient behavioral SQL/UI negatives"
+    },
+    "aiqfome-catalog-sync": {
+      "caller": "approved internal public-source integration worker only",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "Independent x-eva-internal-secret; never browser supplied or returned",
+      "callback": "none; metadata ingest into private append-only observations/enrichment, no source collection, CRM or messages",
+      "test": "aiqfome-handlers.test.ts and offline PostgreSQL concurrency/receipt tests"
+    },
+    "aiqfome-base-enrichment": {
+      "caller": "approved internal public-source integration worker only",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "Independent x-eva-internal-secret; never browser supplied or returned",
+      "callback": "none; metadata ingest into private append-only observations/enrichment, no source collection, CRM or messages",
+      "test": "aiqfome-handlers.test.ts and offline PostgreSQL concurrency/receipt tests"
+    },
+    "eva-patient-auth-send-sms": {
+      "caller": "native Supabase Auth Send SMS hook for a pending exact patient-only OTP request",
+      "auth_mode": "svix_signature",
+      "verify_jwt": false,
+      "secret": "Standard Webhooks timestamped HMAC secret; native OTP is transient and never logged or persisted in the outbox",
+      "callback": "One code unchanged through the existing dedicated Uazapi device only after atomic pending challenge and replay claim; no fallback or retry after ambiguous dispatch",
+      "test": "patient-otp-login-server.test.ts and eva_patient_native_auth_bff.test.sql; signed hook and consented provider smoke remain activation gates"
+    },
+    "eva-patient-auth-notify": {
+      "caller": "patient BFF after a new-device CPF+PIN login or an account PIN reset",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "service credential compared server-side; recipient, sender device and text kind come only from the queued database notice",
+      "callback": "One fixed PT-BR security notice through the dedicated patient Uazapi device; no PIN, code, CPF or link; replay or unknown id sends nothing; ambiguous delivery is recorded, never retried",
+      "test": "tests/unit/patient-auth-notify-edge.test.ts and eva_patient_account_pin_login.test.sql"
+    },
+    "eva-patient-auth-send-code": {
+      "caller": "patient BFF after the database reserved an access code (e-mail of an old account without phone, or the phone being confirmed)",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "service credential compared server-side; RESEND_API_KEY and EVA_PATIENT_AUTH_EMAIL_FROM for the e-mail; recipient comes only from the database reservation",
+      "callback": "One fixed PT-BR code message by e-mail (Resend adapter) or through the dedicated patient Uazapi device; no CPF or link; replay or unknown reservation sends nothing; ambiguous delivery is recorded, never retried",
+      "test": "tests/unit/patient-auth-send-code-edge.test.ts and eva_patient_access_by_cpf.test.sql"
+    },
+    "aiqfome-integration-status": {
+      "caller": "authenticated active canonical C-Level owner",
+      "auth_mode": "user_jwt_plus_database_c_level_owner",
+      "verify_jwt": true,
+      "secret": "No credential returned; runtime readiness exposes booleans only",
+      "callback": "none; private aggregate snapshot without CRM/contact/clinical data",
+      "test": "aiqfome integration read model privilege and UI tests"
+    },
+    "eva-revenda-commission-preview": {
+      "auth_mode": "handler_verified_user_jwt",
+      "verify_jwt": false,
+      "caller": "Authenticated C-Level owner or assigned active franchise/revenda leader",
+      "secret": "Verified user JWT only; no service-role data scope or provider credentials",
+      "callback": "None; scoped read-only preview with server-provided contract amounts",
+      "test": "tests/unit/revenda-commission-preview-edge.test.ts; supabase/tests/database/eva_franquia_revenda_workspace.test.sql"
+    },
+    "integration-connection-check": {
+      "caller": "Authenticated EVA C-Level/admin on /admin/integracoes (integrations.read + eva.integrations_center)",
+      "auth_mode": "user_jwt_plus_integrations_clevel",
+      "verify_jwt": true,
+      "secret": "UAZAPI_URL/UAZAPI_ADMIN_TOKEN, SALVY_API_TOKEN, MEDICAL_API_TOKEN, RESEND_API_KEY stay server-side; never returned, logged or accepted from the caller",
+      "callback": "Read-only GET only: UAZAPI /instance/all, Salvy /api/v2/virtual-phone-accounts, LSX /api/clinic/scheduling/specialties/, Resend /domains; last_events returns timestamps only; 6 checks per provider per user per hour",
+      "test": "integration-connection-check.test.ts: per-provider probe, not-configured, rejected credential, Resend send-only key, no provider body returned"
+    },
+    "gestor-asaas-webhook": {
+      "caller": "Asaas webhook of a GestorFlow client organization (its own Asaas account)",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "asaas-access-token header compared in SQL with the organization Vault token gestor_asaas_webhook_token:<org>; no environment fallback (EVA ASAAS_* belongs to MobiMedical); missing token answers 503",
+      "callback": "GET /payments/{id} on the organization's own Asaas account (Vault credential) to confirm the event before it is stored; settlement runs async in gestor-integration-worker",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "gestor-signature-webhook": {
+      "caller": "Contract signature provider callback for GestorFlow",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "Disabled (503) unless GESTOR_SIGNATURE_MODE is set; real modes require HMAC-SHA256 of the raw body with the organization secret (integration_connections) or GESTOR_SIGNATURE_WEBHOOK_SECRET; fake header only with GESTOR_SIGNATURE_MODE=fake and a non-production GESTOR_APP_ENV",
+      "callback": "none outbound; persists the event in gestor.integration_inbox",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "gestor-mobimedical-webhook": {
+      "caller": "MobiMedical eligibility callback for GestorFlow telemedicine enrollments",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "Disabled (503) unless GESTOR_MOBIMEDICAL_MODE is set; real modes require HMAC-SHA256 of the raw body with the organization secret (integration_connections) or GESTOR_MOBIMEDICAL_WEBHOOK_SECRET; fake header only with GESTOR_MOBIMEDICAL_MODE=fake and a non-production GESTOR_APP_ENV",
+      "callback": "none outbound; persists the event in gestor.integration_inbox",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "gestor-eva-sales-intent": {
+      "caller": "EVA sending a signed commercial intent to GestorFlow",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "HMAC-SHA256 of the raw body (x-eva-signature) with GESTOR_EVA_WEBHOOK_SECRET (no timestamp)",
+      "callback": "none outbound; persists the intent in gestor.integration_inbox",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "gestor-public-payment-portal": {
+      "caller": "Anonymous end customer of a GestorFlow tenant (second copy portal)",
+      "auth_mode": "purpose_bound_otp",
+      "verify_jwt": false,
+      "secret": "CPF/CNPJ looked up by peppered hash with per-IP and per-document limits and decoy challenges; OTP and session tokens hashed with GESTOR_PUBLIC_PAYMENT_SECURITY_PEPPER; demo OTP only with a non-production GESTOR_APP_ENV and GESTOR_PUBLIC_PAYMENT_DEMO_OTP=true; family portal actions checked by the database session; Asaas key only from the organization Vault, never returned",
+      "callback": "Asaas charge creation/cancel only for organizations on ASAAS with Vault credential; MANUAL has no external gateway and fails closed in production; OTP delivery queued to the outbox",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "gestor-public-onboarding": {
+      "caller": "Anonymous visitor of a GestorFlow public onboarding page",
+      "auth_mode": "neutral_identifier_lookup",
+      "verify_jwt": false,
+      "secret": "Disabled (503) unless GESTOR_PUBLIC_ONBOARDING_ENABLED=true; when enabled, unauthenticated lead intake through gestor.public_onboarding_submit with tenant by domain, public_onboarding module, per IP/phone/organization limits, consent and optional CAPTCHA (GESTOR_PUBLIC_ONBOARDING_CAPTCHA_*); contact encrypted with GESTOR_DATA_ENCRYPTION_KEY",
+      "callback": "CAPTCHA verification endpoint only when GESTOR_PUBLIC_ONBOARDING_CAPTCHA_PROVIDER is set",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "gestor-tenant-runtime": {
+      "caller": "GestorFlow frontend resolving its tenant by slug or hostname",
+      "auth_mode": "neutral_identifier_lookup",
+      "verify_jwt": false,
+      "secret": "No caller secret; service role server-side; returns the ACTIVE tenant public config and runtime ids",
+      "callback": "none",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "gestor-health": {
+      "caller": "Monitoring of GestorFlow integrations",
+      "auth_mode": "neutral_identifier_lookup",
+      "verify_jwt": false,
+      "secret": "No caller secret and no identifier for the public answer, which is only {status: ok, timestamp} without touching the database; integration status and scheduler counters only with Bearer GESTOR_HEALTH_CHECK_SECRET (closed when unset)",
+      "callback": "none",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "gestor-public-showcase": {
+      "caller": "Public website of an allowlisted GestorFlow dealer (vehicle showcase)",
+      "auth_mode": "neutral_identifier_lookup",
+      "verify_jwt": false,
+      "secret": "No caller secret; tenant slug must be in GESTOR_PUBLIC_SHOWCASE_TENANTS; service-role-only SQL returns no plate, Renavam, chassis, cost or customer data; 1h signed photo URLs",
+      "callback": "none",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "gestor-integration-worker": {
+      "caller": "GestorFlow scheduler draining gestor.integration_inbox",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "Authorization: Bearer GESTOR_INTERNAL_API_HMAC_SECRET; service role server-side",
+      "callback": "Telemedicine lives applied in-process with public.sg_apply_telemedicine_lives (service role, same database) only with GESTOR_EVA_TELEMEDICINE_MODE=internal and EVA SG_LIVES_ENABLED=true (default off); enqueues EVA notices in gestor.integration_outbox",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "gestor-outbox-worker": {
+      "caller": "GestorFlow scheduler draining gestor.integration_outbox",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "Authorization: Bearer GESTOR_INTERNAL_API_HMAC_SECRET; Asaas key only from the organization Vault",
+      "callback": "Portal access codes sent in-process through EVA (gestor eva-messages: public.sg_* RPCs, empresa's own WhatsApp device or EVA Resend) only with GESTOR_EVA_MESSAGES_MODE=internal and EVA SG_MESSAGES_OUTBOUND_ENABLED=true (default off); EVA event endpoint only when GESTOR_EVA_MODE is not fake; Asaas charge emission/cancellation for ASAAS organizations",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "gestor-notification-worker": {
+      "caller": "GestorFlow scheduler delivering gestor notification messages",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "Authorization: Bearer GESTOR_INTERNAL_API_HMAC_SECRET; destinations decrypted server-side",
+      "callback": "WhatsApp and e-mail in-process through EVA (gestor eva-messages: public.sg_* RPCs, opt-out and EVA WhatsApp release enforced in SQL) only with GESTOR_EVA_MESSAGES_MODE=internal and EVA SG_MESSAGES_OUTBOUND_ENABLED=true (default off: held in queue); SMS/in-app adapter only when GESTOR_NOTIFICATION_MODE is not fake",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "gestor-workflow-worker": {
+      "caller": "GestorFlow scheduler running declarative workflow actions",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "Authorization: Bearer GESTOR_INTERNAL_API_HMAC_SECRET; service role server-side",
+      "callback": "none outbound; writes gestor outbox, tasks and billing obligations",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "gestor-scheduled-jobs-worker": {
+      "caller": "GestorFlow scheduler running gestor scheduled jobs",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "Authorization: Bearer GESTOR_INTERNAL_API_HMAC_SECRET; service role server-side",
+      "callback": "Runs gestor scheduled jobs; ISSUE_PLAN_GATEWAY_CHARGES emits Asaas charges through the gateway adapter only when the SQL switch billing.create_external_charges is on (Vault credential only)",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "gestor-rental-operations": {
+      "caller": "Authenticated GestorFlow tenant user (vehicle rentals); run-schedule action by the GestorFlow scheduler",
+      "auth_mode": "handler_verified_user_jwt",
+      "verify_jwt": false,
+      "secret": "requireUser(request) checks the user JWT (auth.getUser) before every gestor command or photo access and the SQL commands recheck permissions; run-schedule requires Bearer GESTOR_INTERNAL_API_HMAC_SECRET; tenant slug and module are checked with the service role first",
+      "callback": "none outbound; signed Storage URLs of bucket gestor-vehicle-rental-inspections",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "gestor-asset-operations": {
+      "caller": "Authenticated GestorFlow tenant user (customers, assets, sales, leases, receivables)",
+      "auth_mode": "user_jwt_plus_gestor_tenant_module_and_sql_permissions",
+      "verify_jwt": true,
+      "secret": "User JWT forwarded to gestor commands; GESTOR_DATA_ENCRYPTION_KEY and service role server-side",
+      "callback": "none",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "gestor-company-lookup": {
+      "caller": "Authenticated GestorFlow tenant user with write access looking up a CNPJ",
+      "auth_mode": "user_jwt_plus_gestor_membership_permission_and_rate_limit",
+      "verify_jwt": true,
+      "secret": "Signs the request to EVA eva-public-data with GESTOR_YATTA_SG_CNPJ_LOOKUP_HMAC_SECRET (timestamp + nonce) and GESTOR_EVA_SUPABASE_ANON_KEY; nothing returned to the caller",
+      "callback": "EVA eva-public-data (GESTOR_EVA_CNPJ_LOOKUP_URL, pinned host and path); fails closed when not configured",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "gestor-manual-customer": {
+      "caller": "Authenticated GestorFlow tenant user registering a customer family",
+      "auth_mode": "user_jwt_plus_gestor_sql_permissions",
+      "verify_jwt": true,
+      "secret": "User JWT forwarded to the gestor command; private data encrypted with GESTOR_DATA_ENCRYPTION_KEY",
+      "callback": "none",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "gestor-asaas-org-setup": {
+      "caller": "Authenticated GestorFlow organization OWNER or platform OWNER/ADMIN testing the organization Asaas key (Sandbox) and registering the organization webhook",
+      "auth_mode": "user_jwt_plus_gestor_owner_or_platform_admin",
+      "verify_jwt": true,
+      "secret": "User JWT checked by gestor.command_asaas_setup_check; Asaas key read only server-side from the organization Vault (gestor_asaas_api_key:<org>); webhook token generated server-side, sent to Asaas and stored in the Vault, never returned",
+      "callback": "Asaas GET /finance/balance and GET/POST/PUT /webhooks on the organization account, Sandbox only, behind the database flag eva.gestor_asaas_org_setup (default off)",
+      "test": "supabase/functions/gestor-asaas-org-setup/core.test.ts; gestor_225..229 pgTAP",
+      "lifecycle": "trem_gf_20261103"
+    },
+    "gestor-saas-billing-worker": {
+      "caller": "GestorFlow internal scheduler (job registered with job_enabled=false) or technical team running the Yatta SaaS monthly invoice",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "Authorization: Bearer GESTOR_INTERNAL_API_HMAC_SECRET; Yatta Asaas key only from public.eva_billing_account_runtime_secret (platform billing account, service role)",
+      "callback": "Asaas customer lookup/creation and payment creation on the Yatta platform account (externalReference gf-saas:<invoiceId>), behind the database flag eva.gestor_saas_billing (default off); no invoice without a defined price",
+      "test": "supabase/functions/gestor-saas-billing-worker/core.test.ts; gestor_220..224 and gestor_227 pgTAP",
+      "lifecycle": "trem_gf_20261103"
+    },
+    "gestor-receivable-operations": {
+      "caller": "Authenticated GestorFlow tenant user (standalone charge, early settlement, renegotiation)",
+      "auth_mode": "user_jwt_plus_gestor_tenant_module_and_sql_permissions",
+      "verify_jwt": true,
+      "secret": "User JWT forwarded to gestor commands; service role only for tenant/module checks",
+      "callback": "none",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "gestor-vehicle-inventory": {
+      "caller": "Authenticated GestorFlow tenant user (vehicle stock, price, reservation, photos)",
+      "auth_mode": "user_jwt_plus_gestor_tenant_module_and_sql_permissions",
+      "verify_jwt": true,
+      "secret": "User JWT forwarded to gestor commands and to signed URLs of bucket gestor-vehicle-photos",
+      "callback": "none",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "gestor-celomar-import": {
+      "caller": "Authenticated GestorFlow tenant user importing Celomar customers, vehicles and contracts",
+      "auth_mode": "user_jwt_plus_gestor_tenant_module_and_sql_permissions",
+      "verify_jwt": true,
+      "secret": "User JWT forwarded to gestor import commands; GESTOR_DATA_ENCRYPTION_KEY server-side",
+      "callback": "none",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "gestor-import": {
+      "caller": "Authenticated GestorFlow tenant user importing spreadsheets through a saved mapping preset (celomar enabled; other entities dry-run only)",
+      "auth_mode": "user_jwt_plus_gestor_tenant_module_and_sql_permissions",
+      "verify_jwt": true,
+      "secret": "User JWT forwarded to gestor import commands; GESTOR_DATA_ENCRYPTION_KEY server-side",
+      "callback": "none",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)"
+    },
+    "gestor-contract-data": {
+      "caller": "Authenticated GestorFlow tenant user preparing a vehicle contract draft",
+      "auth_mode": "user_jwt_plus_gestor_audited_contract_access",
+      "verify_jwt": true,
+      "secret": "User JWT checked and access audited by gestor.command_record_contract_data_access before decrypting with GESTOR_DATA_ENCRYPTION_KEY",
+      "callback": "none",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "gestor-plan-sale": {
+      "caller": "Authenticated GestorFlow seller of a plan tenant (funeral/telemedicine plan sale)",
+      "auth_mode": "user_jwt_plus_gestor_active_membership_and_server_forwarded_actor",
+      "verify_jwt": true,
+      "secret": "User JWT checked with auth.getUser and active organization membership; catalog read with the user JWT; gestor.command_create_order runs with the service role and the server-forwarded actorProfileId, and the SQL rechecks sales.write. Sale with pending pricing is blocked unless GESTOR_APP_ENV is local/development/test/staging",
+      "callback": "none; local order only, no gateway or message",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "gestor-staff-invite": {
+      "caller": "Authenticated GestorFlow tenant administrator (admin.full) managing staff access",
+      "auth_mode": "user_jwt_plus_gestor_admin_full_sql_permission",
+      "verify_jwt": true,
+      "secret": "User JWT forwarded to the gestor staff commands, which require admin.full; the service role only sends the Supabase Auth invite after the database recorded the pending invitation",
+      "callback": "Supabase Auth invite / magic-link e-mail of the shared EVA project, only when GESTOR_STAFF_INVITE_REDIRECT_URL is configured (https); without it the invite is refused (503) before anything is recorded",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "gestor-signature-register": {
+      "caller": "Authenticated GestorFlow tenant user registering a paper-signed contract",
+      "auth_mode": "user_jwt_plus_gestor_tenant_module_and_sql_permissions",
+      "verify_jwt": true,
+      "secret": "User JWT checked with auth.getUser; tenant and module checked with the service role; gestor.command_register_paper_signature rechecks the permission; signed upload/download URLs of bucket gestor-contract-documents",
+      "callback": "none",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "gestor-luto-import": {
+      "caller": "Authenticated GestorFlow tenant user importing a plan portfolio (stage, approve, commit, release, rollback)",
+      "auth_mode": "user_jwt_plus_gestor_active_membership_and_server_forwarded_actor",
+      "verify_jwt": true,
+      "secret": "User JWT checked with auth.getUser, plan module and active membership checked with the service role; the gestor import commands run with the service role and the server-forwarded actorProfileId and recheck the permission; CPFs protected with GESTOR_DATA_ENCRYPTION_KEY",
+      "callback": "none; billing release only changes local gestor rows",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "gestor-funeral-billing-worker": {
+      "caller": "GestorFlow technical team running the monthly plan charge issuance manually",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "Authorization: Bearer GESTOR_INTERNAL_API_HMAC_SECRET; gateway credential only from the organization Vault (gestor_asaas_api_key:<org>), never from environment",
+      "callback": "Asaas charge creation through the pluggable gateway adapter, only for organizations on ASAAS with the SQL switch billing.create_external_charges on (off = dry run, nothing leaves)",
+      "test": "deno check of supabase/functions/gestor-*/index.ts; source unit tests stay in products/super-gestor (not run by EVA CI)",
+      "lifecycle": "retired_frozen_20261029",
+      "retirement": "Super Gestor congelado (29/10/2026): aposentada. Não apagar (remota, pode ser chamada de fora), sem deploy novo e sem código novo; a EVA é o gestor único."
+    },
+    "eva-event-inbox-worker": {
+      "caller": "EVA internal scheduler only, when EVA_EVENT_INBOX_WORKER_ENABLED=true",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "EVA_INTERNAL_REQUEST_SECRET is supplied only as x-eva-internal-secret by the scheduler and verified server-side by verify_internal_request_secret_for_service",
+      "callback": "none; database RPCs only, each behind its own default-off flag: drains the product event inbox (MobiPedidos billable usage) in rounds of 100 (EVA_EVENT_INBOX_PRODUCT_EVENTS_ENABLED), returns Asaas payments held for a missing correlation to the existing queue once the correlation exists (EVA_EVENT_INBOX_ASAAS_REQUEUE_ENABLED) and posts receivables of active customer Asaas accounts through the existing contract receivables processor (EVA_EVENT_INBOX_CUSTOMER_ACCOUNTS_ENABLED); never calls a provider and never touches the MobiMedical asaas-payment-inbox-worker",
+      "test": "event-inbox-worker.test.ts: flags default off, bounded rounds, receipt validation; eva_event_inbox.test.sql"
+    },
+    "eva-bank-payout-worker": {
+      "caller": "EVA internal scheduler only; no job registered yet, so nothing calls it",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "EVA_INTERNAL_REQUEST_SECRET is supplied only as x-eva-internal-secret and verified server-side by verify_internal_request_secret_for_service; the Paglog login and the Stark private key are read from the Vault through the billing account at first use, stay in memory and are never stored, returned or logged",
+      "callback": "none; behind the per-company default-off flag eva.bank_payouts: executes approved payouts as a Paglog internal transfer to the seller wallet (PAGLOG_BASE_URL, no default), at most 10 per run, and resolves uncertain payouts only through the bank lookup; it never resends, and ambiguity locks the payout for a person. Stark accounts only reconcile until the payout Pix destination has a source; C6 never runs here, because its API only schedules a payment that a person approves in web banking",
+      "test": "bank-payout-worker.test.ts: mocked fetch, single send, credential handling, lookup-only reconciliation; eva_bank_payout_execution.test.sql"
+    },
+    "eva-lead-profile-worker": {
+      "caller": "EVA internal scheduler only (job to be added by the Q front, gated by the database flag)",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "EVA_INTERNAL_REQUEST_SECRET is supplied only as x-eva-internal-secret by the scheduler and verified server-side by verify_internal_request_secret_for_service; OPENAI_API_KEY is read from the Edge environment only and is never stored, returned or logged",
+      "callback": "OpenAI chat completions with the cheapest model first (one escalation only when the answer is invalid or uncertain); database RPCs eva_lead_profile_ai_claim, eva_lead_profile_ai_context and eva_lead_profile_ai_apply (service_role only) behind the database flag eva.lead_live_profile_ai (default off: empty queue, no AI call); never sends a message to anyone",
+      "test": "lead-live-profile.test.ts: no call without key or flag, trivial and opt-out skip, model escalation, answer validation; eva_lead_profile_ai.test.sql"
+    },
+    "eva-nfse-worker": {
+      "caller": "EVA internal scheduler only, when EVA_NFSE_WORKER_ENABLED=true",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "EVA_INTERNAL_REQUEST_SECRET is supplied only as x-eva-internal-secret by the scheduler and verified server-side by verify_internal_request_secret_for_service; BRASILNFE_TOKEN is read from the Edge environment only and is never stored, returned or logged",
+      "callback": "BrasilNFe NFS-e API (EnviarNotaFiscalServico, BuscarNotaFiscalServico, CancelarNotaFiscal); database RPCs eva_nfse_sweep, eva_nfse_claim and eva_nfse_report (service_role only) behind the database flag eva.nfse_emission (default off) and a complete fiscal configuration; one invoice per Asaas payment of a PAGANTE client, never courtesy, tasting, dependent or zero value; refund or cancellation of the payment cancels the invoice",
+      "test": "providers-brasilnfe.test.ts, nfse-worker.test.ts; eva_nfse_brasilnfe.test.sql"
+    },
+    "eva-clinic-lsx-patient-import-worker": {
+      "caller": "EVA internal scheduler only, when EVA_CLINIC_LSX_IMPORT_WORKER_ENABLED=true",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "Scheduler secret, internal secret or service role verified in the handler; MEDICAL_API_TOKEN stays server-side and is never logged or returned",
+      "callback": "LSX GET filter-patients only (never create/update/toggle in LSX); database RPCs eva_clinic_lsx_import_* behind EVA_CLINIC_LSX_IMPORT_ENABLED (default off), EVA_CLINIC_LSX_IMPORT_MODE (default dry_run) and the database flag eva.clinic_lsx_import; optional 30-day courtesy through eva_clinic_courtesy_grant behind EVA_CLINIC_LSX_IMPORT_COURTESY_ENABLED",
+      "test": "clinic-lsx-patient-import.test.ts: config fail-closed, read-only LSX, pagination, dry run, courtesy dependency; eva_clinic_lsx_patient_import.test.sql"
+    },
+    "eva-clinic-courtesy-lsx-sync": {
+      "caller": "EVA Diretoria screen (client card and client list v11) right after public.eva_clinic_courtesy_set",
+      "auth_mode": "user_jwt_plus_backend_clevel_authorization",
+      "verify_jwt": true,
+      "secret": "MEDICAL_API_TOKEN stays server-side and is never logged or returned; LSX writes only when EVA_CLINIC_FINANCIAL_SYNC_ENABLED, EVA_CLINIC_REAL_EFFECTS and EVA_CLINIC_FINANCIAL_SYNC_AUTHORIZATION allow the financial sync",
+      "callback": "LSX GET filter-patients (by page, to find the imported patient by id, and by CPF to verify), PATCH update-patient with only cpf, plan_id and plan_expiry_date, and toggle-patient-status (never create, tags, holder or extra_fields); database RPCs eva_clinic_courtesy_lsx_claim/finish and the existing financial sync batch",
+      "test": "clinic-courtesy-lsx.test.ts: identity by CPF hash, other-client marker, dependent review, already in sync, activate, inactivate, manual review, retry classification; eva_clinic_courtesy_diretoria.test.sql"
+    },
+    "eva-clinic-lsx-cadastro-pull-worker": {
+      "caller": "EVA internal scheduler only, when EVA_CLINIC_LSX_CADASTRO_PULL_WORKER_ENABLED=true",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "Scheduler secret, internal secret or service role verified in the handler; MEDICAL_API_TOKEN stays server-side and is never logged or returned",
+      "callback": "LSX GET filter-patients by CPF only (never create, update, toggle, tags or plan; no clinical data); database RPCs eva_clinic_lsx_cadastro_claim/finish behind the database flag eva.lsx_cadastro_pos_consulta (default off); jobs are queued when the free consultation of a degustação is done",
+      "test": "clinic-lsx-cadastro-pull.test.ts: read-only LSX mock, allowed fields only, other-client marker, ambiguity, identity drift, retry classification, no personal data in the report; eva_clinic_lsx_cadastro_pos_consulta.test.sql"
+    },
+    "eva-clinic-lsx-profile-mirror-worker": {
+      "caller": "EVA internal scheduler only, when EVA_CLINIC_LSX_PROFILE_MIRROR_WORKER_ENABLED=true",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "Scheduler secret, internal secret or service role verified in the handler; MEDICAL_API_TOKEN stays server-side and is never logged or returned",
+      "callback": "LSX GET filter-patients and PATCH update-patient with only cpf plus the divergent confirmed name, e-mail or phone (never create, toggle, tags, plan, holder or extra_fields; CPF never changes); database RPCs eva_clinic_lsx_profile_mirror_claim/finish behind the database flag eva.clinic_lsx_phone_mirror (default off)",
+      "test": "clinic-lsx-profile-mirror.test.ts: divergence, other-client marker, ambiguity, dry run, verify after update, retry classification; eva_clinic_lsx_profile_mirror.test.sql"
+    },
+    "eva-ads-conversions-worker": {
+      "caller": "EVA internal scheduler only, when EVA_ADS_CONVERSIONS_WORKER_ENABLED=true",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "Scheduler secret, internal secret or service role verified in the handler; META_CAPI_ACCESS_TOKEN and the GOOGLE_ADS_* credentials stay server-side and are never logged or returned",
+      "callback": "Meta Graph POST /{META_CAPI_PIXEL_ID}/events and Google Ads customers/{GOOGLE_ADS_CUSTOMER_ID}:uploadClickConversions (plus the OAuth refresh at oauth2.googleapis.com), each only when all of its env values exist; payloads carry only SHA-256 hashed phone/e-mail/external id, click ids and the conversion value; database RPCs eva_ads_conversion_claim/finish behind the database flag eva.ads_conversions (default off) and recorded LGPD ads consent",
+      "test": "ads-conversions.test.ts: env fail-closed, Meta/Google payloads with hashes only, retry classification, scheduler gate; eva_ads_conversions.test.sql"
+    },
+    "followup-engine": {
+      "caller": "EVA internal scheduler only, when EVA_FOLLOWUP_ENGINE_ENABLED=true and OUTBOUND_MESSAGES_ENABLED",
+      "auth_mode": "internal_secret",
+      "secret": "x-eva-internal-secret supplied by the scheduler and verified server-side",
+      "callback": "none; sends template follow-ups (lead without reply, pending proposal, incomplete portal signup, unpaid payment link) only to existing conversations of companies with eva_followup_settings.enabled, through deliverTextMessage (outbox, chip limits, opt-out and blacklist); each touch is recorded in private.eva_followup_touches",
+      "test": "followup-engine.test.ts: template rendering and default-off contract; eva_followup_engine.test.sql"
+    },
+    "eva-whatsapp-avisos": {
+      "caller": "EVA internal scheduler only, when EVA_WHATSAPP_AVISOS_WORKER_ENABLED=true and OUTBOUND_MESSAGES_ENABLED",
+      "auth_mode": "internal_secret",
+      "secret": "x-eva-internal-secret supplied by the scheduler and verified server-side",
+      "callback": "none; reads the internal notice queues (eva_franquia_avisos_whatsapp_pegar, eva_sistema_alertas_whatsapp_pegar) and sends each notice through deliverTextMessage on the transactional 1:1 lane (reasons aviso_vendedor / sistema), which the database allows only with eva.whatsapp_transacional and eva.whatsapp_avisos_internos on (default off) and a registered internal recipient; marks each notice back; also sends the clinic return reminders handed out by eva_clinic_return_reminder_claim_due (flag eva.clinic_retorno_lembrete) with reason lembrete_consulta, and the funnel link requests (crm.lead.link_requested via eva_whatsapp_link_requests_claim) with aviso_pagamento or flow_crm; also the seller proposal links (/proposta/:token via eva_sales_proposal_deliveries_claim / eva_sales_proposal_delivery_mark, flag eva.proposta_profissional default off) with flow_crm",
+      "test": "whatsapp-avisos-worker.test.ts: default-off contract; eva_whatsapp_transacional.test.sql"
+    },
+    "eva-postconsult-engine": {
+      "caller": "EVA internal scheduler only, when EVA_POSTCONSULT_ENGINE_ENABLED=true and OUTBOUND_MESSAGES_ENABLED",
+      "auth_mode": "internal_secret",
+      "secret": "x-eva-internal-secret supplied by the scheduler and verified server-side",
+      "callback": "none; sends the post-consultation satisfaction survey and the referral request only to existing conversations of companies with the flags eva.satisfaction_survey / eva.referral_request on (default off), inside 08h-20h Sao Paulo, through deliverTextMessage (outbox, chip limits, opt-out, suppression and blacklist); each touch is recorded in private.eva_postconsult_touches",
+      "test": "postconsult-engine.test.ts: default-off contract; eva_noite_n3_aprendizado.test.sql"
+    },
+    "eva-flow-engine": {
+      "caller": "EVA internal scheduler only, when EVA_FLOW_ENGINE_ENABLED=true and OUTBOUND_MESSAGES_ENABLED",
+      "auth_mode": "internal_secret",
+      "secret": "x-eva-internal-secret supplied by the scheduler and verified server-side",
+      "callback": "none; advances published CUSTOM flows of companies with the flag eva.fluxos_execucao on (default off) through eva_flow_engine_tick/eva_flow_engine_finish; sends only through deliverTextMessage (outbox, chip limits, opt-out, suppression and blacklist), the existing in-Eva handoff, the ElevenLabs voice policy (eva_voice_reply_resolve plus eva.agentes_voz_resposta) and gpt-4o-mini for reply intent; each step is recorded in public.eva_flow_run_steps with an idempotency key",
+      "test": "flow-engine.test.ts: default-off contract; eva_fluxos_motor.test.sql"
+    },
+    "eva-supervisor-resumo": {
+      "caller": "EVA internal scheduler only, when EVA_SUPERVISOR_RESUMO_WORKER_ENABLED=true (default false, once a day)",
+      "auth_mode": "internal_secret",
+      "secret": "x-eva-internal-secret supplied by the scheduler and verified server-side; OPENAI_API_KEY (Supabase secret) for the summary",
+      "callback": "none; asks public.eva_supervisor_resumo_pendentes (service_role) for the day counts of companies with the flags eva.supervisor_checagens and eva.supervisor_resumo_ia on (default off), summarizes them in 2 or 3 sentences with gpt-4o-mini (_shared/openai-economy.ts, 220 output tokens) and stores the text with public.eva_supervisor_resumo_gravar; input is counts and check titles only, no personal data; sends no message and fixes nothing",
+      "test": "supervisor-flow.test.ts: input parsing, prompt and output sanitizing; eva_supervisor_flow.test.sql"
+    },
+    "tenant-users": {
+      "caller": "none: retired orphan (owner decision 2026-10-26, item 7); answers 410 Função desativada",
+      "auth_mode": "user_jwt",
+      "verify_jwt": true,
+      "secret": "none",
+      "callback": "none",
+      "test": "funcoes-orfas-desativadas.test.ts"
+    },
+    "salvy-provision-number": {
+      "caller": "none: retired orphan (owner decision 2026-10-26, item 7); answers 410 Função desativada",
+      "auth_mode": "user_jwt",
+      "verify_jwt": true,
+      "secret": "none",
+      "callback": "none",
+      "test": "funcoes-orfas-desativadas.test.ts"
+    },
+    "uazapi-live-status": {
+      "caller": "none: retired orphan (owner decision 2026-10-26, item 7); answers 410 Função desativada",
+      "auth_mode": "user_jwt",
+      "verify_jwt": true,
+      "secret": "none",
+      "callback": "none",
+      "test": "funcoes-orfas-desativadas.test.ts"
+    },
+    "evolution-live-status": {
+      "caller": "none: retired orphan (owner decision 2026-10-26, item 7); answers 410 Função desativada",
+      "auth_mode": "user_jwt",
+      "verify_jwt": true,
+      "secret": "none",
+      "callback": "none",
+      "test": "funcoes-orfas-desativadas.test.ts"
+    },
+    "bridge-sync-user": {
+      "caller": "none: retired orphan (owner decision 2026-10-26, item 7); answers 410 Função desativada",
+      "auth_mode": "user_jwt",
+      "verify_jwt": true,
+      "secret": "none",
+      "callback": "none",
+      "test": "funcoes-orfas-desativadas.test.ts"
+    },
+    "eva-voice-library-test-dispatch": {
+      "caller": "none: retired orphan (owner decision 2026-10-26, item 7); answers 410 Função desativada",
+      "auth_mode": "user_jwt",
+      "verify_jwt": true,
+      "secret": "none",
+      "callback": "none",
+      "test": "funcoes-orfas-desativadas.test.ts"
+    },
+    "academy-sso": {
+      "caller": "none: prod-only function without source or caller (security audit A5, V2 plan V8, 2026-11-14); answers 410 Função desativada",
+      "auth_mode": "user_jwt",
+      "verify_jwt": true,
+      "secret": "none",
+      "callback": "none",
+      "test": "funcoes-orfas-desativadas.test.ts"
+    },
+    "clinic-sso": {
+      "caller": "none: prod-only function without source or caller (security audit A5, V2 plan V8, 2026-11-14); answers 410 Função desativada",
+      "auth_mode": "user_jwt",
+      "verify_jwt": true,
+      "secret": "none",
+      "callback": "none",
+      "test": "funcoes-orfas-desativadas.test.ts"
+    },
+    "dev-portal-authorize": {
+      "caller": "none: prod-only function without source or caller (security audit A5, V2 plan V8, 2026-11-14); answers 410 Função desativada; prod ran it with verify_jwt=false, the tombstone requires a JWT",
+      "auth_mode": "user_jwt",
+      "verify_jwt": true,
+      "secret": "none",
+      "callback": "none",
+      "test": "funcoes-orfas-desativadas.test.ts"
+    },
+    "asaas-gateway": {
+      "caller": "none: prod-only function without source or caller (security audit A5, V2 plan V8, 2026-11-14); answers 410 Função desativada",
+      "auth_mode": "user_jwt",
+      "verify_jwt": true,
+      "secret": "none",
+      "callback": "none",
+      "test": "funcoes-orfas-desativadas.test.ts"
+    },
+    "cofre-workspace": {
+      "caller": "none: prod-only function without source or caller (security audit A5, V2 plan V8, 2026-11-14); answers 410 Função desativada",
+      "auth_mode": "user_jwt",
+      "verify_jwt": true,
+      "secret": "none",
+      "callback": "none",
+      "test": "funcoes-orfas-desativadas.test.ts"
+    },
+    "cofre-overview": {
+      "caller": "none: prod-only function without source or caller (security audit A5, V2 plan V8, 2026-11-14); answers 410 Função desativada",
+      "auth_mode": "user_jwt",
+      "verify_jwt": true,
+      "secret": "none",
+      "callback": "none",
+      "test": "funcoes-orfas-desativadas.test.ts"
+    },
+    "cofre-segments": {
+      "caller": "none: prod-only function without source or caller (security audit A5, V2 plan V8, 2026-11-14); answers 410 Função desativada",
+      "auth_mode": "user_jwt",
+      "verify_jwt": true,
+      "secret": "none",
+      "callback": "none",
+      "test": "funcoes-orfas-desativadas.test.ts"
+    },
+    "cofre-settings": {
+      "caller": "none: prod-only function without source or caller (security audit A5, V2 plan V8, 2026-11-14); answers 410 Função desativada",
+      "auth_mode": "user_jwt",
+      "verify_jwt": true,
+      "secret": "none",
+      "callback": "none",
+      "test": "funcoes-orfas-desativadas.test.ts"
+    },
+    "cofre-campaign-state": {
+      "caller": "none: prod-only function without source or caller (security audit A5, V2 plan V8, 2026-11-14); answers 410 Função desativada",
+      "auth_mode": "user_jwt",
+      "verify_jwt": true,
+      "secret": "none",
+      "callback": "none",
+      "test": "funcoes-orfas-desativadas.test.ts"
+    },
+    "mobi-outbound-readiness": {
+      "caller": "none: prod-only function without source or caller (security audit A5, V2 plan V8, 2026-11-14); answers 410 Função desativada",
+      "auth_mode": "user_jwt",
+      "verify_jwt": true,
+      "secret": "none",
+      "callback": "none",
+      "test": "funcoes-orfas-desativadas.test.ts"
+    },
+    "salvy-area-codes": {
+      "caller": "none: prod-only function without source or caller (security audit A5, V2 plan V8, 2026-11-14); answers 410 Função desativada",
+      "auth_mode": "user_jwt",
+      "verify_jwt": true,
+      "secret": "none",
+      "callback": "none",
+      "test": "funcoes-orfas-desativadas.test.ts"
+    },
+    "salvy-link-whatsapp-instance": {
+      "caller": "none: prod-only function without source or caller (security audit A5, V2 plan V8, 2026-11-14); answers 410 Função desativada",
+      "auth_mode": "user_jwt",
+      "verify_jwt": true,
+      "secret": "none",
+      "callback": "none",
+      "test": "funcoes-orfas-desativadas.test.ts"
+    },
+    "chip-warmup-command": {
+      "caller": "none: prod-only function without source or caller (security audit A5, V2 plan V8, 2026-11-14); answers 410 Função desativada",
+      "auth_mode": "user_jwt",
+      "verify_jwt": true,
+      "secret": "none",
+      "callback": "none",
+      "test": "funcoes-orfas-desativadas.test.ts"
+    },
+    "eva-agent-prompt-rewrite": {
+      "caller": "authenticated EVA C-Level owner editing an agent text in /agents",
+      "auth_mode": "user_jwt_plus_database_c_level_owner_recheck",
+      "verify_jwt": true,
+      "secret": "OPENAI_API_KEY is read from the Edge environment only and is never stored, returned or logged",
+      "callback": "OpenAI chat completions with the economy model, one call per request; only proposes a text and never writes to agents or sends any message",
+      "test": "agents-editor-natural.test.tsx: function never writes; C-Level gate"
+    },
+    "eva-flow-rewrite": {
+      "caller": "authenticated EVA C-Level owner using \"Diga o que quer mudar\" in the Flow editor (flag eva.flow_editar_natural, default off)",
+      "auth_mode": "user_jwt_plus_database_c_level_owner_recheck",
+      "verify_jwt": true,
+      "secret": "OPENAI_API_KEY is read from the Edge environment only and is never stored, returned or logged",
+      "callback": "OpenAI chat completions with the economy model, one call per request; only proposes a new Flow graph and never writes to eva_flows, eva_flow_versions or any table, never publishes and sends no message; the proposal is refused when it uses a box type that does not exist, an edge to a missing box, a WhatsApp message without exige_whatsapp_validado, or drops the SAIR notice",
+      "test": "fluxos-editar-natural.test.tsx: function never writes; refusal rules; apply only on click"
+    },
+    "eva-flow-test": {
+      "caller": "authenticated EVA C-Level owner using \"Testar no meu WhatsApp\" in the Flow editor (flag eva.flow_teste_numero, default off)",
+      "auth_mode": "user_jwt_plus_database_c_level_owner_recheck",
+      "verify_jwt": true,
+      "secret": "none; the device credentials are read server-side only through getDeviceCredentials",
+      "callback": "sends one WhatsApp text per request through deliverTextMessage (outbox, transactional lane in test mode: flag eva.whatsapp_transacional, opt-out, validated WhatsApp, window, limits) and ONLY to a number that eva_flow_test_destination_ok finds in private.eva_whatsapp_transactional_test_destinations (checked before anything else); fictional lead, waits shortened (1 day = 1 minute, 10 minutes total); reads eva_flows/devices/assignments only and never reads or writes leads, stages, charges, flow runs or metrics",
+      "test": "fluxos-teste-numero.test.tsx: number outside the list never sends; no lead/run/charge tables touched; eva_flow_teste_numero.test.sql"
+    },
+    "pedidos-od-ordering": {
+      "caller": "Open Delivery Software Services (PDVs and integrators) with a per-store, per-partner OAuth2 client credential; private worker for the outbound webhook",
+      "auth_mode": "internal_secret",
+      "verify_jwt": false,
+      "secret": "client secret kept only as sha256 plus a Vault copy to sign the webhook (X-App-Signature HMAC); access tokens stored as sha256; sweep uses x-sweep-secret (PEDIDOS_OD_ORDERING_SWEEP_SECRET); store comes from the token, never from the request",
+      "callback": "Outbound webhook to the partner https URL only after EVA_PEDIDOS_OD_ORDERING_ENABLED, od_ordering_enabled and the per-store switch are on",
+      "test": "pedidos-od-ordering.test.ts"
+    },
+    "mobipedidos-self-signup": {
+      "caller": "Public MobiPedidos store sign-up form (Cadastre sua loja, pedidos web): actions signup, resend_code and verify_code without account; action complete with the user JWT after e-mail confirmation",
+      "auth_mode": "public_lead_form_rate_limited",
+      "verify_jwt": false,
+      "secret": "none new; code HMAC reuses patientOtpDigest (EVA_PATIENT_OTP_PEPPER or the service-role-derived key); optional CAPTCHA (MOBIPEDIDOS_SIGNUP_CAPTCHA_PROVIDER/SECRET, empty = off); rate limit by IP, phone, CNPJ and e-mail plus a global hourly cap in SQL; closed until flags eva.mobipedidos_self_signup and eva.mobipedidos_self_signup_phone_code (default off)",
+      "callback": "signup/resend_code send a 6-digit WhatsApp code through the EVA OTP device (eva_patient_self_registration_active_route) with a message_delivery_outbox row (source mobipedidos_signup_otp); verify_code invites the owner by e-mail (password created by the link); complete (user JWT via getUser, e-mail confirmed, phone verified) creates the Free store",
+      "test": "mobipedidos-self-signup unit and eva_mobipedidos_self_signup pgTAP"
+    }
+  }
+}

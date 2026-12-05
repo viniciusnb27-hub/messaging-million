@@ -1,0 +1,22 @@
+node_modules
+dist
+.output
+.artifacts/
+.vinxi
+pnpm-lock.yaml
+package-lock.json
+bun.lock
+routeTree.gen.ts
+/.omx/
+coverage/
+playwright-report/
+test-results/
+products/super-gestor/**
+products/academy/**
+scripts/portal-source/**
+# Frozen imported authentication source. Validated by dedicated auth/SSO regression tests.
+scripts/central-auth-source/**
+supabase/functions/_shared/eden-vendedora.generated.ts
+# Generated single-page export (embeds minified Mermaid); source is the .md files next to it.
+docs/licitacao/**/*.html
+scripts/aiqfome/fixtures/

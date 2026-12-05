@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-DUPLICATE-INDEX-CLEANUP-RELEASE-20261020",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-18",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "DATABASE_AUDIT_DUPLICATE_INDEX_CLEANUP",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261020200000_eva_bancos_indices_duplicados.sql"],
+      "edgeFunctions": [],
+      "application": false,
+      "rule": "Prepares a narrowly scoped, migration-only release. Preview reconciles only the listed forward migration. Apply requires exact-main successful CI, a clean remote migration preview and separate exact-SHA production authorization from the owner. The migration drops only plain, constraint-free indexes that the catalog proves to repeat another index of the same table (the unique index is kept) on eight audited tables, and creates a leading index for four lead_id/contract_id foreign keys only when none exists. It changes no data, function, policy, grant, identity, session, patient, clinical or financial row, provider, secret or external effect."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "edgeFunctionMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "eva_bancos_indices_20261020": {
+      "migrationsPrefix": ["20261020200000"],
+      "migrations": ["20261020200000_eva_bancos_indices_duplicados.sql"],
+      "edgeFunctions": [],
+      "application": false,
+      "rule": "Preview reconciles only the single listed forward migration. Apply only after exact-SHA successful main CI, clean preview receipt and separate owner production authorization. Index-only: no data, function, policy, grant, application, Edge Function, provider, scheduler, runtime environment, secret or external-effect mutation."
+    }
+  }
+}

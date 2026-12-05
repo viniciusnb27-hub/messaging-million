@@ -1,0 +1,765 @@
+schema_version: 1
+id: EVA-C-LEVEL-OPERATING-SYSTEM-20260820
+status: REVIEWED_CANDIDATE_FOR_CANONICAL_APPROVAL
+owner: Eden / Terra
+authority_parent: docs/eden/specs/eva-final-business-operating-system-20260818.yaml
+source_head_audited: c550b24
+production_sha_observed: 98f415acc21571a0608c14fb8eb08ceaa5fcbf49
+purpose: >-
+  Reorganizar a visão do C-Level para operar o ecossistema EVA: observar,
+  decidir, ajustar, executar e verificar na mesma superfície, preservando as
+  autoridades de domínio, o Command Bus, o Event Ledger, a Policy Arbiter,
+  o Éden e os gates de efeitos externos.
+
+concept:
+  name: EVA Operating System — C-Level Control Loop
+  statement: >-
+    A EVA opera automaticamente dentro das políticas aprovadas; o C-Level não
+    deve navegar por telas informativas isoladas. Ele deve observar o estado,
+    decidir a resposta, ajustar regras/limites/configurações, autorizar ou
+    manter o efeito em seu gate, e verificar o resultado reconciliado.
+  loop:
+    - key: observe
+      maps_to: [SENSE, CONTEXT]
+      output: estado atual, exceções, métricas, contexto de empresa/produto/role/capability
+    - key: decide
+      maps_to: [DECIDE, PLAN]
+      output: decisão humana ou política aplicável, plano, owner, prazo e reason code
+    - key: adjust
+      maps_to: [COMMAND, POLICY, CONFIGURATION]
+      output: command/RPC versionado, idempotente e sujeito a capability/maker-checker
+    - key: execute
+      maps_to: [EXECUTE]
+      output: workflow, worker, agente ou provider dentro de effect gate explícito
+    - key: verify
+      maps_to: [RECONCILE, LEARN]
+      output: evento, receipt, estado confirmado, divergência, alerta e próxima ação
+  compatibility_with_canonical_7_step_loop:
+    canonical: [SENSE, CONTEXT, DECIDE, PLAN, EXECUTE, RECONCILE, LEARN]
+    c_level_macro: [observe, decide, adjust, execute, verify]
+    rule: O loop C-Level é uma camada de experiência; não substitui o loop canônico de runtime.
+
+c_level_information_architecture:
+  principles:
+    - Cockpit mostra exceções e decisões acionáveis, não um segundo ledger.
+    - Cada domínio mantém read model, command, policy, event e reconciliação próprios.
+    - Uma função aparece em um hub canônico; rotas legadas continuam como compatibilidade,
+      nunca como segunda autoridade visual.
+    - A mesma tela deve exibir estado, controles permitidos, impacto, evidência e gate.
+    - IA recomenda e explica; somente commands autorizados alteram estado.
+    - MCP expõe contexto governado; não cria segunda verdade, identidade, CRM, ledger ou dispatch.
+  hubs:
+    - key: cockpit
+      label: Cockpit executivo
+      route: /cockpit
+      purpose: exceções, aprovações, riscos, capacidade e atalhos para ajuste
+      canonical_components:
+        [ExecutiveCockpitV11Page, WorkActionCenterV11Page, OperationsControlTowerV11Page]
+      capability: executive.read
+    - key: finance
+      label: Financeiro
+      route: /financeiro/gestao
+      purpose: actuals, caixa, orçamento, DRE, cobrança, fechamento e planejamento
+      canonical_components: [FinanceWorkspaceShell, Finance V11, Financial Intelligence]
+      capability: finance.management.read
+    - key: integrations_technology
+      label: Integrações e tecnologia
+      route: /integracoes
+      purpose: registry, readiness, MCP, Notion, providers, dispositivos e kill switches
+      canonical_components:
+        [IntegrationsControlCenterV11Page, McpControlPlaneV11Page, NotionIntegrationV11Page]
+      capability: integrations.read
+    - key: people_users
+      label: Usuários e pessoas
+      route: /pessoas
+      purpose: identidade operacional, vínculos, roles, capabilities, RH e Academy
+      canonical_components: [PeopleHubV11Page, HrWorkspaceV11Page, AcademyNativeV11Page]
+      capability: org.read
+    - key: products
+      label: Produtos
+      route: /produtos
+      purpose: Product Registry, oferta, readiness, flags e relação produto/aplicação/tenant
+      canonical_components: [ProductOperatingSystemV11Page]
+      capability: product.read
+    - key: commercial
+      label: Comercial
+      route: /crm
+      purpose: clientes, Customer360, pipeline, propostas, parceiros, aquisição e configuração comercial
+      canonical_components:
+        [CrmWorkspaceShell, CustomersCockpitV11Page, Customer360V11Page, CrmConfigurationV11Page]
+      capability: sales.workspace.read
+    - key: conversations_channels
+      label: Conversas e canais
+      route: /inbox
+      purpose: conversas, dispositivos, campanhas, disparos, e-mail e aquecimento sob gates
+      canonical_components: [InboxPage, DevicesPage, CampaignManagerPage, ChipWarmupPage]
+      capability: messaging.read
+    - key: operations
+      label: Operação
+      route: /operacao
+      purpose: pós-venda, suporte, cobrança operacional, providers, handoffs e filas
+      canonical_components:
+        [
+          OperationsControlTowerV11Page,
+          PostSaleWorkspaceV11Page,
+          SupportWorkspaceV11Page,
+          ProviderReadinessV11Page,
+        ]
+      capability: operations.read
+    - key: intelligence_ai
+      label: Inteligência artificial
+      route: /eden
+      purpose: Éden, Agent Factory, Workflow Studio, Orquestra, relatórios e políticas MCP
+      canonical_components:
+        [
+          EdenPage,
+          AgentFactoryV11Page,
+          WorkflowStudioV11Page,
+          OrchestraV11Page,
+          McpControlPlaneV11Page,
+        ]
+      capability: eden.read
+    - key: governance
+      label: Governança e segurança
+      route: /governanca
+      purpose: políticas, rollout, contratos, qualidade de dados, security e evidências
+      canonical_components:
+        [
+          GovernanceWorkspaceV11Page,
+          DataGovernanceV11Page,
+          SecurityControlV11Page,
+          RolloutGovernanceV11Page,
+        ]
+      capability: governance.read
+
+operating_contract:
+  context:
+    [
+      actor,
+      empresa,
+      tenant,
+      business_unit,
+      product,
+      role,
+      capability,
+      consent,
+      feature_flags,
+      policy_version,
+      correlation_id,
+    ]
+  adjustment_path: CONTEXT -> CAPABILITY/POLICY -> COMMAND -> IDEMPOTENCY/CAS -> EVENT/AUDIT -> RECEIPT -> RECONCILIATION
+  no_direct_effect_rule: >-
+    A tela nunca chama provider sensível diretamente. Envio, pagamento, payout,
+    settlement, ClinicProvider real, migration remota e deploy continuam gates
+    separados, com estado explicitamente fake, shadow, dry-run, canary, active ou off.
+
+capability_to_surface_command_evidence:
+  - key: executive_control
+    domain: cockpit
+    functions: ["exceções", "aprovações", "riscos", "ajustes de governança"]
+    screens: [/cockpit, /trabalho, /operacao]
+    capabilities: [executive.read, governance.read]
+    observe:
+      [
+        eva_operating_workspace_snapshot(work.actions),
+        eva_operating_workspace_snapshot(operations.control-tower),
+        eva_operating_workspace_snapshot(governance.policy),
+      ]
+    adjust_commands:
+      [
+        work.action.upsert,
+        operations.control-note.upsert,
+        governance.policy-note.upsert,
+        eva_command_submit,
+        eva_command_approve,
+      ]
+    execute: "workflows/agents only after Policy Arbiter and effect gate"
+    verify: [Event Ledger, action status, operation receipt, reason_code]
+    evidence:
+      [
+        docs/eden/EDEN-EVA-DEEP-BUSINESS-OPERATING-SYSTEM-AUDIT-20260818.md,
+        src/pages/v11/ExecutiveCockpitV11Page.tsx,
+        src/lib/eva/operating-core.ts,
+      ]
+    posture: IMPLEMENTED_COMMAND_BACKED_WITH_EXTERNAL_EFFECTS_OFF
+  - key: finance
+    domain: finance
+    functions:
+      [
+        actuals,
+        caixa,
+        orçamento,
+        DRE,
+        dívidas,
+        cobrança,
+        fornecedores,
+        documentos,
+        despesas,
+        cartões,
+        ativos,
+        rateios,
+        fechamento,
+        intercompany,
+        contabilidade,
+        inteligência financeira,
+      ]
+    screens:
+      [
+        /financeiro/gestao,
+        /financeiro/controle,
+        /financeiro/fluxo-caixa,
+        /financeiro/orcamento,
+        /financeiro/dre,
+        /financeiro/dividas,
+        /financeiro/cobranca,
+        /financeiro/fechamento,
+        /financeiro/intercompany,
+        /financeiro/contabilidade,
+      ]
+    capabilities:
+      [
+        finance.management.read,
+        finance.cash.read,
+        finance.budget.read,
+        finance.dre.read,
+        finance.debt.read,
+        finance.planning.read,
+      ]
+    observe:
+      [eva_finance_command_center, eva_financial_intelligence_summary, finance V11 read models]
+    adjust_commands:
+      [
+        finance.treasury-control.upsert,
+        finance.collection.upsert,
+        finance.expense.upsert,
+        finance.close-note.upsert,
+        finance.intercompany-note.upsert,
+        finance.accounting-bridge.upsert,
+        eva_command_submit,
+        eva_command_approve,
+      ]
+    execute: "Finance V11 workflow; real payment/payout/settlement remain OFF"
+    verify:
+      [
+        financial intelligence proof,
+        finance maximum completeness proof,
+        month-close evidence,
+        Event Ledger,
+      ]
+    evidence:
+      [
+        docs/eden/evidence/full-eden-under10/FINANCIAL-INTELLIGENCE-PROOF.json,
+        docs/eden/evidence/full-eden-under10/FINANCE-MAXIMUM-COMPLETENESS-PROOF.json,
+        docs/eden/EDEN-EVA-FINANCE-CONTROL-MODEL-FINAL-20260818.md,
+      ]
+    posture: IMPLEMENTED_READ_AND_COMMAND_GOVERNED_REAL_EFFECTS_OFF
+  - key: integrations_technology
+    domain: integrations_technology
+    functions:
+      [
+        integration registry,
+        MCP policy,
+        Notion governance,
+        device registry,
+        provider readiness,
+        secrets boundary,
+        kill switch,
+      ]
+    screens:
+      [/integracoes, /integracoes/mcp, /integracoes/notion, /connect, /devices, /operacao/providers]
+    capabilities: [integrations.read, orchestration.read]
+    observe: [integration-readiness, eva_mcp_control_snapshot, device-status, provider readiness]
+    adjust_commands:
+      [
+        integrations.registry.upsert,
+        integrations.mcp-note.upsert,
+        integrations.notion-note.upsert,
+        eva_mcp_tool_policy_upsert,
+        device-connect,
+        device-disconnect,
+      ]
+    execute: "MCP authenticated read tools; provider effects only after independent effect GO"
+    verify:
+      [
+        MCP protected-resource metadata,
+        401 fail-closed,
+        policy registry,
+        integration readiness,
+        provider receipts,
+      ]
+    evidence:
+      [
+        docs/eden/evidence/full-eden-under10/PR156-MCP-INTELLIGENCE-CORRECTION-20260821.json,
+        docs/eden/specs/eva-mcp-live-clients-overlay-20260817.yaml,
+        supabase/functions/inventory.json,
+      ]
+    posture: MCP_LOCAL_READY_PRODUCTION_SETTING_AND_AUTH_SMOKE_PENDING
+  - key: people_and_academy
+    domain: people_users
+    functions:
+      [users, memberships, roles, capabilities, RH, Academy enrollment, lessons, certification]
+    screens: [/pessoas, /gestao/equipe, /gestao/rh, /academy, /admin/users]
+    capabilities: [org.read, hr.read, academy.read]
+    observe: [eva_academy_snapshot, people workspace snapshot, auth/membership context]
+    adjust_commands:
+      [
+        people.profile.upsert,
+        hr.assignment.upsert,
+        eva_academy_enroll,
+        eva_academy_complete_lesson,
+        eva_academy_issue_certification,
+        admin-create-user,
+      ]
+    execute: "Academy native flow; certification capability grant requires authorized manager distinct from learner"
+    verify: [Academy directed proof, certification status, membership/RLS, Event Ledger]
+    evidence:
+      [
+        src/lib/eva/academy.ts,
+        src/pages/v11/AcademyNativeV11Page.tsx,
+        docs/eden/evidence/full-eden-under10/PR156-DIRECTED-GATES-PASS-20260819.json,
+      ]
+    posture: IMPLEMENTED_NATIVE_AUTH_PRESERVED_EXTERNAL_ACADEMY_HANDOFF_NOT_CANONICAL
+  - key: products
+    domain: products
+    functions:
+      [
+        product registry,
+        portfolio status,
+        sales flag,
+        billing flag,
+        Academy flag,
+        product/application separation,
+      ]
+    screens: [/produtos, /produtos/mobimedical, /produtos/cardapio, /produtos/freemobi]
+    capabilities: [product.read]
+    observe: [eva_product_by_code, Product Registry]
+    adjust_commands:
+      [
+        product registry command/RPC to be surfaced in C-Level UI; no direct browser mutation observed,
+      ]
+    execute: "Product flags feed policy/context; they do not directly activate provider effects"
+    verify: [Product Registry status, feature flags, source/evidence refs]
+    evidence:
+      [
+        src/pages/v11/ProductOperatingSystemV11Page.tsx,
+        docs/eden/EDEN-EVA-PRODUCT-IDENTITY-20260818.md,
+      ]
+    posture: READINESS_AND_READ_SURFACE_ADJUSTMENT_CONTROL_GAP
+  - key: commercial
+    domain: commercial
+    functions:
+      [
+        clientes,
+        Customer360,
+        pipeline,
+        propostas,
+        parceiros,
+        aquisição,
+        configuração comercial,
+        inbound lead,
+      ]
+    screens:
+      [
+        /crm,
+        /crm/clientes,
+        "/crm/clientes/:id",
+        /crm/propostas,
+        /crm/parceiros,
+        /crm/aquisicao,
+        /crm/configuracoes,
+        /prospecting,
+      ]
+    capabilities: [sales.workspace.read, crm.configuration.read]
+    observe: [eva_customer_360, CRM pipelines/stages, intake queues, lead audit]
+    adjust_commands:
+      [
+        crm.proposal.upsert,
+        crm.partner.upsert,
+        crm.acquisition.upsert,
+        crm.configuration.upsert,
+        crm-inbound-lead,
+        erp-crm-command,
+        start_blast_campaign,
+      ]
+    execute: "CRM queue/outbox workers; ERP effects gated by eva_external_effect_allowed"
+    verify: [crm_lead_audit_events, CRM outbox receipt, suppression checks, pipeline/stage state]
+    evidence:
+      [
+        supabase/functions/crm-inbound-lead/index.ts,
+        supabase/functions/erp-crm-command/index.ts,
+        supabase/functions/erp-crm-outbox-worker/index.ts,
+        docs/eden/EDEN-EVA-FRONTEND-MUTATION-AUDIT-20260818.md,
+      ]
+    posture: IMPLEMENTED_CRM_AND_PIPELINES_WITH_EXTERNAL_ERP_GATE
+  - key: conversations_and_channels
+    domain: conversations_channels
+    functions:
+      [
+        inbox,
+        dispositivos,
+        aquecimento de chip,
+        campanhas,
+        disparos WhatsApp,
+        e-mail,
+        supressão e entrega,
+      ]
+    screens: [/inbox, /devices, /warmup, /campaigns, /blasts, /blasts/new, /emails]
+    capabilities: [messaging.read, devices.read, campaigns.read]
+    observe: [conversations/messages, device health, campaign status, delivery attempts]
+    adjust_commands:
+      [device-connect, device-disconnect, chip-warmup, start-blast, blast-start, email-campaigns]
+    execute: "warmup-processor simulation; blast/email workers only under outbound/provider gates"
+    verify:
+      [
+        delivery receipts,
+        provider codes,
+        suppression audit,
+        circuit state,
+        delivery_unknown reconciliation,
+      ]
+    evidence:
+      [
+        supabase/functions/chip-warmup/index.ts,
+        supabase/functions/warmup-processor/index.ts,
+        supabase/functions/blast-processor/index.ts,
+        supabase/functions/inventory.json,
+      ]
+    posture: IMPLEMENTED_WITH_SIMULATION_AND_EFFECT_GATES
+  - key: intelligence_ai
+    domain: intelligence_ai
+    functions:
+      [
+        Éden knowledge,
+        hybrid search,
+        AI answer,
+        simulation,
+        embeddings,
+        reports AI,
+        Agent Factory,
+        Workflow Studio,
+        Orquestra shadow,
+        MCP intelligence,
+      ]
+    screens:
+      [
+        /eden,
+        /ajuste-ia,
+        /reports/ai,
+        /agentes/factory,
+        /agentes/workflows,
+        /agentes/orquestra,
+        /integracoes/mcp,
+      ]
+    capabilities: [eden.read, automation.read, orchestration.read]
+    observe:
+      [
+        eden-runtime dashboard/knowledge/rules/implementation/runtime,
+        eva_agent_factory_snapshot,
+        eva_workflow_studio_snapshot,
+        eva_mcp_control_snapshot,
+      ]
+    adjust_commands:
+      [
+        eva_agent_version_create,
+        eva_agent_version_transition,
+        eva_workflow_version_create,
+        eva_workflow_version_publish,
+        eva_workflow_run_start,
+        eva_mcp_tool_policy_upsert,
+        automation.workflow-note.upsert,
+      ]
+    execute: "Eden READ/DRY_RUN; Orquestra OFF/SHADOW/FAKE; workflow mode SHADOW/FAKE/CANARY/ACTIVE only with explicit policy"
+    verify:
+      [
+        source refs with path/SHA/lifecycle,
+        Eden snapshot hash,
+        agent/workflow lifecycle,
+        shadow trace,
+        MCP auth/readiness smoke,
+      ]
+    evidence:
+      [
+        supabase/functions/eden-runtime/index.ts,
+        supabase/functions/eden-sync/index.ts,
+        supabase/functions/eden-embedding-worker/index.ts,
+        docs/eden/evidence/full-eden-under10/PR156-MCP-INTELLIGENCE-CORRECTION-20260821.json,
+        docs/eden/evidence/full-eden-under10/PR156-DEEP-FUNCTIONAL-AUDIT-20260819.json,
+      ]
+    posture: INTELLIGENCE_MATERIALIZED_LOCAL_MCP_RELEASE_AND_PROVIDER_GATES_PENDING
+  - key: operations
+    domain: operations
+    functions:
+      [
+        control tower,
+        pós-venda,
+        suporte,
+        cobrança operacional,
+        provider readiness,
+        handoffs,
+        capacidade,
+      ]
+    screens:
+      [
+        /operacao,
+        /operacao/pos-venda,
+        /operacao/suporte,
+        /operacao/cobranca,
+        /operacao/providers,
+        /operacao/handoffs,
+      ]
+    capabilities: [operations.read, support.read, billing.operations.read]
+    observe: [operations.control-tower, provider readiness, handoff state, queues]
+    adjust_commands:
+      [
+        operations.control-note.upsert,
+        operations.post-sale.upsert,
+        operations.support.upsert,
+        operations.billing.upsert,
+        operations.provider-readiness.upsert,
+        operations.handoff.upsert,
+      ]
+    execute: "workers and providers under policy, idempotency and UNKNOWN stop conditions"
+    verify: [Event Ledger, receipts, SLA/ownership, provider reconciliation, UNKNOWN resolution]
+    evidence:
+      [
+        src/pages/v11/OperatingHubPages.tsx,
+        src/pages/v11/OperatingDomainPages.tsx,
+        docs/eden/EDEN-EVA-DEEP-BUSINESS-OPERATING-SYSTEM-AUDIT-20260818.md,
+      ]
+    posture: IMPLEMENTED_OPERATING_WORKSPACES_EXTERNAL_EFFECTS_GOVERNED
+  - key: governance
+    domain: governance
+    functions:
+      [
+        policies,
+        rollout,
+        contracts,
+        data quality,
+        security,
+        reason codes,
+        evidence and Éden authority,
+      ]
+    screens:
+      [
+        /governanca,
+        /governanca/dados,
+        /governanca/seguranca,
+        /governanca/rollout,
+        /governanca/contratos,
+        /eden,
+      ]
+    capabilities: [governance.read, security.read, eden.read]
+    observe: [Eden snapshots, policy workspace, security findings, data quality records]
+    adjust_commands:
+      [
+        governance.policy-note.upsert,
+        governance.rollout-note.upsert,
+        governance.contract.upsert,
+        governance.data-quality.upsert,
+        governance.security-finding.upsert,
+      ]
+    execute: "Policy Arbiter and release/effect gates; no implicit activation"
+    verify:
+      [Eden lifecycle/provenance, Event Ledger, security evidence, rollout decision and release SHA]
+    evidence:
+      [
+        docs/eden/README.md,
+        docs/eden/EDEN-EVA-DEEP-BUSINESS-OPERATING-SYSTEM-AUDIT-20260818.md,
+        docs/eden/evidence/full-eden-under10/FINAL-STATE.json,
+      ]
+    posture: CANONICAL_GOVERNANCE_WITH_RELEASE_AND_EXTERNAL_GATES
+
+assisted_function_resolver:
+  purpose: >-
+    Busca C-Level orientada por intenção. A pessoa escreve o nome de uma função
+    ou problema; a EVA retorna o domínio canônico, tela, comando autorizado,
+    execução, verificação, status observado e evidência. A seleção abre a tela
+    correta e prepara a decisão; nunca dispara o comando sozinha.
+  input_examples:
+    - aquecimento de chip
+    - disparos
+    - pipelines
+    - aprovações
+    - MCP
+    - IA
+    - Academy
+  output_contract:
+    fields:
+      [
+        function_key,
+        matched_intent,
+        domain,
+        canonical_screen,
+        compatibility_routes,
+        observe,
+        decide,
+        adjust_command,
+        execute_gate,
+        verify,
+        posture,
+        evidence,
+        next_human_decision,
+      ]
+    status_vocabulary:
+      [
+        IMPLEMENTED,
+        READ_ONLY,
+        COMMAND_GOVERNED,
+        SHADOW,
+        FAKE,
+        DRY_RUN,
+        EFFECT_OFF,
+        RELEASE_PENDING,
+        EXTERNAL_GATE,
+        UNKNOWN,
+      ]
+    side_effects: false
+    auth: Supabase Auth + empresa/tenant/capability/RLS
+  source_precedence:
+    [
+      Eden canonical authority,
+      current code/routes,
+      migration/function inventory,
+      executed evidence,
+      inference,
+    ]
+  surfaces:
+    global_top_button: src/components/AppLayout.tsx
+    executive_cockpit: src/components/eva/CLevelOperatingMap.tsx
+  implementation_status: IMPLEMENTED_CAPABILITY_SCOPED_NAVIGATION_ONLY
+  mappings:
+    - intent: aquecimento de chip
+      aliases: [warmup, aquecer chip, conectar chip, WhatsApp warmup]
+      domain: conversations_channels
+      canonical_screen: /integracoes
+      compatibility_screen: /warmup
+      adjustment: chip-warmup
+      execution_gate: OUTBOUND_MESSAGES_ENABLED + provider credentials + user ownership
+      verify:
+        [
+          chip_warmups.status,
+          chip_warmup_provider_failed,
+          chip_warmup_connected,
+          warmup_simulation_completed,
+        ]
+      posture: EFFECT_OFF_UNLESS_EXPLICITLY_GATED
+    - intent: disparos
+      aliases: [blast, campanha, envio em massa, mensagens em lote, email campaign]
+      domain: conversations_channels
+      canonical_screen: /operacao
+      compatibility_screen: [/campaigns, /blasts, /emails]
+      adjustment: [start_blast_campaign, blast-start, email-campaigns]
+      execution_gate: consent/suppression + destination reservation + provider/effect switch
+      verify: [blast_delivery_attempts, delivery_unknown, provider_message_id, campaign state]
+      posture: IMPLEMENTED_QUEUE_GOVERNED_REAL_SEND_OFF_BY_DEFAULT
+    - intent: pipelines
+      aliases: [pipeline comercial, funil, etapas, inbound lead]
+      domain: commercial
+      canonical_screen: /crm
+      compatibility_screen: [/crm/meu-dia, /crm/clientes, /crm/configuracoes]
+      adjustment: [crm.configuration.upsert, crm-inbound-lead, erp-crm-command]
+      execution_gate: tenant CRM context + queue/stage + suppression + ERP effect gate
+      verify: [crm_lead_audit_events, crm_lead_intake_queues, ERP outbox receipt]
+      posture: IMPLEMENTED_COMMAND_AND_QUEUE_GOVERNED
+    - intent: aprovações
+      aliases: [aprovar, aprovação financeira, maker checker, decisão pendente]
+      domain: cockpit
+      canonical_screen: /cockpit
+      compatibility_screen: /financeiro/operacao/aprovacoes
+      adjustment: [eva_command_submit, eva_command_approve, finance.close-note.upsert]
+      execution_gate: role/capability + maker-checker + policy + reason code
+      verify: [command status, Event Ledger, approval receipt, reconciliation]
+      posture: COMMAND_GOVERNED
+    - intent: MCP
+      aliases: [Model Context Protocol, conectar GPT, ferramentas da IA, conector Codex]
+      domain: integrations_technology
+      canonical_screen: /integracoes/mcp
+      compatibility_screen: /connect
+      adjustment: eva_mcp_tool_policy_upsert
+      execution_gate: OAuth bearer + RLS + tool policy + tenant/product capability
+      verify:
+        [
+          /.well-known/oauth-protected-resource,
+          /.mcp/list-tools 401 without bearer,
+          authenticated tool smoke,
+        ]
+      posture: LOCAL_READ_MCP_READY_PRODUCTION_SETTING_AND_AUTHENTICATED_SMOKE_PENDING
+    - intent: IA
+      aliases: [inteligência artificial, Éden, agentes, automação, workflow, orquestra]
+      domain: intelligence_ai
+      canonical_screen: /eden
+      compatibility_screen:
+        [/ajuste-ia, /agentes/factory, /agentes/workflows, /agentes/orquestra, /reports/ai]
+      adjustment:
+        [
+          eva_agent_version_create,
+          eva_agent_version_transition,
+          eva_workflow_version_create,
+          eva_workflow_version_publish,
+          eva_workflow_run_start,
+        ]
+      execution_gate: lifecycle + policy + mode (READ/DRY_RUN/SHADOW/FAKE/CANARY/ACTIVE) + effect switch
+      verify:
+        [
+          source refs,
+          snapshot hash,
+          shadow trace,
+          workflow run status,
+          model usage/cost when available,
+        ]
+      posture: READ_AND_SHADOW_MATERIALIZED_EXTERNAL_EFFECTS_OFF
+    - intent: Academy
+      aliases: [treinamento, curso, progresso, certificação, capability por aprendizado]
+      domain: people_users
+      canonical_screen: /academy
+      compatibility_screen: /academy
+      adjustment: [eva_academy_enroll, eva_academy_complete_lesson, eva_academy_issue_certification]
+      execution_gate: same Supabase Auth + learner ownership + gestor autorizado para capability grant
+      verify: [progress, score, certification status, capability grant audit]
+      posture: NATIVE_FLOW_IMPLEMENTED_EXTERNAL_SSO_NOT_REQUIRED
+
+gaps_and_next_ui_adjustments:
+  - id: CLEVEL-IA-001
+    gap: Closed in the current implementation. The cockpit and global executive header now render the assisted resolver and the cockpit exposes a governed adjustment form.
+    target: Keep command confirmation inside each domain screen and add Product Registry adjustment only after a governed command/RPC exists.
+    no_effects: true
+  - id: CLEVEL-PRODUCT-001
+    gap: Product Operating System reads Product Registry but its adjustment command is not surfaced in the page.
+    target: Add governed Product Registry adjustment path with policy, version and receipt; never direct browser table writes.
+    no_effects: true
+  - id: CLEVEL-NAV-001
+    gap: Production evidence still describes legacy/V11 double navigation until the exact consolidated release is deployed and smoke-tested.
+    target: one global hub authority, preserve compatibility URLs, visible Éden for admin/c_level.
+    no_effects: true
+  - id: MCP-RELEASE-001
+    gap: Local authenticated read MCP is implemented and validated; production requires MCP_ENABLED=true, exact release, and authenticated delegated-token smoke.
+    target: governed release only; do not label GPT/ChatGPT/Codex live without external consent and handshake evidence.
+    no_effects: true
+
+non_negotiables:
+  preserve:
+    [
+      Supabase Auth,
+      RLS,
+      tenant isolation,
+      Finance V11 single ledger,
+      CRM canonical identity,
+      Eden canonical truth,
+      W0 live effect posture,
+    ]
+  forbidden:
+    [
+      generic SQL via MCP,
+      service_role in browser,
+      automatic provider activation,
+      real payments,
+      real payouts,
+      real settlement,
+      blind UNKNOWN retry,
+      second auth,
+      second CRM,
+      second ledger,
+      undocumented production deploy,
+    ]
+  external_effects: false
+  production_claim: "This specification is a reviewed operating-model contract, not production proof or a go-live authorization."

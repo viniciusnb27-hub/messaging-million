@@ -1,0 +1,10 @@
+:root {
+  --eva-background: 0 0% 100%;
+  --eva-foreground: 222 47% 11%;
+  --eva-primary: 225 70% 51%;
+  --eva-primary-foreground: 0 0% 100%;
+  --eva-muted: 220 14% 96%;
+  --eva-muted-foreground: 220 9% 46%;
+  --eva-border: 220 13% 91%;
+  --eva-radius: 0.75rem;
+}

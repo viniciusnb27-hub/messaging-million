@@ -1,0 +1,10 @@
+[Unit]
+Description=Run EVA blast scheduler every minute
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+Persistent=true
+Unit=eva-blast.service
+
+[Install]
+WantedBy=timers.target

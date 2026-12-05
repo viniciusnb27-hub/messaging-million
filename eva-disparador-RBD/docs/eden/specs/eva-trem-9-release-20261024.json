@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-9-RELEASE-20261024",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-24",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_9_20261024",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261024270300_eva_clinic_lsx_patient_import.sql",
+        "20261024270400_eva_campaign_launch_control.sql",
+        "20261024270500_eva_patient_plan_upgrade_prorata.sql",
+        "20261024270600_eva_patient_plan_annual.sql",
+        "20261024270700_eva_patient_registration_refusal_reason.sql",
+        "20261024270800_eva_c_level_system_health.sql",
+        "20261024270900_eva_saude_falhas_edges_alerta.sql",
+        "20261025100000_eva_history_preserve_commercial.sql",
+        "20261025100100_eva_message_attribution.sql",
+        "20261025100200_eva_conversation_outcomes.sql",
+        "20261025120100_eva_chip_router_otp_conversa.sql",
+        "20261025130000_eva_customer_ficha360.sql",
+        "20261025150000_eva_billing_dunning_retention.sql",
+        "20261025170000_eva_cockpit_snapshot.sql",
+        "20261025180000_eva_conversation_insights.sql"
+      ],
+      "edgeFunctions": [
+        "asaas-payment-inbox-worker",
+        "blast-processor",
+        "eva-clinic-emergency-session",
+        "eva-clinic-lsx-patient-import-worker",
+        "eva-clinic-readiness",
+        "eva-conversation-insights",
+        "eva-patient-plan-checkout",
+        "eva-patient-self-registration-complete",
+        "eva-patient-self-registration-start",
+        "eva-system-health-alert",
+        "process-message"
+      ],
+      "application": true,
+      "rule": "Ninth release train, from main 037a1591 (#766, train 8). PRs in merge order: #750 (LSX -> EVA patient import with an auditable binding and a periodic worker, eva.clinic_lsx_import off), #749 (deterministic SPIN routing of the receptive funnel + simulated conversation battery), #754 (owner approves and launches campaigns, pre-dispatch check, live panel and chip QR), #757 (patient portal: emergency care in one tap, lean home, two paths), #759 (MobiMedical upgrade at any time with a prorated value, flag off), #764 (annual plan with 20% off on purchase and renewal, flag off, built on #759), #761 (patient sign-up and login without friction or silent errors), #762 (sign-up refusal reason kept in the database through a separate service-role read; registration_reserve unchanged; an existing account goes to login), #760 (EVA Flow system health with the last 24 h of failures and an owner alert, off) and #756 (homolog publicar_web reaches the VPS like production). Migrations were renumbered after 20261024270200 (train 8): 20261024270300 (#750, was 20261024270000), 20261024270400 (#754, was 20261024271500), 20261024270500 (#759, was 20261024270000), 20261024270600 (#764, was 20261024270100), 20261024270700 (#762, was 20261024270000), 20261024270800 and 20261024270900 (#760, were 20261021300000 and 20261024290000). Single train (owner, 25/10): front PRs that were green joined after #756, each with its own 20261025* migration band: #767 (history and conversation outcome, 20261025100000..100200), #772 (customer 360 sheet, 20261025130000), #771 (OTP on the conversation chip, 20261025120100), #774 (billing dunning and retention, 20261025150000), #776 (P.A. adoption of an existing LSX CPF, Edge only), #778 (weekly conversation analysis on top of #767, 20261025180000, Edge eva-conversation-insights) and #779 (executive cockpit, 20261025170000). #769 and #777 stayed out (red CI). Migrations apply in timestamp order; then the listed Edge Functions; then the application. scripts/eden/check-trem-unico-release-scope.mjs --scope eva_trem_9_20261024 fails when main or production has a migration or a changed Edge Function outside this scope. Every behaviour that can reach a provider stays behind its existing default-off flag; this release turns none of them on. No secret, runtime environment, DNS, scheduler or billing mutation. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization from the owner."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "037a1591bb956573d266cfc30e101a57fe373910",
+    "rule": "main after #766 (037a1591); production is expected to carry every migration up to 20261024270200 (train 8) before this train's preview. Every migration added to main after it must be in this scope, and every Edge Function whose static import closure changed after it must be in edgeFunctions or in edgeFunctionsDeferred with a reason. With the production history, a baseline migration at or after outOfOrderSince that production lacks is an error. forbiddenMigrations are never in the scope and the check fails while main has them.",
+    "renumbered": {},
+    "outOfOrderSince": "20261016000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) waits for owner review"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 is built on #706 and waits with it"
+      }
+    ]
+  },
+  "pullRequests": {
+    "clinica": [750],
+    "whatsapp": [749, 754, 771],
+    "portal": [757, 761, 762, 776],
+    "planos": [759, 764],
+    "observabilidade": [760],
+    "deploy": [756],
+    "crm": [767, 772, 778],
+    "financeiro": [774],
+    "executivo": [779]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://paciente.yattatecnologia.com/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://paciente.yattatecnologia.com/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_9_20261024": {
+      "memberDomains": [
+        "eva_clinic_lsx_patient_import_20261024",
+        "eva_campaign_launch_control_20261024",
+        "eva_patient_plan_upgrade_prorata_20261024",
+        "eva_patient_plan_annual_20261024",
+        "patient_registration_refusal_reason_20261024",
+        "eva_saude_sistema_falhas_20261024",
+        "eva_frente1_historico_resultado_20261025",
+        "eva_customer_ficha360_20261025",
+        "eva_chip_router_otp_conversa_20261025",
+        "eva_billing_dunning_retention_20261025",
+        "eva_cockpit_snapshot_20261025",
+        "eva_frente9_analise_semanal_20261025"
+      ],
+      "migrationsPrefix": [
+        "20261024270300",
+        "20261024270400",
+        "20261024270500",
+        "20261024270600",
+        "20261024270700",
+        "20261024270800",
+        "20261024270900",
+        "20261025100000",
+        "20261025100100",
+        "20261025100200",
+        "20261025120100",
+        "20261025130000",
+        "20261025150000",
+        "20261025170000",
+        "20261025180000"
+      ],
+      "migrations": [
+        "20261024270300_eva_clinic_lsx_patient_import.sql",
+        "20261024270400_eva_campaign_launch_control.sql",
+        "20261024270500_eva_patient_plan_upgrade_prorata.sql",
+        "20261024270600_eva_patient_plan_annual.sql",
+        "20261024270700_eva_patient_registration_refusal_reason.sql",
+        "20261024270800_eva_c_level_system_health.sql",
+        "20261024270900_eva_saude_falhas_edges_alerta.sql",
+        "20261025100000_eva_history_preserve_commercial.sql",
+        "20261025100100_eva_message_attribution.sql",
+        "20261025100200_eva_conversation_outcomes.sql",
+        "20261025120100_eva_chip_router_otp_conversa.sql",
+        "20261025130000_eva_customer_ficha360.sql",
+        "20261025150000_eva_billing_dunning_retention.sql",
+        "20261025170000_eva_cockpit_snapshot.sql",
+        "20261025180000_eva_conversation_insights.sql"
+      ],
+      "edgeFunctions": [
+        "asaas-payment-inbox-worker",
+        "blast-processor",
+        "eva-clinic-emergency-session",
+        "eva-clinic-lsx-patient-import-worker",
+        "eva-clinic-readiness",
+        "eva-conversation-insights",
+        "eva-patient-plan-checkout",
+        "eva-patient-self-registration-complete",
+        "eva-patient-self-registration-start",
+        "eva-system-health-alert",
+        "process-message"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Preview reconciles exactly the forward migrations of the member domains of the backend package, which must equal the list above. Apply only after exact-SHA successful main CI, a clean preview receipt and separate owner production authorization; the apply run applies the migrations, deploys the listed Edge Functions and the application, then runs the post-deploy checks. No provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

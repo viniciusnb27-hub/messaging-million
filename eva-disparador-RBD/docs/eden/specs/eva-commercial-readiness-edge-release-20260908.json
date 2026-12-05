@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-COMMERCIAL-READINESS-EDGE-RELEASE-20260908",
+  "status": "PACKAGED_NOT_ACTIVATED",
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactShaRequired": true,
+    "providerActivationForbidden": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true
+  },
+  "domains": {
+    "commercial_readiness": {
+      "state": "PACKAGED_NOT_ACTIVATED",
+      "edgeFunctions": ["blast-processor", "eva-finance-sale-preparation"],
+      "externalEffects": false,
+      "rule": "Publish accurate delivered/replied counters and the authenticated native draft-sale adapter. Runtime scope activation is a separate approved command. No charge, payment, entitlement, patient or clinical session is created by this release."
+    }
+  }
+}

@@ -1,0 +1,5 @@
+codigo_familia;nome;cpf;data_nascimento;parentesco;cobertura_funeral;cobertura_telemedicina;data_inclusao;observacoes
+FAM-001;Marcos Exemplo;634.029.187-22;20/08/1966;CONJUGE;SIM;SIM;10/01/2023;
+FAM-001;Julia Exemplo;;14/02/2015;FILHA;SIM;NAO;10/01/2023;Criança sem CPF: deixe a coluna cpf em branco
+FAM-002;Helena Exemplo;702.815.394-05;02/09/1945;CONJUGE;SIM;NAO;05/06/2021;
+FAM-003;Pedro Exemplo;158.370.246-62;30/05/2005;FILHO;SIM;NAO;15/03/2024;

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "tenantSlug",
+    "status",
+    "funeral",
+    "telemedicine",
+    "commission",
+    "split",
+    "productionBlocked"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "tenantSlug": {
+      "type": "string"
+    },
+    "status": {
+      "enum": ["DRAFT", "APPROVED", "RETIRED"]
+    },
+    "effectiveFrom": {
+      "type": ["string", "null"]
+    },
+    "funeral": {
+      "type": "object"
+    },
+    "telemedicine": {
+      "type": "object"
+    },
+    "commission": {
+      "type": "object"
+    },
+    "split": {
+      "type": "object"
+    },
+    "productionBlocked": {
+      "type": "boolean"
+    }
+  }
+}

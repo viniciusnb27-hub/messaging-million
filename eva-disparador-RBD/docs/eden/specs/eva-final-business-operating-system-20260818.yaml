@@ -1,0 +1,287 @@
+schema_version: 13
+id: EVA-FINAL-BUSINESS-OPERATING-SYSTEM-20260818
+status: SOLE_FINAL_MACHINE_EXECUTION_AUTHORITY
+authority: docs/eden/EDEN-EVA-FINAL-BUSINESS-OPERATING-SYSTEM-20260818.md
+canonical_runner: scripts/eden/eva-final-business-operating-system.sh
+detailed_runner: scripts/eden/eva-final-implementation-all-in.sh
+ci_quality_runner: scripts/eden/eva-ci-quality-storm-remediation.sh
+ci_secret_scan_runner: scripts/eden/eva-ci-secret-scan-reconciliation.sh
+coordinator: terra
+goal: EVA_FINAL_BUSINESS_OPERATING_SYSTEM_READY_FOR_REAL_TESTS
+
+precedence:
+  this_manifest_over:
+    - docs/eden/specs/eva-final-implementation-all-in-20260818.yaml
+    - docs/eden/specs/eva-final-business-operating-system-overlay-20260818.yaml
+    - docs/eden/specs/eva-clevel-unified-operating-experience-20260821.yaml
+    - docs/eden/specs/eva-clevel-eden-mcp-under30-prebuild-20260821.yaml
+    - docs/eden/specs/eva-functional-control-surfaces-20260818.yaml
+    - docs/eden/specs/eva-final-business-rules-20260818.yaml
+    - docs/eden/specs/eva-strategy-portfolio-growth-contracts-20260818.yaml
+    - docs/eden/specs/eva-final-code-execution-map-20260818.yaml
+    - docs/eden/specs/eva-final-navigation-matrix-20260818.yaml
+    - docs/eden/specs/eva-ci-quality-storm-remediation-20260818.yaml
+    - docs/eden/specs/eva-ci-secret-scan-historical-finding-20260818.yaml
+    - docs/eden/specs/eva-chat-archive-handoff-ready-20260818.yaml
+    - docs/eden/specs/lsx-telemedicina-commercial-legal-financial-20260819.yaml
+    - docs/eden/specs/eva-brasilapi-trusted-public-data-20260821.yaml
+  conflict_rule: deny_and_report_no_go_scope_conflict
+
+mandatory_components:
+  detailed_execution_manifest: docs/eden/specs/eva-final-implementation-all-in-20260818.yaml
+  business_operating_system_overlay: docs/eden/specs/eva-final-business-operating-system-overlay-20260818.yaml
+  clevel_unified_experience_authority: docs/eden/EDEN-EVA-CLEVEL-UNIFIED-OPERATING-EXPERIENCE-20260821.md
+  clevel_unified_experience_manifest: docs/eden/specs/eva-clevel-unified-operating-experience-20260821.yaml
+  clevel_eden_mcp_under30_authority: docs/eden/EDEN-EVA-CLEVEL-EDEN-MCP-UNDER30-PREBUILD-20260821.md
+  clevel_eden_mcp_under30_manifest: docs/eden/specs/eva-clevel-eden-mcp-under30-prebuild-20260821.yaml
+  clevel_eden_mcp_active_handoff: docs/eden/EDEN-EVA-CLEVEL-EDEN-MCP-UNDER30-CODEX-EXECUTION-PROMPT-20260821.md
+  clevel_eden_mcp_fact_pack: docs/eden/evidence/clevel-unified-experience/CLEVEL-EDEN-MCP-PRECOMPUTED-FACT-PACK-20260821.json
+  business_rules: docs/eden/specs/eva-final-business-rules-20260818.yaml
+  functional_ui_manifest: docs/eden/specs/eva-functional-control-surfaces-20260818.yaml
+  strategy_portfolio_growth_contracts: docs/eden/specs/eva-strategy-portfolio-growth-contracts-20260818.yaml
+  code_execution_map: docs/eden/specs/eva-final-code-execution-map-20260818.yaml
+  frontend_mutation_audit: docs/eden/EDEN-EVA-FRONTEND-MUTATION-AUDIT-20260818.md
+  navigation_matrix: docs/eden/specs/eva-final-navigation-matrix-20260818.yaml
+  ci_quality_storm_remediation: docs/eden/specs/eva-ci-quality-storm-remediation-20260818.yaml
+  ci_secret_scan_reconciliation: docs/eden/specs/eva-ci-secret-scan-historical-finding-20260818.yaml
+  archive_handoff_manifest: docs/eden/specs/eva-chat-archive-handoff-ready-20260818.yaml
+  production_cache: docs/eden/EDEN-EVA-PRODUCTION-EXECUTION-CACHE-20260818.md
+  launch_pack: docs/eden/EDEN-EVA-FINAL-EXECUTION-LAUNCH-PACK-20260818.md
+  archive_handoff: docs/eden/EDEN-EVA-CHAT-ARCHIVE-HANDOFF-READY-20260818.md
+  finance_contract: docs/eden/EDEN-EVA-FINANCE-CONTROL-MODEL-FINAL-20260818.md
+  security_contract: docs/eden/EDEN-EVA-SECURITY-AND-TRUST-FINAL-20260818.md
+  business_os_audit: docs/eden/EDEN-EVA-DEEP-BUSINESS-OPERATING-SYSTEM-AUDIT-20260818.md
+  strategy_contract: docs/eden/EDEN-EVA-STRATEGY-PORTFOLIO-GROWTH-CONTRACTS-20260818.md
+  code_execution_contract: docs/eden/EDEN-EVA-CODE-EXECUTION-MAP-20260818.md
+  navigation_contract: docs/eden/EDEN-EVA-FINAL-NAVIGATION-MATRIX-20260818.md
+  ci_quality_storm_contract: docs/eden/EDEN-CI-QUALITY-STORM-REMEDIATION-20260818.md
+  ci_secret_scan_contract: docs/eden/EDEN-CI-SECRET-SCAN-HISTORICAL-FINDING-20260818.md
+  eden_runtime_brain_authority: docs/eden/EDEN-EVA-BRAIN-UNDER5-PROJECT-20260818.md
+  eden_runtime_brain_manifest: docs/eden/specs/eva-eden-brain-under5-20260818.json
+  eden_runtime_brain_handoff: docs/eden/EDEN-EVA-BRAIN-UNDER5-CODEX-EXECUTION-PROMPT-20260818.md
+  lsx_telemedicine_legal_financial_authority: docs/eden/juridico/EDEN-JURIDICO-LSX-TELEMEDICINA-20260819.md
+  lsx_telemedicine_machine_contract: docs/eden/specs/lsx-telemedicina-commercial-legal-financial-20260819.yaml
+  trusted_public_data_authority: docs/eden/EDEN-EVA-BRASILAPI-TRUSTED-PUBLIC-DATA-20260821.md
+  trusted_public_data_machine_contract: docs/eden/specs/eva-brasilapi-trusted-public-data-20260821.yaml
+  trusted_public_data_codex_handoff: docs/eden/EDEN-EVA-BRASILAPI-CODEX-EXECUTION-PROMPT-20260821.md
+
+scope_merge:
+  strategy: union_all_mandatory_components
+  never_drop_for_speed: true
+  external_gate_does_not_remove_internal_code_control_ui_tests: true
+  remaining_internal_functional_backlog_target: 0
+
+agent_roles:
+  terra:
+    role: sole_coordinator
+    responsibilities:
+      [
+        capture_once_fact_pack,
+        dependency_graph,
+        path_ownership,
+        migration_timestamps,
+        barriers,
+        merge_queue,
+        aggregate_qa,
+        evidence,
+        final_eden_state,
+      ]
+  luna:
+    role: parallel_implementation_lanes
+    responsibilities:
+      [
+        implement_owned_domains,
+        reuse_first,
+        selective_harvest,
+        directed_tests,
+        no_global_rediscovery,
+      ]
+  sol:
+    role: independent_review_only
+    allowed_reviews:
+      [
+        design_system,
+        information_architecture,
+        accessibility,
+        critical_user_experience,
+        auth_sso,
+        rls_tenancy,
+        security_definer,
+        privacy,
+        command_event_authority,
+        mcp_trust,
+        policy_precedence,
+        dispatch_effects,
+        finance_double_spend_close_distribution,
+        incident_restore,
+      ]
+    prohibited:
+      [
+        routine_feature_implementation,
+        duplicate_coordination,
+        reopening_frozen_business_rules_without_evidence,
+      ]
+
+required_outcomes:
+  - SINGLE_CONTEXT_ENGINE
+  - SINGLE_COMMAND_BUS
+  - SINGLE_EVENT_LEDGER
+  - SINGLE_REASON_CODE_REGISTRY
+  - SINGLE_IDENTITY_AUTHORITY
+  - SINGLE_CRM_CUSTOMER_IDENTITY
+  - SINGLE_FINANCE_LEDGER
+  - SINGLE_POLICY_ENGINE
+  - SINGLE_DISPATCH_AUTHORITY
+  - SINGLE_MCP_CONTROL_PLANE
+  - SINGLE_PRODUCT_AUTHORITY
+  - CUSTOMER360_READY
+  - UNIVERSAL_SEARCH_COMMAND_PALETTE_READY
+  - ACTION_CENTER_NOTIFICATION_READY
+  - WORKFLOW_STUDIO_READY
+  - AGENT_FACTORY_VERSIONED_READY
+  - CONTROL_TOWER_READY
+  - CUSTOMER_SUCCESS_SUPPORT_BILLING_READY
+  - STRATEGY_PORTFOLIO_PROJECTS_READY
+  - ACQUISITION_CONTENT_EXPERIMENTS_READY
+  - CONTRACTS_OBLIGATIONS_READY
+  - FINANCE_CLOSE_INTERCOMPANY_PLANNING_READY
+  - FINANCE_EXPENSE_ASSET_ALLOCATION_CONTROLS_READY
+  - SECURITY_CENTER_READY
+  - CODE_EXECUTION_PATHS_RECONCILED
+  - FRONTEND_MUTATIONS_INVENTORIED_AND_GOVERNED
+  - FINAL_NAVIGATION_GROUPED_BY_BUSINESS_HUBS
+  - CLEVEL_SIX_SPACE_NAVIGATION_READY
+  - CLEVEL_MAX_TWO_REQUIRED_NAVIGATION_LEVELS
+  - CLEVEL_INFORMATION_TO_DECISION_CONTRACT_READY
+  - CLEVEL_ENTITY_360_INTERACTION_READY
+  - CLEVEL_SETTINGS_OWNED_BY_DOMAIN_OR_ENTITY
+  - CLEVEL_INTEGRATION_360_READY
+  - CLEVEL_EDEN_CONTEXT_PANEL_READY
+  - CLEVEL_EDEN_MCP_UNDER30_PREBUILD_SEALED
+  - EDEN_REAL_DATA_OPERATIONAL
+  - EDEN_MAIN_SYNC_PROVEN
+  - EDEN_SOURCE_PROVENANCE_PROVEN
+  - EDEN_CONTEXTUAL_OPERATIONAL
+  - MCP_GOVERNED_OPERATIONAL
+  - MCP_READ_PACK_READY
+  - MCP_COMMAND_ONLY_PACK_READY
+  - EDEN_MCP_CONTEXT_INTEGRATED
+  - MCP_EXTERNAL_EFFECTS_FALSE
+  - ALL_EXISTING_ROUTES_CLASSIFIED
+  - NO_DUPLICATE_VISUAL_AUTHORITY
+  - NO_PASSIVE_DATA_ONLY_CLEVEL_CONTROL_SURFACE
+  - SENSITIVE_BROWSER_WRITES_MIGRATED_TO_COMMANDS
+  - QUALITY_AND_STAGING_STORM_CONTAINED
+  - FORMAT_CHECK_GREEN
+  - STALE_RUNS_CANCELLED
+  - FULL_QUALITY_PIPELINE_UNBLOCKED
+  - CI_REMEDIATION_CONTRACT_GOVERNED
+  - CONTINUOUS_EDEN_FORMAT_GUARD_ACTIVE
+  - EDEN_FORMAT_REPAIR_SCOPED_NOOP_SAFE
+  - GITLEAKS_HISTORICAL_FALSE_POSITIVE_RECONCILED
+  - SECRET_SCAN_POLICY_NOT_WEAKENED
+  - HISTORICAL_TRIGGER_NO_LONGER_REPRODUCES
+  - FULL_SECRET_SCAN_REMAINS_FAIL_CLOSED
+  - FULL_QUALITY_PIPELINE_GREEN
+  - CHAT_ARCHIVE_HANDOFF_READY
+  - EDEN_SELF_CONTAINED
+  - EDEN_RUNTIME_BRAIN_READY_FOR_REAL_TESTS
+  - EDEN_UI_READY
+  - EDEN_GIT_SYNC_READY
+  - EDEN_HYBRID_SEARCH_READY
+  - EDEN_CONTEXT_SNAPSHOT_READY
+  - EDEN_RUNTIME_OBSERVER_READY
+  - EDEN_SIMULATOR_DRY_RUN_READY
+  - MCP_INTERNAL_LIVE_HEALTHY
+  - MCP_NOTION_LIVE_GOVERNED
+  - MCP_CHATGPT_LIVE_GOVERNED
+  - MCP_CODEX_LIVE_GOVERNED
+  - FUNCTIONAL_WORKSPACES_READY
+  - LSX_TELEMEDICINE_CONTRACT_COST_ACCESS_GOVERNED
+  - EVA_TRUSTED_PUBLIC_DATA_GATEWAY_READY
+  - BRASILAPI_PROVIDER_READY
+  - PUBLIC_DATA_PROVENANCE_READY
+  - PUBLIC_DATA_CACHE_RESILIENCE_READY
+  - BUSINESS_CALENDAR_PUBLIC_FACTS_READY
+  - GEO_CONTEXT_PUBLIC_FACTS_READY
+  - CRM_COMPANY_ENRICHMENT_READY
+  - FINANCE_PUBLIC_REFERENCE_DATA_READY
+  - INTEGRATION_CONTROL_CENTER_PUBLIC_DATA_READY
+  - PUBLIC_DATA_LAB_FIXTURES_READY
+  - EXTERNAL_GATES_EXPLICIT
+
+execution:
+  mode: one_unified_execution
+  coordinator: terra
+  shared_fact_pack: capture_once
+  code_execution_map: consume_before_lane_edit
+  frontend_mutation_audit: consume_before_frontend_mutation_work
+  navigation_matrix: consume_before_route_or_sidebar_edit
+  clevel_unified_experience: consume_before_any_clevel_shell_navigation_or_workspace_edit
+  clevel_unified_experience_machine_contract: docs/eden/specs/eva-clevel-unified-operating-experience-20260821.yaml
+  clevel_eden_mcp_under30_machine_contract: docs/eden/specs/eva-clevel-eden-mcp-under30-prebuild-20260821.yaml
+  clevel_eden_mcp_active_handoff: docs/eden/EDEN-EVA-CLEVEL-EDEN-MCP-UNDER30-CODEX-EXECUTION-PROMPT-20260821.md
+  clevel_eden_mcp_fact_pack: docs/eden/evidence/clevel-unified-experience/CLEVEL-EDEN-MCP-PRECOMPUTED-FACT-PACK-20260821.json
+  clevel_route_function_parity_ledger_required_before_visual_removal: true
+  clevel_under30_final_execution_target_minutes: 30
+  clevel_under30_clock_starts_only_after_prebuild_sealed: true
+  clevel_under30_scope_reduction_for_time_forbidden: true
+  eden_real_data_and_mcp_same_execution_required: true
+  pr156_pr166_pr167_reuse_only: true
+  archive_handoff: consume_before_chat_archive_or_new_session
+  ci_quality_preflight: mandatory_before_check_or_launch
+  ci_secret_scan_preflight: mandatory_before_check_or_launch
+  eden_runtime_brain_preflight: mandatory_before_real_tests
+  trusted_public_data_preflight: mandatory_before_real_tests
+  eden_runtime_brain_runner: scripts/eden/eva-eden-brain-under5.sh
+  eden_runtime_brain_remote_apply: selective_migrations_only_no_db_push
+  continuous_eden_format_guard: mandatory_on_every_canonical_docs_push
+  format_repair_noop_semantics: scoped_diff_with_outside_baseline_fingerprint
+  stale_branch_global_merge: forbidden
+  selective_harvest: required
+  hotspot_merges: serial
+  lanes_parallel_where_independent: true
+  qa_aggregate_before_final_state: true
+
+completion:
+  success_state: EVA_FINAL_BUSINESS_OPERATING_SYSTEM_READY_FOR_REAL_TESTS
+  compatible_parent_state: EVA_FINAL_RUNTIME_READY_FOR_REAL_TESTS
+  forbidden_aliases: [PRODUCTION_READY, GO_LIVE, PRODUCTION_PROVED]
+  chat_dependency_after_archive: NONE
+  clevel_unified_experience_required: true
+  clevel_unified_experience_feature_flag_required: eva.clevel_unified_shell
+  clevel_unified_experience_internal_canary_before_release: true
+  clevel_eden_mcp_under30_prebuild_required: true
+  clevel_eden_mcp_under30_preconditions_required: true
+  eden_real_data_operational_required: true
+  mcp_read_pack_required: true
+  mcp_command_only_pack_required: true
+  mcp_command_only_external_effects: false
+  eden_mcp_context_integration_required: true
+  eden_runtime_brain_required: true
+  eden_runtime_brain_allowed_modes: [READ, OBSERVE, SHADOW, DRY_RUN]
+  eden_runtime_brain_external_effects: false
+  trusted_public_data_required: true
+  trusted_public_data_external_effects: read_only_public_data
+  remaining_internal_functional_backlog_target: 0
+  remaining_strategy_execution_gap_target: 0
+  remaining_acquisition_governance_gap_target: 0
+  remaining_contract_obligation_gap_target: 0
+  remaining_code_rediscovery_target: 0
+  remaining_sensitive_direct_browser_writes_target: 0
+  remaining_unclassified_routes_target: 0
+  remaining_duplicate_visual_authorities_target: 0
+  remaining_passive_data_only_clevel_control_surfaces_target: 0
+  remaining_unowned_business_settings_target: 0
+  remaining_fragmented_integration_control_surfaces_target: 0
+  remaining_mcp_required_tool_pack_gaps_target: 0
+  remaining_eden_real_data_provenance_gaps_target: 0
+  remaining_ci_format_failures_target: 0
+  remaining_redundant_active_runs_per_ref_target: 0
+  remaining_false_outside_scope_repair_failures_target: 0
+  remaining_unreconciled_secret_scan_findings_target: 0
+  broad_secret_scan_allowlists_target: 0
+  exact_historical_gitleaks_ignore_entries_target: 2
+  continuous_eden_format_guard_required: true
+  scoped_format_repair_noop_required: true
+  allowed_remaining_classes: [EXTERNAL_GATE, REAL_TEST, EXPLICIT_PRODUCT_OR_SECURITY_DECISION]

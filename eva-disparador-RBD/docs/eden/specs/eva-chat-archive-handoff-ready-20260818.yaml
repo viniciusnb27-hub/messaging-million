@@ -1,0 +1,61 @@
+schema_version: 1
+id: EVA-CHAT-ARCHIVE-HANDOFF-READY-20260818
+status: CHAT_ARCHIVE_SAFE_EXECUTION_HANDOFF
+authority: docs/eden/EDEN-EVA-CHAT-ARCHIVE-HANDOFF-READY-20260818.md
+parent_authority: docs/eden/EDEN-EVA-FINAL-BUSINESS-OPERATING-SYSTEM-20260818.md
+
+archive:
+  chat_dependency_after_archive: NONE
+  eden_self_contained: true
+  archive_safe_when_superior_gate_green: true
+  next_action: EXECUTE
+
+entrypoint:
+  check: bash scripts/eden/eva-final-business-operating-system.sh check
+  launch: EVA_FINAL_PRODUCTION_CAPTURED=1 EVA_FINAL_AUTHORITIES_RECONCILED=1 bash scripts/eden/eva-final-business-operating-system.sh launch
+  launch_flags_require_evidence: true
+
+read_order:
+  - AGENTS.md
+  - docs/eden/EDEN-EVA-CANONICAL-EXECUTION-INDEX-20260817.md
+  - docs/eden/EDEN-EVA-FINAL-BUSINESS-OPERATING-SYSTEM-20260818.md
+  - docs/eden/specs/eva-final-business-operating-system-20260818.yaml
+  - all_mandatory_components
+  - docs/eden/EDEN-EVA-PRODUCTION-EXECUTION-CACHE-20260818.md
+  - docs/eden/EDEN-EVA-FINAL-EXECUTION-LAUNCH-PACK-20260818.md
+  - docs/eden/EDEN-EVA-CHAT-ARCHIVE-HANDOFF-READY-20260818.md
+
+execution:
+  mode: ONE_UNIFIED_EXECUTION
+  no_relearning: true
+  capture_volatile_production_once: true
+  selective_harvest_only: true
+  stale_global_merge: false
+  parallel_lunas: true
+  serial_hotspots: [H1, H2, H3, H4, H5, H6, H7]
+  coordinator: terra
+  sol_role: independent_design_security_review_only
+
+final_target:
+  state: EVA_FINAL_BUSINESS_OPERATING_SYSTEM_READY_FOR_REAL_TESTS
+  production_alias_forbidden: true
+  remaining_internal_functional_backlog_target: 0
+  remaining_generic_control_surfaces_target: 0
+  remaining_sensitive_browser_writes_target: 0
+
+allowed_remaining_classes:
+  - EXTERNAL_GATE
+  - REAL_TEST
+  - EXPLICIT_PRODUCT_OR_SECURITY_DECISION
+
+external_effects:
+  default: FAIL_CLOSED
+  require_separate_go: true
+
+completion_proof:
+  superior_gate_green: required
+  build_typecheck_lint_format: required
+  migrations_pgtap: required
+  negative_and_e2e_tests: required
+  mcp_notion_chatgpt_codex_smokes: required
+  final_sha_readyz_evidence: required

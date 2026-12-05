@@ -1,0 +1,19 @@
+{
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "pruningRemoteFunctionsForbidden": true,
+    "providerActivationForbidden": true
+  },
+  "domains": {
+    "patient_clinic_cors_20260922": {
+      "edgeFunctions": [
+        "eva-clinic-catalog",
+        "eva-clinic-emergency-session",
+        "eva-clinic-appointment"
+      ],
+      "rule": "Publish only patient-facing clinical functions with the exact first-party HTTPS patient origin. Keep JWT verification, user and tenant authorization, provider eligibility and external-effect gates unchanged. No migrations, runtime secret changes, messages, charges or clinical sessions are authorized by this manifest."
+    }
+  }
+}

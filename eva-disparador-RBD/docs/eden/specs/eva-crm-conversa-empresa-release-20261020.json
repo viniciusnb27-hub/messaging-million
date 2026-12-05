@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-CRM-CONVERSA-EMPRESA-RELEASE-20261020",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-18",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "CRM_CONVERSATION_COMPANY_SCOPE_RETURN_TO_AI_PHONE_IDENTITY_PROPOSAL_SELLER_AND_HANDOFF_WITHOUT_LEAD",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261019230000_eva_crm_conversa_empresa.sql"],
+      "edgeFunctions": ["process-message", "transfer-on-pause"],
+      "application": true,
+      "rule": "Fixes found by the full CRM test of 2026-10-18. 20261019230000: conversation takeover, return-to-AI and the human send check also require private.crm_has_empresa_access on the conversation's company (device access alone crossed companies); return-to-AI puts a transferred or paused conversation back to active so the AI answers again, with a valid SQLSTATE; phone identities and duplicate search use digits only, with a preview-by-default, idempotent, never-deleting service-role backfill function that the migration does not run; the proposal quote requires company membership; a proposal edited by the owner keeps the lead's seller and the edit is written to the event ledger with the editor. process-message (through _shared/crmTransfer.ts) creates the CRM lead before an in-Eva handoff and, without a lead, keeps the AI in the conversation, never tells the customer a person took over and logs the reason; transfer-on-pause shares the same helper. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization. No provider, secret, runtime environment, scheduler, flag or billing change and no message is sent by the release."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true,
+    "identityBackfillNotIncluded": true
+  },
+  "domains": {
+    "eva_crm_conversa_empresa_20261020": {
+      "migrationsPrefix": ["20261019230000"],
+      "migrations": ["20261019230000_eva_crm_conversa_empresa.sql"],
+      "edgeFunctions": ["process-message", "transfer-on-pause"],
+      "application": true,
+      "rule": "Preview reconciles only 20261019230000. Apply only after exact-SHA successful main CI, a clean preview receipt and separate production authorization; deploy only process-message and transfer-on-pause without pruning and publish the matching immutable application SHA. The phone identity backfill is not run. No provider, scheduler, runtime environment, secret, flag, billing or external-effect mutation."
+    }
+  }
+}

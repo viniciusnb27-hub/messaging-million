@@ -1,0 +1,36 @@
+# Installed disabled by the host setup; it never enables or starts this unit.
+# Configure the private EnvironmentFile only after the host is reviewed.
+[Unit]
+Description=EVA Aiqfome bounded nightly catalog observation
+
+[Service]
+Type=oneshot
+User=eva-aiqfome
+Group=eva-aiqfome
+WorkingDirectory=@EVA_ROOT@
+EnvironmentFile=/etc/eva/aiqfome-nightly.env
+ExecStart=/usr/bin/python3 @EVA_ROOT@/scripts/aiqfome/nightly-catalog-worker.py run --state /var/lib/eva-aiqfome-nightly --enable-public-source --enable-bridge --canary
+TimeoutStartSec=6h
+TimeoutStopSec=5
+KillMode=control-group
+Nice=15
+CPUQuota=20%
+MemoryMax=256M
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectClock=true
+LockPersonality=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+StateDirectory=eva-aiqfome-nightly
+StateDirectoryMode=0750
+
+# No automatic restart: resumable state is carried into the next daily window.
+# Type=oneshot uses TimeoutStartSec; RuntimeMaxSec does not bound oneshot startup.

@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-LSX-TELEFONE-RELEASE-20261025",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-25",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_LSX_TELEFONE_20261025",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261025210000_eva_clinic_lsx_profile_mirror_patient_phone.sql"],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "Own release train for the forward fix of the EVA -> LSX patient profile mirror (#782 shipped with train eva_trem_lsx_cadastro_20261025), from main 6b55dd73 (#782). PR #788 only. One migration, 20261025210000, no Edge Function and no application code change (the apply redeploys the same application): the phone comes from the patient user of the ACTIVE principal binding, the worker accepts that user and the AUTO trigger fires on its phone change."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "6b55dd73ee0dae5561d8d7a8516a0646fe86495b",
+    "rule": "main after #782 (6b55dd73, train eva_trem_lsx_cadastro_20261025); production is expected to carry every migration up to 20261025200000 before this train's preview. Every migration added to main after it must be in this scope, and no Edge Function changes in this train.",
+    "renumbered": {},
+    "outOfOrderSince": "20261016000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) waits for owner review"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 is built on #706 and waits with it"
+      }
+    ]
+  },
+  "pullRequests": {
+    "clinic": [788]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://paciente.yattatecnologia.com/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://paciente.yattatecnologia.com/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_lsx_telefone_20261025": {
+      "memberDomains": ["eva_clinic_lsx_cadastro_telefone_paciente_20261025"],
+      "migrationsPrefix": ["20261025210000"],
+      "migrations": ["20261025210000_eva_clinic_lsx_profile_mirror_patient_phone.sql"],
+      "edgeFunctions": [],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Preview reconciles exactly the forward migrations of the member domains of the backend package, which must equal the list above. Apply only after exact-SHA successful main CI, a clean preview receipt and separate owner production authorization; the apply run applies the migrations, deploys the listed Edge Functions and the application, then runs the post-deploy checks. No provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

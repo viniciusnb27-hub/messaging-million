@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-LSX-SYNC-RETRY-RELEASE-20261020",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-18",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "LSX_FINANCIAL_SYNC_RETRIES_AND_COURTESY_ACCOUNTS",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261019230300_eva_clinic_financial_sync_retry.sql"],
+      "edgeFunctions": ["asaas-payment-inbox-worker"],
+      "application": true,
+      "rule": "This manifest prepares the LSX financial sync fix found by the full finance test (2026-10-18). A single LSX timeout or 5xx left a life UNKNOWN forever: the worker only re-read it, so later payments, overdues and month turns never reached LSX, and the stuck bindings filled every batch. asaas-payment-inbox-worker now applies an UNKNOWN record again (absolute update and toggle, never a patient creation). 20261019230300 adds attempts and next_attempt_at to the reconciliations, doubles the retry wait on each UNKNOWN completion (1 minute up to 6 hours), makes the claim skip a record before its time without using a batch slot, opens a C-Level data quality issue on the sixth failure and resolves it when the record is verified or superseded, and lets the claim synchronize courtesy accounts (billing mode COURTESY, no contract). Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization. It does not enable the clinical sync, the inbox worker or any provider, secret, runtime environment, scheduler or billing setting."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "eva_lsx_sync_retry_20261020": {
+      "migrationsPrefix": ["20261019230300"],
+      "migrations": ["20261019230300_eva_clinic_financial_sync_retry.sql"],
+      "edgeFunctions": ["asaas-payment-inbox-worker"],
+      "application": true,
+      "rule": "Preview reconciles only 20261019230300. Apply only after exact-SHA successful main CI, a clean preview receipt and separate production authorization; deploy only asaas-payment-inbox-worker without pruning and publish the matching immutable application SHA. No clinical sync activation, provider, scheduler, runtime environment, secret, billing or external-effect mutation."
+    }
+  }
+}

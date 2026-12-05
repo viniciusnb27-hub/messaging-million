@@ -1,0 +1,151 @@
+name: Set WhatsApp scheduler modes
+
+on:
+  workflow_dispatch:
+    inputs:
+      agent_replies_enabled:
+        description: Enable replies from active receptive agents
+        required: true
+        type: boolean
+      whatsapp_campaigns_enabled:
+        description: Enable processing only for campaigns started manually in EVA
+        required: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eva-production
+  cancel-in-progress: false
+
+jobs:
+  configure:
+    name: Configure isolated WhatsApp scheduler modes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: production
+    env:
+      AGENT_REPLIES_ENABLED: ${{ inputs.agent_replies_enabled }}
+      WHATSAPP_CAMPAIGNS_ENABLED: ${{ inputs.whatsapp_campaigns_enabled }}
+      VPS_SSH_USER: ${{ secrets.VPS_USER }}
+    steps:
+      - name: Configure pinned SSH access
+        env:
+          VPS_DEPLOY_KEY: ${{ secrets.VPS_DEPLOY_KEY }}
+          VPS_DEPLOY_KEY_PASSPHRASE: ${{ secrets.VPS_DEPLOY_KEY_PASSPHRASE }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_DEPLOY_KEY"
+          test -n "$VPS_KNOWN_HOSTS"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_DEPLOY_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+          SSH_AUTH_SOCK="$RUNNER_TEMP/ssh-agent.sock"
+          export SSH_AUTH_SOCK
+          ssh-agent -a "$SSH_AUTH_SOCK" >/dev/null
+          printf 'SSH_AUTH_SOCK=%s\n' "$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+          if [[ -n "$VPS_DEPLOY_KEY_PASSPHRASE" ]]; then
+            askpass="$RUNNER_TEMP/ssh-askpass"
+            printf '%s\n' '#!/usr/bin/env sh' 'printf "%s\\n" "$VPS_DEPLOY_KEY_PASSPHRASE"' > "$askpass"
+            chmod 700 "$askpass"
+            DISPLAY=none SSH_ASKPASS="$askpass" SSH_ASKPASS_REQUIRE=force ssh-add ~/.ssh/id_ed25519 </dev/null
+            rm -f "$askpass"
+          else
+            ssh-add ~/.ssh/id_ed25519
+          fi
+          rm -f ~/.ssh/id_ed25519
+
+      - name: Set the isolated scheduler flag and recreate only the scheduler
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_HOST"
+          test -n "$VPS_SSH_USER"
+          ssh -o BatchMode=yes -o HostKeyAlias=eva-production -o StrictHostKeyChecking=yes -p "${VPS_PORT:-22}" "$VPS_SSH_USER@$VPS_HOST" 'bash -s' -- "$AGENT_REPLIES_ENABLED" "$WHATSAPP_CAMPAIGNS_ENABLED" <<'REMOTE'
+          set -Eeuo pipefail
+          requested="$1"
+          campaigns_requested="$2"
+          [[ "$requested" == true || "$requested" == false ]]
+          [[ "$campaigns_requested" == true || "$campaigns_requested" == false ]]
+          eva_root=/opt/evadisparador
+          scheduler_env="${eva_root}/production/scheduler.env"
+          state_dir="${eva_root}/production/releases"
+          lock_file="${state_dir}/deploy.lock"
+          test -r "$scheduler_env"
+          test -r "${state_dir}/active-release"
+          test -r "${state_dir}/active-scheduler"
+          exec 9>"$lock_file"
+          flock -x 9
+
+          # General automations remain off; campaigns have an isolated manual-start lane.
+          [[ "$(grep -Ec '^OUTBOUND_MESSAGES_ENABLED=' "$scheduler_env" || true)" == 1 ]]
+          grep -Eq '^OUTBOUND_MESSAGES_ENABLED=false[[:space:]]*$' "$scheduler_env"
+          release_sha="$(tr -d '\r\n' <"${state_dir}/active-release")"
+          active_scheduler="$(tr -d '\r\n' <"${state_dir}/active-scheduler")"
+          [[ "$release_sha" =~ ^[0-9a-f]{40}$ ]]
+          docker inspect "$active_scheduler" >/dev/null
+          [[ "$(docker inspect --format '{{.State.Running}}' "$active_scheduler")" == true ]]
+          [[ "$(docker inspect --format '{{index .Config.Labels "com.yatta.eva.release"}}' "$active_scheduler")" == "$release_sha" ]]
+          image="$(docker inspect --format '{{.Image}}' "$active_scheduler")"
+          [[ "$(docker image inspect --format '{{index .Config.Labels "com.yatta.eva.release"}}' "$image")" == "$release_sha" ]]
+          network="$(docker inspect --format '{{range $k, $_ := .NetworkSettings.Networks}}{{println $k}}{{end}}' "$active_scheduler" | head -n 1)"
+          test -n "$network"
+
+          backup="${scheduler_env}.before-whatsapp-modes.$(date -u +%Y%m%dT%H%M%SZ)"
+          cp --preserve=mode "$scheduler_env" "$backup"
+          candidate="${active_scheduler}-reactive-next"
+          docker rm -f "$candidate" >/dev/null 2>&1 || true
+          temporary="$(mktemp "${scheduler_env}.XXXXXX")"
+          rollback() {
+            local exit_code=$?
+            trap - ERR
+            rm -f "$temporary"
+            cp --preserve=mode "$backup" "$scheduler_env"
+            docker rm -f "$candidate" >/dev/null 2>&1 || true
+            docker start "$active_scheduler" >/dev/null 2>&1 || true
+            exit "$exit_code"
+          }
+          trap rollback ERR
+          awk -v replies="$requested" -v campaigns="$campaigns_requested" '
+            BEGIN { replies_replaced = 0; campaigns_replaced = 0 }
+            /^AGENT_REPLIES_ENABLED=/ { print "AGENT_REPLIES_ENABLED=" replies; replies_replaced = 1; next }
+            /^WHATSAPP_CAMPAIGNS_ENABLED=/ { print "WHATSAPP_CAMPAIGNS_ENABLED=" campaigns; campaigns_replaced = 1; next }
+            { print }
+            END {
+              if (!replies_replaced) print "AGENT_REPLIES_ENABLED=" replies
+              if (!campaigns_replaced) print "WHATSAPP_CAMPAIGNS_ENABLED=" campaigns
+            }
+          ' "$scheduler_env" > "$temporary"
+          grep -Eq '^OUTBOUND_MESSAGES_ENABLED=false[[:space:]]*$' "$temporary"
+          grep -Eq "^AGENT_REPLIES_ENABLED=${requested}[[:space:]]*$" "$temporary"
+          grep -Eq "^WHATSAPP_CAMPAIGNS_ENABLED=${campaigns_requested}[[:space:]]*$" "$temporary"
+          chmod 600 "$temporary"
+          mv "$temporary" "$scheduler_env"
+
+          docker run --rm --env-file "$scheduler_env" --network "$network" "$image" node /app/scripts/eva-scheduler.mjs configcheck >/dev/null
+          # A brief scheduler handover is intentional: never run two job executors.
+          docker stop "$active_scheduler" >/dev/null
+          docker run -d --name "$candidate" --restart unless-stopped --env-file "$scheduler_env" --network "$network" --read-only \
+            --tmpfs /tmp:rw,noexec,nosuid,size=32m --cap-drop ALL --security-opt no-new-privileges:true \
+            --label com.yatta.eva.role=scheduler --label "com.yatta.eva.release=${release_sha}" \
+            --health-cmd 'node /app/scripts/eva-scheduler.mjs healthcheck' --health-interval 10s --health-timeout 3s \
+            --health-start-period 30s --health-retries 3 "$image" node /app/scripts/eva-scheduler.mjs >/dev/null
+          for _ in $(seq 1 45); do
+            [[ "$(docker inspect --format '{{.State.Health.Status}}' "$candidate")" == healthy ]] && break
+            sleep 2
+          done
+          [[ "$(docker inspect --format '{{.State.Health.Status}}' "$candidate")" == healthy ]]
+          active_scheduler_next="$(mktemp "${state_dir}/active-scheduler.XXXXXX")"
+          printf '%s\n' "$candidate" > "$active_scheduler_next"
+          chmod 600 "$active_scheduler_next"
+          mv "$active_scheduler_next" "${state_dir}/active-scheduler"
+          docker rm "$active_scheduler" >/dev/null
+          rm -f "$backup"
+          trap - ERR
+          echo "WhatsApp scheduler updated for ${release_sha}: AGENT_REPLIES_ENABLED=${requested}; WHATSAPP_CAMPAIGNS_ENABLED=${campaigns_requested}; OUTBOUND_MESSAGES_ENABLED=false."
+          REMOTE

@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 2,
+  "id": "EVA-FULL-EDEN-HIGH-RISK-BUSINESS-RULES-20260818",
+  "status": "MANDATORY_PREBUILD_PROOF_CONTRACT",
+  "authority": "docs/eden/specs/eva-final-business-rules-20260818.yaml",
+  "scopeOverrides": ["docs/eden/EDEN-EVA-CLINIC-NATIVE-PR156-OVERRIDE-20260818.md"],
+  "rules": {
+    "auth_sso_preserved": { "owner": "LUNA_A_TERRA", "expected": "PASS" },
+    "product_not_tenant_partner_no_tenant_grant": { "owner": "LUNA_A_TERRA", "expected": "PASS" },
+    "mfa_readiness_without_live_activation": { "owner": "LUNA_A_TERRA", "expected": "PASS" },
+    "mobimedical_b2c_individual_39_90": { "owner": "LUNA_A_B", "expected": "PASS" },
+    "mobimedical_b2c_dual_59_90": { "owner": "LUNA_A_B", "expected": "PASS" },
+    "mobimedical_b2c_family_99_titular_plus_3": { "owner": "LUNA_A_B", "expected": "PASS" },
+    "mobimedical_b2b_combo_49_90": { "owner": "LUNA_A_B", "expected": "PASS" },
+    "mobimedical_nr1_only_29_90": { "owner": "LUNA_A_B", "expected": "PASS" },
+    "scale_prices_require_exact_offer_binding": { "owner": "LUNA_A_B", "expected": "PASS" },
+    "psychology_49_90_eligibility_scoped": { "owner": "LUNA_A_B", "expected": "PASS" },
+    "nutrition_price_unavailable_until_approved_source": {
+      "owner": "LUNA_A_B",
+      "expected": "PASS"
+    },
+    "return_30_days_only_when_clinically_recommended": { "owner": "LUNA_A_B", "expected": "PASS" },
+    "trial_one_pa_consultation_and_offer_source_for_duration": {
+      "owner": "LUNA_A_C",
+      "expected": "PASS"
+    },
+    "standalone_consultation_prepaid": { "owner": "LUNA_A_C_D", "expected": "PASS" },
+    "clinic_patient_is_client_no_parallel_identity": {
+      "owner": "LUNA_A_TERRA",
+      "expected": "PASS"
+    },
+    "clinic_dependent_is_client": { "owner": "LUNA_A_TERRA", "expected": "PASS" },
+    "clinic_payer_relationship_explicit": { "owner": "LUNA_A_D_TERRA", "expected": "PASS" },
+    "clinic_dependent_without_own_login_supported": { "owner": "LUNA_A_TERRA", "expected": "PASS" },
+    "clinic_beneficiary_switch_requires_authorized_relationship": {
+      "owner": "LUNA_A_TERRA",
+      "expected": "PASS"
+    },
+    "clinic_is_product_not_agent_owned": { "owner": "LUNA_A_TERRA", "expected": "PASS" },
+    "clinic_provider_no_frontend_direct_call_or_secret": {
+      "owner": "LUNA_B_D_TERRA",
+      "expected": "PASS"
+    },
+    "clinic_existing_adapter_reused_or_replacement_reasoned": {
+      "owner": "LUNA_A_B_TERRA",
+      "expected": "PASS"
+    },
+    "clinic_appointments_idempotent_reconciled": { "owner": "LUNA_A_C_TERRA", "expected": "PASS" },
+    "clinic_portal_same_supabase_identity": { "owner": "LUNA_A_TERRA", "expected": "PASS" },
+    "clinic_cross_client_company_product_capability_denied": {
+      "owner": "LUNA_D_TERRA",
+      "expected": "PASS"
+    },
+    "clinic_clinical_data_excluded_from_commercial_scoring": {
+      "owner": "LUNA_A_D_TERRA",
+      "expected": "PASS"
+    },
+    "clinic_magic_link_ephemeral_scoped_not_persisted": {
+      "owner": "LUNA_B_D_TERRA",
+      "expected": "PASS"
+    },
+    "clinic_cancel_reschedule_not_invented_without_provider_proof": {
+      "owner": "LUNA_A_B_TERRA",
+      "expected": "PASS"
+    },
+    "checkout_requires_offer_identity_product_company_legal_entity_amount_purpose_idempotency": {
+      "owner": "LUNA_A_B_C_D",
+      "expected": "PASS"
+    },
+    "payment_confirmation_requires_reconciled_receipt": { "owner": "LUNA_C_D", "expected": "PASS" },
+    "seller_default_juliana_configurable_not_hardcoded_pii": {
+      "owner": "LUNA_A",
+      "expected": "PASS"
+    },
+    "seller_self_registration_requires_approval": { "owner": "LUNA_A", "expected": "PASS" },
+    "seller_self_approval_forbidden": { "owner": "LUNA_A", "expected": "PASS" },
+    "seller_discount_supervision_required": { "owner": "LUNA_A_B", "expected": "PASS" },
+    "seller_round_robin_presence_capacity_sla": { "owner": "LUNA_A_C", "expected": "PASS" },
+    "seller_pj_cycle_mon_sun_close_mon_pay_wed": { "owner": "LUNA_A_D", "expected": "PASS" },
+    "seller_clt_monthly_fifth_business_day": { "owner": "LUNA_A_D", "expected": "PASS" },
+    "customer_cs_cadence_d1_d7_d30_quarterly": { "owner": "LUNA_A_C", "expected": "PASS" },
+    "expansion_creates_new_opportunity": { "owner": "LUNA_A_B", "expected": "PASS" },
+    "optout_global_immediate": { "owner": "LUNA_A_C", "expected": "PASS" },
+    "human_request_immediate_handoff_with_summary_queue_sla_audit": {
+      "owner": "LUNA_A_C",
+      "expected": "PASS"
+    },
+    "campaign_approval_hard_stop": { "owner": "LUNA_C", "expected": "PASS" },
+    "dispatch_unknown_no_blind_retry": { "owner": "LUNA_C", "expected": "PASS" },
+    "mass_send_real_off_without_go": { "owner": "LUNA_C", "expected": "PASS" },
+    "one_provider_independent_dispatch_abstraction": { "owner": "LUNA_C", "expected": "PASS" },
+    "agent_workflow_lifecycle_and_no_hard_delete_referenced": {
+      "owner": "LUNA_B",
+      "expected": "PASS"
+    },
+    "agent_max_hops_retry_deadline_circuit_fallback": { "owner": "LUNA_B", "expected": "PASS" },
+    "notion_candidate_change_for_sensitive_rules": {
+      "owner": "LUNA_B",
+      "expected": "PASS_OR_EXTERNAL_GATE_ONLY_FOR_OAUTH"
+    },
+    "finance_v11_single_ledger": { "owner": "LUNA_D_TERRA", "expected": "PASS" },
+    "finance_posting_real_off": { "owner": "LUNA_D", "expected": "PASS" },
+    "sales_commission_real_off": { "owner": "LUNA_D", "expected": "PASS" },
+    "financial_unknown_reserve_and_reconcile_no_blind_retry": {
+      "owner": "LUNA_D_TERRA",
+      "expected": "PASS"
+    },
+    "seller_commission_payable_after_reconciled_payment": { "owner": "LUNA_D", "expected": "PASS" },
+    "mobimedical_30_70_net_received_principle_with_effective_party_mapping": {
+      "owner": "LUNA_D_TERRA",
+      "expected": "PASS"
+    },
+    "distribution_requires_close_reconciliation_tax_obligations_reserve_debt_maker_checker": {
+      "owner": "LUNA_D_TERRA",
+      "expected": "PASS"
+    },
+    "yatta_equity_ederson_75_daniel_25": { "owner": "LUNA_D", "expected": "PASS" },
+    "yatta_distributable_profit_50_reserve_50_shareholder_pool": {
+      "owner": "LUNA_D",
+      "expected": "PASS"
+    },
+    "mobipedidos_yatta_two_thirds_michael_one_third": { "owner": "LUNA_D", "expected": "PASS" },
+    "mobipedidos_debt_to_yatta_10000_5000_each_origin": { "owner": "LUNA_D", "expected": "PASS" },
+    "michael_mobimedical_10_percent_net_profit_not_equity_not_commission": {
+      "owner": "LUNA_D_TERRA",
+      "expected": "PASS"
+    },
+    "michael_accounting_tax_base_pending_fail_closed": {
+      "owner": "LUNA_D_TERRA",
+      "expected": "PASS"
+    },
+    "business_financing_40000_pending_fail_closed": { "owner": "LUNA_D_TERRA", "expected": "PASS" },
+    "raw_audio_not_persisted_by_eva": { "owner": "LUNA_C_TERRA", "expected": "PASS" },
+    "transcript_retention_5_years": { "owner": "LUNA_C_D_TERRA", "expected": "PASS" },
+    "elevenlabs_live_off_without_go": { "owner": "LUNA_C", "expected": "PASS" },
+    "clevel_internal_notification_center_actionable_deduped": {
+      "owner": "LUNA_B",
+      "expected": "PASS"
+    },
+    "security_definer_revoke_default": { "owner": "LUNA_D_TERRA", "expected": "PASS" },
+    "private_table_exposure_grants_rpc_scope_rls_proven": {
+      "owner": "LUNA_D_TERRA",
+      "expected": "PASS"
+    },
+    "secrets_only_secret_store_never_query_string": {
+      "owner": "LUNA_B_C_D_TERRA",
+      "expected": "PASS"
+    },
+    "webhook_signature_timestamp_replay_dedupe": { "owner": "LUNA_C_TERRA", "expected": "PASS" },
+    "csp_no_unsafe_eval_production": { "owner": "LUNA_D_TERRA", "expected": "PASS" },
+    "legal_hold_blocks_purge": { "owner": "LUNA_D_TERRA", "expected": "PASS" },
+    "knowledge_runtime_only_approved_effective": { "owner": "LUNA_B", "expected": "PASS" },
+    "stale_conflicting_source_blocks_and_creates_gap": { "owner": "LUNA_B", "expected": "PASS" },
+    "missing_metric_source_displays_nd": { "owner": "LUNA_A_B_D", "expected": "PASS" },
+    "sol_deny_by_default_terra_acceptance_sufficient": { "owner": "TERRA", "expected": "PASS" }
+  },
+  "solPolicy": {
+    "default": "DENY",
+    "requiredForPass": false,
+    "exception": "documented unresolved Terra P0 only"
+  },
+  "completion": "all rules must have observed proof on the sealed head SHA; pending business definitions must be implemented as fail-closed states, not deferred code"
+}

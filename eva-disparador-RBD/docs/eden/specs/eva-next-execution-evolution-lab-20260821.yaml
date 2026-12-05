@@ -1,0 +1,293 @@
+schema_version: 1
+id: EVA-NEXT-EXECUTION-EVOLUTION-LAB-20260821
+status: NEXT_EXECUTION_MACHINE_PREBUILD
+authority: docs/eden/EDEN-EVA-NEXT-EXECUTION-EVOLUTION-LAB-20260821.md
+execution_handoff: docs/eden/EDEN-EVA-NEXT-EXECUTION-EVOLUTION-LAB-CODEX-HANDOFF-20260821.md
+parent_authority: docs/eden/EDEN-EVA-FINAL-BUSINESS-OPERATING-SYSTEM-20260818.md
+previous_execution: docs/eden/EDEN-EVA-CLEVEL-EDEN-MCP-UNDER30-PREBUILD-20260821.md
+external_effects: false
+production_mutation_during_build: false
+
+purpose:
+  name: EVA Evolution Lab
+  role: governed_change_development_test_comparison_rollout_and_learning_cycle
+  not_second_eva: true
+  not_second_backlog: true
+  not_second_rollout_engine: true
+
+reuse_authorities:
+  canonical_knowledge: GITHUB_EDEN
+  identity: SUPABASE_AUTH
+  context: EVA_CONTEXT_ENGINE
+  commands: EVA_COMMAND_BUS
+  events: EVA_EVENT_LEDGER
+  policy: EVA_POLICY_ARBITER
+  backlog_portfolio: EVA_WORK_PORTFOLIO_EXISTING_AUTHORITY_OR_ADDITIVE_EXTENSION
+  code: GITHUB_CANONICAL_REPOSITORY
+  mcp: EVA_MCP_CONTROL_PLANE
+  rollout: EVA_ROLLOUT_SWITCHBOARD
+  finance: FINANCE_V11
+  crm: EXISTING_CRM
+  products: EVA_PRODUCT_REGISTRY
+
+entry_dependency_gates:
+  - SIX_CLEVEL_SPACES
+  - EDEN_REAL_DATA_OPERATIONAL
+  - MCP_GOVERNED_OPERATIONAL
+  - EDEN_MCP_CONTEXT_INTEGRATED
+  - ROUTE_FUNCTION_PARITY_CLOSED
+  - AUTH_SSO_NONREGRESSION_PASS
+  - EXTERNAL_EFFECTS_FALSE
+
+navigation:
+  clevel_space: EVA_SYSTEM
+  recommended_route: /sistema/evolucao
+  views:
+    - backlog
+    - experiments
+    - environments
+    - runs
+    - comparisons
+    - rollout
+    - evidence
+    - history
+  command_surface:
+    shows_only:
+      - decision_required_changes
+      - promotion_approvals
+      - stop_required
+      - rollback_recommendations
+      - benefit_review_exceptions
+
+change_lifecycle:
+  - IDEA
+  - TRIAGED
+  - APPROVED_FOR_DESIGN
+  - READY_FOR_BUILD
+  - IN_BUILD
+  - READY_FOR_LAB
+  - LAB_RUNNING
+  - LAB_FAILED
+  - LAB_PASSED
+  - READY_FOR_SHADOW
+  - SHADOW
+  - READY_FOR_CANARY
+  - CANARY
+  - READY_FOR_PROMOTION
+  - PROMOTED
+  - ROLLED_BACK
+  - BENEFIT_REVIEW
+  - DONE
+  - CANCELLED
+
+data_classes:
+  SYNTHETIC:
+    real_data: false
+    external_effects: false
+  SANITIZED_REPLAY:
+    real_origin: true
+    pii_minimized: true
+    secrets_forbidden: true
+    raw_clinical_forbidden: true
+    effects_replay_forbidden: true
+  SHADOW_LIVE:
+    real_traffic_observation: true
+    candidate_effects: false
+  CANARY_GOVERNED:
+    real_allowlist: true
+    explicit_go_required: true
+
+environments:
+  - LOCAL_CODEX
+  - CI_EPHEMERAL
+  - LAB_PERSISTENT_ISOLATED
+  - STAGING_SHADOW
+  - CANARY
+  - PRODUCTION
+
+environment_manifest_required:
+  - release_sha
+  - schema_state
+  - migration_state
+  - feature_flags
+  - effect_flags
+  - dataset_snapshot_id
+  - secret_references
+  - provider_modes
+  - health
+  - ttl
+  - owner
+  - cost
+  - evidence_pack
+
+mcp_future_read_pack:
+  - eva_backlog_snapshot
+  - eva_change_snapshot
+  - eva_lab_run_snapshot
+  - eva_test_evidence_snapshot
+  - eva_rollout_snapshot
+  - eva_diff_snapshot
+
+mcp_future_command_only_pack:
+  - eva_create_candidate_change
+  - eva_triage_backlog_item
+  - eva_start_lab_run
+  - eva_record_lab_evidence
+  - eva_request_promotion
+  - eva_pause_rollout
+  - eva_request_rollback
+  - eva_close_benefit_review
+
+mcp_command_boundary:
+  require:
+    - context
+    - capability
+    - policy
+    - command_bus
+    - idempotency
+    - reason_code
+    - event
+    - receipt
+    - reconciliation
+  direct_sensitive_table_write: false
+  production_promotion_without_human_policy_gate: false
+
+eden_linkage_required:
+  fields:
+    - eden_snapshot_id
+    - rule_ids
+    - source_shas
+    - decision_ids
+    - known_gaps
+    - assumptions
+  test_result_auto_changes_canonical_rule: false
+  candidate_change_required_for_rule_change: true
+
+lab_run_comparison_required:
+  - baseline_sha
+  - candidate_sha
+  - dataset_snapshot
+  - config_diff
+  - schema_diff
+  - route_function_diff
+  - metric_diff
+  - error_diff
+  - performance_diff
+  - security_diff
+  - cost_diff
+  - visual_diff_when_applicable
+  - expected_vs_observed
+  - regressions
+  - new_risks
+  - recommendation
+
+rollout_lifecycle:
+  - CODE_READY
+  - CONFIG_READY
+  - HEALTHY
+  - LAB_PASSED
+  - SHADOW_READY
+  - SHADOW
+  - CANARY_READY
+  - GO_APPROVED
+  - CANARY
+  - LIVE
+  - DEGRADED
+  - DISABLED
+  - ROLLED_BACK
+
+rollback_priority:
+  priorities:
+    - feature_flag_or_route_adapter
+    - previous_version_binding
+    - previous_application_release
+    - compensating_command
+    - forward_fix_or_compensation_for_applied_ddl
+  destructive_migration_rollback: false
+
+shared_components_to_anticipate_in_previous_execution:
+  - contextual_drawer
+  - evidence_panel
+  - entity_360_contract
+  - integration_360
+  - feature_flag_registry
+  - rollout_status_primitives
+  - source_freshness_evidence_badges
+  - command_event_receipts
+  - mcp_registry_driven_tools
+  - universal_search
+  - action_center
+  - route_function_parity_ledger
+  - same_sha_evidence_format
+  - noop_hash_classifier
+  - role_capability_guards
+  - timeline_diff_components
+  - status_grammar
+
+prebuild_now:
+  - machine_contract
+  - lifecycle_contracts
+  - typescript_contract_targets
+  - future_mcp_catalog
+  - capability_matrix
+  - evidence_schemas
+  - dataset_classification_contract
+  - environment_manifest_schema
+  - runner_contract
+  - fake_provider_registry_contract
+  - shared_visual_state_primitives
+  - compatibility_validators
+  - replay_safety_contract
+  - rollback_contract
+  - benefit_review_contract
+  - integration_map
+  - candidate_path_map
+  - definition_of_done
+  - stop_conditions
+  - codex_handoff
+
+future_candidate_paths:
+  - src/pages/v11/EvolutionLabV11Page.tsx
+  - src/components/eva/evolution
+  - src/lib/eva/evolution
+  - src/lib/eva/backlog
+  - src/lib/eva/lab
+  - src/lib/eva/rollout
+  - src/lib/mcp/tools/evolution
+  - scripts/eden/eva-evolution-lab-check.mjs
+  - scripts/eden/eva-evolution-lab-precertify.sh
+  - docs/eden/evidence/evolution-lab
+
+forbidden:
+  - second_backlog_authority
+  - second_eden_truth
+  - second_rollout_engine
+  - duplicate_feature_flag_authority
+  - raw_production_database_clone_as_test_fixture
+  - secret_copy_into_dataset
+  - raw_clinical_general_replay
+  - replay_external_effect
+  - automatic_production_promotion_by_agent
+  - destructive_migration_rollback
+  - auth_sso_change_without_explicit_separate_decision
+
+acceptance:
+  - ONE_BACKLOG_AUTHORITY
+  - EDEN_CANDIDATE_CHANGE_LINKED
+  - LAB_ENVIRONMENT_CONTROLLED
+  - SYNTHETIC_AND_SANITIZED_REPLAY_GOVERNED
+  - SHADOW_AND_CANARY_INTEGRATED
+  - TEST_EVIDENCE_SAME_SHA
+  - MCP_LAB_TOOL_PACK_READY
+  - CODEX_WORKFLOW_GOVERNED
+  - ROLLOUT_SWITCHBOARD_REUSED
+  - ROLLBACK_PLAN_REQUIRED
+  - BENEFIT_REVIEW_REQUIRED
+  - NO_SECOND_AUTHORITY
+  - AUTH_SSO_UNCHANGED
+  - EXTERNAL_EFFECTS_FAIL_CLOSED
+
+allowed_current_state:
+  - EVA_NEXT_EXECUTION_EVOLUTION_LAB_PREBUILT_AND_COMPATIBLE
+future_success_state:
+  - EVA_EVOLUTION_LAB_READY_FOR_INTERNAL_USE

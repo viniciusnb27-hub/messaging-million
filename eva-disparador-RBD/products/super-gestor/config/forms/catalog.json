@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "forms": [
+    {
+      "code": "CUSTOMER_MASTER",
+      "vertical": "CORE_V1",
+      "entityType": "CUSTOMER_ACCOUNT",
+      "purpose": "BACKOFFICE",
+      "fields": ["EXTERNAL_REFERENCE", "PREFERRED_CONTACT_CHANNEL", "SERVICE_NOTES"]
+    },
+    {
+      "code": "FUNERAL_ONBOARDING_COMPLEMENT",
+      "vertical": "FUNERAL_TELEMEDICINE_V1",
+      "entityType": "CONTRACT",
+      "purpose": "PUBLIC",
+      "fields": ["PREFERRED_FUNERAL_LOCATION", "TELEMEDICINE_ACCESS_EMAIL"]
+    },
+    {
+      "code": "VEHICLE_MASTER_COMPLEMENT",
+      "vertical": "ASSET_RECEIVABLES_V1",
+      "entityType": "VEHICLE",
+      "purpose": "BACKOFFICE",
+      "fields": ["VEHICLE_ORIGIN"]
+    },
+    {
+      "code": "PROPERTY_MASTER_COMPLEMENT",
+      "vertical": "ASSET_RECEIVABLES_V1",
+      "entityType": "PROPERTY",
+      "purpose": "BACKOFFICE",
+      "fields": ["PROPERTY_MANAGEMENT_NOTES"]
+    },
+    {
+      "code": "DRIVER_RENTAL_COMPLEMENT",
+      "vertical": "ASSET_RECEIVABLES_V1",
+      "entityType": "VEHICLE_RENTAL",
+      "purpose": "BACKOFFICE",
+      "fields": ["DRIVER_PLATFORM"]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-PATIENT-PORTAL-FINANCE-DEPENDENTS-RELEASE-20261019",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-16",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "MOBIMEDICAL_PATIENT_PORTAL_FINANCE_AND_DEPENDENTS_UI",
+      "codeOnlyUntilMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [],
+      "edgeFunctions": [],
+      "application": true
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "migrationMutationForbidden": true,
+    "edgeFunctionMutationForbidden": true,
+    "schedulerConfigurationMutationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "billingMutationForbidden": true,
+    "clinicalRecordMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "patient_portal_finance_dependents_20261019": {
+      "migrationsPrefix": [],
+      "migrations": [],
+      "edgeFunctions": [],
+      "application": true,
+      "rule": "After merge and successful main certification, publish only the patient portal application and its matching scheduler image from the exact same main SHA. The plan picker moves from the start page into the Financeiro tab (plan status, plan choice, PIX payments), the start page keeps only a call to action, the radio options render one per row, the Familia tab becomes Dependentes, and a dependent sees a dependent-plan notice without the Dependentes and Financeiro tabs. The database already refuses a dependent's reads of the holder's payments and contracts. This release does not alter database migrations, Edge Functions, flags, runtime configuration, secrets, providers, patient/clinical records, billing, or external systems. Production mutation requires separate authorization of the exact certified SHA."
+    }
+  }
+}

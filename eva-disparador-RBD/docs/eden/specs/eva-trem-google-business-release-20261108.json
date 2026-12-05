@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-GOOGLE-BUSINESS-RELEASE-20261108",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-11-08",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_GOOGLE_BUSINESS_20261108",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261110760000_eva_google_business_schema.sql",
+        "20261110770000_eva_google_business_functions.sql",
+        "20261110780000_eva_google_business_backoffice.sql"
+      ],
+      "edgeFunctions": ["pedidos-google-business"],
+      "application": true,
+      "rule": "Trem 5 Google Business (pedido do dono, 08/11): MobiPedidos x Google Business Profile, venda direta pelo Google/Maps. Esquema, token da loja no Vault e flag mobipedidos.google_business (760000), funções do lojista e do serviço (770000) e portal C-Level (780000), mais a Edge pedidos-google-business. Flag nasce desligada; nenhuma migration cria agendamento; a sincronização fica no eva-scheduler, desligada até EVA_PEDIDOS_GOOGLE_BUSINESS_SYNC_ENABLED ser \"true\"; as credenciais OAuth do Google são do dono e não entram no deploy."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "15c123bb847d2eefb27c85ef3bd97cdc47188c45",
+    "rule": "origin/main 15c123bb8. Toda migration adicionada depois deste baseline e toda Edge Function com import closure alterado deve constar neste escopo.",
+    "renumbered": {},
+    "outOfOrderSince": "20261110260000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) espera revisão do dono"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 depende de #706 e espera revisão do dono"
+      }
+    ],
+    "integratedMigrationRenumbering": {}
+  },
+  "pullRequests": {
+    "pending": "Trem 5: integração Google Business (MobiPedidos), desligada"
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://app.mobimedical.com.br/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://app.mobimedical.com.br/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_google_business_20261108": {
+      "memberDomains": ["eva_trem_google_business_20261108"],
+      "migrationsPrefix": ["20261110760000", "20261110770000", "20261110780000"],
+      "migrations": [
+        "20261110760000_eva_google_business_schema.sql",
+        "20261110770000_eva_google_business_functions.sql",
+        "20261110780000_eva_google_business_backoffice.sql"
+      ],
+      "edgeFunctions": ["pedidos-google-business"],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Prévia reconcilia somente as migrations do domínio membro. Aplicação depende de CI verde no SHA exato da main, preview remoto limpo e autorização do dono. Nenhum provedor, runtime env, secret, scheduler, billing ou efeito externo será alterado."
+    }
+  }
+}

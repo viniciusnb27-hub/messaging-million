@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-VENDAS-MVP-RELEASE-20261116",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-11-16",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_VENDAS_MVP_20261116",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261120400000_eva_venda_pix_chat.sql",
+        "20261120500000_eva_vendas_mvp_ticks.sql",
+        "20261120600000_eva_sem_atendente_vendedora_lead.sql",
+        "20261120700000_eva_lsx_sync_retentativa.sql",
+        "20261120800000_eva_alerta_escopo_resposta.sql",
+        "20261120900000_eva_welcome_pagante_sem_chat.sql"
+      ],
+      "edgeFunctions": [
+        "asaas-payment-inbox-worker",
+        "evolution-webhook",
+        "followup-engine",
+        "process-message",
+        "uazapi-webhook",
+        "whatsapp-cloud-webhook"
+      ],
+      "application": true,
+      "rule": "Trem Vendas MVP 16/11: F1 venda PIX no chat, F2 ticks de atendimento e jobs do agendador (desligados por env), F3 'Sem atendente' para a vendedora, G1 retentativa da sincronia LSX, G2 alerta de escopo de resposta e G4 WELCOME para pagante sem chat. Tudo atrás de flag OFF. Nenhuma flag, secret ou provedor é ligado."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "c03175e27e59516862860ddf74e6f1fd2f55da1c",
+    "rule": "origin/main c03175e27 (merge do #1172, trem de segunda). Toda migration adicionada depois deste baseline e toda Edge Function com import closure alterado deve constar neste escopo.",
+    "renumbered": {},
+    "outOfOrderSince": "20261120400000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) espera revisão do dono"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 depende de #706 e espera revisão do dono"
+      }
+    ],
+    "integratedMigrationRenumbering": {}
+  },
+  "pullRequests": {},
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://app.mobimedical.com.br/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://app.mobimedical.com.br/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_vendas_mvp_20261116": {
+      "memberDomains": ["eva_trem_vendas_mvp_20261116"],
+      "migrationsPrefix": [
+        "20261120400000",
+        "20261120500000",
+        "20261120600000",
+        "20261120700000",
+        "20261120800000",
+        "20261120900000"
+      ],
+      "migrations": [
+        "20261120400000_eva_venda_pix_chat.sql",
+        "20261120500000_eva_vendas_mvp_ticks.sql",
+        "20261120600000_eva_sem_atendente_vendedora_lead.sql",
+        "20261120700000_eva_lsx_sync_retentativa.sql",
+        "20261120800000_eva_alerta_escopo_resposta.sql",
+        "20261120900000_eva_welcome_pagante_sem_chat.sql"
+      ],
+      "edgeFunctions": [
+        "asaas-payment-inbox-worker",
+        "evolution-webhook",
+        "followup-engine",
+        "process-message",
+        "uazapi-webhook",
+        "whatsapp-cloud-webhook"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Prévia reconcilia somente as migrations dos domínios membros. Aplicação depende de CI verde no SHA exato da main, preview remoto limpo e autorização do dono. Nenhum provedor, runtime env, secret, schedule ou flag é ligado."
+    }
+  }
+}

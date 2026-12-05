@@ -1,0 +1,148 @@
+project_id = "luto-cruzeiro-platform"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions", "app"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[studio]
+enabled = true
+port = 54323
+
+[inbucket]
+enabled = true
+port = 54324
+
+[storage]
+enabled = true
+file_size_limit = "25MiB"
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/**"]
+jwt_expiry = 3600
+enable_signup = false
+
+[analytics]
+enabled = false
+
+[edge_runtime]
+enabled = true
+policy = "per_worker"
+inspector_port = 8083
+
+# ---------------------------------------------------------------------------
+# Edge Functions: verificação de JWT no gateway do Supabase.
+#
+# verify_jwt = false só para funções que NÃO recebem JWT de usuário e que fazem
+# a própria autenticação no código (assinatura/token de webhook, OTP do portal
+# público ou Bearer INTERNAL_API_HMAC_SECRET dos workers). Qualquer função nova
+# fica com o padrão do Supabase (verify_jwt = true) até ser listada aqui.
+# Ver docs/29_FLOW_AMBIENTES.md.
+# ---------------------------------------------------------------------------
+
+# Webhooks de provedores (validam token/assinatura próprios).
+[functions.asaas-webhook]
+verify_jwt = false
+
+[functions.paglog-webhook]
+verify_jwt = false
+
+[functions.signature-webhook]
+verify_jwt = false
+
+[functions.mobimedical-webhook]
+verify_jwt = false
+
+[functions.eva-sales-intent]
+verify_jwt = false
+
+# Entradas públicas (sem login; protegidas por OTP, rate limit e validação).
+[functions.public-payment-portal]
+verify_jwt = false
+
+[functions.public-onboarding]
+verify_jwt = false
+
+[functions.tenant-runtime]
+verify_jwt = false
+
+[functions.health]
+verify_jwt = false
+
+# Vitrine pública do site do lojista (só leitura, sem dado sensível; CORS
+# restrito ao site no código).
+[functions.public-showcase]
+verify_jwt = false
+
+# Workers internos (exigem Authorization: Bearer INTERNAL_API_HMAC_SECRET).
+[functions.integration-worker]
+verify_jwt = false
+
+[functions.outbox-worker]
+verify_jwt = false
+
+[functions.notification-worker]
+verify_jwt = false
+
+[functions.workflow-worker]
+verify_jwt = false
+
+[functions.scheduled-jobs-worker]
+verify_jwt = false
+
+# rental-operations: a ação run-schedule é chamada pelo agendador com
+# Authorization: Bearer INTERNAL_API_HMAC_SECRET (sem JWT). As demais ações
+# validam o JWT do usuário no código (auth.getUser) antes de qualquer gravação
+# ou leitura de dados, e os comandos SQL conferem as permissões.
+[functions.rental-operations]
+verify_jwt = false
+
+# Autenticadas (exigem JWT de usuário logado).
+[functions.asset-operations]
+verify_jwt = true
+
+[functions.company-lookup]
+verify_jwt = true
+
+[functions.manual-customer]
+verify_jwt = true
+
+[functions.receivable-operations]
+verify_jwt = true
+
+[functions.vehicle-inventory]
+verify_jwt = true
+
+[functions.celomar-import]
+verify_jwt = true
+
+[functions.gestor-import]
+verify_jwt = true
+
+[functions.contract-data]
+verify_jwt = true
+
+# Cruzeiro Life (Fase 1): funções autenticadas; o SQL confere a permissão do usuário do JWT.
+[functions.plan-sale]
+verify_jwt = true
+
+[functions.signature-register]
+verify_jwt = true
+
+[functions.staff-invite]
+verify_jwt = true
+
+# Cruzeiro Life: emissão do boleto/Pix do mês (interna, protegida por INTERNAL_API_HMAC_SECRET).
+[functions.funeral-billing-worker]
+verify_jwt = false
+
+[functions.luto-import]
+verify_jwt = true

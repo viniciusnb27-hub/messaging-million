@@ -1,0 +1,35 @@
+# Arquivos de ambiente e segredos locais nunca entram em uma imagem.
+.env
+.env.*
+**/.env
+**/.env.*
+deploy/.env.pilot
+!deploy/.env.flow.example
+
+# Dependências e saídas reconstruídas dentro das imagens.
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+build/
+**/build/
+.output/
+coverage/
+**/coverage
+playwright-report/
+**/playwright-report
+test-results/
+**/test-results
+
+# Evidências locais, backups e diretórios de trabalho não fazem parte do runtime.
+validation/
+validation-logs/
+.generated/
+.yatta/
+tools/provision/.generated/
+
+# Metadados e ruído local.
+.git/
+.DS_Store
+*.log
+*.zip

@@ -1,0 +1,3 @@
+codigo_plano;nome_plano;valor_mensal;valor_adesao;parcelas_adesao;max_dependentes;carencia_dias;inclui_telemedicina;observacoes
+PLANO-EX-1;Plano Exemplo Individual;R$ 10,00;R$ 0,00;1;2;0;NAO;EXEMPLO: valores fictícios. Troque pelo preço real do plano
+PLANO-EX-2;Plano Exemplo Familiar com Telemedicina;R$ 20,00;R$ 0,00;1;6;0;SIM;EXEMPLO: valores fictícios. Troque pelo preço real do plano

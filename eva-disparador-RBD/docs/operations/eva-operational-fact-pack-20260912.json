@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "base_sha": "718ff737bf2a838b5a712b7e388119a394e00bcc",
+  "source": "Current checkout, git ls-remote, scoped read-only database schema query and Docker smoke receipts on 2026-09-12",
+  "production_effects": false,
+  "external_effects": false,
+  "facts": [
+    "main equals baseline SHA; implementation isolated in codex/eva-operational-acceleration-20260912",
+    "Four baseline formatting failures normalized, full gate pending toolchain",
+    "Docker fake queue12unique messages with6/6distribution passed without network",
+    "Docker fake distribution retry2attempts completed, seller immutable",
+    "Live blast_contacts has sent_device_id and provider_message_id; delivered_at/read_at absent",
+    "Current webhook messages_update updates message_delivery_outbox only; blast worker persists blast_contacts separately",
+    "Campaign pause and active-only binding gates exist; no change authorized merely based on previous suspicion",
+    "Production destination approved; campaigns stay paused; Luna branch separate OFF no deploy"
+  ],
+  "open_evidence": [
+    "Exact deployed function source reconciliation before release",
+    "Real inbound response receipt",
+    "Sale payment entitlement clinical access proof",
+    "Salvy line pairing and120line fake batch"
+  ],
+  "ownership": {
+    "root": ["governance", "schema migration", "release integration"],
+    "terra": ["uazapi-webhook receipt branch and helper", "receipt tests"],
+    "luna": ["isolated toolchain and test execution"]
+  }
+}

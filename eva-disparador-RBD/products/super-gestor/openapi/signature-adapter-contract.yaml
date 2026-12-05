@@ -1,0 +1,35 @@
+openapi: 3.1.0
+info:
+  title: Signature Provider Adapter Contract
+  version: 0.1.0
+paths:
+  /__REPLACE__/envelopes:
+    post:
+      operationId: createEnvelope
+      x-blocked-until-provider-selection: true
+      responses:
+        "501": { description: Não implementado }
+  /__REPLACE__/envelopes/{externalId}/send:
+    post:
+      operationId: sendEnvelope
+      x-blocked-until-provider-selection: true
+      responses:
+        "501": { description: Não implementado }
+  /__REPLACE__/envelopes/{externalId}:
+    get:
+      operationId: getEnvelope
+      x-blocked-until-provider-selection: true
+      responses:
+        "501": { description: Não implementado }
+  /__REPLACE__/envelopes/{externalId}/signed-document:
+    get:
+      operationId: downloadSignedDocument
+      x-blocked-until-provider-selection: true
+      responses:
+        "501": { description: Não implementado }
+  /__REPLACE__/envelopes/{externalId}/evidence:
+    get:
+      operationId: downloadEvidence
+      x-blocked-until-provider-selection: true
+      responses:
+        "501": { description: Não implementado }

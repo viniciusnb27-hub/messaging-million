@@ -1,0 +1,46 @@
+:root {
+  --yatta-background: 220 25% 97%;
+  --yatta-foreground: 220 36% 14%;
+  --yatta-card: 0 0% 100%;
+  --yatta-card-foreground: 220 36% 14%;
+  --yatta-popover: 0 0% 100%;
+  --yatta-popover-foreground: 220 36% 14%;
+  --yatta-primary: 228 64% 51%;
+  --yatta-primary-foreground: 0 0% 100%;
+  --yatta-secondary: 220 27% 95%;
+  --yatta-secondary-foreground: 220 30% 22%;
+  --yatta-muted: 220 22% 95%;
+  --yatta-muted-foreground: 220 12% 44%;
+  --yatta-accent: 41 43% 50%;
+  --yatta-accent-foreground: 0 0% 100%;
+  --yatta-destructive: 355 55% 51%;
+  --yatta-destructive-foreground: 0 0% 100%;
+  --yatta-success: 158 68% 31%;
+  --yatta-warning: 38 100% 33%;
+  --yatta-border: 218 22% 89%;
+  --yatta-input: 218 22% 89%;
+  --yatta-ring: 228 64% 60%;
+  --yatta-radius: 0.75rem;
+  --yatta-sidebar: 220 48% 12%;
+  --yatta-sidebar-foreground: 218 35% 79%;
+  --yatta-sidebar-active: 228 64% 51%;
+  --yatta-shadow: 0 12px 34px rgb(22 34 58 / 0.07);
+  --tenant-primary: hsl(var(--yatta-primary));
+  --tenant-accent: hsl(var(--yatta-accent));
+  --tenant-logo-url: none;
+}
+
+.dark {
+  --yatta-background: 222 43% 8%;
+  --yatta-foreground: 220 18% 92%;
+  --yatta-card: 222 36% 11%;
+  --yatta-card-foreground: 220 18% 92%;
+  --yatta-popover: 222 36% 11%;
+  --yatta-popover-foreground: 220 18% 92%;
+  --yatta-secondary: 220 28% 16%;
+  --yatta-secondary-foreground: 220 18% 92%;
+  --yatta-muted: 220 28% 16%;
+  --yatta-muted-foreground: 220 12% 66%;
+  --yatta-border: 220 24% 22%;
+  --yatta-input: 220 24% 22%;
+}

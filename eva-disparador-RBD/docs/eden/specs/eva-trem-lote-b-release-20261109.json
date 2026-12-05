@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-LOTE-B-RELEASE-20261109",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-11-09",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_LOTE_B_20261109",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261115100000_eva_mobipedidos_signup_whatsapp_code.sql",
+        "20261115400000_eva_patient_charge_claim_titular_nativo.sql",
+        "20261115600000_eva_voz_todos_chips.sql",
+        "20261115700000_eva_aiqfome_store_contacts.sql",
+        "20261115720000_eva_pap_cria_perfil_vendedor.sql",
+        "20261115730000_eva_comissao_vinculo_clevel.sql",
+        "20261115740000_eva_clinic_cortesia_consulta_avulsa.sql",
+        "20261115900000_eva_campanhas_lotes_por_cidade.sql",
+        "20261115910000_eva_mobipedidos_od_overview_agregado.sql",
+        "20261115920000_eva_channel_health_asaas_so_pendentes.sql",
+        "20261115930000_eva_agent_config_company_admins.sql"
+      ],
+      "edgeFunctions": [
+        "aiqfome-base-enrichment",
+        "aiqfome-catalog-sync",
+        "elevenlabs-voice-control",
+        "eva-clinic-catalog",
+        "eva-voice-library-render",
+        "mobipedidos-self-signup",
+        "process-message"
+      ],
+      "application": true,
+      "rule": "Trem B lote (09/11), publica A e B juntos: A = #1137 autocadastro WhatsApp (20261115100000), #1140 Pix nativo (20261115400000), #1141 voz (20261115600000), #1143 Aiqfome contatos (20261115700000); B = #1136 PAP e comissão (20261115720000, 730000), #1138 cortesia avulsa (20261115740000; Edge eva-clinic-catalog), #1144 campanhas por cidade (20261115900000), #1147 OD overview e monitor Asaas (20261115910000, 920000), #1142 agent_config (20261115930000). Sem efeito externo."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "a5b7634d3e2ab20373706aed6962e71ca3b1aecd",
+    "rule": "Última release em produção a5b7634d3: o trem B publica A e B juntos, num deploy só (a main 29b75b86e não certifica o deploy do A). Toda migration adicionada depois deste baseline e toda Edge Function com import closure alterado deve constar neste escopo.",
+    "renumbered": {},
+    "outOfOrderSince": "20261115100000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) espera revisão do dono"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 depende de #706 e espera revisão do dono"
+      }
+    ],
+    "integratedMigrationRenumbering": {}
+  },
+  "pullRequests": {
+    "1137": "Autocadastro MobiPedidos: WhatsApp validado por código",
+    "1140": "Pix do paciente nativo",
+    "1141": "Voz de resposta em todos os chips",
+    "1143": "Aiqfome: telefones públicos das lojas",
+    "1136": "PAP cria perfil de vendedor e comissão pelo vínculo",
+    "1138": "Cortesia paga consulta avulsa e portal",
+    "1144": "Campanhas por cidade e lotes",
+    "1147": "OD overview e monitor Asaas só fila real",
+    "1142": "agent_config: policies de admins da empresa"
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://app.mobimedical.com.br/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://app.mobimedical.com.br/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_lote_b_20261109": {
+      "memberDomains": [
+        "eva_trem_autocadastro_mp_wa_20261109",
+        "eva_trem_claim_nativo_20261109",
+        "eva_trem_voz_todos_chips_20261109",
+        "eva_trem_aiqfome_contatos_20261109",
+        "eva_trem_pap_perfil_20261109",
+        "eva_trem_cortesia_avulsa_20261109",
+        "eva_trem_campanhas_lotes_20261109",
+        "eva_trem_od_overview_20261109",
+        "eva_trem_ajustes_20261109"
+      ],
+      "migrationsPrefix": [
+        "20261115100000",
+        "20261115400000",
+        "20261115600000",
+        "20261115700000",
+        "20261115720000",
+        "20261115730000",
+        "20261115740000",
+        "20261115900000",
+        "20261115910000",
+        "20261115920000",
+        "20261115930000"
+      ],
+      "migrations": [
+        "20261115100000_eva_mobipedidos_signup_whatsapp_code.sql",
+        "20261115400000_eva_patient_charge_claim_titular_nativo.sql",
+        "20261115600000_eva_voz_todos_chips.sql",
+        "20261115700000_eva_aiqfome_store_contacts.sql",
+        "20261115720000_eva_pap_cria_perfil_vendedor.sql",
+        "20261115730000_eva_comissao_vinculo_clevel.sql",
+        "20261115740000_eva_clinic_cortesia_consulta_avulsa.sql",
+        "20261115900000_eva_campanhas_lotes_por_cidade.sql",
+        "20261115910000_eva_mobipedidos_od_overview_agregado.sql",
+        "20261115920000_eva_channel_health_asaas_so_pendentes.sql",
+        "20261115930000_eva_agent_config_company_admins.sql"
+      ],
+      "edgeFunctions": [
+        "aiqfome-base-enrichment",
+        "aiqfome-catalog-sync",
+        "elevenlabs-voice-control",
+        "eva-clinic-catalog",
+        "eva-voice-library-render",
+        "mobipedidos-self-signup",
+        "process-message"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Prévia reconcilia somente a migration do domínio membro. Aplicação depende de CI verde no SHA exato da main, preview remoto limpo e autorização do dono. Nenhum provedor, runtime env, secret, scheduler, billing ou efeito externo será alterado."
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-PATIENT-TRIAL-ENTRY-RELEASE-20261008",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-08",
+    "mode": "SCOPED_OWNER_AUTHORIZATION_AFTER_CERTIFICATION",
+    "scope": {
+      "purpose": "PATIENT_TRIAL_COMPLETED_REGISTRATION_FIX",
+      "codeOnlyUntilMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": ["20261008053857_eva_patient_trial_completed_registration_scope.sql"],
+      "edgeFunctions": [],
+      "application": true
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "accountReconciliationForbidden": true
+  },
+  "domains": {
+    "patient_trial_entry_20261008": {
+      "edgeFunctions": [],
+      "migrationsPrefix": ["20261008053857"],
+      "migrations": ["20261008053857_eva_patient_trial_completed_registration_scope.sql"],
+      "rule": "Publish only the single forward migration and matching application SHA for completed-patient trial registration scope. Keep edge deployment, provider activation, runtime changes, secrets, scheduler, and unrelated account reconciliation disabled. Preview is non-mutating; apply requires exact main certification and remote dry-run."
+    }
+  }
+}

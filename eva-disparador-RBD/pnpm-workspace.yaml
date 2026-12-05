@@ -1,0 +1,25 @@
+allowBuilds:
+  core-js: true
+  esbuild: true
+# picomatch <=4.0.7 (GHSA-fc5q-39xc-vjpf, ReDoS em extglob) ainda sem versão corrigida no npm
+# (17/11/2026). Entra pelo vite/tailwind. Remover esta exceção e fixar picomatch >=4.0.8 em
+# overrides assim que a correção sair.
+auditConfig:
+  ignoreGhsas:
+    - GHSA-fc5q-39xc-vjpf
+overrides:
+  "@modelcontextprotocol/sdk": 1.32.0
+  body-parser: 2.4.0
+  browserslist: 4.28.7
+  dompurify: 3.4.17
+  zod: 4.6.7
+  esbuild: 0.28.1
+  fast-uri: 3.1.7
+  ip-address: 10.3.1
+  js-yaml: 4.3.2
+  nanoid: 3.3.18
+  postcss: 8.5.18
+  proxy-addr: 2.0.8
+  source-map-js: 1.2.2
+  undici: 7.29.1
+  vite: 7.3.7

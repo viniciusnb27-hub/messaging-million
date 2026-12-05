@@ -1,0 +1,118 @@
+{
+  "task_id": "MOBIMEDICAL_PREPRODUCTION_COMPLETION_20260905",
+  "capsule_version": 1,
+  "capsule_hash": "32497a529dfe0d97e169441373d60f968198df48bb248bdac942a5fe0e2eacdf",
+  "product_id": "MOBIMEDICAL",
+  "business_title": "Concluir preparo local EVA MobiMedical Academy",
+  "business_why": "Pedido do usuario para fechar pendencias antes de producao com multiagente",
+  "expected_outcome": "Candidato local testado e bloqueios externos/produto explicitados; sem promocao",
+  "scope_in": [
+    "financeiro inbox e autenticacao de conexao",
+    "clinica e dependentes governados",
+    "Academy conteudo e integridade",
+    "Lead Vault origem e paginacao",
+    "scheduler gates e certificacao local"
+  ],
+  "scope_out": [
+    "deploy",
+    "pagamento ou consulta real",
+    "secrets reais",
+    "alterar regras comerciais sem aprovacao",
+    "conteudo curricular ficticio em producao"
+  ],
+  "acceptance_criteria": [
+    "Caminhos alterados testados sem efeitos",
+    "Falhas e politicas ausentes bloqueiam operacao",
+    "Nenhum gate de producao habilitado"
+  ],
+  "risk_level": "HIGH",
+  "change_classification": ["BACKEND", "DATABASE", "FRONTEND", "FINANCIAL", "EDGE_FUNCTION"],
+  "base_branch": "main",
+  "base_sha": "6c715213faa63392cfcd6cf24aa73624351c7074",
+  "candidate_branch": "codex/mobimedical-functional-fixes-20260904",
+  "allowed_paths": [
+    "src/lib/eva/academy.ts",
+    "src/pages/v11/AcademyNativeV11Page.tsx",
+    "src/lib/eva/clinic-client.ts",
+    "src/pages/ClientHealthPortalPage.tsx",
+    "src/pages/LeadVaultPage.tsx",
+    "src/lib/eva/lead-vault/**",
+    "supabase/functions/_shared/asaas*.ts",
+    "supabase/functions/asaas-webhook/**",
+    "supabase/functions/eva-clinic-appointment/**",
+    "supabase/migrations/*_eva_*_preproduction*.sql",
+    "scripts/yatta-lab/eva-changed.mjs",
+    "tests/**",
+    "scripts/verify-*.mjs",
+    "docs/operations/**"
+  ],
+  "forbidden_paths": [
+    ".env*",
+    "deploy/**",
+    ".github/workflows/**",
+    "historical migrations",
+    "production databases"
+  ],
+  "authority_refs": [
+    {
+      "id": "AGENTS.md",
+      "version_or_hash": "dead20246587797a0bf98e7701ba7fc1e21ed69d7e7779c3bddfc1e464ed9266"
+    },
+    {
+      "id": "docs/eden/EDEN-EVA-FINAL-BUSINESS-OPERATING-SYSTEM-20260818.md",
+      "version_or_hash": "07d8ea60cd11b059346d689fb49e5c49d390f3bb3cc5ee80c46b404bdfb3f21a"
+    },
+    {
+      "id": "docs/eden/specs/eva-final-business-operating-system-20260818.yaml",
+      "version_or_hash": "b544916e1fcd5993a50024b0b3d8cd5989522d5dc4894ae576c4d94c642009a9"
+    }
+  ],
+  "required_context_resources": [],
+  "dependency_snapshot": {
+    "lockfile_sha256": "54cdbe83c67d75eca0c7086343d2b3b30ba2e72e643baa70fbce432ec5080c89",
+    "environment": "LOCAL_OFFLINE_FIXTURES",
+    "node": "24.19.0"
+  },
+  "known_constraints": [
+    "Escopo local autorizado pela mensagem atual do usuario; nao e aprovacao de politicas ou release",
+    "Dirty work preservado; classifier baseline ignora alteracoes locais e exige reparo",
+    "main remoto confirmado no mesmo SHA via ls-remote"
+  ],
+  "required_tests": [
+    "TypeScript",
+    "Vitest affected e full",
+    "PostgreSQL isolated contracts",
+    "ESLint",
+    "Build",
+    "Business OS gate"
+  ],
+  "negative_tests": [
+    "cross tenant",
+    "duplicate replay",
+    "missing policy",
+    "missing authorization",
+    "external effects disabled"
+  ],
+  "stop_conditions": [
+    "prod mutation required",
+    "regra oficial ausente para efeito",
+    "auth drift",
+    "unknown compatibility blocks promotion"
+  ],
+  "allowed_tools": ["local git read", "apply_patch", "local tests", "official docs read"],
+  "allowed_capabilities": ["local.implementation", "local.validation"],
+  "owner": "root",
+  "agent_plan": {
+    "root": "integracao e gates",
+    "audit_finance": "conexao Asaas",
+    "audit_lsx": "clinica",
+    "review_unified_scope": "Academy"
+  },
+  "planned_minutes": 120,
+  "production_effects": false,
+  "external_effects": false,
+  "output_contract": {
+    "receipt_required": true,
+    "ready_state": "LOCAL_CANDIDATE_OR_EXPLICIT_BLOCKERS"
+  }
+}

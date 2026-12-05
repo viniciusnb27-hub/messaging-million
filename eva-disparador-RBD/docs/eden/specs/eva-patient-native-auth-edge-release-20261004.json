@@ -1,0 +1,21 @@
+{
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "pruningRemoteFunctionsForbidden": true,
+    "providerActivationForbidden": true
+  },
+  "domains": {
+    "patient_native_auth": {
+      "edgeFunctions": [
+        "eva-patient-auth-send-sms",
+        "eva-patient-self-registration-complete",
+        "eva-clinic-emergency-session",
+        "eva-clinic-catalog",
+        "eva-clinic-appointment"
+      ],
+      "rule": "Deploy only the native patient Auth SMS hook endpoint, its modified self-registration completion endpoint, and the three clinical Functions that consume the shared patient-auth gate, including appointment recheck/commit with existing ownership and effect checks. The before-user-create callback is a database function delivered by the exact migration reconciliation scope, not an Edge Function in this list. This manifest does not register or activate Supabase Auth hooks, provision secrets, enable EVA_PATIENT_AUTH_ENABLED, send SMS, or alter existing sign-in configuration."
+    }
+  }
+}

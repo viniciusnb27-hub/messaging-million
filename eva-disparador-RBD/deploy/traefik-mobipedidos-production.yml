@@ -1,0 +1,49 @@
+http:
+  routers:
+    mobipedidos-production-http:
+      rule: Host(`pedidos.yattatecnologia.com`)
+      entryPoints:
+        - http
+      middlewares:
+        - mobipedidos-production-https-redirect
+      service: mobipedidos-production
+      priority: 1700
+    mobipedidos-production-https:
+      rule: Host(`pedidos.yattatecnologia.com`)
+      entryPoints:
+        - https
+      middlewares:
+        - mobipedidos-production-request-limits
+        - mobipedidos-production-rate-limit
+      service: mobipedidos-production
+      priority: 1700
+      tls:
+        certResolver: letsencrypt
+        domains:
+          - main: pedidos.yattatecnologia.com
+  middlewares:
+    mobipedidos-production-https-redirect:
+      redirectScheme:
+        scheme: https
+        permanent: true
+    # Security headers and CSP travel with the image (deploy/vps/Caddyfile in
+    # pedidosfreemobi), so each release carries its own policy.
+    mobipedidos-production-request-limits:
+      buffering:
+        maxRequestBodyBytes: 65536
+        memRequestBodyBytes: 65536
+    mobipedidos-production-rate-limit:
+      rateLimit:
+        average: 300
+        burst: 600
+        period: 1m
+  services:
+    mobipedidos-production:
+      loadBalancer:
+        passHostHeader: true
+        healthCheck:
+          path: /healthz
+          interval: 10s
+          timeout: 3s
+        servers:
+          - url: http://mobipedidos-production-stable:8080

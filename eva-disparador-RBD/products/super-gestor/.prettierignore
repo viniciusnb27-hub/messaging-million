@@ -1,0 +1,12 @@
+node_modules
+.generated/eva-reference
+dist
+.output
+coverage
+reference
+*.jpg
+*.png
+*.zip
+pnpm-lock.yaml
+packages/database/src/database.types.ts
+deploy/*.inc

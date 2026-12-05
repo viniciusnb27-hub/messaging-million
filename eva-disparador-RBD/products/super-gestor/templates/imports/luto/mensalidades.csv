@@ -1,0 +1,8 @@
+numero_contrato;competencia;vencimento;valor;valor_pago;data_pagamento;forma_pagamento;observacoes
+CT-0001;08/2026;10/08/2026;R$ 20,00;R$ 20,00;09/08/2026;BOLETO;Paga
+CT-0001;09/2026;10/09/2026;R$ 20,00;R$ 20,00;10/09/2026;BOLETO;Paga
+CT-0001;10/2026;10/10/2026;R$ 20,00;;;;Em aberto e já vencida
+CT-0002;09/2026;05/09/2026;10,00;10,00;05/09/2026;PIX;Paga
+CT-0002;10/2026;05/10/2026;10,00;10,00;04/10/2026;PIX;Paga
+CT-0002;11/2026;05/11/2026;10,00;;;;Em aberto, ainda vai vencer
+CT-0003;01/2026;15/01/2026;10,00;10,00;15/01/2026;CARNE;Última paga antes do cancelamento

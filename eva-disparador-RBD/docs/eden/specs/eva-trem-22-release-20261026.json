@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-TREM-22-RELEASE-20261026",
+  "state": "CANDIDATE_PENDING_MAIN_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-26",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_TREM_22_20261026",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261026730100_eva_cockpit_filtros.sql",
+        "20261026740000_eva_ops_telemetry_retention.sql",
+        "20261026741000_eva_crm_captacao_simplifica.sql",
+        "20261026742000_eva_ads_gasto_sem_dupla_contagem.sql",
+        "20261026743000_eva_client_status_trial_por_cliente.sql",
+        "20261026744000_eva_banco_deprecar_ajustes_de_uso_unico.sql"
+      ],
+      "edgeFunctions": [
+        "asaas-payment-inbox-worker",
+        "crm-inbound-lead",
+        "eva-clinic-readiness",
+        "eva-google-ads-sync",
+        "eva-meta-ads",
+        "eva-patient-plan-checkout",
+        "process-message",
+        "transfer-on-pause"
+      ],
+      "application": true,
+      "rule": "Twenty-second release train, from main fac92100 (#869, train 21). Owner pre-approval recorded by the coordinator (25/10, final round). Cleanup and improvement PRs merged in this order: #871 (entry matrix and the password-update fix; tests and application), #851 (CRM capture: single extractor, internal error log, parallel replay and phone indexes; 20261026741000), #850 (ads and ROAS: Sao Paulo day, BRL, pagination and no double-counted spend; 20261026742000), #849 (client status in one list and trial per client; 20261026743000), #860 (Google Ads scheduler job, off by default), #848, #854 and #857 (frontend: single RPC caller, no English errors on screen, loading instead of blank screens), #870 (Diretoria default filters, Cockpit in the hub, shortcuts and layout; 20261026730100), #863 (attendance: dead loop in AI calls removed), #868 (Asaas inbox: legacy and scoped paths share one call and receipt), #856 (database inventory, one-off fixes marked obsolete and duplicate guards; 20261026744000), #858 (scale: simplified scheduler and telemetry retention, off by default; 20261026740000) and #861 (docs). #853 (_shared cleanup) is left out: it changes the import closure of 139 Edge Functions, including every webhook, and waits for its own train. Migrations 620000, 671000, 672000, 673000 and 680000 of their PRs were renumbered to 740000, 741000, 742000, 743000 and 744000 because production refuses a version below the last applied (20261026730000). #858 changes the VPS scheduler, which needs its own scheduler deploy. No flag, secret, runtime environment, DNS or billing mutation. Apply requires exact-main successful CI, a clean scoped remote migration preview and separate exact-SHA production authorization from the owner."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "pruningRemoteFunctionsForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "edgeInventoryValidationRequired": true,
+    "providerActivationForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "trainBaseline": {
+    "sha": "fac921003cb2c7c857f4364fba4ef3fdeac6a0f5",
+    "rule": "main fac92100 after #869 (train 21); production is expected to carry every migration up to 20261026730000 before this train's preview. Every migration added to main after it must be in this scope, and every Edge Function whose static import closure changed after it must be in edgeFunctions or in edgeFunctionsDeferred with a reason.",
+    "renumbered": {},
+    "outOfOrderSince": "20261016000000",
+    "addedAlreadyApplied": [],
+    "forbiddenMigrations": [
+      {
+        "version": "20261023160000",
+        "reason": "#706 MobiPedidos paid checkout (Asaas PIX) waits for owner review"
+      },
+      {
+        "version": "20261023190000",
+        "reason": "#716 is built on #706 and waits with it"
+      }
+    ]
+  },
+  "pullRequests": {
+    "matriz": [871],
+    "crm": [849, 850, 851, 860],
+    "frontend": [848, 854, 857],
+    "diretoria": [870],
+    "atendimento_ia": [863],
+    "financeiro": [868],
+    "banco": [856],
+    "escala": [858],
+    "docs": [861]
+  },
+  "postDeployChecks": {
+    "crmReadyz": "https://crm.yattatecnologia.com/readyz returns 200 with x-eva-release equal to the release SHA",
+    "patientReleasez": "https://paciente.yattatecnologia.com/releasez returns 200 with x-eva-release equal to the release SHA",
+    "patientPages": ["/planos", "/login"],
+    "patientPublicPlans": "https://paciente.yattatecnologia.com/api/patient-public/plans returns 200 with a non-empty plans array",
+    "edgeFunctions": "every scope Edge Function is ACTIVE with a version above its pre-deploy version"
+  },
+  "domains": {
+    "eva_trem_22_20261026": {
+      "memberDomains": [
+        "eva_diretoria_filtros_20261026",
+        "eva_ops_telemetry_retention_20261026",
+        "eva_crm_captacao_simplifica_20261026",
+        "eva_ads_gasto_sem_dupla_contagem_20261026",
+        "eva_client_status_trial_por_cliente_20261026",
+        "eva_banco_inventario_20261026"
+      ],
+      "migrationsPrefix": [
+        "20261026730100",
+        "20261026740000",
+        "20261026741000",
+        "20261026742000",
+        "20261026743000",
+        "20261026744000"
+      ],
+      "migrations": [
+        "20261026730100_eva_cockpit_filtros.sql",
+        "20261026740000_eva_ops_telemetry_retention.sql",
+        "20261026741000_eva_crm_captacao_simplifica.sql",
+        "20261026742000_eva_ads_gasto_sem_dupla_contagem.sql",
+        "20261026743000_eva_client_status_trial_por_cliente.sql",
+        "20261026744000_eva_banco_deprecar_ajustes_de_uso_unico.sql"
+      ],
+      "edgeFunctions": [
+        "asaas-payment-inbox-worker",
+        "crm-inbound-lead",
+        "eva-clinic-readiness",
+        "eva-google-ads-sync",
+        "eva-meta-ads",
+        "eva-patient-plan-checkout",
+        "process-message",
+        "transfer-on-pause"
+      ],
+      "edgeFunctionsDeferred": [],
+      "application": true,
+      "rule": "Preview reconciles exactly the forward migrations of the member domains of the backend package, which must equal the list above. Apply only after exact-SHA successful main CI, a clean preview receipt and separate owner production authorization; the apply run applies the migrations, deploys the listed Edge Functions and the application, then runs the post-deploy checks. No provider, runtime environment, secret, scheduler or billing mutation."
+    }
+  }
+}

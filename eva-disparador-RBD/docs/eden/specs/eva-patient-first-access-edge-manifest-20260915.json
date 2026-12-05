@@ -1,0 +1,21 @@
+{
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "pruningRemoteFunctionsForbidden": true
+  },
+  "domains": {
+    "patient_first_access_whatsapp_20260915": {
+      "edgeFunctions": [
+        "eva-auth-login",
+        "eva-clinic-provider-completion-webhook",
+        "eva-patient-first-access-request",
+        "eva-patient-first-access-otp-worker",
+        "eva-patient-clinic-handoff",
+        "process-message"
+      ],
+      "rule": "Deploys only the server-side alias resolver, signed guest handoff, inbound processor, private transactional OTP worker and completion endpoint. The worker is default-off, generates OTP only after the persisted provider completion receipt, stores only a SHA-256 hash and uses the existing UAZAPI helper plus durable outbox without campaign authority. The completion endpoint requires the signed opaque handoff, OTP, CPF and password, rejects passwords equal to identity aliases, creates or recovers an unconfirmed Auth user idempotently, and binds through the service-only RPC with recoverable state. Deployment itself creates no external effect until the explicit worker gate is enabled."
+    }
+  }
+}

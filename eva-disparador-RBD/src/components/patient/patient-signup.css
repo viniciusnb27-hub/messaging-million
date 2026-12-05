@@ -1,0 +1,384 @@
+/* Sign-up wizard of the patient portal (PatientSignupWizard): one question per
+   step, progress on top, big call to action. Lives inside PatientAuthLayout,
+   so every rule is scoped to .patient-auth and uses only the patient tokens. */
+
+.patient-auth .patient-signup {
+  display: grid;
+  gap: 20px;
+  padding: 22px 18px 20px;
+  border-radius: var(--mm-radius-card);
+  background: var(--mm-surface);
+  border: 1px solid var(--mm-line);
+  box-shadow: var(--mm-shadow-md);
+  color: var(--mm-text);
+}
+.patient-auth .patient-signup > *,
+.patient-auth .patient-signup form > * {
+  margin: 0;
+  min-width: 0;
+}
+.patient-auth .patient-signup form {
+  display: grid;
+  gap: 14px;
+}
+
+/* Progress: "Passo X de N", percent and a thin bar. */
+.patient-auth .patient-signup-progress {
+  display: grid;
+  gap: 10px;
+}
+.patient-auth .patient-signup-progress p {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1;
+  color: var(--mm-text);
+}
+.patient-auth .patient-signup-progress p span:last-child {
+  color: var(--mm-teal-ink);
+  font-variant-numeric: tabular-nums;
+}
+.patient-auth .patient-signup-track {
+  position: relative;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--mm-tint);
+}
+.patient-auth .patient-signup-track span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--mm-teal-strong);
+  transition: width 0.35s var(--mm-ease);
+}
+
+/* The question. */
+.patient-auth .patient-signup-header {
+  display: grid;
+  gap: 8px;
+}
+.patient-auth .patient-signup-header h1 {
+  margin: 0;
+  font-size: clamp(26px, 6.4vw, 34px);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  outline: none;
+}
+.patient-auth .patient-signup-header p {
+  margin: 0;
+  color: var(--mm-muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* Field: one large input per step. */
+.patient-auth .patient-signup-field {
+  font-size: 15px;
+  font-weight: 700;
+}
+.patient-auth .patient-signup .patient-signup-input {
+  height: auto;
+  min-height: 60px;
+  margin-top: -6px;
+  padding: 0 18px;
+  border: 2px solid var(--mm-line-strong);
+  border-radius: var(--mm-radius-item);
+  background: var(--mm-surface);
+  color: var(--mm-text);
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.patient-auth .patient-signup .patient-signup-input:hover {
+  border-color: var(--mm-teal-strong);
+}
+.patient-auth .patient-signup .patient-signup-input:focus-visible {
+  outline: none;
+  border-color: var(--mm-teal-strong);
+  box-shadow: 0 0 0 4px var(--mm-focus-ring);
+}
+.patient-auth .patient-signup .patient-signup-input[aria-invalid="true"] {
+  border-color: var(--mm-danger);
+}
+.patient-auth .patient-signup .patient-signup-code {
+  font-size: 26px;
+  letter-spacing: 0.3em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* "Para quem é o cadastro?": two choice cards. */
+.patient-auth .patient-signup-choices {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.patient-auth .patient-signup-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 80px;
+  padding: 16px 16px 16px 14px;
+  border: 1.5px solid var(--mm-line-strong);
+  border-radius: var(--mm-radius-item);
+  background: var(--mm-surface);
+  cursor: pointer;
+  transition:
+    border-color 0.2s var(--mm-ease),
+    background-color 0.2s var(--mm-ease);
+}
+.patient-auth .patient-signup-choice:hover {
+  border-color: var(--mm-teal-strong);
+}
+.patient-auth .patient-signup-choice[data-checked="true"] {
+  border-color: var(--mm-teal-strong);
+  background: var(--mm-tint);
+  box-shadow: inset 0 0 0 1px var(--mm-teal-strong);
+}
+.patient-auth .patient-signup-choice:focus-within {
+  box-shadow: 0 0 0 4px var(--mm-focus-ring);
+}
+.patient-auth .patient-signup-choice input {
+  order: 3;
+  margin-left: auto;
+}
+.patient-auth .patient-signup-choice-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--mm-tint);
+  color: var(--mm-teal-ink);
+}
+.patient-auth .patient-signup-choice[data-checked="true"] .patient-signup-choice-icon {
+  background: var(--mm-teal);
+  color: var(--mm-on-accent);
+}
+.patient-auth .patient-signup-choice-icon svg {
+  width: 22px;
+  height: 22px;
+}
+.patient-auth .patient-signup-choice-text {
+  display: grid;
+  gap: 2px;
+}
+.patient-auth .patient-signup-choice-text strong {
+  font-size: 17px;
+  font-weight: 800;
+}
+.patient-auth .patient-signup-choice-text span {
+  color: var(--mm-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* Review. */
+.patient-auth .patient-signup-summary {
+  display: grid;
+  margin: 0;
+  border: 1px solid var(--mm-line);
+  border-radius: var(--mm-radius-item);
+  background: var(--mm-surface-2);
+}
+.patient-auth .patient-signup-summary-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
+  padding: 10px 6px 10px 16px;
+}
+.patient-auth .patient-signup-summary-row + .patient-signup-summary-row {
+  border-top: 1px solid var(--mm-line);
+}
+.patient-auth .patient-signup-summary dt {
+  grid-column: 1;
+  color: var(--mm-subtle);
+  font-size: 13px;
+  font-weight: 700;
+}
+.patient-auth .patient-signup-summary dd {
+  grid-column: 1;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.patient-auth .patient-signup-summary .patient-signup-edit {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  min-height: 44px;
+  color: var(--mm-teal-ink);
+  font-weight: 750;
+}
+.patient-auth .patient-signup-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--mm-line);
+  border-radius: var(--mm-radius-item);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.patient-auth .patient-signup-consent[data-invalid="true"] {
+  border-color: var(--mm-danger);
+}
+.patient-auth .patient-signup-note {
+  color: var(--mm-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.patient-auth .patient-signup-sent {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: var(--mm-radius-item);
+  background: var(--mm-tint);
+  font-size: 15px;
+}
+.patient-auth .patient-signup-sent p {
+  margin: 0;
+}
+.patient-auth .patient-signup-resend {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+/* Actions: back (left) and the call to action (right, or full width). */
+.patient-auth .patient-signup-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  padding-top: 4px;
+}
+.patient-auth .patient-signup-back {
+  min-height: 56px;
+  flex: none;
+  padding: 0 18px;
+  border-radius: var(--mm-radius-control);
+  white-space: normal;
+}
+.patient-auth .patient-signup-cta {
+  flex: 1;
+  min-height: 56px;
+  border-radius: var(--mm-radius-control);
+  font-size: 17px;
+  font-weight: 800;
+  white-space: normal;
+}
+
+.patient-auth .patient-signup-existing {
+  padding-top: 14px;
+  border-top: 1px solid var(--mm-line);
+}
+.patient-auth .patient-signup-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+.patient-auth .patient-signup-company-notice {
+  padding: 12px 14px;
+  border-radius: var(--mm-radius-item);
+  background: var(--mm-warning-bg);
+  color: var(--mm-text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Legal steps: the reading box of the gate, inside the wizard. */
+.patient-auth .patient-signup-legal {
+  display: grid;
+  gap: 16px;
+}
+.patient-auth .patient-signup-legal > * {
+  margin: 0;
+}
+.patient-auth .patient-signup-legal .max-h-\[55vh\] {
+  max-height: 46vh;
+}
+
+/* Done. */
+.patient-auth .patient-signup-done {
+  display: grid;
+  gap: 16px;
+}
+.patient-auth .patient-signup-done > * {
+  margin: 0;
+}
+.patient-auth .patient-signup-done-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--mm-success-bg);
+  color: var(--mm-success);
+}
+.patient-auth .patient-signup-done-icon svg {
+  width: 34px;
+  height: 34px;
+}
+.patient-auth .patient-signup-done [role="status"] {
+  padding: 14px 16px;
+  border-radius: var(--mm-radius-item);
+  background: var(--mm-tint);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.patient-auth .patient-signup-done .patient-signup-trial {
+  background: var(--mm-success-bg);
+}
+
+@media (min-width: 640px) {
+  .patient-auth .patient-signup {
+    gap: 24px;
+    padding: 32px;
+  }
+  .patient-auth .patient-signup-choices {
+    grid-template-columns: 1fr 1fr;
+  }
+  .patient-auth .patient-signup-choice {
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 150px;
+  }
+  .patient-auth .patient-signup-choice input {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .patient-auth .patient-signup-track span,
+  .patient-auth .patient-signup-choice {
+    transition: none;
+  }
+}
+
+/* The code placeholder reads as a sentence, not as spaced digits. */
+.patient-auth .patient-signup .patient-signup-code::placeholder {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: normal;
+}
+/* Inside the wizard the gate's intro is plain text, not the page eyebrow. */
+.patient-auth .patient-signup-legal header > p:first-child {
+  color: var(--mm-muted);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+}

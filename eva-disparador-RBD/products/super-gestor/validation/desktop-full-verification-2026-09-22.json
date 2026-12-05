@@ -1,0 +1,39 @@
+{
+  "date": "2026-09-22",
+  "timezone": "America/Sao_Paulo",
+  "scope": "local-only",
+  "runtime": {
+    "nodePath": "/Users/edersonromualdodacostajunior/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin",
+    "fallbackPath": "/Users/edersonromualdodacostajunior/.cache/codex-runtimes/codex-primary-runtime/dependencies/bin/fallback",
+    "productionTouched": false,
+    "externalServicesUsed": false
+  },
+  "commands": [
+    {
+      "command": "pnpm verify",
+      "status": "passed",
+      "evidence": [
+        "prettier --check passed",
+        "pnpm -r lint passed for 15 workspace projects",
+        "pnpm -r typecheck passed for 15 workspace projects",
+        "pnpm -r test passed; web: 8 files and 19 tests passed",
+        "pnpm -r build passed; web Vite production build completed"
+      ]
+    },
+    {
+      "command": "pnpm test:e2e -- --reporter=line",
+      "status": "passed",
+      "evidence": [
+        "12 Playwright Chromium tests passed",
+        "duration: 8.0s",
+        "coverage includes Cruzeiro dashboard navigation, onboarding, team filtering, manual customer registration, Customer 360 routes, contract and platform centers, public second copy OTP flow, and Flow route blocking"
+      ]
+    }
+  ],
+  "known_warnings": [
+    "Vite reports the existing large JavaScript chunk warning",
+    "Vite reports the existing Zod annotation warnings",
+    "Vite reports an existing static and dynamic import warning for assets-mock-data.ts"
+  ],
+  "result": "green"
+}

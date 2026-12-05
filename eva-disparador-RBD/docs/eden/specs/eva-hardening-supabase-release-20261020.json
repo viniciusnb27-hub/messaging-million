@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "EVA-HARDENING-SUPABASE-RELEASE-20261020",
+  "state": "CANDIDATE_REQUIRES_CERTIFICATION",
+  "humanAuthorization": {
+    "date": "2026-10-17",
+    "mode": "IMPLEMENTATION_AND_RELEASE_PATH_PREPARATION_ONLY",
+    "scope": {
+      "purpose": "EVA_SUPABASE_AUDIT_HARDENING_GRANTS_RLS_INITPLAN_PLAN_GUARD_FK_INDEXES",
+      "codeOnlyUntilExactMainCertification": true,
+      "productionMutationAuthorized": false,
+      "migrations": [
+        "20261020100000_eva_hardening_grants.sql",
+        "20261020100100_eva_hardening_rls_initplan.sql",
+        "20261020100200_eva_hardening_medium_findings.sql"
+      ],
+      "edgeFunctions": [],
+      "application": false,
+      "rule": "This manifest prepares a narrowly scoped, migration-only release of the 2026-10-17 Supabase audit (A2, A3, M2, M5, M6), to ship after the contract and franchise releases. Preview reconciles only the listed forward migrations. Apply requires exact-main successful CI, a clean remote migration preview and separate exact-SHA production authorization, and then applies those migrations only. anon keeps only the PostgREST pre-request hook and the patient session gate; authenticated keeps row access under RLS and loses TRUNCATE/TRIGGER/REFERENCES; RLS policies keep their meaning; profiles.plan becomes server-only; the legacy crm_start_account_access(uuid) is closed to the API; missing FK indexes are created. It deploys no application or Edge Function and changes no bucket, provider, secret, runtime environment, scheduler or billing setting. The Auth leaked-password toggle (A1) is a dashboard setting for the owner and is not part of this release."
+    }
+  },
+  "productionMutationAuthorized": false,
+  "externalEffects": false,
+  "applyPolicy": {
+    "exactMainShaRequired": true,
+    "terminalSuccessfulMainCertificationRequired": true,
+    "remoteDryRunBeforeApplyRequired": true,
+    "edgeFunctionMutationForbidden": true,
+    "applicationDeployForbidden": true,
+    "schedulerMutationForbidden": true,
+    "includeAllMigrationPushForbidden": true,
+    "runtimeEnvironmentMutationForbidden": true,
+    "secretsMutationForbidden": true,
+    "providerActivationForbidden": true,
+    "billingMutationForbidden": true,
+    "externalEffectsForbidden": true
+  },
+  "domains": {
+    "eva_hardening_supabase_20261020": {
+      "migrationsPrefix": ["20261020100000", "20261020100100", "20261020100200"],
+      "migrations": [
+        "20261020100000_eva_hardening_grants.sql",
+        "20261020100100_eva_hardening_rls_initplan.sql",
+        "20261020100200_eva_hardening_medium_findings.sql"
+      ],
+      "edgeFunctions": [],
+      "application": false,
+      "rule": "Preview reconciles only the three listed forward migrations. Apply only after exact-SHA successful main CI, clean preview receipt and separate production authorization; apply those migrations and nothing else. No application, Edge Function, bucket, provider, scheduler, runtime environment, secret, billing or external-effect mutation."
+    }
+  }
+}
