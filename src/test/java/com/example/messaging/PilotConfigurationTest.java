@@ -1,10 +1,12 @@
 package com.example.messaging;
 
-import com.example.messaging.gateway.MetaGateway;
+import com.example.messaging.gateway.MultiSenderMetaGateway;
 import com.example.messaging.gateway.MockGateway;
 import com.example.messaging.pilot.GuardedPilotGateway;
 import com.example.messaging.pilot.PilotBudget;
 import com.example.messaging.pilot.PilotPolicy;
+import com.example.messaging.sender.BmTokens;
+import com.example.messaging.sender.SenderRegistry;
 import com.example.messaging.store.MessageStore;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -22,6 +24,7 @@ class PilotConfigurationTest {
             new DriverManagerDataSource("jdbc:postgresql://127.0.0.1:1/not-used"));
     private final MessageStore store = new MessageStore(jdbc, mapper);
     private final PilotBudget budget = new PilotBudget(jdbc);
+    private final SenderRegistry senders = new SenderRegistry(jdbc);
 
     @Test
     void mockStillUsesTheMockProviderAndIgnoresPilotConfiguration() {
@@ -32,7 +35,7 @@ class PilotConfigurationTest {
         PilotPolicy policy = configuration.pilotPolicy(environment);
 
         assertFalse(policy.enabled());
-        assertInstanceOf(MockGateway.class, configuration.gateway(environment, mapper, null, policy, null));
+        assertInstanceOf(MockGateway.class, configuration.gateway(environment, mapper, null, policy, null, senders, BmTokens.empty()));
         assertNotNull(configuration.pilotBudget(jdbc, policy), "Disabled pilot must not access a budget table");
     }
 
@@ -40,18 +43,18 @@ class PilotConfigurationTest {
     void validLiveConfigurationWrapsMetaWithoutMakingAnyExternalRequest() {
         var environment = validLiveEnvironment();
         assertInstanceOf(GuardedPilotGateway.class,
-                configuration.gateway(environment, mapper, store, PilotPolicy.from(environment), budget));
+                configuration.gateway(environment, mapper, store, PilotPolicy.from(environment), budget, senders, BmTokens.empty()));
     }
 
     @Test
     void explicitPilotOptOutKeepsTheExistingLiveGates() {
         var environment = validLiveEnvironment().withProperty("messaging.meta.pilot.enabled", "false");
         PilotPolicy policy = PilotPolicy.from(environment);
-        assertInstanceOf(MetaGateway.class, configuration.gateway(environment, mapper, store, policy, budget));
+        assertInstanceOf(MultiSenderMetaGateway.class, configuration.gateway(environment, mapper, store, policy, budget, senders, BmTokens.empty()));
 
         environment.withProperty("messaging.live-enabled", "false");
         assertThrows(IllegalArgumentException.class,
-                () -> configuration.gateway(environment, mapper, store, policy, budget));
+                () -> configuration.gateway(environment, mapper, store, policy, budget, senders, BmTokens.empty()));
     }
 
     @Test
@@ -67,10 +70,38 @@ class PilotConfigurationTest {
         assertRejected("messaging.meta.phone-number-id", "");
     }
 
+    @Test
+    void severalBusinessManagersNeedNoDefaultSender() {
+        var environment = validLiveEnvironment()
+                .withProperty("messaging.meta.phone-number-id", "")
+                .withProperty("messaging.meta.access-token", "")
+                .withProperty("messaging.meta.pilot.enabled", "false");
+        var tokens = BmTokens.parse(mapper, "{\"yatta\":\"test-token-a\",\"mobi\":\"test-token-b\"}");
+        assertInstanceOf(MultiSenderMetaGateway.class,
+                configuration.gateway(environment, mapper, store, PilotPolicy.from(environment), budget, senders, tokens));
+    }
+
+    @Test
+    void severalAppSecretsReplaceTheSingleOne() {
+        var environment = validLiveEnvironment()
+                .withProperty("messaging.meta.app-secret", "")
+                .withProperty("messaging.meta.app-secrets", "secret-bm-a, secret-bm-b");
+        assertNotNull(configuration.gateway(environment, mapper, store, PilotPolicy.from(environment), budget, senders, BmTokens.empty()));
+        assertEquals(java.util.List.of("secret-bm-a", "secret-bm-b"), WebhookSecrets.from(environment));
+    }
+
+    @Test
+    void malformedBmTokensAreRejectedWithoutEchoingTheSecret() {
+        var error = assertThrows(IllegalArgumentException.class,
+                () -> BmTokens.parse(mapper, "{\"Bad Key\":\"secret-value\"}"));
+        assertFalse(error.getMessage().contains("secret-value"));
+        assertThrows(IllegalArgumentException.class, () -> BmTokens.parse(mapper, "not-json-secret"));
+    }
+
     private void assertRejected(String name, String value) {
         var environment = validLiveEnvironment().withProperty(name, value);
         assertThrows(IllegalArgumentException.class,
-                () -> configuration.gateway(environment, mapper, store, PilotPolicy.from(environment), budget), name);
+                () -> configuration.gateway(environment, mapper, store, PilotPolicy.from(environment), budget, senders, BmTokens.empty()), name);
     }
 
     private MockEnvironment validLiveEnvironment() {

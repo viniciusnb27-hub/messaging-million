@@ -31,6 +31,11 @@ public final class GuardedPilotGateway implements ProviderGateway {
 
     @Override
     public SendResult send(UUID messageId, String recipient, JsonNode template) {
+        return send(messageId, recipient, template, null);
+    }
+
+    @Override
+    public SendResult send(UUID messageId, String recipient, JsonNode template, String senderId) {
         if (messageId == null) return rejected("PILOT_MESSAGE_NOT_FOUND");
         var found = store.get(messageId);
         if (found.isEmpty()) return rejected("PILOT_MESSAGE_NOT_FOUND");
@@ -59,7 +64,7 @@ public final class GuardedPilotGateway implements ProviderGateway {
         // refunds a permit. Each later provider invocation needs another permit.
         // Send the private parsed copy that was checked above. A caller retaining
         // the mutable JsonNode cannot change the payload while the debit commits.
-        return delegate.send(messageId, message.recipient(), persistedTemplate);
+        return delegate.send(messageId, message.recipient(), persistedTemplate, message.senderId());
     }
 
     private static SendResult rejected(String code) {

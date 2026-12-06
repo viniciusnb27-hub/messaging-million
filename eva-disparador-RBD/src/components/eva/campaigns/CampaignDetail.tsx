@@ -52,6 +52,7 @@ import {
 } from "@/lib/eva/campaigns/campaign-wizard";
 import { ArchiveCampaignButton } from "./ArchiveCampaignButton";
 import { CampaignLaunchReview } from "./CampaignLaunchReview";
+import { CampaignOfficialChannelCard } from "./CampaignOfficialChannelCard";
 import { CampaignSegmentsPanel } from "./CampaignSegmentsPanel";
 import { liveSegments, useCampaignSegmentControl } from "./campaign-segments-types";
 
@@ -278,6 +279,8 @@ export function CampaignDetail({
           busy={segmentControl.busy}
         />
       ) : null}
+
+      <CampaignOfficialChannelCard campaignId={row.id} stopped={stopped} />
 
       {stopped && showReview ? (
         <GlassCard className="p-4 sm:p-6">

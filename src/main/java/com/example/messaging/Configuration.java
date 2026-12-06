@@ -4,6 +4,8 @@ import com.example.messaging.gateway.*;
 import com.example.messaging.queue.*;
 import com.example.messaging.store.MessageStore;
 import com.example.messaging.pilot.*;
+import com.example.messaging.sender.BmTokens;
+import com.example.messaging.sender.SenderRegistry;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
@@ -29,7 +31,8 @@ public class Configuration {
     @Bean
     @ConditionalOnExpression("'${messaging.mode:mock}' != 'twilio-rcs'")
     ProviderGateway gateway(Environment e, ObjectMapper mapper, MessageStore store,
-                                  PilotPolicy policy, PilotBudget budget) {
+                                  PilotPolicy policy, PilotBudget budget,
+                                  SenderRegistry senders, BmTokens tokens) {
         String mode = e.getRequiredProperty("messaging.mode");
         if (mode.equals("mock")) return new MockGateway();
         if (!mode.equals("meta")) throw new IllegalArgumentException("MESSAGING_MODE must be mock or meta");
@@ -40,12 +43,25 @@ public class Configuration {
             throw new IllegalArgumentException("Live mode requires a unique APP_API_KEY of at least 32 characters");
         if (!e.getRequiredProperty("messaging.queue-mode").equals("sqs"))
             throw new IllegalArgumentException("Live mode requires durable SQS transport");
-        required(e,"messaging.meta.app-secret"); required(e,"messaging.meta.verify-token");
-        ProviderGateway provider = new MetaGateway(mapper, URI.create("https://graph.facebook.com"),
-                required(e,"messaging.meta.api-version"), required(e,"messaging.meta.phone-number-id"),
-                required(e,"messaging.meta.access-token"), e.getRequiredProperty("messaging.meta.path"),
-                Duration.ofSeconds(e.getRequiredProperty("messaging.meta.request-timeout-seconds",Integer.class)));
+        if (WebhookSecrets.from(e).isEmpty())
+            throw new IllegalArgumentException("Missing configuration: META_APP_SECRET or META_APP_SECRETS");
+        required(e,"messaging.meta.verify-token");
+        URI graph = URI.create("https://graph.facebook.com");
+        String apiVersion = required(e,"messaging.meta.api-version");
+        Duration timeout = Duration.ofSeconds(e.getRequiredProperty("messaging.meta.request-timeout-seconds",Integer.class));
+        // Default sender (single-number setup of earlier versions): optional once BM tokens exist.
+        String defaultPhone = e.getProperty("messaging.meta.phone-number-id", "");
+        ProviderGateway defaultGateway = defaultPhone.isBlank() ? null : new MetaGateway(mapper, graph, apiVersion,
+                defaultPhone, required(e,"messaging.meta.access-token"), e.getRequiredProperty("messaging.meta.path"), timeout);
+        if (defaultGateway == null && tokens.isEmpty())
+            throw new IllegalArgumentException("Configure META_BM_TOKENS (several BMs) or META_PHONE_NUMBER_ID/META_ACCESS_TOKEN");
+        ProviderGateway provider = new MultiSenderMetaGateway(senders, tokens, defaultGateway,
+                (phoneNumberId, token, path) -> new MetaGateway(mapper, graph, apiVersion, phoneNumberId, token, path, timeout));
         return policy.enabled() ? new GuardedPilotGateway(provider, store, mapper, policy, budget) : provider;
+    }
+    @Bean SenderRegistry senderRegistry(JdbcTemplate jdbc) { return new SenderRegistry(jdbc); }
+    @Bean BmTokens bmTokens(Environment e, ObjectMapper mapper) {
+        return BmTokens.parse(mapper, e.getProperty("messaging.meta.bm-tokens", ""));
     }
     private String required(Environment e,String name) {
         String value=e.getRequiredProperty(name);

@@ -51,7 +51,8 @@ class MessageStoreIntegrationTest {
                 .setServerConfig("unix_socket_directories", "")
                 .start();
         dataSource = postgres.getPostgresDatabase();
-        new ResourceDatabasePopulator(new ClassPathResource("db/migration/V1__messaging_schema.sql"))
+        new ResourceDatabasePopulator(new ClassPathResource("db/migration/V1__messaging_schema.sql"),
+                new ClassPathResource("db/migration/V4__meta_business_accounts.sql"))
                 .execute(dataSource);
     }
 

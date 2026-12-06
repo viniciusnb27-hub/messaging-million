@@ -102,6 +102,25 @@ import {
   rotateCampaigns,
   targetPaceSeconds,
 } from "../_shared/blastThroughput.ts";
+import {
+  buildOfficialTemplate,
+  OFFICIAL_CHANNEL,
+  officialCampaignKey,
+  officialConsentReference,
+  officialExpiresAt,
+  officialProblemMessage,
+  officialRecipient,
+  pickOfficialSender,
+  readOfficialConfig,
+  type OfficialConfig,
+} from "../_shared/blastOfficial.ts";
+import {
+  enqueueOfficialMessages,
+  lookupOfficialMessages,
+  messagingMillionConfigFromEnv,
+  officialStatusFromMessagingMillion,
+  type MessagingMillionConfig,
+} from "../_shared/providers/messaging-million.ts";
 
 const inputSchema = z.object({ campaign_id: z.string().uuid().optional() });
 // Campanhas running lidas por chamada para o rodízio (as processadas continuam limitadas por
@@ -109,6 +128,12 @@ const inputSchema = z.object({ campaign_id: z.string().uuid().optional() });
 const MAX_RUNNING_CAMPAIGNS_SCANNED = 100;
 const PRESENCE_DELAY_MS = 1_200;
 const FORMAT8_RETRY_DELAY_MS = 10 * 60_000;
+// Disparo oficial (contas BM via Messaging Million).
+const PAUSE_CODE_OFFICIAL_CONFIG = "official_config";
+const OFFICIAL_RETRY_DELAY_MS = 2 * 60_000;
+// Conferência no Messaging Million do que o webhook ainda não confirmou.
+const OFFICIAL_RECONCILE_AFTER_MS = 15 * 60_000;
+const OFFICIAL_RECONCILE_BATCH = 200;
 
 type FailureCategory =
   | "validation"
@@ -165,6 +190,8 @@ type Campaign = {
   mv_formatos?: number[] | null;
   /** Produto da campanha: mobimedical | freemobi (um produto por campanha). */
   mv_marca?: string | null;
+  /** 'uazapi' (chips, padrão) ou 'meta_official' (contas BM via Messaging Million). */
+  channel?: string | null;
   agents: {
     id: string;
     user_id: string;
@@ -1211,6 +1238,277 @@ function sleep(ms: number): Promise<void> {
  * Processa a campanha até o prazo: vários contatos vencidos por chamada, respeitando o ritmo
  * entre envios. `deadline` (ms, época) é compartilhado entre as campanhas da mesma chamada.
  */
+// ── Disparo oficial (contas BM via Messaging Million) ─────────────────────────────────────
+
+type OfficialDispatch = NonNullable<BatchState["official"]>;
+
+async function loadOfficialDispatch(
+  client: SupabaseClient,
+  campaignId: string,
+): Promise<
+  { ok: true; official: OfficialDispatch } | { ok: false; reason: string; message: string }
+> {
+  let messaging: MessagingMillionConfig | null = null;
+  try {
+    messaging = messagingMillionConfigFromEnv((name) => Deno.env.get(name));
+  } catch {
+    messaging = null;
+  }
+  if (!messaging) {
+    return {
+      ok: false,
+      reason: "messaging_million_not_configured",
+      message: "Messaging Million não configurado (endereço e chave).",
+    };
+  }
+  const { data, error } = await client.rpc("eva_blast_official_config", {
+    p_campaign_id: campaignId,
+  });
+  if (error) {
+    return {
+      ok: false,
+      reason: "official_config_unavailable",
+      message: "Não consegui ler a configuração do disparo oficial.",
+    };
+  }
+  const read = readOfficialConfig(data);
+  if (!read.ok) {
+    return { ok: false, reason: read.problem, message: officialProblemMessage(read.problem) };
+  }
+  return { ok: true, official: { config: read.config, messaging } };
+}
+
+async function dispatchOfficialContact(input: {
+  client: SupabaseClient;
+  campaign: Campaign;
+  contact: BlastContact;
+  workerId: string;
+  normalizedPhone: string;
+  official: OfficialDispatch;
+  releaseDispatchClaim: (
+    outcome: string,
+    delayMs?: number,
+    refundAttempt?: boolean,
+  ) => Promise<ContactStep>;
+  pauseCampaign: (pauseCode: string, message: string) => Promise<boolean>;
+}): Promise<ContactStep> {
+  const { client, campaign, contact, workerId, official } = input;
+  const finishContact = async (
+    update: Record<string, unknown>,
+    outcome: string,
+  ): Promise<ContactStep> => {
+    await client
+      .from("blast_contacts")
+      .update({ claimed_at: null, claim_token: null, next_attempt_at: null, ...update })
+      .eq("id", contact.id)
+      .eq("status", "processing")
+      .eq("claim_token", workerId);
+    return {
+      result: { campaign_id: campaign.id, processed: 1, outcome },
+      more: true,
+      nextDueAt: Date.now(),
+      refresh: true,
+    };
+  };
+
+  const recipient = officialRecipient(input.normalizedPhone);
+  if (!recipient) {
+    return finishContact(
+      { status: "error", error_message: "Número de WhatsApp inválido." },
+      "invalid_destination",
+    );
+  }
+
+  // Mesma meta diária do disparo por chip (flag eva.blast_meta_diaria).
+  const target = await reserveDailyTarget(client, campaign.id);
+  if (target.kind === "unavailable") return input.releaseDispatchClaim("daily_target_unavailable");
+  if (target.kind === "reached") {
+    await client
+      .from("blast_campaigns")
+      .update({ error_message: DAILY_TARGET_REACHED_MESSAGE })
+      .eq("id", campaign.id)
+      .eq("status", "running");
+    return input.releaseDispatchClaim("daily_target_reached", ALL_DEVICES_EXHAUSTED_RETRY_MS, true);
+  }
+  let targetConsumed = false;
+  try {
+    const sender = pickOfficialSender(official.config.senders, contact.id);
+    const template = buildOfficialTemplate(official.config, {
+      name: contact.name,
+      metadata: contact.metadata,
+      firstName: primeiroNomeDoMetadata(contact.metadata ?? {}) ?? null,
+    });
+    const outcome = await enqueueOfficialMessages(official.messaging, {
+      campaignId: officialCampaignKey(campaign.id),
+      senderId: sender.phoneNumberId,
+      template,
+      expiresAt: officialExpiresAt(),
+      recipients: [{ phone: recipient, consentReference: officialConsentReference(contact.id) }],
+    });
+
+    switch (outcome.kind) {
+      case "queued": {
+        // Está na fila do Messaging Million: conta na meta mesmo que a gravação abaixo falhe
+        // (o contato volta depois de 10 min e a repetição devolve o mesmo id, sem reenviar).
+        targetConsumed = true;
+        const messageId = outcome.messageIds[0];
+        const now = new Date().toISOString();
+        const { error } = await client
+          .from("blast_contacts")
+          .update({
+            status: "sent",
+            sent_at: now,
+            sent_device_id: sender.deviceId,
+            provider_message_id: messageId,
+            official_message_id: messageId,
+            official_status: "queued",
+            official_status_at: now,
+            official_error: null,
+            error_message: null,
+            claimed_at: null,
+            claim_token: null,
+            next_attempt_at: null,
+          })
+          .eq("id", contact.id)
+          .eq("status", "processing")
+          .eq("claim_token", workerId);
+        if (error) {
+          logEvent("blast_official_persist_failed", {
+            message:
+              "A mensagem oficial entrou na fila do Messaging Million, mas não consegui gravar no contato.",
+            code: "blast_official_persist_failed",
+            campaign_id: campaign.id,
+            contact_id: contact.id,
+          });
+          return stop({
+            campaign_id: campaign.id,
+            processed: 1,
+            outcome: "official_persist_failed",
+          });
+        }
+        await recordLgpd(client, campaign.id, contact.id, sender.deviceId);
+        return {
+          result: { campaign_id: campaign.id, processed: 1, outcome: "official_queued" },
+          more: true,
+          // O ritmo é do Messaging Million (velocidade do número e teto da BM).
+          nextDueAt: Date.now(),
+          refresh: true,
+        };
+      }
+      case "rejected": {
+        // Recusa na segunda tentativa pode ser conflito com uma entrega anterior (prazo de outro
+        // dia): não dá para afirmar que não saiu.
+        const ambiguous = contact.attempt_count > 1;
+        logEvent("blast_official_rejected", {
+          message: "O Messaging Million recusou a mensagem oficial do contato.",
+          code: "blast_official_rejected",
+          campaign_id: campaign.id,
+          contact_id: contact.id,
+          status: outcome.status,
+          reason: outcome.code,
+          ambiguous,
+        });
+        return finishContact(
+          ambiguous
+            ? {
+                status: "delivery_unknown",
+                official_status: "unknown",
+                official_status_at: new Date().toISOString(),
+                error_message: "Envio oficial sem confirmação; conferir no Messaging Million.",
+              }
+            : {
+                status: "error",
+                official_status: "failed",
+                official_status_at: new Date().toISOString(),
+                official_error: outcome.code.slice(0, 200),
+                error_message: "O Messaging Million recusou a mensagem oficial.",
+              },
+          ambiguous ? "official_ambiguous" : "official_rejected",
+        );
+      }
+      case "sender_not_ready":
+      case "unauthorized": {
+        const message =
+          outcome.kind === "unauthorized"
+            ? "O Messaging Million recusou a chave da Eva."
+            : "Número oficial não cadastrado no Messaging Million ou BM sem token.";
+        logEvent("blast_official_campaign_paused", {
+          message: `Campanha oficial pausada: ${message}`,
+          code:
+            outcome.kind === "unauthorized"
+              ? "blast_official_unauthorized"
+              : "blast_official_sender_not_ready",
+          campaign_id: campaign.id,
+        });
+        if (!(await input.pauseCampaign(PAUSE_CODE_OFFICIAL_CONFIG, message))) {
+          return input.releaseDispatchClaim("pause_persistence_unavailable", 0, true);
+        }
+        return input.releaseDispatchClaim("official_not_ready", 0, true);
+      }
+      default:
+        // "unavailable": rede, tempo esgotado ou erro 5xx.
+        logEvent("blast_official_unavailable", {
+          message: "O Messaging Million não respondeu; o contato volta para a fila.",
+          code: "blast_official_unavailable",
+          campaign_id: campaign.id,
+          contact_id: contact.id,
+          status: outcome.status,
+        });
+        // A entrega é idempotente: repetir depois é seguro. Não conta como tentativa.
+        return input.releaseDispatchClaim("official_unavailable", OFFICIAL_RETRY_DELAY_MS, true);
+    }
+  } finally {
+    if (target.kind === "reserved" && !targetConsumed) {
+      await releaseDailyTarget(client, campaign.id, target.day);
+    }
+  }
+}
+
+/** Confere no Messaging Million os contatos oficiais sem confirmação há mais de 15 minutos. */
+async function reconcileOfficialStatuses(
+  client: SupabaseClient,
+  campaignId: string,
+  messaging: MessagingMillionConfig,
+): Promise<number> {
+  const { data, error } = await client
+    .from("blast_contacts")
+    .select("official_message_id")
+    .eq("campaign_id", campaignId)
+    .in("official_status", ["queued", "accepted"])
+    .lt("official_status_at", new Date(Date.now() - OFFICIAL_RECONCILE_AFTER_MS).toISOString())
+    .order("official_status_at", { ascending: true })
+    .limit(OFFICIAL_RECONCILE_BATCH);
+  if (error || !data?.length) return 0;
+  const ids = data
+    .map((row) => (row as { official_message_id?: string | null }).official_message_id)
+    .filter((id): id is string => typeof id === "string");
+  const statuses = await lookupOfficialMessages(messaging, ids);
+  if (!statuses) return 0;
+  let changed = 0;
+  for (const message of statuses) {
+    const status = officialStatusFromMessagingMillion(message.status);
+    if (!status) continue;
+    const { data: updated } = await client.rpc("eva_blast_official_record_status", {
+      p_message_id: message.id,
+      p_status: status,
+      p_error: message.lastErrorCode,
+    });
+    changed += Number(updated ?? 0);
+  }
+  // Ainda na fila: renova a marca para não reconsultar o mesmo contato a cada chamada.
+  const stillQueued = statuses
+    .filter((message) => officialStatusFromMessagingMillion(message.status) === "queued")
+    .map((message) => message.id);
+  if (stillQueued.length > 0) {
+    await client
+      .from("blast_contacts")
+      .update({ official_status_at: new Date().toISOString() })
+      .in("official_message_id", stillQueued)
+      .eq("official_status", "queued");
+  }
+  return changed;
+}
+
 async function processCampaign(
   client: SupabaseClient,
   campaign: Campaign,
@@ -1271,7 +1569,35 @@ async function processCampaign(
       .eq("status", "running");
     return { campaign_id: campaign.id, processed: 0, outcome: "lgpd_basis_missing" };
   }
-  if (!lint.ok && opening.templates.length > 0) {
+  const isOfficial = campaign.channel === OFFICIAL_CHANNEL;
+  let official: BatchState["official"] = null;
+  if (isOfficial) {
+    // Campanha oficial: o texto é o template aprovado pela Meta (não a abertura do agente).
+    const loaded = await loadOfficialDispatch(client, campaign.id);
+    if (!loaded.ok) {
+      await client
+        .from("blast_campaigns")
+        .update({
+          status: "paused",
+          pause_code: PAUSE_CODE_OFFICIAL_CONFIG,
+          error_message: loaded.message,
+        })
+        .eq("id", campaign.id)
+        .eq("status", "running");
+      logEvent("blast_official_campaign_paused", {
+        message: "Campanha oficial pausada: a configuração do disparo oficial não está pronta.",
+        code: "blast_official_config_not_ready",
+        campaign_id: campaign.id,
+        reason: loaded.reason,
+      });
+      await client
+        .rpc("eva_release_job_lease", { p_job_name: `blast:${campaign.id}`, p_lease_id: lease })
+        .then(undefined, () => undefined);
+      return { campaign_id: campaign.id, processed: 0, outcome: "official_config_not_ready" };
+    }
+    official = loaded.official;
+  }
+  if (!isOfficial && !lint.ok && opening.templates.length > 0) {
     if (policy.enforce) {
       await client
         .from("blast_campaigns")
@@ -1296,6 +1622,7 @@ async function processCampaign(
     segmentosVariados: undefined,
     segmentOpenings,
     deadline,
+    official,
   };
   let processed = 0;
   let last: Record<string, unknown> = { campaign_id: campaign.id, processed: 0 };
@@ -1309,6 +1636,11 @@ async function processCampaign(
     const wait = batchWaitMs(step.nextDueAt, Date.now(), deadline);
     if (wait === null) break;
     if (wait > 0) await sleep(wait);
+  }
+  if (official) {
+    // O que o webhook da Meta ainda não confirmou: confere no Messaging Million (expirou, falhou).
+    const reconciled = await reconcileOfficialStatuses(client, campaign.id, official.messaging);
+    if (reconciled > 0) refresh = true;
   }
   if (refresh) await refreshCampaign(client, campaign.id);
   // Devolve o lease ao terminar: sem isso a chamada seguinte do agendador (a cada 15 s) achava
@@ -1332,6 +1664,8 @@ type BatchState = {
   segmentOpenings: SegmentOpeningRow[];
   /** Prazo do lote (ms, época): limita a pausa de "digitando" entre bolhas. */
   deadline: number;
+  /** Campanha oficial: template, números e acesso ao Messaging Million, lidos uma vez por lote. */
+  official?: { config: OfficialConfig; messaging: MessagingMillionConfig } | null;
 };
 
 type BatchPace = { minPaceSeconds: number; targetPace: number | null };
@@ -1565,7 +1899,7 @@ async function processNextContact(
     ...baseOpening,
     templates: pickOpeningTemplates(baseOpening.templates, batch.segmentOpenings, contact.segmento),
   };
-  if (opening.templates.length === 0) {
+  if (opening.templates.length === 0 && !batch.official) {
     await client
       .from("blast_contacts")
       .update({
@@ -1687,6 +2021,21 @@ async function processNextContact(
       return releaseDispatchClaim("dispatch_not_authorized", 0);
     }
     return releaseDispatchClaim(plan.outcome, plan.delayMs);
+  }
+
+  // Campanha oficial: passou por todas as travas acima (opt-out, blacklist, cliente, teto de
+  // contato, autorização). Não usa chip: entrega o contato ao Messaging Million.
+  if (batch.official) {
+    return dispatchOfficialContact({
+      client,
+      campaign,
+      contact,
+      workerId,
+      normalizedPhone,
+      official: batch.official,
+      releaseDispatchClaim,
+      pauseCampaign,
+    });
   }
 
   if (!batch.pool) batch.pool = await loadPoolShared(client, campaign, batch.run);
@@ -2596,6 +2945,38 @@ async function processNextContact(
   };
 }
 
+/**
+ * Canal de cada campanha (UAZAPI ou oficial). Lido à parte: com a Edge publicada antes da
+ * migration (coluna inexistente), toda campanha segue pela UAZAPI, como antes.
+ */
+async function attachCampaignChannels(client: SupabaseClient, campaigns: Campaign[]) {
+  if (campaigns.length === 0) return;
+  const { data, error } = await client
+    .from("blast_campaigns")
+    .select("id, channel")
+    .in(
+      "id",
+      campaigns.map((campaign) => campaign.id),
+    );
+  if (error) {
+    if ((error as { code?: string }).code === "42703") return;
+    logEvent("blast_channel_unavailable", {
+      message: "Não consegui ler o canal das campanhas; nenhuma campanha anda nesta chamada.",
+      code: "blast_channel_unavailable",
+    });
+    // Falha fechada: sem saber o canal, nenhuma campanha oficial sai pelo chip por engano.
+    campaigns.length = 0;
+    return;
+  }
+  const channels = new Map(
+    (data ?? []).map((row) => {
+      const typed = row as { id: string; channel?: string | null };
+      return [typed.id, typed.channel ?? "uazapi"] as const;
+    }),
+  );
+  for (const campaign of campaigns) campaign.channel = channels.get(campaign.id) ?? "uazapi";
+}
+
 serve(async (request) => {
   const preflight = handlePreflight(request);
   if (preflight) return preflight;
@@ -2647,8 +3028,10 @@ serve(async (request) => {
     // reserva atômica no banco, então duas campanhas em paralelo não duplicam envio.
     const throughput = resolveBlastThroughputConfig(Deno.env.toObject());
     const run = newRunContext(throughput);
+    const campaignRows = (data ?? []) as unknown as Campaign[];
+    await attachCampaignChannels(client, campaignRows);
     const campaigns = rotateCampaigns(
-      (data ?? []) as unknown as Campaign[],
+      campaignRows,
       Math.floor(Date.now() / 60_000),
       batchConfig.maxCampaigns,
     );

@@ -2,6 +2,7 @@ package com.example.messaging;
 
 import com.example.messaging.gateway.ProviderGateway;
 import com.example.messaging.queue.MessageQueue;
+import com.example.messaging.sender.SenderRegistry;
 import com.example.messaging.store.MessageStore;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -25,7 +26,7 @@ public final class PipelineRunner implements SmartLifecycle {
     private ExecutorService consumers;
     private ScheduledExecutorService scheduler;
     public PipelineRunner(MessageStore store, MessageQueue queue, ProviderGateway gateway, ObjectMapper mapper,
-                          MeterRegistry metrics, Environment e) {
+                          MeterRegistry metrics, Environment e, SenderRegistry senders) {
         this.store=store;this.queue=queue;
         this.workers=e.getRequiredProperty("messaging.workers",Integer.class);
         this.enabled=e.getRequiredProperty("messaging.workers-enabled",Boolean.class);
@@ -39,7 +40,8 @@ public final class PipelineRunner implements SmartLifecycle {
             throw new IllegalArgumentException("Workers, HTTP timeout, lease and queue visibility are inconsistent");
         pipeline=new Pipeline(store,queue,gateway,mapper,metrics,rate,
             e.getRequiredProperty("messaging.max-attempts",Integer.class), e.getRequiredProperty("messaging.dispatch-batch",Integer.class),
-            e.getRequiredProperty("messaging.rate-scope"),Duration.ofSeconds(lease),e.getRequiredProperty("messaging.mode").equals("mock"));
+            e.getRequiredProperty("messaging.rate-scope"),Duration.ofSeconds(lease),e.getRequiredProperty("messaging.mode").equals("mock"),
+            "twilio-rcs".equals(e.getProperty("messaging.mode")) ? null : senders);
     }
     @Override public synchronized void start() {
         if(running || !enabled)return;

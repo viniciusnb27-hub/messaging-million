@@ -79,7 +79,7 @@ class PilotIntegrationTest {
         policy = PilotPolicy.from(environment);
         budget = new PilotBudget(jdbc);
         budget.initialize(CAMPAIGN, LIMIT);
-        mvc = MockMvcBuilders.standaloneSetup(new Api(store, environment, policy, budget))
+        mvc = MockMvcBuilders.standaloneSetup(new Api(store, environment, policy, budget, new com.example.messaging.sender.SenderRegistry(jdbc), com.example.messaging.sender.BmTokens.empty()))
                 .setMessageConverters(new MappingJackson2HttpMessageConverter(mapper)).build();
     }
 

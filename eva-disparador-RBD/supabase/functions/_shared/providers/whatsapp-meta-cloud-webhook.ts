@@ -40,6 +40,8 @@ export type OfficialStatusEvent = {
     type: string | null;
   } | null;
   errors: OfficialErrorDetail[];
+  /** Dado opaco devolvido pela Meta: no disparo oficial, o id da mensagem no Messaging Million. */
+  bizOpaqueCallbackData: string | null;
 };
 
 export type OfficialErrorDetail = { code: number | null; title: string | null };
@@ -223,6 +225,7 @@ export function parseMetaWebhook(payload: unknown): ParsedOfficialWebhook {
               }
             : null,
           errors: list(status.errors).map(errorDetail),
+          bizOpaqueCallbackData: str(status.biz_opaque_callback_data),
         });
       }
     }

@@ -47,6 +47,9 @@ services:
       META_MESSAGE_PATH: /messages
       META_APP_SECRET: ${META_APP_SECRET:?Informe o app secret usado para verificar HMAC dos webhooks}
       META_VERIFY_TOKEN: ${META_VERIFY_TOKEN:?Defina um segredo proprio para verificacao do webhook}
+      # Varias BMs (opcional): {"bm_key":"token"} e segredos dos apps separados por virgula.
+      META_BM_TOKENS: ${META_BM_TOKENS:-}
+      META_APP_SECRETS: ${META_APP_SECRETS:-}
       META_PILOT_ENABLED: "true"
       META_PILOT_CAMPAIGN_ID: ${META_PILOT_CAMPAIGN_ID:?Defina uma unica campanha para este piloto}
       META_PILOT_RECIPIENTS: ${META_PILOT_RECIPIENTS:?Informe de 1 a 5 destinatarios E164 permitidos separados por virgula}
