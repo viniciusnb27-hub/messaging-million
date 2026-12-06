@@ -41,7 +41,7 @@ public final class MessageStore {
             rs.getObject("id", UUID.class), rs.getString("campaign_id"), rs.getString("recipient"),
             rs.getString("template_json"), rs.getString("status"), rs.getString("provider_id"),
             rs.getInt("attempt_count"), rs.getTimestamp("expires_at").toInstant(),
-            rs.getObject("lease_token", UUID.class));
+            rs.getObject("lease_token", UUID.class), rs.getString("sender_id"));
 
     private final JdbcTemplate jdbc;
     private final ObjectMapper mapper;
@@ -80,13 +80,13 @@ public final class MessageStore {
                 UUID proposedId = UUID.randomUUID();
                 List<UUID> inserted = jdbc.query("""
                         INSERT INTO messages (id, campaign_id, recipient, template_json,
-                                              consent_reference, expires_at, next_attempt_at)
-                        VALUES (?, ?, ?, ?::jsonb, ?, ?, clock_timestamp())
+                                              consent_reference, expires_at, next_attempt_at, sender_id)
+                        VALUES (?, ?, ?, ?::jsonb, ?, ?, clock_timestamp(), ?)
                         ON CONFLICT (campaign_id, recipient) DO NOTHING
                         RETURNING id
                         """, (rs, row) -> rs.getObject("id", UUID.class), proposedId,
                         message.campaignId(), message.recipient(), item.templateJson(),
-                        message.consentReference(), timestamp(message.expiresAt()));
+                        message.consentReference(), timestamp(message.expiresAt()), message.senderId());
                 UUID messageId;
                 if (!inserted.isEmpty()) {
                     messageId = inserted.getFirst();
@@ -98,18 +98,19 @@ public final class MessageStore {
                     messageId = jdbc.queryForObject("""
                             SELECT id, template_json = ?::jsonb AS same_template,
                                    consent_reference = ? AS same_consent,
-                                   expires_at = ? AS same_expiration
+                                   expires_at = ? AS same_expiration,
+                                   sender_id IS NOT DISTINCT FROM ? AS same_sender
                             FROM messages WHERE campaign_id = ? AND recipient = ?
                             FOR UPDATE
                             """, (rs, row) -> {
                         if (!rs.getBoolean("same_template") || !rs.getBoolean("same_consent")
-                                || !rs.getBoolean("same_expiration")) {
+                                || !rs.getBoolean("same_expiration") || !rs.getBoolean("same_sender")) {
                             throw new IllegalArgumentException(
                                     "Conflicting duplicate campaign and recipient");
                         }
                         return rs.getObject("id", UUID.class);
                     }, item.templateJson(), message.consentReference(), timestamp(message.expiresAt()),
-                            message.campaignId(), message.recipient());
+                            message.senderId(), message.campaignId(), message.recipient());
                 }
                 result[item.index()] = messageId;
             }
@@ -273,6 +274,62 @@ public final class MessageStore {
             }
             return null;
         });
+    }
+
+    /**
+     * Gives back a claimed message without a provider call (sender daily limit reached,
+     * sender paused). It does not count as an attempt: attempt_count is refunded, so a
+     * long wait for capacity never exhausts MAX_ATTEMPTS.
+     */
+    public void defer(StoredMessage message, String reasonCode, Duration delay) {
+        requireClaim(message);
+        double seconds = nonnegativeSeconds(delay, "delay");
+        inTransaction(() -> {
+            List<Instant> schedules = jdbc.query("""
+                    UPDATE messages
+                    SET status = 'RETRY', last_error_code = ?,
+                        attempt_count = GREATEST(attempt_count - 1, 0),
+                        next_attempt_at = clock_timestamp() + (? * interval '1 second'),
+                        lease_token = NULL, lease_until = NULL, updated_at = clock_timestamp()
+                    WHERE id = ? AND status = 'SUBMITTING' AND lease_token = ?
+                      AND provider_id IS NULL
+                    RETURNING next_attempt_at
+                    """, (rs, row) -> rs.getTimestamp("next_attempt_at").toInstant(),
+                    reasonCode, seconds, message.id(), message.leaseToken());
+            for (Instant availableAt : schedules) {
+                jdbc.update("""
+                        INSERT INTO message_outbox (id, message_id, attempt_number, available_at)
+                        SELECT ?, ?, COALESCE(max(attempt_number), 0) + 1, ?
+                        FROM message_outbox WHERE message_id = ?
+                        """, UUID.randomUUID(), message.id(), timestamp(availableAt), message.id());
+            }
+            return null;
+        });
+    }
+
+    /** Status of up to 500 messages, for callers that reconcile their own records. */
+    public List<Map<String, Object>> lookup(List<UUID> ids) {
+        Objects.requireNonNull(ids, "ids");
+        if (ids.isEmpty()) return List.of();
+        if (ids.size() > 500) throw new IllegalArgumentException("At most 500 ids per lookup");
+        return jdbc.query("""
+                SELECT id, campaign_id, status, provider_id, attempt_count, last_error_code,
+                       sender_id, expires_at, updated_at
+                FROM messages WHERE id = ANY (?)
+                """, ps -> ps.setArray(1, ps.getConnection().createArrayOf("uuid", ids.toArray())),
+                (rs, row) -> {
+                    Map<String, Object> out = new LinkedHashMap<>();
+                    out.put("id", rs.getObject("id", UUID.class));
+                    out.put("campaignId", rs.getString("campaign_id"));
+                    out.put("status", rs.getString("status"));
+                    out.put("providerId", rs.getString("provider_id"));
+                    out.put("attemptCount", rs.getInt("attempt_count"));
+                    out.put("lastErrorCode", rs.getString("last_error_code"));
+                    out.put("senderId", rs.getString("sender_id"));
+                    out.put("expiresAt", rs.getTimestamp("expires_at").toInstant());
+                    out.put("updatedAt", rs.getTimestamp("updated_at").toInstant());
+                    return out;
+                });
     }
 
     public void finish(StoredMessage message, String status, String errorCode) {

@@ -14,6 +14,10 @@ import { adsEnv } from "../_shared/ads-credentials.ts";
 import { canonicalPhone } from "../_shared/phone.ts";
 import { receiptDecisionFromMessage } from "../_shared/outbound-receipt.ts";
 import {
+  forwardMetaWebhook,
+  messagingMillionConfigFromEnv,
+} from "../_shared/providers/messaging-million.ts";
+import {
   parseMetaWebhook,
   verifyMetaSignature,
   verifyMetaSubscription,
@@ -88,6 +92,38 @@ function epochToIso(value: string | null): string | null {
 }
 
 const WEBHOOK_SECRET_NAMES = ["WHATSAPP_CLOUD_VERIFY_TOKEN", "WHATSAPP_CLOUD_APP_SECRET"] as const;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Segredos dos apps da Meta. Com várias BMs, cada uma costuma ter o próprio app: além do
+ * WHATSAPP_CLOUD_APP_SECRET de sempre, WHATSAPP_CLOUD_APP_SECRETS (separados por vírgula).
+ */
+function appSecretsFrom(primary: string | null | undefined): string[] {
+  const extra = (Deno.env.get("WHATSAPP_CLOUD_APP_SECRETS") ?? "")
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
+  return [...new Set([primary?.trim() ?? "", ...extra].filter(Boolean))];
+}
+
+/** Repassa o webhook ao Messaging Million (fila do disparo oficial). Nunca derruba este webhook. */
+async function forwardToMessagingMillion(rawBody: string, signature: string) {
+  let config = null;
+  try {
+    config = messagingMillionConfigFromEnv((name) => Deno.env.get(name));
+  } catch {
+    config = null;
+  }
+  if (!config) return;
+  const forwarded = await forwardMetaWebhook(config, rawBody, signature);
+  if (!forwarded) {
+    logEvent("whatsapp_cloud_webhook_forward_failed", {
+      message:
+        "Não consegui repassar o webhook da Meta ao Messaging Million; a Eva confere o status depois.",
+      code: "whatsapp_cloud_webhook_forward_failed",
+    });
+  }
+}
 
 serve(async (req) => {
   try {
@@ -104,20 +140,27 @@ serve(async (req) => {
       throw new HttpError(405, "method_not_allowed", "Method not allowed.");
     }
 
-    // Segredo salvo em Integrações → Anúncios (uma única empresa) ou a env var de sempre.
-    const appSecret = (await adsEnv({ empresaId: null, names: WEBHOOK_SECRET_NAMES })).env(
-      "WHATSAPP_CLOUD_APP_SECRET",
+    // Segredo salvo em Integrações → Anúncios (uma única empresa) ou a env var de sempre, mais
+    // os segredos dos apps das outras BMs.
+    const appSecrets = appSecretsFrom(
+      (await adsEnv({ empresaId: null, names: WEBHOOK_SECRET_NAMES })).env(
+        "WHATSAPP_CLOUD_APP_SECRET",
+      ),
     );
-    if (!appSecret) {
+    if (appSecrets.length === 0) {
       throw new HttpError(503, "official_whatsapp_not_configured", "Webhook not configured.");
     }
     const rawBody = await readLimitedText(req);
-    const signed = await verifyMetaSignature(
-      rawBody,
-      req.headers.get("x-hub-signature-256"),
-      appSecret,
-    );
-    if (!signed) throw new HttpError(401, "invalid_signature", "Invalid signature.");
+    const signature = req.headers.get("x-hub-signature-256");
+    let signed = false;
+    for (const appSecret of appSecrets) {
+      if (await verifyMetaSignature(rawBody, signature, appSecret)) {
+        signed = true;
+        break;
+      }
+    }
+    if (!signed || !signature) throw new HttpError(401, "invalid_signature", "Invalid signature.");
+    await forwardToMessagingMillion(rawBody, signature);
 
     let payload: unknown;
     try {
@@ -128,7 +171,15 @@ serve(async (req) => {
     const parsed = parseMetaWebhook(payload);
     const supabase: ServiceClient = createServiceClient();
     const targets = new Map<string, OfficialTarget | null>();
-    const counts = { inbound: 0, statuses: 0, costs: 0, errors: 0, templates: 0, ignored: 0 };
+    const counts = {
+      inbound: 0,
+      statuses: 0,
+      costs: 0,
+      errors: 0,
+      templates: 0,
+      ignored: 0,
+      blast: 0,
+    };
 
     for (const message of parsed.inbound) {
       const target = await resolveTarget(supabase, targets, message.phoneNumberId);
@@ -160,6 +211,19 @@ serve(async (req) => {
     }
 
     for (const status of parsed.statuses) {
+      // Disparo oficial: o id da mensagem no Messaging Million volta no dado opaco. Atualiza o
+      // contato da campanha (só avança; a RPC ignora id que não é de campanha).
+      if (status.bizOpaqueCallbackData && UUID_PATTERN.test(status.bizOpaqueCallbackData)) {
+        const firstError = status.errors[0];
+        const { data, error } = await supabase.rpc("eva_blast_official_record_status", {
+          p_message_id: status.bizOpaqueCallbackData,
+          p_status: status.status,
+          p_error: firstError ? `${firstError.code ?? ""} ${firstError.title ?? ""}`.trim() : null,
+        });
+        // Sem a migration (função inexistente), segue como antes.
+        if (error && (error as { code?: string }).code !== "PGRST202") throw error;
+        counts.blast += Number(data ?? 0);
+      }
       const target = await resolveTarget(supabase, targets, status.phoneNumberId);
       if (!target?.enabled) {
         counts.ignored += 1;

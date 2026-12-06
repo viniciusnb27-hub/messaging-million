@@ -63,5 +63,9 @@ messaging:
     access-token: ${META_ACCESS_TOKEN:}
     path: ${META_MESSAGE_PATH:/marketing_messages}
     app-secret: ${META_APP_SECRET:}
+    # Several Meta apps (one per BM): comma separated. Any of them may sign the webhook.
+    app-secrets: ${META_APP_SECRETS:}
+    # One System User token per Business Manager, as JSON: {"bm_key":"token",...}
+    bm-tokens: ${META_BM_TOKENS:}
     verify-token: ${META_VERIFY_TOKEN:}
     request-timeout-seconds: ${META_REQUEST_TIMEOUT_SECONDS:15}

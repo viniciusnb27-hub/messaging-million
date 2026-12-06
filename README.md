@@ -7,7 +7,7 @@
 - Para o piloto RCS, em ambiente separado: [homologacao/RCS.md](homologacao/RCS.md).
 - Para saber o que foi conferido neste pacote e o que falta validar: [docs/CONSOLIDACAO.md](docs/CONSOLIDACAO.md).
 
-Este backend não depende de 360dialog. A integração com a Eva e o novo fluxo de telemedicina ainda não foram implementados; o sistema abaixo é a base de mensageria existente.
+Este backend não depende de 360dialog. O disparo da Eva pelas contas BM da Meta (vários números e tokens, teto diário por BM) está descrito em [docs/DISPARO-META-BM.md](docs/DISPARO-META-BM.md), ainda em homologação. O novo fluxo de telemedicina não foi implementado.
 
 Base independente em **Java 21 + Spring Boot + PostgreSQL + SQS**, com meta de capacidade de **1.000.000 de mensagens por dia**. Inspira-se nos padrões de outbox, identidade da mensagem, retentativas e contingência discutidos para `queue_messages_v2`. Não contém código dos repositórios da Assurant.
 

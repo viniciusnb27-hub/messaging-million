@@ -12,6 +12,7 @@ import {
   OFFICIAL_PURPOSE_LABELS,
   OFFICIAL_PURPOSES,
   registerOfficialNumber,
+  setOfficialBm,
   setOfficialPurposes,
   syncOfficialTemplates,
   TEMPLATE_CATEGORY_LABELS,
@@ -78,20 +79,37 @@ function NumberRow({
   onSaved: (overview: OfficialOverview) => void;
 }) {
   const [purposes, setPurposes] = useState<OfficialPurpose[]>(number.purposes);
+  const [bmKey, setBmKey] = useState(number.bmKey ?? "");
   const [reason, setReason] = useState("");
   const [saving, setSaving] = useState(false);
-  const changed = [...purposes].sort().join() !== [...number.purposes].sort().join();
+  const purposesChanged = [...purposes].sort().join() !== [...number.purposes].sort().join();
+  const bmChanged = bmKey.trim().toLowerCase() !== (number.bmKey ?? "");
+  const changed = purposesChanged || bmChanged;
+  const inDispatch = number.purposes.includes("disparo");
 
   const save = async () => {
     if (purposes.length === 0) return toast.error("Escolha ao menos um uso.");
     if (!reason.trim()) return toast.error("Escreva o motivo (fica no histórico).");
     setSaving(true);
     try {
-      onSaved(
-        await setOfficialPurposes({ deviceId: number.deviceId, purposes, reason: reason.trim() }),
-      );
+      let overview: OfficialOverview | null = null;
+      if (bmChanged) {
+        overview = await setOfficialBm({
+          deviceId: number.deviceId,
+          bmKey: bmKey,
+          reason: reason.trim(),
+        });
+      }
+      if (purposesChanged) {
+        overview = await setOfficialPurposes({
+          deviceId: number.deviceId,
+          purposes,
+          reason: reason.trim(),
+        });
+      }
+      if (overview) onSaved(overview);
       setReason("");
-      toast.success("Usos do número oficial atualizados.");
+      toast.success("Número oficial atualizado.");
     } catch (error) {
       toast.error(describeError(error, "Não foi possível salvar."));
     } finally {
@@ -110,7 +128,13 @@ function NumberRow({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Badge className={toneClass.neutral}>Fora do disparo em massa</Badge>
+          {inDispatch && number.bmKey ? (
+            <Badge className={toneClass.success}>No disparo · BM {number.bmKey}</Badge>
+          ) : inDispatch ? (
+            <Badge className={toneClass.warning}>Disparo sem BM informada</Badge>
+          ) : (
+            <Badge className={toneClass.neutral}>Fora do disparo em massa</Badge>
+          )}
           {number.qualityRating ? (
             <Badge
               className={
@@ -132,6 +156,19 @@ function NumberRow({
         disabled={!canManage}
         onChange={setPurposes}
       />
+      <div className="space-y-2 sm:max-w-xs">
+        <Label htmlFor={`official-bm-${number.deviceId}`}>BM (conta Meta do número)</Label>
+        <Input
+          id={`official-bm-${number.deviceId}`}
+          value={bmKey}
+          disabled={!canManage}
+          onChange={(event) => setBmKey(event.target.value)}
+          placeholder="Ex.: yatta"
+        />
+        <p className="text-sm text-muted-foreground">
+          Mesmo nome cadastrado no Messaging Million. Necessário para o disparo de campanha.
+        </p>
+      </div>
       {canManage && changed ? (
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-0 flex-1 space-y-2 sm:min-w-64">
@@ -144,7 +181,7 @@ function NumberRow({
             />
           </div>
           <Button onClick={() => void save()} disabled={saving} className="min-h-11">
-            Salvar usos
+            Salvar
           </Button>
         </div>
       ) : null}

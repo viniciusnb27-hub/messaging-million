@@ -2711,6 +2711,28 @@ export type EvaRpcCatalog = {
     Args: { p_device_id: string; p_purposes: string[]; p_reason: string };
     Returns: Json;
   };
+  eva_whatsapp_official_set_bm: {
+    Args: { p_device_id: string; p_bm_key: string | null; p_reason: string };
+    Returns: Json;
+  };
+  eva_whatsapp_official_sync_senders: {
+    Args: { p_empresa_id: string };
+    Returns: Json;
+  };
+  eva_blast_official_options: {
+    Args: { p_campaign_id: string };
+    Returns: Json;
+  };
+  eva_blast_official_configure: {
+    Args: {
+      p_campaign_id: string;
+      p_template_id: string | null;
+      p_variables: Json;
+      p_device_ids: string[] | null;
+      p_reason: string;
+    };
+    Returns: Json;
+  };
   eva_whatsapp_receptive_scope_activate: {
     Args: {
       p_agent_id: string;

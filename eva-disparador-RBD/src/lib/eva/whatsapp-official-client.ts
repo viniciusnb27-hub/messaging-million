@@ -4,15 +4,20 @@ import { evaRpc } from "@/integrations/supabase/rpc";
 /**
  * Número oficial do WhatsApp (Cloud API da Meta, eva_whatsapp_oficial_20261026). Leitura e
  * escrita só pelas RPCs do banco e pela Edge whatsapp-cloud-templates; o token da Meta nunca
- * chega ao navegador. O disparo em massa continua na UAZAPI.
+ * chega ao navegador. Disparo em massa pelo número oficial (finalidade "disparo", 05/12/2026):
+ * sai pelo Messaging Million, com o token da BM do número (bmKey) guardado lá.
  */
-export type OfficialPurpose = "atendimento" | "otp" | "cobranca";
-export const OFFICIAL_PURPOSES: OfficialPurpose[] = ["atendimento", "otp", "cobranca"];
+export type OfficialPurpose = "atendimento" | "otp" | "cobranca" | "disparo";
+export const OFFICIAL_PURPOSES: OfficialPurpose[] = ["atendimento", "otp", "cobranca", "disparo"];
 export const OFFICIAL_PURPOSE_LABELS: Record<OfficialPurpose, string> = {
   atendimento: "Atendimento",
   otp: "Código de acesso (OTP)",
   cobranca: "Cobrança",
+  disparo: "Disparo de campanha",
 };
+
+/** Mesmo formato do bm_key do Messaging Million (META_BM_TOKENS). */
+export const BM_KEY_PATTERN = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 
 export type OfficialNumber = {
   deviceId: string;
@@ -24,6 +29,8 @@ export type OfficialNumber = {
   qualityRating: string | null;
   messagingLimitTier: string | null;
   status: string | null;
+  /** BM do número (nome do token no Messaging Million); null = sem disparo oficial. */
+  bmKey?: string | null;
 };
 
 export type OfficialTemplate = {
@@ -94,7 +101,8 @@ const ERROR_MESSAGES: Array<[string, string]> = [
   ["official_reason_required", "Escreva o motivo (fica no histórico)."],
   ["official_name_invalid", "Dê um nome ao número (até 120 letras)."],
   ["official_meta_ids_invalid", "Phone Number ID e WABA ID são só números (veja no Meta)."],
-  ["official_purposes_invalid", "Escolha ao menos um uso: atendimento, OTP ou cobrança."],
+  ["official_purposes_invalid", "Escolha ao menos um uso: atendimento, OTP, cobrança ou disparo."],
+  ["official_bm_key_invalid", "A BM usa só letras minúsculas, números, - e _ (até 64)."],
   ["official_number_already_registered", "Este número oficial já está cadastrado."],
   ["device_empresa_assignments_product_key_check", "Produto inválido."],
 ];
@@ -177,6 +185,24 @@ export async function setOfficialPurposes(input: {
   const { data, error } = await evaRpc("eva_whatsapp_official_set_purposes", {
     p_device_id: input.deviceId,
     p_purposes: input.purposes,
+    p_reason: input.reason,
+  });
+  if (error) throw new Error(officialErrorMessage(error));
+  return normalizeOverview(data);
+}
+
+export async function setOfficialBm(input: {
+  deviceId: string;
+  bmKey: string | null;
+  reason: string;
+}): Promise<OfficialOverview> {
+  const bmKey = input.bmKey?.trim().toLowerCase() || null;
+  if (bmKey && !BM_KEY_PATTERN.test(bmKey)) {
+    throw new Error("A BM usa só letras minúsculas, números, - e _ (até 64).");
+  }
+  const { data, error } = await evaRpc("eva_whatsapp_official_set_bm", {
+    p_device_id: input.deviceId,
+    p_bm_key: bmKey,
     p_reason: input.reason,
   });
   if (error) throw new Error(officialErrorMessage(error));

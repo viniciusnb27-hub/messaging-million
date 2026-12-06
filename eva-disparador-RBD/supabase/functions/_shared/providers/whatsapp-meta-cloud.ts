@@ -435,6 +435,35 @@ export type OfficialTemplate = {
 };
 
 /** Lê os templates da conta (WABA), todas as páginas. Só leitura. */
+/** Linhas cruas de /message_templates da Meta no formato da Eva (também as vindas do Messaging Million). */
+export function normalizeMetaTemplateRows(rows: unknown[]): OfficialTemplate[] {
+  const templates: OfficialTemplate[] = [];
+  for (const raw of rows) {
+    const row = (raw ?? {}) as Record<string, unknown>;
+    const components = Array.isArray(row.components) ? row.components : [];
+    const bodyComponent = components.find(
+      (component) =>
+        component &&
+        typeof component === "object" &&
+        (component as { type?: unknown }).type === "BODY",
+    ) as { text?: unknown } | undefined;
+    const bodyText = typeof bodyComponent?.text === "string" ? bodyComponent.text : null;
+    const variables = new Set(bodyText?.match(/\{\{\s*[\w]+\s*\}\}/g) ?? []);
+    if (typeof row.name !== "string" || typeof row.language !== "string") continue;
+    templates.push({
+      metaTemplateId: stringOrNull(row.id),
+      name: row.name,
+      language: row.language,
+      category: String(row.category ?? "UTILITY").toUpperCase(),
+      status: String(row.status ?? "PENDING").toUpperCase(),
+      rejectedReason: stringOrNull(row.rejected_reason),
+      bodyPreview: bodyText ? bodyText.slice(0, 1024) : null,
+      variablesCount: variables.size,
+    });
+  }
+  return templates;
+}
+
 export async function listMetaTemplates(input: {
   accessToken: string;
   wabaId: string;
@@ -469,29 +498,7 @@ export async function listMetaTemplates(input: {
           ? { reasonCode: error.code, retryable: false }
           : { reasonCode: "meta_adaptador_inesperado", retryable: false },
     });
-    for (const raw of Array.isArray(body.data) ? body.data : []) {
-      const row = (raw ?? {}) as Record<string, unknown>;
-      const components = Array.isArray(row.components) ? row.components : [];
-      const bodyComponent = components.find(
-        (component) =>
-          component &&
-          typeof component === "object" &&
-          (component as { type?: unknown }).type === "BODY",
-      ) as { text?: unknown } | undefined;
-      const bodyText = typeof bodyComponent?.text === "string" ? bodyComponent.text : null;
-      const variables = new Set(bodyText?.match(/\{\{\s*[\w]+\s*\}\}/g) ?? []);
-      if (typeof row.name !== "string" || typeof row.language !== "string") continue;
-      templates.push({
-        metaTemplateId: stringOrNull(row.id),
-        name: row.name,
-        language: row.language,
-        category: String(row.category ?? "UTILITY").toUpperCase(),
-        status: String(row.status ?? "PENDING").toUpperCase(),
-        rejectedReason: stringOrNull(row.rejected_reason),
-        bodyPreview: bodyText ? bodyText.slice(0, 1024) : null,
-        variablesCount: variables.size,
-      });
-    }
+    templates.push(...normalizeMetaTemplateRows(Array.isArray(body.data) ? body.data : []));
     const paging = (body.paging ?? {}) as { cursors?: { after?: unknown }; next?: unknown };
     after =
       typeof paging.next === "string" && typeof paging.cursors?.after === "string"
