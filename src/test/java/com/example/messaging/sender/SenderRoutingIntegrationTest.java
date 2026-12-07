@@ -10,6 +10,7 @@ import com.example.messaging.gateway.SendResult;
 import com.example.messaging.queue.Delivery;
 import com.example.messaging.queue.MessageQueue;
 import com.example.messaging.store.MessageStore;
+import com.example.messaging.store.IdempotencyConflictException;
 import com.example.messaging.store.NewMessage;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -158,7 +159,7 @@ class SenderRoutingIntegrationTest {
         Instant expiry = Instant.now().plusSeconds(3600);
         UUID first = store.enqueue(List.of(new NewMessage("c", "+5511999990001", TEMPLATE, "eva:1", expiry, "1000001"))).getFirst();
         assertEquals(first, store.enqueue(List.of(new NewMessage("c", "+5511999990001", TEMPLATE, "eva:1", expiry, "1000001"))).getFirst());
-        assertThrows(IllegalArgumentException.class, () -> store.enqueue(List.of(
+        assertThrows(IdempotencyConflictException.class, () -> store.enqueue(List.of(
                 new NewMessage("c", "+5511999990001", TEMPLATE, "eva:1", expiry, "1000002"))));
         var lookup = store.lookup(List.of(first));
         assertEquals("1000001", lookup.getFirst().get("senderId"));

@@ -231,6 +231,18 @@ describe("agendador: retrato do primeiro ciclo (prova da simplificação)", () =
     expect(await firstTick({ WHATSAPP_CAMPAIGNS_ENABLED: "true" })).toMatchSnapshot();
   }, 15_000);
 
+  it("confere recibos com campanhas e envios desligados, sem habilitar a fila", async () => {
+    const result = await firstTick({ WHATSAPP_OFFICIAL_RECONCILIATION_ENABLED: "true" });
+    const blastCalls = result.calls.filter((call) => call.path === "functions/v1:blast-processor");
+    expect(blastCalls).toHaveLength(1);
+    expect(JSON.parse(blastCalls[0].body)).toEqual({ reconcile_only: true });
+    expect(blastCalls[0].outbound).toBe("false");
+    expect(result.state.jobs["blast-processor"]).toMatch(/^on /);
+    expect(
+      result.calls.some((call) => call.path === "functions/v1:eva-campanhas-lotes-advance"),
+    ).toBe(false);
+  }, 15_000);
+
   it("intervalos abaixo do mínimo sobem para o mínimo", async () => {
     expect(
       await firstTick({

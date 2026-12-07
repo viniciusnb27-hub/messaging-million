@@ -1,0 +1,229 @@
+name: messaging-aws-piloto-${MESSAGING_MODE:-mock}
+
+# Compose independente. Nao combinar com os arquivos de producao ou outros pilotos.
+# Requer Docker Compose v2 e imagens linux/amd64 construidas/revisadas previamente.
+# Validacao sem revelar valores: docker compose --env-file .env.aws-piloto
+#   -f compose.aws-piloto.yaml config --quiet
+# Nao usar "config" sem --quiet, "env" ou "docker inspect" em logs compartilhados.
+# Mock e Meta usam projetos, bancos e volumes de dados diferentes. O nome
+# explicito do volume preserva esta separacao mesmo se alguem reutilizar -p.
+# Mudar o modo nao move/apaga dados; nao monte o volume mock no servico Meta.
+
+x-logging: &bounded-logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '3'
+
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:?Informe uma imagem PostgreSQL 16 revisada por tag fixa ou digest}
+    platform: linux/amd64
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: messaging_aws_piloto_${MESSAGING_MODE:-mock}
+      POSTGRES_USER: messaging
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina uma senha nova do banco do piloto}
+    command: ['postgres', '-c', 'shared_buffers=128MB', '-c', 'max_connections=30']
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+      - /var/run/postgresql:size=16m,mode=3775
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 768m
+    pids_limit: 128
+    # Sem ports: o banco nao fica acessivel pelo host nem pela internet.
+    networks:
+      - database
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U messaging -d "$$POSTGRES_DB" -q']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    logging: *bounded-logging
+
+  app:
+    image: ${BACKEND_IMAGE:?Informe a imagem Java 21 revisada por tag de commit ou digest}
+    platform: linux/amd64
+    restart: unless-stopped
+    init: true
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      PORT: '8080'
+      DATABASE_URL: jdbc:postgresql://postgres:5432/messaging_aws_piloto_${MESSAGING_MODE:-mock}
+      DATABASE_USER: messaging
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?Defina uma senha nova do banco do piloto}
+      DATABASE_POOL_SIZE: '4'
+      APP_API_KEY: ${APP_API_KEY:?Defina uma chave nova com pelo menos 32 caracteres}
+      MESSAGING_MODE: ${MESSAGING_MODE:-mock}
+      LIVE_SEND_ENABLED: ${LIVE_SEND_ENABLED:-false}
+      QUEUE_MODE: ${QUEUE_MODE:-local}
+      WORKERS_ENABLED: ${WORKERS_ENABLED:-false}
+      AWS_REGION: ${AWS_REGION:-}
+      SQS_QUEUE_URL: ${SQS_QUEUE_URL:-}
+      # Credenciais SQS vem do instance profile; nenhuma access key e repassada.
+      MESSAGES_PER_SECOND: '1'
+      WORKER_COUNT: '1'
+      DISPATCH_BATCH: '1'
+      MAX_ATTEMPTS: '1'
+      RATE_SCOPE: aws-meta-piloto
+      MESSAGE_LEASE_SECONDS: '90'
+      SQS_VISIBILITY_SECONDS: '120'
+      META_REQUEST_TIMEOUT_SECONDS: '15'
+      META_MESSAGE_PATH: /messages
+      META_API_VERSION: ${META_API_VERSION:-}
+      META_PHONE_NUMBER_ID: ${META_PHONE_NUMBER_ID:-}
+      META_ACCESS_TOKEN: ${META_ACCESS_TOKEN:-}
+      META_APP_SECRET: ${META_APP_SECRET:-}
+      META_VERIFY_TOKEN: ${META_VERIFY_TOKEN:-}
+      META_BM_TOKENS: ${META_BM_TOKENS:-}
+      META_APP_SECRETS: ${META_APP_SECRETS:-}
+      META_PILOT_ENABLED: 'true'
+      META_PILOT_CAMPAIGN_ID: ${META_PILOT_CAMPAIGN_ID:-}
+      META_PILOT_RECIPIENTS: ${META_PILOT_RECIPIENTS:-}
+      META_PILOT_TEMPLATE_NAME: ${META_PILOT_TEMPLATE_NAME:-}
+      META_PILOT_TEMPLATE_LANGUAGE: ${META_PILOT_TEMPLATE_LANGUAGE:-}
+      META_PILOT_MAX_REQUESTS: '10'
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        fail() { printf '%s\n' "$$1" >&2; exit 1; }
+        [ "$${#APP_API_KEY}" -ge 32 ] || fail 'APP_API_KEY precisa de pelo menos 32 caracteres.'
+        [ "$$APP_API_KEY" != 'local-development-key-change-before-deploy' ] || fail 'APP_API_KEY de desenvolvimento nao e permitida.'
+        case "$$MESSAGING_MODE" in mock|meta) ;; *) fail 'MESSAGING_MODE deve ser mock ou meta.' ;; esac
+        case "$$LIVE_SEND_ENABLED" in true|false) ;; *) fail 'LIVE_SEND_ENABLED deve ser true ou false.' ;; esac
+        case "$$WORKERS_ENABLED" in true|false) ;; *) fail 'WORKERS_ENABLED deve ser true ou false.' ;; esac
+        case "$$QUEUE_MODE" in
+          local) ;;
+          sqs)
+            [ -n "$$AWS_REGION" ] && [ -n "$$SQS_QUEUE_URL" ] || fail 'SQS requer AWS_REGION e SQS_QUEUE_URL explicitos.'
+            ;;
+          *) fail 'QUEUE_MODE deve ser local ou sqs.' ;;
+        esac
+        if [ "$$MESSAGING_MODE" = mock ]; then
+          [ "$$LIVE_SEND_ENABLED" = false ] || fail 'O arranque mock exige LIVE_SEND_ENABLED=false.'
+        else
+          [ "$$LIVE_SEND_ENABLED" = true ] || fail 'O modo Meta requer habilitacao explicita de LIVE_SEND_ENABLED.'
+          [ "$$QUEUE_MODE" = sqs ] || fail 'O piloto Meta exige QUEUE_MODE=sqs.'
+          # PilotPolicy e Configuration validam credenciais, template e allowlist;
+          # campos vazios impedem o arranque Meta, sem imprimir os valores.
+        fi
+        exec java -Xms128m -Xmx768m -XX:+ExitOnOutOfMemoryError -jar /app/app.jar
+    ports:
+      - '127.0.0.1:8080:8080'
+    networks:
+      - database
+      - edge
+    depends_on:
+      postgres:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1536m
+    pids_limit: 256
+    stop_grace_period: 45s
+    logging: *bounded-logging
+
+  caddy:
+    image: ${CADDY_IMAGE:?Informe uma imagem Caddy 2 revisada por tag fixa ou digest}
+    platform: linux/amd64
+    restart: unless-stopped
+    environment:
+      PILOT_API_DOMAIN: ${PILOT_API_DOMAIN:?Informe um dominio publico proprio para o backend}
+      PILOT_ACME_EMAIL: ${PILOT_ACME_EMAIL:?Informe o email do responsavel pelo certificado}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./Caddyfile.aws-piloto:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - edge
+    depends_on:
+      app:
+        condition: service_started
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 192m
+    pids_limit: 128
+    logging: *bounded-logging
+
+  # Opcional: apenas apos preparar um Supabase proprio e uma imagem EVA
+  # construida com VITE_SUPABASE_URL/VITE_SUPABASE_PUBLISHABLE_KEY desse projeto.
+  # O painel nao ocupa 80/443. Acesso inicial somente local, por tunel SSM.
+  # Publicacao em OUTRO hostname exige configuracao de proxy revisada a parte.
+  eva:
+    profiles: ['eva']
+    image: ${EVA_IMAGE:-example.invalid/eva-piloto:configure-before-use}
+    platform: linux/amd64
+    restart: unless-stopped
+    init: true
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: '3000'
+      NODE_OPTIONS: --max-old-space-size=384
+      EVA_SUPABASE_READY: ${EVA_SUPABASE_READY:-false}
+      SUPABASE_URL: ${EVA_SUPABASE_URL:-}
+      SUPABASE_PUBLISHABLE_KEY: ${EVA_SUPABASE_PUBLISHABLE_KEY:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${EVA_SUPABASE_SERVICE_ROLE_KEY:-}
+      OUTBOUND_MESSAGES_ENABLED: 'false'
+      MCP_ENABLED: 'false'
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        fail() { printf '%s\n' "$$1" >&2; exit 1; }
+        [ "$$EVA_SUPABASE_READY" = true ] || fail 'Perfil EVA bloqueado: Supabase proprio ainda nao foi preparado.'
+        [ -n "$$SUPABASE_URL" ] && [ -n "$$SUPABASE_PUBLISHABLE_KEY" ] && [ -n "$$SUPABASE_SERVICE_ROLE_KEY" ] || fail 'Configure as credenciais do Supabase proprio sem imprimir seus valores.'
+        case "$$SUPABASE_URL" in https://*.supabase.co) ;; *) fail 'Informe a URL HTTPS do novo projeto Supabase.' ;; esac
+        exec node .output/server/index.mjs
+    ports:
+      - '127.0.0.1:3000:3000'
+    networks:
+      - edge
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 640m
+    pids_limit: 128
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3000/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    logging: *bounded-logging
+
+networks:
+  database:
+    internal: true
+  edge:
+
+volumes:
+  postgres-data:
+    name: messaging-aws-piloto-${MESSAGING_MODE:-mock}-postgres-data
+  caddy-data:
+  caddy-config:

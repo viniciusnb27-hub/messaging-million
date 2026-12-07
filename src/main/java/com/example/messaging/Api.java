@@ -174,9 +174,14 @@ public class Api {
         for(var event:WebhookSupport.parse(body))store.webhook(event);
         return Map.of("status","ok");
     }
+    @ExceptionHandler(IdempotencyConflictException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public Map<String,String> idempotencyConflict(IdempotencyConflictException ex){
+        return Map.of("error","IDEMPOTENCY_CONFLICT");
+    }
     @ExceptionHandler(IllegalArgumentException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public Map<String,String> badRequest(IllegalArgumentException ex){return Map.of("error","Invalid input or conflicting campaign recipient. Check the request and idempotency key.");}
+    public Map<String,String> badRequest(IllegalArgumentException ex){return Map.of("error","Invalid input. Check the request fields.");}
     @ExceptionHandler(PilotRejectedException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String,String> pilotRejected(PilotRejectedException ex){return Map.of("error",ex.code());}

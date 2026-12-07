@@ -1,0 +1,209 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Piloto isolado do messaging-million. Prepara uma EC2 e Docker, sem iniciar
+  aplicacoes, enviar mensagens, criar filas ou modificar o Supabase.
+
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: VPC existente na regiao escolhida para este piloto.
+  PublicSubnetId:
+    Type: AWS::EC2::Subnet::Id
+    Description: >-
+      Subnet existente da VPC acima, com rota 0.0.0.0/0 para Internet Gateway
+      e DNS funcional. O template nao cria nem altera rotas.
+  SqsQueueArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^arn:(aws|aws-us-gov|aws-cn):sqs:[a-z0-9-]+:[0-9]{12}:[A-Za-z0-9_-]{1,80}$'
+    ConstraintDescription: Deixe vazio ou informe o ARN exato de uma fila SQS Standard.
+    Description: >-
+      Opcional no arranque mock. Vazio nao concede acesso SQS. Antes de
+      habilitar workers, confira ARN, URL, regiao e conteudo da fila do piloto.
+      Para Meta, use uma fila dedicada; nao reutilize a fila mock de homologacao.
+      Filas FIFO nao sao suportadas pelo adaptador atual.
+  AmazonLinux2023Ami:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+    Description: AMI publica Amazon Linux 2023 x86_64, resolvida na regiao da stack.
+
+Rules:
+  SubnetMustBelongToVpc:
+    Assertions:
+      - Assert:
+          Fn::EachMemberIn:
+            - Fn::ValueOfAll: ['AWS::EC2::Subnet::Id', VpcId]
+            - Fn::RefAll: 'AWS::EC2::VPC::Id'
+        AssertDescription: PublicSubnetId precisa pertencer a VpcId.
+
+Conditions:
+  HasSqsQueue:
+    Fn::Not:
+      - Fn::Equals:
+          - Ref: SqsQueueArn
+          - ''
+
+Resources:
+  PilotSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: HTTPS publico e HTTP para ACME; administracao somente por SSM.
+      VpcId:
+        Ref: VpcId
+      SecurityGroupIngress:
+        - Description: HTTP para redirecionamento HTTPS e desafio ACME.
+          IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+        - Description: API publica HTTPS.
+          IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 0.0.0.0/0
+      SecurityGroupEgress:
+        - Description: SSM, SQS, repositorios, registry, Meta e Supabase por HTTPS.
+          IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 0.0.0.0/0
+        - Description: Repositorios do sistema e verificacoes de certificados por HTTP.
+          IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+      Tags:
+        - Key: Name
+          Value:
+            Fn::Sub: '${AWS::StackName}-piloto'
+
+  PilotRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: SSM e, se informado, somente as operacoes usadas na fila do piloto.
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - Fn::Sub: 'arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore'
+      Policies:
+        Fn::If:
+          - HasSqsQueue
+          - - PolicyName: PilotQueueOnly
+              PolicyDocument:
+                Version: '2012-10-17'
+                Statement:
+                  - Sid: UseOnlyTheConfiguredQueue
+                    Effect: Allow
+                    Action:
+                      - sqs:SendMessage
+                      - sqs:ReceiveMessage
+                      - sqs:DeleteMessage
+                      - sqs:ChangeMessageVisibility
+                    Resource:
+                      Ref: SqsQueueArn
+          - Ref: AWS::NoValue
+
+  PilotInstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles:
+        - Ref: PilotRole
+
+  PilotInstance:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId:
+        Ref: AmazonLinux2023Ami
+      InstanceType: t3a.medium
+      IamInstanceProfile:
+        Ref: PilotInstanceProfile
+      CreditSpecification:
+        CPUCredits: standard
+      MetadataOptions:
+        HttpEndpoint: enabled
+        HttpTokens: required
+        HttpPutResponseHopLimit: 2
+        InstanceMetadataTags: disabled
+      NetworkInterfaces:
+        - DeviceIndex: '0'
+          # Permite dnf/SSM durante o boot; o EIP substitui este IP temporario.
+          AssociatePublicIpAddress: true
+          DeleteOnTermination: true
+          SubnetId:
+            Ref: PublicSubnetId
+          GroupSet:
+            - Ref: PilotSecurityGroup
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeType: gp3
+            VolumeSize: 30
+            Iops: 3000
+            Encrypted: true
+            # O banco fica neste disco. Destruir a instancia apaga os dados;
+            # backup/exportacao deve preceder qualquer desmontagem autorizada.
+            DeleteOnTermination: true
+      UserData:
+        Fn::Base64: |
+          #!/bin/bash
+          set -euo pipefail
+          umask 077
+          # Sem tokens, clone, docker pull, compose up ou chamadas ao provedor.
+          dnf install -y docker
+          systemctl enable --now docker
+          systemctl enable --now amazon-ssm-agent
+          install -d -m 0700 /opt/messaging-million-piloto
+          install -d -m 0700 /opt/messaging-million-piloto/backups
+          # Docker Compose v2 e um pre-requisito separado, ainda nao instalado.
+          # Copiar os artefatos revisados e configurar secrets via SSM depois.
+      Tags:
+        - Key: Name
+          Value:
+            Fn::Sub: '${AWS::StackName}-piloto'
+        - Key: Environment
+          Value: pilot
+
+  PilotElasticIp:
+    Type: AWS::EC2::EIP
+    Properties:
+      Domain: vpc
+      Tags:
+        - Key: Name
+          Value:
+            Fn::Sub: '${AWS::StackName}-piloto'
+
+  PilotElasticIpAssociation:
+    Type: AWS::EC2::EIPAssociation
+    Properties:
+      AllocationId:
+        Fn::GetAtt: [PilotElasticIp, AllocationId]
+      InstanceId:
+        Ref: PilotInstance
+
+Outputs:
+  InstanceId:
+    Description: Instancia a administrar pelo Systems Manager Session Manager.
+    Value:
+      Ref: PilotInstance
+  PublicIpv4:
+    Description: Endereco estavel para o registro DNS do dominio ainda a escolher.
+    Value:
+      Ref: PilotElasticIp
+  SessionManagerCommand:
+    Description: Comando para acesso administrativo; nao abre SSH nem inicia a aplicacao.
+    Value:
+      Fn::Sub: 'aws ssm start-session --region ${AWS::Region} --target ${PilotInstance}'
+  QueueAccess:
+    Description: O arranque do Compose permanece mock/local mesmo quando ha permissao SQS.
+    Value:
+      Fn::If:
+        - HasSqsQueue
+        - Ref: SqsQueueArn
+        - 'disabled: nenhum ARN SQS configurado'
+  AppDirectory:
+    Value: /opt/messaging-million-piloto

@@ -166,6 +166,45 @@ class ApplicationIntegrationTest {
         assertNoMessages(batch.path("campaignId").asText());
     }
 
+    @Test
+    void idempotencyConflictReturns409AndRollsBackTheCompleteBatch() throws Exception {
+        ObjectNode original = batch();
+        original.putArray("recipients").addObject().put("phone", "+19995550102")
+                .put("consentReference", "synthetic-test-consent");
+        HttpResponse<String> first = post(original, true);
+        assertEquals(202, first.statusCode(), first.body());
+        JsonNode originalIds = mapper.readTree(first.body()).path("messageIds");
+
+        ObjectNode conflicting = original.deepCopy();
+        conflicting.put("expiresAt", Instant.parse(original.path("expiresAt").asText()).plusSeconds(60).toString());
+        // This recipient sorts before the conflict, so its insert must be rolled back too.
+        conflicting.withArray("recipients").addObject().put("phone", "+19995550101")
+                .put("consentReference", "synthetic-test-consent");
+        HttpResponse<String> rejected = post(conflicting, true);
+
+        assertEquals(409, rejected.statusCode(), rejected.body());
+        assertEquals("IDEMPOTENCY_CONFLICT", mapper.readTree(rejected.body()).path("error").asText());
+        assertEquals(1, total(get("/v1/campaigns/" + original.path("campaignId").asText() + "/stats")));
+
+        HttpResponse<String> replay = post(original, true);
+        assertEquals(202, replay.statusCode(), replay.body());
+        assertEquals(originalIds, mapper.readTree(replay.body()).path("messageIds"));
+    }
+
+    @Test
+    void invalidTemplateRemains400WithoutPersistingMessages() throws Exception {
+        ObjectNode invalid = batch();
+        ((ObjectNode) invalid.path("template")).put("name", "Invalid template name");
+        invalid.putArray("recipients").addObject().put("phone", "+19995550103")
+                .put("consentReference", "synthetic-test-consent");
+
+        HttpResponse<String> rejected = post(invalid, true);
+
+        assertEquals(400, rejected.statusCode(), rejected.body());
+        assertNotEquals("IDEMPOTENCY_CONFLICT", mapper.readTree(rejected.body()).path("error").asText());
+        assertNoMessages(invalid.path("campaignId").asText());
+    }
+
     private ObjectNode batch() {
         ObjectNode body = mapper.createObjectNode();
         body.put("campaignId", "http-test-" + UUID.randomUUID());

@@ -436,6 +436,8 @@ function getSchedulerConfig(env = process.env) {
   // Keep follow-ups and reminders behind OUTBOUND_MESSAGES_ENABLED so a
   // narrow campaign canary never revives unrelated automatic sends.
   const whatsappCampaignsEnabled = env.WHATSAPP_CAMPAIGNS_ENABLED === "true";
+  // Recibos de campanhas antigas continuam sendo conferidos sem habilitar novos envios.
+  const officialReconciliationEnabled = env.WHATSAPP_OFFICIAL_RECONCILIATION_ENABLED === "true";
   const agentRepliesEnabled = env.AGENT_REPLIES_ENABLED === "true";
   const emailOutboundEnabled = env.EMAIL_OUTBOUND_ENABLED === "true";
   // Inventory discovery is read-only at the provider boundary. It remains a
@@ -883,6 +885,7 @@ function getSchedulerConfig(env = process.env) {
     retentionIntervalMs,
     outboundEnabled,
     whatsappCampaignsEnabled,
+    officialReconciliationEnabled,
     agentRepliesEnabled,
     emailOutboundEnabled,
     emailIntervalMs,
@@ -1030,7 +1033,10 @@ function createInitialState(config) {
         config.whatsappCampaignsEnabled,
         config.blastIntervalMs,
       ),
-      "blast-processor": jobEntry(config.whatsappCampaignsEnabled, config.blastIntervalMs),
+      "blast-processor": jobEntry(
+        config.whatsappCampaignsEnabled || config.officialReconciliationEnabled,
+        config.blastIntervalMs,
+      ),
       "followup-cron": jobEntry(config.outboundEnabled, config.followupIntervalMs),
       "followup-engine": jobEntry(
         config.outboundEnabled && config.followupEngineEnabled,
@@ -1284,7 +1290,13 @@ async function invokeJob(config, job) {
           },
           // Agent replies can include an LLM turn. Bound each scheduler poll to a
           // single persisted job so one batch cannot outlive the health budget.
-          body: JSON.stringify(job === "process-message-worker" ? { limit: 1 } : {}),
+          body: JSON.stringify(
+            job === "process-message-worker"
+              ? { limit: 1 }
+              : job === "blast-processor" && !config.whatsappCampaignsEnabled
+                ? { reconcile_only: true }
+                : {},
+          ),
           signal: controller.signal,
         });
 
@@ -1514,7 +1526,13 @@ function getJobsToRun(config, nextRuns, now) {
   if (due("eva-campanhas-lotes-advance", config.whatsappCampaignsEnabled, config.blastIntervalMs)) {
     jobs.push("eva-campanhas-lotes-advance");
   }
-  if (due("blast-processor", config.whatsappCampaignsEnabled, config.blastIntervalMs)) {
+  if (
+    due(
+      "blast-processor",
+      config.whatsappCampaignsEnabled || config.officialReconciliationEnabled,
+      config.blastIntervalMs,
+    )
+  ) {
     jobs.push("blast-processor");
   }
   if (due("followup-cron", config.outboundEnabled, config.followupIntervalMs)) {

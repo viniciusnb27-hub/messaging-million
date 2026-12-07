@@ -106,22 +106,29 @@ function appSecretsFrom(primary: string | null | undefined): string[] {
   return [...new Set([primary?.trim() ?? "", ...extra].filter(Boolean))];
 }
 
-/** Repassa o webhook ao Messaging Million (fila do disparo oficial). Nunca derruba este webhook. */
+/** Só confirma à Meta depois que o MM recebeu o recibo; a Meta pode repetir uma falha transitória. */
 async function forwardToMessagingMillion(rawBody: string, signature: string) {
   let config = null;
   try {
     config = messagingMillionConfigFromEnv((name) => Deno.env.get(name));
   } catch {
-    config = null;
+    throw new HttpError(503, "messaging_million_not_configured", "Repasse indisponível.");
   }
-  if (!config) return;
+  if (!config) {
+    // Sem integração MM configurada, este continua sendo o webhook legado da Eva.
+    if (Deno.env.get("MESSAGING_MILLION_URL") || Deno.env.get("MESSAGING_MILLION_API_KEY")) {
+      throw new HttpError(503, "messaging_million_not_configured", "Repasse indisponível.");
+    }
+    return;
+  }
   const forwarded = await forwardMetaWebhook(config, rawBody, signature);
   if (!forwarded) {
     logEvent("whatsapp_cloud_webhook_forward_failed", {
       message:
-        "Não consegui repassar o webhook da Meta ao Messaging Million; a Eva confere o status depois.",
+        "Não consegui repassar o recibo ao Messaging Million; a Meta deve repetir a entrega.",
       code: "whatsapp_cloud_webhook_forward_failed",
     });
+    throw new HttpError(503, "messaging_million_unavailable", "Repasse indisponível.");
   }
 }
 

@@ -232,5 +232,173 @@ select lives_ok($q$insert into public.crm_contact_suppressions(empresa_id, chann
   values ('e8241000-0000-4000-8000-000000000010', 'email', 'Pediu para sair', 'test', 'abc')$q$,
   'other channels are not affected by the guard');
 
+-- Extensão oficial: o channel legado permanece whatsapp e a escolha do provedor é separada.
+select is((select channel || ':' || dispatch_channel from public.blast_campaigns
+  where id = 'e8241000-0000-4000-8000-000000000050'), 'whatsapp:uazapi',
+  'campanha legada conserva channel e recebe dispatch_channel uazapi');
+select pg_temp.act_as_maintenance();
+insert into public.agents(id, user_id, empresa_id, name, type, status, crm_pipeline_id)
+values ('e8241000-0000-4000-8000-000000000033', 'e8241000-0000-4000-8000-000000000001',
+  'e8241000-0000-4000-8000-000000000010', 'Oficial sem abertura livre', 'prospecting', 'active',
+  'e8241000-0000-4000-8000-000000000015');
+delete from public.agent_config where agent_id = 'e8241000-0000-4000-8000-000000000033';
+insert into public.devices(id, user_id, name, instance_name, provider, status)
+values ('e8241000-0000-4000-8000-000000000024', 'e8241000-0000-4000-8000-000000000001',
+  'Oficial sem sessão QR', '109876543224', 'meta_cloud', 'disconnected');
+insert into public.device_empresa_assignments(device_id, empresa_id, product_key)
+values ('e8241000-0000-4000-8000-000000000024', 'e8241000-0000-4000-8000-000000000010', 'MOBIMEDICAL');
+insert into private.eva_whatsapp_official_numbers(device_id, empresa_id, phone_number_id, waba_id, purposes, bm_key)
+values ('e8241000-0000-4000-8000-000000000024', 'e8241000-0000-4000-8000-000000000010',
+  '109876543224', '209876543224', array['disparo', 'atendimento'], 'fixture');
+insert into private.eva_whatsapp_official_templates(id, empresa_id, waba_id, name, language,
+  category, status, body_preview, variables_count)
+values ('e8241000-0000-4000-8000-000000000070', 'e8241000-0000-4000-8000-000000000010',
+  '209876543224', 'piloto_oficial', 'pt_BR', 'MARKETING', 'APPROVED', 'Olá, mensagem sintética.', 0);
+insert into public.blast_campaigns(id, user_id, empresa_id, agent_id, name, status,
+  dispatch_channel, official_template_id, official_device_ids, queue_kernel_enabled,
+  interval_seconds, approval_status, send_window_start, send_window_end, send_weekdays)
+values ('e8241000-0000-4000-8000-000000000051', 'e8241000-0000-4000-8000-000000000001',
+  'e8241000-0000-4000-8000-000000000010', 'e8241000-0000-4000-8000-000000000033',
+  'Piloto oficial', 'pending', 'meta_official', 'e8241000-0000-4000-8000-000000000070',
+  array['e8241000-0000-4000-8000-000000000024']::uuid[], false, 180, 'draft',
+  '00:00', '23:59', array[1,2,3,4,5,6,7]::smallint[]);
+insert into public.blast_contacts(id, campaign_id, phone, status)
+values ('e8241000-0000-4000-8000-000000000201', 'e8241000-0000-4000-8000-000000000051',
+  '5541988760201', 'pending');
+
+create function pg_temp.official_preview() returns jsonb language sql as $$
+  select public.eva_campaign_launch_preview('e8241000-0000-4000-8000-000000000051');
+$$;
+create function pg_temp.official_block_codes() returns text[] language sql as $$
+  select coalesce(array_agg(c->>'code' order by c->>'code'), '{}')
+    from jsonb_array_elements(pg_temp.official_preview()->'checks') c where c->>'level' = 'block';
+$$;
+select pg_temp.act_as('e8241000-0000-4000-8000-000000000001');
+select is((select channel || ':' || dispatch_channel from public.blast_campaigns
+  where id = 'e8241000-0000-4000-8000-000000000051'), 'whatsapp:meta_official',
+  'canal oficial não sobrescreve channel whatsapp');
+select ok('official_disabled' = any(pg_temp.official_block_codes()), 'flag oficial desligada bloqueia');
+select ok(not (array['no_message', 'no_connected_chip'] && pg_temp.official_block_codes()),
+  'template oficial dispensa abertura livre e sessão QR');
+select is(pg_temp.official_preview()->'messages'->>0, 'Olá, mensagem sintética.',
+  'a prévia oficial mostra o corpo aprovado');
+select is((pg_temp.official_preview()->>'sendingChips')::integer, 1, 'a prévia usa o número oficial escolhido');
+select ok('reply_scope_missing' = any(pg_temp.official_block_codes()),
+  'o ramo oficial mantém a exigência de escopo de resposta');
+select ok('allowlist_incomplete' = any(pg_temp.official_block_codes()),
+  'o ramo oficial mantém a autorização do destinatário');
+
+select pg_temp.act_as_maintenance();
+insert into private.eva_feature_flag_overrides(empresa_id, flag_key, enabled)
+values ('e8241000-0000-4000-8000-000000000010', 'eva.disparo_oficial', true),
+       ('e8241000-0000-4000-8000-000000000010', 'eva.whatsapp_cloud', true)
+on conflict (empresa_id, flag_key) do update set enabled = excluded.enabled;
+update private.eva_whatsapp_official_templates set variables_count = 1
+ where id = 'e8241000-0000-4000-8000-000000000070';
+select pg_temp.act_as('e8241000-0000-4000-8000-000000000001');
+select ok('official_variables_invalid' = any(pg_temp.official_block_codes()),
+  'a quantidade de variáveis precisa coincidir com o template');
+select pg_temp.act_as_maintenance();
+update private.eva_whatsapp_official_templates set variables_count = 0, status = 'PAUSED'
+ where id = 'e8241000-0000-4000-8000-000000000070';
+select pg_temp.act_as('e8241000-0000-4000-8000-000000000001');
+select ok('official_template_invalid' = any(pg_temp.official_block_codes()),
+  'template suspenso impede o lançamento');
+select pg_temp.act_as_maintenance();
+update private.eva_whatsapp_official_templates set status = 'APPROVED'
+ where id = 'e8241000-0000-4000-8000-000000000070';
+select pg_temp.act_as('e8241000-0000-4000-8000-000000000001');
+-- Limite conhecido do fluxo atual: autorizar atendimento oficial pela UI ainda requer
+-- estender a elegibilidade do helper receptivo, que só aceita uazapi conectado.
+select throws_ok($q$select public.eva_whatsapp_receptive_scope_activate(
+  'e8241000-0000-4000-8000-000000000010', 'e8241000-0000-4000-8000-000000000031',
+  'e8241000-0000-4000-8000-000000000024', now() + interval '90 days',
+  'launch-test-official-receptive-0001', 'Autoriza atendimento do piloto oficial')$q$,
+  '42501', 'receptive_text_activation_device_not_eligible',
+  'a autorização receptiva ainda recusa meta_cloud e permanece bloqueio do piloto');
+-- Fixture exclusiva deste teste para exercitar os ramos seguintes, não é instrução de setup
+-- e não substitui a autorização da UI. Tudo é desfeito no rollback ao fim do arquivo.
+select pg_temp.act_as_maintenance();
+insert into public.agent_devices(agent_id, device_id, lifecycle)
+values ('e8241000-0000-4000-8000-000000000031', 'e8241000-0000-4000-8000-000000000024', 'active');
+insert into private.eva_whatsapp_agent_reply_scopes(
+  empresa_id, device_id, agent_id, route_kind, active, starts_at, expires_at,
+  max_attempts, used_attempts, reason, scope_policy)
+values ('e8241000-0000-4000-8000-000000000010', 'e8241000-0000-4000-8000-000000000024',
+  'e8241000-0000-4000-8000-000000000031', 'spontaneous_inbound', true, now(),
+  now() + interval '90 days', 1, 0, 'Escopo sintético para testar launch', 'fresh_inbound_continuous');
+select pg_temp.act_as('e8241000-0000-4000-8000-000000000001');
+select lives_ok($q$select public.eva_whatsapp_campaign_allowlist_authorize(
+  'e8241000-0000-4000-8000-000000000010', 'e8241000-0000-4000-8000-000000000051',
+  now() + interval '2 days', 1, 'launch-test-official-allow-0001',
+  'Autoriza destinatário sintético do piloto oficial')$q$, 'dono autoriza o destinatário oficial');
+select is(pg_temp.official_block_codes(), '{}'::text[], 'campanha oficial válida passa pelos controles comuns');
+
+select pg_temp.act_as('e8241000-0000-4000-8000-000000000002');
+select pg_temp.expect_error($q$select public.eva_campaign_launch(
+  'e8241000-0000-4000-8000-000000000051', 3, 'Membro tenta lançar oficial')$q$,
+  'whatsapp_scope_admin_c_level_required');
+select pg_temp.act_as('e8241000-0000-4000-8000-000000000001');
+select lives_ok($q$select public.eva_campaign_launch('e8241000-0000-4000-8000-000000000051',
+  (pg_temp.official_preview()->'optOut'->>'total')::integer, 'Piloto oficial aprovado pelo dono')$q$,
+  'a mesma RPC lança a campanha oficial sem remover validações de dono e opt-out');
+select is((select status::text from public.blast_campaigns
+  where id = 'e8241000-0000-4000-8000-000000000051'), 'running', 'campanha oficial inicia');
+
+-- O mesmo agente sem abertura nem chips segue bloqueado no ramo legado.
+select pg_temp.act_as_maintenance();
+insert into public.blast_campaigns(id, user_id, empresa_id, agent_id, name, status)
+values ('e8241000-0000-4000-8000-000000000052', 'e8241000-0000-4000-8000-000000000001',
+  'e8241000-0000-4000-8000-000000000010', 'e8241000-0000-4000-8000-000000000033',
+  'Legado sem chips', 'pending');
+select ok(array['no_message', 'no_connected_chip'] <@ (
+  select array_agg(c->>'code') from jsonb_array_elements(
+    private.eva_campaign_launch_state('e8241000-0000-4000-8000-000000000052')->'checks') c
+  where c->>'level' = 'block'), 'canal legado preserva exigência de abertura e chip conectado');
+
+-- Aceite do MM: claim, recibo e teto proativo formam uma única gravação idempotente.
+select ok(not has_function_privilege('authenticated',
+  'public.eva_blast_official_record_queued(uuid,uuid,uuid,uuid,boolean)', 'execute'),
+  'navegador não grava aceite nem consumo de teto');
+select pg_temp.act_as('e8241000-0000-4000-8000-000000000001');
+select throws_ok($q$select public.eva_blast_official_record_queued(
+  'e8241000-0000-4000-8000-000000000201', 'e8241000-0000-4000-8000-000000000080',
+  'e8241000-0000-4000-8000-000000000090', 'e8241000-0000-4000-8000-000000000024')$q$,
+  '42501', 'service_role_required', 'mesmo dono não se passa pelo worker');
+select pg_temp.act_as_maintenance();
+update public.blast_contacts set status = 'processing', claimed_at = now(),
+  claim_token = 'e8241000-0000-4000-8000-000000000080'
+ where id = 'e8241000-0000-4000-8000-000000000201';
+select set_config('request.jwt.claims', '{"role":"service_role"}', true);
+select set_config('request.jwt.claim.role', 'service_role', true);
+select is(public.eva_blast_official_record_queued(
+  'e8241000-0000-4000-8000-000000000201', 'e8241000-0000-4000-8000-000000000081',
+  'e8241000-0000-4000-8000-000000000090', 'e8241000-0000-4000-8000-000000000024'), false,
+  'worker que perdeu o claim não grava o aceite');
+select throws_ok($q$select public.eva_blast_official_record_queued(
+  'e8241000-0000-4000-8000-000000000201', 'e8241000-0000-4000-8000-000000000080',
+  'e8241000-0000-4000-8000-000000000090', 'e8241000-0000-4000-8000-000000000021')$q$,
+  '42501', 'official_number_empresa_mismatch', 'recibo exige número oficial da empresa');
+select is(public.eva_blast_official_record_queued(
+  'e8241000-0000-4000-8000-000000000201', 'e8241000-0000-4000-8000-000000000080',
+  'e8241000-0000-4000-8000-000000000090', 'e8241000-0000-4000-8000-000000000024', true), true,
+  'worker certo grava recibo e consumo proativo');
+select is(public.eva_blast_official_record_status(
+  'e8241000-0000-4000-8000-000000000090', 'delivered'), 1, 'recibo pode avançar antes da repetição');
+select is(public.eva_blast_official_record_queued(
+  'e8241000-0000-4000-8000-000000000201', 'e8241000-0000-4000-8000-000000000080',
+  'e8241000-0000-4000-8000-000000000090', 'e8241000-0000-4000-8000-000000000024', true), true,
+  'repetição do mesmo aceite é idempotente');
+select is((select official_status from public.blast_contacts
+  where id = 'e8241000-0000-4000-8000-000000000201'), 'delivered', 'repetição não regride a entrega para queued');
+select is((select count(*)::integer from private.eva_contact_proactive_log
+  where empresa_id = 'e8241000-0000-4000-8000-000000000010' and channel = 'whatsapp' and source = 'blast'
+    and destination_hash = private.eva_contact_destination_hash('whatsapp', '5541988760201') and would_block),
+  1, 'aceite repetido consome o teto exatamente uma vez');
+select throws_ok($q$select public.eva_blast_official_record_queued(
+  'e8241000-0000-4000-8000-000000000201', 'e8241000-0000-4000-8000-000000000080',
+  'e8241000-0000-4000-8000-000000000091', 'e8241000-0000-4000-8000-000000000024')$q$,
+  '22023', 'official_receipt_conflict', 'outro messageId não substitui o recibo já gravado');
+
 select * from finish();
 rollback;

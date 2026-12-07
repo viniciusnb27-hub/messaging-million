@@ -105,8 +105,7 @@ public final class MessageStore {
                             """, (rs, row) -> {
                         if (!rs.getBoolean("same_template") || !rs.getBoolean("same_consent")
                                 || !rs.getBoolean("same_expiration") || !rs.getBoolean("same_sender")) {
-                            throw new IllegalArgumentException(
-                                    "Conflicting duplicate campaign and recipient");
+                            throw new IdempotencyConflictException();
                         }
                         return rs.getObject("id", UUID.class);
                     }, item.templateJson(), message.consentReference(), timestamp(message.expiresAt()),
@@ -285,7 +284,7 @@ public final class MessageStore {
         requireClaim(message);
         double seconds = nonnegativeSeconds(delay, "delay");
         inTransaction(() -> {
-            List<Instant> schedules = jdbc.query("""
+            List<RetrySchedule> schedules = jdbc.query("""
                     UPDATE messages
                     SET status = 'RETRY', last_error_code = ?,
                         attempt_count = GREATEST(attempt_count - 1, 0),
@@ -293,15 +292,22 @@ public final class MessageStore {
                         lease_token = NULL, lease_until = NULL, updated_at = clock_timestamp()
                     WHERE id = ? AND status = 'SUBMITTING' AND lease_token = ?
                       AND provider_id IS NULL
-                    RETURNING next_attempt_at
-                    """, (rs, row) -> rs.getTimestamp("next_attempt_at").toInstant(),
+                    RETURNING attempt_count, next_attempt_at
+                    """, (rs, row) -> new RetrySchedule(rs.getInt("attempt_count") + 1,
+                    rs.getTimestamp("next_attempt_at").toInstant()),
                     reasonCode, seconds, message.id(), message.leaseToken());
-            for (Instant availableAt : schedules) {
+            for (RetrySchedule schedule : schedules) {
+                // No provider call consumed this attempt. Reuse its outbox number so
+                // claimOutbox still matches attempt_count + 1, and fence any publisher
+                // that was recording the previous queue publication concurrently.
                 jdbc.update("""
                         INSERT INTO message_outbox (id, message_id, attempt_number, available_at)
-                        SELECT ?, ?, COALESCE(max(attempt_number), 0) + 1, ?
-                        FROM message_outbox WHERE message_id = ?
-                        """, UUID.randomUUID(), message.id(), timestamp(availableAt), message.id());
+                        VALUES (?, ?, ?, ?)
+                        ON CONFLICT (message_id, attempt_number) DO UPDATE
+                        SET status = 'PENDING', available_at = EXCLUDED.available_at,
+                            lease_token = NULL, lease_until = NULL, published_at = NULL
+                        """, UUID.randomUUID(), message.id(), schedule.attemptNumber(),
+                        timestamp(schedule.availableAt()));
             }
             return null;
         });

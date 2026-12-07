@@ -1,0 +1,53 @@
+# Somente o hostname do BACKEND. Nenhum dominio ou upstream de producao.
+# O Compose exige dominio/email explicitos; nao instalar certificado local.
+{
+	email {$PILOT_ACME_EMAIL}
+	admin off
+	persist_config off
+	servers {
+		max_header_size 16kb
+	}
+	# Sem access log. Remover dados sensiveis tambem dos logs de erro do proxy.
+	log default {
+		format filter {
+			wrap json
+			fields {
+				request>headers delete
+				request>uri delete
+			}
+		}
+	}
+}
+
+{$PILOT_API_DOMAIN} {
+	encode zstd gzip
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+	}
+	request_body {
+		max_size 1MB
+	}
+
+	@actuator path /actuator /actuator/*
+	@api_without_key {
+		path /v1 /v1/*
+		not header X-API-Key *
+	}
+	@api path /v1 /v1/*
+	@whatsapp_webhook {
+		path /webhooks/whatsapp
+		method GET POST
+	}
+
+	route {
+		respond @actuator "Not Found" 404
+		respond @api_without_key "Unauthorized" 401
+		# A aplicacao valida o valor de X-API-Key; o proxy nao injeta chave.
+		reverse_proxy @api app:8080
+		# GET usa Verify Token; POST exige HMAC no Java. Nao remover a assinatura.
+		reverse_proxy @whatsapp_webhook app:8080
+		respond "Not Found" 404
+	}
+}

@@ -116,13 +116,15 @@ import {
 } from "../_shared/blastOfficial.ts";
 import {
   enqueueOfficialMessages,
-  lookupOfficialMessages,
   messagingMillionConfigFromEnv,
-  officialStatusFromMessagingMillion,
   type MessagingMillionConfig,
 } from "../_shared/providers/messaging-million.ts";
+import { reconcileOfficialStatuses } from "../_shared/blastOfficialReconciliation.ts";
 
-const inputSchema = z.object({ campaign_id: z.string().uuid().optional() });
+const inputSchema = z.object({
+  campaign_id: z.string().uuid().optional(),
+  reconcile_only: z.boolean().optional().default(false),
+});
 // Campanhas running lidas por chamada para o rodízio (as processadas continuam limitadas por
 // EVA_BLAST_MAX_CAMPAIGNS_PER_RUN).
 const MAX_RUNNING_CAMPAIGNS_SCANNED = 100;
@@ -131,9 +133,6 @@ const FORMAT8_RETRY_DELAY_MS = 10 * 60_000;
 // Disparo oficial (contas BM via Messaging Million).
 const PAUSE_CODE_OFFICIAL_CONFIG = "official_config";
 const OFFICIAL_RETRY_DELAY_MS = 2 * 60_000;
-// Conferência no Messaging Million do que o webhook ainda não confirmou.
-const OFFICIAL_RECONCILE_AFTER_MS = 15 * 60_000;
-const OFFICIAL_RECONCILE_BATCH = 200;
 
 type FailureCategory =
   | "validation"
@@ -974,7 +973,7 @@ function unknownDeliveryNotice(count: number): string {
     : `${count} envios sem confirmação do provedor. Eles não serão repetidos; confira os contatos.`;
 }
 
-async function refreshCampaign(client: SupabaseClient, campaignId: string) {
+async function refreshCampaign(client: SupabaseClient, campaignId: string, finalize = true) {
   const [sent, errors, unresolved, pending] = await Promise.all([
     client
       .from("blast_contacts")
@@ -1006,10 +1005,10 @@ async function refreshCampaign(client: SupabaseClient, campaignId: string) {
   // aparece para revisão, mas a campanha NÃO pausa por causa dele (antes, um timeout do
   // provedor parava a campanha inteira até alguém revisar).
   const unknownCount = unresolved.count ?? 0;
-  if (unknownCount > 0 && unknownDeliveryPausesCampaign()) {
+  if (finalize && unknownCount > 0 && unknownDeliveryPausesCampaign()) {
     update.status = "paused";
     update.error_message = "Há envios sem confirmação que exigem revisão.";
-  } else if ((pending.count ?? 0) === 0) {
+  } else if (finalize && (pending.count ?? 0) === 0) {
     update.status = "completed";
     update.completed_at = new Date().toISOString();
     update.error_message = unknownCount > 0 ? unknownDeliveryNotice(unknownCount) : null;
@@ -1284,6 +1283,7 @@ async function dispatchOfficialContact(input: {
   contact: BlastContact;
   workerId: string;
   normalizedPhone: string;
+  wouldBlockFrequency: boolean;
   official: OfficialDispatch;
   releaseDispatchClaim: (
     outcome: string,
@@ -1352,27 +1352,16 @@ async function dispatchOfficialContact(input: {
         // (o contato volta depois de 10 min e a repetição devolve o mesmo id, sem reenviar).
         targetConsumed = true;
         const messageId = outcome.messageIds[0];
-        const now = new Date().toISOString();
-        const { error } = await client
-          .from("blast_contacts")
-          .update({
-            status: "sent",
-            sent_at: now,
-            sent_device_id: sender.deviceId,
-            provider_message_id: messageId,
-            official_message_id: messageId,
-            official_status: "queued",
-            official_status_at: now,
-            official_error: null,
-            error_message: null,
-            claimed_at: null,
-            claim_token: null,
-            next_attempt_at: null,
-          })
-          .eq("id", contact.id)
-          .eq("status", "processing")
-          .eq("claim_token", workerId);
-        if (error) {
+        // Aceite e consumo do teto por pessoa são uma transação. A RPC não registra outra
+        // unidade se o mesmo messageId for confirmado de novo após falha de rede.
+        const { data: recorded, error } = await client.rpc("eva_blast_official_record_queued", {
+          p_contact_id: contact.id,
+          p_claim_token: workerId,
+          p_message_id: messageId,
+          p_device_id: sender.deviceId,
+          p_would_block: input.wouldBlockFrequency,
+        });
+        if (error || recorded !== true) {
           logEvent("blast_official_persist_failed", {
             message:
               "A mensagem oficial entrou na fila do Messaging Million, mas não consegui gravar no contato.",
@@ -1398,7 +1387,9 @@ async function dispatchOfficialContact(input: {
       case "rejected": {
         // Recusa na segunda tentativa pode ser conflito com uma entrega anterior (prazo de outro
         // dia): não dá para afirmar que não saiu.
-        const ambiguous = contact.attempt_count > 1;
+        // Uma falha de rede devolve a tentativa. Por isso attempt_count não prova que um
+        // 409 seja a primeira entrega: sempre preservar a ambiguidade de um conflito.
+        const ambiguous = outcome.status === 409 || contact.attempt_count > 1;
         logEvent("blast_official_rejected", {
           message: "O Messaging Million recusou a mensagem oficial do contato.",
           code: "blast_official_rejected",
@@ -1462,51 +1453,6 @@ async function dispatchOfficialContact(input: {
       await releaseDailyTarget(client, campaign.id, target.day);
     }
   }
-}
-
-/** Confere no Messaging Million os contatos oficiais sem confirmação há mais de 15 minutos. */
-async function reconcileOfficialStatuses(
-  client: SupabaseClient,
-  campaignId: string,
-  messaging: MessagingMillionConfig,
-): Promise<number> {
-  const { data, error } = await client
-    .from("blast_contacts")
-    .select("official_message_id")
-    .eq("campaign_id", campaignId)
-    .in("official_status", ["queued", "accepted"])
-    .lt("official_status_at", new Date(Date.now() - OFFICIAL_RECONCILE_AFTER_MS).toISOString())
-    .order("official_status_at", { ascending: true })
-    .limit(OFFICIAL_RECONCILE_BATCH);
-  if (error || !data?.length) return 0;
-  const ids = data
-    .map((row) => (row as { official_message_id?: string | null }).official_message_id)
-    .filter((id): id is string => typeof id === "string");
-  const statuses = await lookupOfficialMessages(messaging, ids);
-  if (!statuses) return 0;
-  let changed = 0;
-  for (const message of statuses) {
-    const status = officialStatusFromMessagingMillion(message.status);
-    if (!status) continue;
-    const { data: updated } = await client.rpc("eva_blast_official_record_status", {
-      p_message_id: message.id,
-      p_status: status,
-      p_error: message.lastErrorCode,
-    });
-    changed += Number(updated ?? 0);
-  }
-  // Ainda na fila: renova a marca para não reconsultar o mesmo contato a cada chamada.
-  const stillQueued = statuses
-    .filter((message) => officialStatusFromMessagingMillion(message.status) === "queued")
-    .map((message) => message.id);
-  if (stillQueued.length > 0) {
-    await client
-      .from("blast_contacts")
-      .update({ official_status_at: new Date().toISOString() })
-      .in("official_message_id", stillQueued)
-      .eq("official_status", "queued");
-  }
-  return changed;
 }
 
 async function processCampaign(
@@ -1636,11 +1582,6 @@ async function processCampaign(
     const wait = batchWaitMs(step.nextDueAt, Date.now(), deadline);
     if (wait === null) break;
     if (wait > 0) await sleep(wait);
-  }
-  if (official) {
-    // O que o webhook da Meta ainda não confirmou: confere no Messaging Million (expirou, falhou).
-    const reconciled = await reconcileOfficialStatuses(client, campaign.id, official.messaging);
-    if (reconciled > 0) refresh = true;
   }
   if (refresh) await refreshCampaign(client, campaign.id);
   // Devolve o lease ao terminar: sem isso a chamada seguinte do agendador (a cada 15 s) achava
@@ -2032,6 +1973,7 @@ async function processNextContact(
       contact,
       workerId,
       normalizedPhone,
+      wouldBlockFrequency: frequency.wouldBlock,
       official: batch.official,
       releaseDispatchClaim,
       pauseCampaign,
@@ -2953,7 +2895,7 @@ async function attachCampaignChannels(client: SupabaseClient, campaigns: Campaig
   if (campaigns.length === 0) return;
   const { data, error } = await client
     .from("blast_campaigns")
-    .select("id, channel")
+    .select("id, dispatch_channel")
     .in(
       "id",
       campaigns.map((campaign) => campaign.id),
@@ -2970,8 +2912,8 @@ async function attachCampaignChannels(client: SupabaseClient, campaigns: Campaig
   }
   const channels = new Map(
     (data ?? []).map((row) => {
-      const typed = row as { id: string; channel?: string | null };
-      return [typed.id, typed.channel ?? "uazapi"] as const;
+      const typed = row as { id: string; dispatch_channel?: string | null };
+      return [typed.id, typed.dispatch_channel ?? "uazapi"] as const;
     }),
   );
   for (const campaign of campaigns) campaign.channel = channels.get(campaign.id) ?? "uazapi";
@@ -2986,6 +2928,36 @@ serve(async (request) => {
 
   try {
     await requireInternalOrServiceRoleRequest(request);
+    const input = await readValidatedJson(request, inputSchema);
+    const client = createServiceClient();
+    let checked = 0;
+    // Recibos de envios anteriores continuam entrando com campanhas concluídas/pausadas,
+    // à noite e quando o envio está desligado. Nenhum destes passos cria mensagem no MM.
+    try {
+      const messaging = messagingMillionConfigFromEnv((name) => Deno.env.get(name));
+      if (messaging) {
+        const reconciliation = await reconcileOfficialStatuses(client, messaging);
+        checked = reconciliation.checked;
+        for (const campaignId of reconciliation.campaignIds) {
+          await refreshCampaign(client, campaignId, false);
+        }
+        if (reconciliation.failed > 0) {
+          logEvent("blast_official_reconciliation_incomplete", {
+            message: "Não consegui conferir todos os recibos oficiais; tentarei no próximo ciclo.",
+            code: "blast_official_reconciliation_incomplete",
+            failed: reconciliation.failed,
+          });
+        }
+      }
+    } catch {
+      logEvent("blast_official_reconciliation_failed", {
+        message: "Não consegui conferir os recibos oficiais; tentarei no próximo ciclo.",
+        code: "blast_official_reconciliation_failed",
+      });
+    }
+    if (input.reconcile_only) {
+      return jsonResponse(request, 200, { ok: true, reconciled: checked, results: [] });
+    }
     if (
       Deno.env.get("OUTBOUND_MESSAGES_ENABLED") !== "true" &&
       request.headers.get("x-eva-outbound-enabled") !== "true"
@@ -2994,10 +2966,8 @@ serve(async (request) => {
         error: { code: "outbound_disabled", message: "Envio externo desabilitado." },
       });
     }
-    const input = await readValidatedJson(request, inputSchema);
     // Vazão por chamada configurável por secret (ver resolveBlastBatchConfig).
     const batchConfig = resolveBlastBatchConfig(Deno.env.toObject());
-    const client = createServiceClient();
 
     // Chips cuja pausa por reputação acabou voltam ao disparo e retomam as campanhas paradas por
     // falta de chip. Falha aqui nunca derruba o ciclo de envio.

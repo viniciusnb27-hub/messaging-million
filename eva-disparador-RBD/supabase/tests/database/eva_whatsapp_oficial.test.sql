@@ -37,10 +37,14 @@ insert into private.eva_whatsapp_official_numbers(device_id, empresa_id, phone_n
 values ('f1300000-0000-4000-8000-000000000001', 'f1100000-0000-4000-8000-000000000001',
         '109876543210', '200000000001', array['atendimento', 'cobranca']);
 
-select throws_ok(
+select lives_ok(
   $$update private.eva_whatsapp_official_numbers set purposes = array['disparo']
      where device_id = 'f1300000-0000-4000-8000-000000000001'$$,
-  '23514', null, 'número oficial não tem uso "disparo"');
+  'número oficial aceita finalidade disparo após a extensão de 05/12');
+select throws_ok(
+  $$update private.eva_whatsapp_official_numbers set purposes = array['desconhecido']
+     where device_id = 'f1300000-0000-4000-8000-000000000001'$$,
+  '23514', null, 'finalidade desconhecida continua recusada');
 
 -- ── Roteador de chips ────────────────────────────────────────────────────────────────────
 select ok(

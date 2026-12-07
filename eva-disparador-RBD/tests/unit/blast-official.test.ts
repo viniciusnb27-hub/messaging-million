@@ -177,6 +177,7 @@ describe("Messaging Million adapter", () => {
 
   it.each([
     [400, "rejected"],
+    [409, "rejected"],
     [401, "unauthorized"],
     [422, "sender_not_ready"],
     [503, "unavailable"],
@@ -195,6 +196,16 @@ describe("Messaging Million adapter", () => {
     await expect(mm.enqueueOfficialMessages(config(fetchImpl), input)).resolves.toEqual({
       kind: "unavailable",
       status: null,
+    });
+  });
+
+  it("preserves an idempotency conflict for the processor to retain delivery uncertainty", async () => {
+    const fetchImpl: typeof fetch = async () =>
+      new Response(JSON.stringify({ error: "idempotency_conflict" }), { status: 409 });
+    await expect(mm.enqueueOfficialMessages(config(fetchImpl), input)).resolves.toEqual({
+      kind: "rejected",
+      status: 409,
+      code: "idempotency_conflict",
     });
   });
 

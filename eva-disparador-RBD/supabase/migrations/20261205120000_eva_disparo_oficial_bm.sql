@@ -10,7 +10,7 @@
 --   1. Flag eva.disparo_oficial (desligada).
 --   2. Número oficial: finalidade "disparo" e bm_key (qual BM, e portanto qual token no
 --      Messaging Million). O token nunca fica na Eva.
---   3. Campanha: channel ('uazapi' padrão ou 'meta_official'), template aprovado, variáveis e
+--   3. Campanha: dispatch_channel ('uazapi' padrão ou 'meta_official'), template aprovado, variáveis e
 --      números escolhidos. Campanha oficial nunca vai para o eva-queue (queue_kernel_enabled
 --      falso), só para o blast-processor.
 --   4. Contato: id da mensagem no Messaging Million e status oficial (fila, aceito, enviado,
@@ -18,7 +18,8 @@
 --   5. RPCs: configuração para o processador e para o webhook (service_role) e configuração
 --      da campanha pela tela (dono na Diretoria).
 --
--- Não toca provedor, segredo nem dado existente. Toda campanha atual continua 'uazapi'.
+-- Não toca provedor nem segredo. O channel legado continua 'whatsapp'; toda campanha atual
+-- recebe dispatch_channel = 'uazapi', sem mudar o contrato do gestor de campanhas.
 
 begin;
 
@@ -158,21 +159,21 @@ grant execute on function public.eva_whatsapp_official_sync_senders(uuid) to aut
 
 -- ── 3. Campanha: canal oficial ────────────────────────────────────────────────────────────
 alter table public.blast_campaigns
-  add column if not exists channel text not null default 'uazapi',
+  add column if not exists dispatch_channel text not null default 'uazapi',
   add column if not exists official_template_id uuid
     references private.eva_whatsapp_official_templates(id) on delete restrict,
   add column if not exists official_variables jsonb not null default '[]'::jsonb,
   add column if not exists official_device_ids uuid[];
 
-alter table public.blast_campaigns drop constraint if exists blast_campaigns_channel_check;
+alter table public.blast_campaigns drop constraint if exists blast_campaigns_dispatch_channel_check;
 alter table public.blast_campaigns
-  add constraint blast_campaigns_channel_check check (channel in ('uazapi', 'meta_official'));
+  add constraint blast_campaigns_dispatch_channel_check check (dispatch_channel in ('uazapi', 'meta_official'));
 alter table public.blast_campaigns drop constraint if exists blast_campaigns_official_shape_check;
 alter table public.blast_campaigns
   add constraint blast_campaigns_official_shape_check check (
     jsonb_typeof(official_variables) = 'array'
     and jsonb_array_length(official_variables) <= 20
-    and (channel <> 'meta_official'
+    and (dispatch_channel <> 'meta_official'
          or (official_template_id is not null and not queue_kernel_enabled)));
 
 -- Motivo de pausa da campanha oficial (flag desligada, template, números ou Messaging Million).
@@ -240,11 +241,12 @@ begin
     raise exception 'campaign_not_found' using errcode = 'P0002';
   end if;
   select * into v_template from private.eva_whatsapp_official_templates
-   where id = v_campaign.official_template_id;
+   where id = v_campaign.official_template_id and empresa_id = v_campaign.empresa_id;
   return jsonb_build_object(
     'campaignId', v_campaign.id,
-    'channel', v_campaign.channel,
-    'enabled', private.eva_chips_flag(v_campaign.empresa_id, 'eva.disparo_oficial'),
+    'channel', v_campaign.dispatch_channel,
+    'enabled', private.eva_chips_flag(v_campaign.empresa_id, 'eva.disparo_oficial')
+      and private.eva_chips_flag(v_campaign.empresa_id, 'eva.whatsapp_cloud'),
     'variables', v_campaign.official_variables,
     'template', case when v_template.id is null then null else jsonb_build_object(
       'id', v_template.id,
@@ -344,8 +346,9 @@ begin
   end if;
   return jsonb_build_object(
     'campaignId', v_campaign.id,
-    'channel', v_campaign.channel,
-    'enabled', private.eva_chips_flag(v_campaign.empresa_id, 'eva.disparo_oficial'),
+    'channel', v_campaign.dispatch_channel,
+    'enabled', private.eva_chips_flag(v_campaign.empresa_id, 'eva.disparo_oficial')
+      and private.eva_chips_flag(v_campaign.empresa_id, 'eva.whatsapp_cloud'),
     'canManage', coalesce(private.eva_is_c_level_owner(v_user), false)
       and private.eva_has_capability(v_campaign.empresa_id, 'integrations.salvy.manage', v_user),
     'templateId', v_campaign.official_template_id,
@@ -409,7 +412,7 @@ begin
 
   if p_template_id is null then
     update public.blast_campaigns
-       set channel = 'uazapi', official_template_id = null,
+       set dispatch_channel = 'uazapi', official_template_id = null,
            official_variables = '[]'::jsonb, official_device_ids = null
      where id = p_campaign_id;
   else
@@ -439,7 +442,7 @@ begin
       raise exception 'official_numbers_missing' using errcode = '22023';
     end if;
     update public.blast_campaigns
-       set channel = 'meta_official', official_template_id = v_template.id,
+       set dispatch_channel = 'meta_official', official_template_id = v_template.id,
            official_variables = v_variables, official_device_ids = v_devices,
            queue_kernel_enabled = false
      where id = p_campaign_id;

@@ -91,7 +91,7 @@ class MessageStoreIntegrationTest {
         NewMessage conflict = new NewMessage(existing.campaignId(), existing.recipient(),
                 "{\"name\":\"different_template\"}", existing.consentReference(), existing.expiresAt());
 
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(IdempotencyConflictException.class,
                 () -> store.enqueue(List.of(message("+5511999990002"), conflict)));
 
         assertEquals(1L, count("messages"));
@@ -108,7 +108,7 @@ class MessageStoreIntegrationTest {
         NewMessage changedConsent = new NewMessage(original.campaignId(), original.recipient(), TEMPLATE,
                 "different-consent-record", original.expiresAt());
 
-        assertThrows(IllegalArgumentException.class, () -> store.enqueue(List.of(original, changedConsent)));
+        assertThrows(IdempotencyConflictException.class, () -> store.enqueue(List.of(original, changedConsent)));
         assertEquals(0L, count("messages"));
         assertEquals(0L, count("message_outbox"));
     }
@@ -289,6 +289,70 @@ class MessageStoreIntegrationTest {
         assertEquals("SUBMITTING", stored.status());
         assertEquals(1, stored.attemptCount());
         assertNotNull(stored.leaseToken());
+    }
+
+    @Test
+    void deferralRepublishesTheRefundedAttemptAndAllowsASubsequentProviderRetry() {
+        UUID id = enqueueAndPublish("+5511999990001");
+        StoredMessage deferredAttempt = store.claimMessage(id, LEASE).orElseThrow();
+
+        store.defer(deferredAttempt, "BM_EXHAUSTED", Duration.ZERO);
+
+        assertEquals("RETRY", store.get(id).orElseThrow().status());
+        assertEquals(0, store.get(id).orElseThrow().attemptCount());
+        List<OutboxEntry> deferredOutboxes = store.claimOutbox(10, LEASE);
+        assertEquals(1, deferredOutboxes.size(), "A refunded attempt must be publishable again");
+        store.markPublished(deferredOutboxes.getFirst());
+
+        StoredMessage resumedAttempt = store.claimMessage(id, LEASE).orElseThrow();
+        assertEquals(1, resumedAttempt.attemptCount());
+        store.retry(resumedAttempt, "RATE_LIMIT", Duration.ZERO);
+
+        assertEquals(2L, count("message_outbox"));
+        List<OutboxEntry> retryOutboxes = store.claimOutbox(10, LEASE);
+        assertEquals(1, retryOutboxes.size());
+        store.markPublished(retryOutboxes.getFirst());
+        StoredMessage retriedAttempt = store.claimMessage(id, LEASE).orElseThrow();
+        assertEquals(2, retriedAttempt.attemptCount());
+        store.accept(retriedAttempt, "wamid.after-deferral");
+
+        assertEquals("ACCEPTED", store.get(id).orElseThrow().status());
+        assertEquals("wamid.after-deferral", store.get(id).orElseThrow().providerId());
+        assertTrue(store.claimOutbox(10, LEASE).isEmpty());
+    }
+
+    @Test
+    void repeatedDeferralPreservesItsDelayAndFencesThePreviousPublisher() {
+        UUID id = store.enqueue(List.of(message("+5511999990001"))).getFirst();
+        OutboxEntry previousPublisher = store.claimOutbox(1, LEASE).getFirst();
+        // A queue consumer can run before its publisher records the successful publication.
+        StoredMessage firstAttempt = store.claimMessage(id, LEASE).orElseThrow();
+        store.defer(firstAttempt, "BM_EXHAUSTED", Duration.ofHours(1));
+
+        store.markPublished(previousPublisher);
+        store.releaseOutbox(previousPublisher, Duration.ZERO);
+        store.defer(firstAttempt, "STALE_DEFERRAL", Duration.ZERO);
+
+        assertEquals(0, store.get(id).orElseThrow().attemptCount());
+        assertEquals(1L, count("message_outbox"));
+        assertEquals("PENDING", outboxStatus(previousPublisher.id()));
+        assertNull(jdbc.queryForObject("SELECT lease_token FROM message_outbox WHERE id = ?",
+                UUID.class, previousPublisher.id()));
+        assertTrue(store.claimMessage(id, LEASE).isEmpty());
+        assertTrue(store.claimOutbox(10, LEASE).isEmpty());
+
+        jdbc.update("UPDATE messages SET next_attempt_at = clock_timestamp() - interval '1 second' WHERE id = ?", id);
+        jdbc.update("UPDATE message_outbox SET available_at = clock_timestamp() - interval '1 second' WHERE message_id = ?", id);
+        OutboxEntry currentPublisher = store.claimOutbox(1, LEASE).getFirst();
+        store.markPublished(previousPublisher);
+        assertEquals("IN_FLIGHT", outboxStatus(currentPublisher.id()));
+        store.markPublished(currentPublisher);
+
+        StoredMessage resumedAttempt = store.claimMessage(id, LEASE).orElseThrow();
+        store.defer(resumedAttempt, "BM_EXHAUSTED", Duration.ZERO);
+        assertEquals(0, store.get(id).orElseThrow().attemptCount());
+        assertEquals(1L, count("message_outbox"));
+        assertEquals(1, store.claimOutbox(10, LEASE).size());
     }
 
     @Test

@@ -166,7 +166,8 @@ export async function listSenderTemplates(
 
 /**
  * Repassa o webhook da Meta, byte a byte e com a assinatura original, para o Messaging Million
- * atualizar a fila dele. Falha no repasse nunca derruba o webhook da Eva.
+ * atualizar a fila dele. O chamador deve devolver erro transitório à Meta se o repasse falhar,
+ * pois uma consulta posterior ao MM não recupera um recibo que o MM nunca recebeu.
  */
 export async function forwardMetaWebhook(
   config: MessagingMillionConfig,
